@@ -54,3 +54,6 @@ next-env.d.ts
 
 .claude/scheduled_tasks.lock
 
+
+# Local notes, feature requests and scripts (not published)
+/internal/
