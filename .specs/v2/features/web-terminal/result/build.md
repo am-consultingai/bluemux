@@ -10,7 +10,7 @@ Phase 2 web-terminal 구현이 완료되었습니다.
 
 ### 서버: `src/lib/terminal-server.ts` (Major rewrite)
 - `node-pty`로 직접 셸 스폰 → **tmux 세션 관리**로 전환
-- `tmux -L purple` 소켓으로 격리된 세션 운영
+- `tmux -L bluemux` 소켓으로 격리된 세션 운영
 - `hasExistingSession()` — 기존 `pt` 세션 존재 여부 확인
 - `createTmuxSession()` — 새 세션 생성 + 설정 (status off, prefix 변경, Ctrl-B 해제)
 - `attachToSession()` — node-pty로 tmux attach

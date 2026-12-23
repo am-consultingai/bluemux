@@ -25,13 +25,13 @@ const checkTmux = async (): Promise<{ version: string }> => { ... }
 
 | 함수 | tmux 명령 | 설명 |
 |---|---|---|
-| `listSessions()` | `tmux -L purple ls -F '#{session_name}:#{session_attached}'` | `pt-*` 세션 목록 반환 |
-| `createSession(name, cols, rows)` | `tmux -L purple new-session -d -s {name} -x {cols} -y {rows} -f {configPath}` | 백그라운드 세션 생성 |
-| `killSession(name)` | `tmux -L purple kill-session -t {name}` | 세션 명시적 종료 |
-| `hasSession(name)` | `tmux -L purple has-session -t {name}` | 세션 존재 여부 확인 |
+| `listSessions()` | `tmux -L bluemux ls -F '#{session_name}:#{session_attached}'` | `pt-*` 세션 목록 반환 |
+| `createSession(name, cols, rows)` | `tmux -L bluemux new-session -d -s {name} -x {cols} -y {rows} -f {configPath}` | 백그라운드 세션 생성 |
+| `killSession(name)` | `tmux -L bluemux kill-session -t {name}` | 세션 명시적 종료 |
+| `hasSession(name)` | `tmux -L bluemux has-session -t {name}` | 세션 존재 여부 확인 |
 | `cleanDeadSessions()` | `listSessions()` 후 dead 세션 kill | 서버 시작 시 정리 |
 
-- 모든 명령에 `-L purple` 전용 소켓 옵션 포함
+- 모든 명령에 `-L bluemux` 전용 소켓 옵션 포함
 - `child_process.exec` 또는 `child_process.execFile` 사용
 - 타임아웃: 5초 (tmux 명령이 hang 걸리는 경우 대비)
 
@@ -133,7 +133,7 @@ export const handleConnection = async (ws: WebSocket) => {
   }
 
   // 4. tmux attach (Phase 1의 pty.spawn(shell) 대체)
-  const ptyProcess = pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName], {
+  const ptyProcess = pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName], {
     cols: 80,
     rows: 24,
   });

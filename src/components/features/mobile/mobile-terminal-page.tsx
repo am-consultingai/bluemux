@@ -165,7 +165,7 @@ const MobileTerminalPage = () => {
   const handleSendDiffToAgent = useCallback((text: string, provider: TGitAskProvider) => {
     if (!currentPane?.id) return;
     setGitOpen(false);
-    window.dispatchEvent(new CustomEvent('purplemux-send-to-agent', {
+    window.dispatchEvent(new CustomEvent('bluemux-send-to-agent', {
       detail: { paneId: currentPane.id, text, provider },
     }));
   }, [currentPane?.id]);

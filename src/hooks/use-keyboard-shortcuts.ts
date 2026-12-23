@@ -163,7 +163,7 @@ const useKeyboardShortcuts = ({
   useBoundHotkey('view.mode_claude', () => switchMode('claude-code'), enabled);
   useBoundHotkey('view.mode_codex', () => switchMode('codex-cli'), enabled);
   useBoundHotkey('view.mode_diff', () => {
-    window.dispatchEvent(new CustomEvent('purplemux-toggle-git-panel'));
+    window.dispatchEvent(new CustomEvent('bluemux-toggle-git-panel'));
   }, enabled);
 };
 

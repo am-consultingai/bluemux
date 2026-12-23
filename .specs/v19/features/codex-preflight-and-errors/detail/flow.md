@@ -16,7 +16,7 @@
 
 ## 3. Hook script 설치 실패 (B)
 
-1. 서버 부트 → `~/.purplemux/codex-hook.sh` write 시도
+1. 서버 부트 → `~/.bluemux/codex-hook.sh` write 시도
 2. 권한 부족 또는 디스크 풀 → write 실패
 3. `logger.error('codex-hook write failed', { err })`
 4. SyncServer가 다음 push에 시스템 토스트 큐 추가

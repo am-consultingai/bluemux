@@ -30,7 +30,7 @@ Server (= Window)
 |---|---|
 | 프레임워크 | Next.js (Pages Router) + Custom Server |
 | 프론트엔드 | React + xterm.js |
-| 터미널 | tmux (-L purple) + node-pty |
+| 터미널 | tmux (-L bluemux) + node-pty |
 | 통신 | WebSocket |
 | 상태 저장 | `~/.purple-terminal/` 하위 JSON 파일 |
 | Claude Code 연동 | 세션 파일 파싱 + CLI 실행 |

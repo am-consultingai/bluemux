@@ -6,7 +6,7 @@ permalink: /docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux ships with a single coherent look and a small set of switches: app theme, font size, and a separate terminal palette. This page covers the first two — terminal colors live on their own page.
+bluemux ships with a single coherent look and a small set of switches: app theme, font size, and a separate terminal palette. This page covers the first two — terminal colors live on their own page.
 
 ## Open Settings
 
@@ -24,7 +24,7 @@ Three modes, applied instantly:
 | **Dark** | Force the dark theme. |
 | **System** | Follow the OS — switches automatically when macOS / GNOME / KDE flips between light and dark. |
 
-The theme is stored in `~/.purplemux/config.json` under `appTheme` and synced to every browser tab connected to the server. On the macOS native app, the OS title bar also updates.
+The theme is stored in `~/.bluemux/config.json` under `appTheme` and synced to every browser tab connected to the server. On the macOS native app, the OS title bar also updates.
 
 {% call callout('note', 'Designed dark-first') %}
 The brand is built around a deep purple-tinted neutral, and dark mode keeps the chroma at zero for a strictly achromatic surface. Light mode applies a barely-perceivable purple tint (hue 287) for warmth. Both are tuned for long sessions; pick whichever your eyes prefer.
@@ -48,7 +48,7 @@ Font size scales the **UI chrome and the terminal text**. It doesn't change:
 - Spacing — proportions are preserved
 - Code-block syntax styling
 
-If you want to tweak individual elements (e.g. only the terminal, or only the sidebar), see [Custom CSS](/purplemux/docs/custom-css/).
+If you want to tweak individual elements (e.g. only the terminal, or only the sidebar), see [Custom CSS](/bluemux/docs/custom-css/).
 
 ## Per-device, not per-browser
 
@@ -58,6 +58,6 @@ If you'd rather keep mobile and desktop different, that's not currently supporte
 
 ## What's next
 
-- **[Custom CSS](/purplemux/docs/custom-css/)** — override individual colors and spacing.
-- **[Terminal themes](/purplemux/docs/terminal-themes/)** — separate palette for xterm.js.
-- **[Keyboard shortcuts](/purplemux/docs/keyboard-shortcuts/)** — every binding in one table.
+- **[Custom CSS](/bluemux/docs/custom-css/)** — override individual colors and spacing.
+- **[Terminal themes](/bluemux/docs/terminal-themes/)** — separate palette for xterm.js.
+- **[Keyboard shortcuts](/bluemux/docs/keyboard-shortcuts/)** — every binding in one table.

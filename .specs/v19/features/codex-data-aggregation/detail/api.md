@@ -173,7 +173,7 @@ interface ISessionHistoryEntry {
 ```ts
 // src/lib/session-history.ts
 export const loadSessionHistory = async (): Promise<ISessionHistoryEntry[]> => {
-  const raw = await fs.readFile('~/.purplemux/session-history.json', 'utf-8');
+  const raw = await fs.readFile('~/.bluemux/session-history.json', 'utf-8');
   const entries = JSON.parse(raw) as any[];
   return entries.map((e) => {
     if (e.agentSessionId !== undefined) return e;  // 신규 형식
@@ -189,7 +189,7 @@ export const loadSessionHistory = async (): Promise<ISessionHistoryEntry[]> => {
 export const saveSessionHistory = async (entries: ISessionHistoryEntry[]) => {
   // write 시엔 legacy 필드 제거 (정리)
   const cleaned = entries.map(({ claudeSessionId, ...rest }) => rest);
-  await fs.writeFile('~/.purplemux/session-history.json', JSON.stringify(cleaned, null, 2));
+  await fs.writeFile('~/.bluemux/session-history.json', JSON.stringify(cleaned, null, 2));
 };
 ```
 

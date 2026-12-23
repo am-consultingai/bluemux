@@ -90,7 +90,7 @@ pt-{workspaceId}-{paneId}-{surfaceId}
 ```
 
 - workspaceId가 포함되어 Workspace별 세션 그룹 구분
-- `tmux -L purple ls`로 전체 스캔 후 `pt-{wsId}-*` 패턴으로 그룹핑
+- `tmux -L bluemux ls`로 전체 스캔 후 `pt-{wsId}-*` 패턴으로 그룹핑
 
 ## Phase 4 마이그레이션 매핑
 

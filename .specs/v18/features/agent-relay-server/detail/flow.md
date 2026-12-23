@@ -4,11 +4,11 @@
 
 ```
 1. 사용자: 에이전트 생성 요청 (POST /api/agent)
-2. 서버: ~/.purplemux/agents/{agentId}/ 디렉토리 생성
+2. 서버: ~/.bluemux/agents/{agentId}/ 디렉토리 생성
 3. 서버: config.md 저장 (이름, 역할, 프로젝트)
 4. 서버: chat/index.json 초기화 ({ sessions: [] })
 5. 서버: tmux 세션 생성
-   - tmux -L purple new-session -d -s agent-{agentId}
+   - tmux -L bluemux new-session -d -s agent-{agentId}
    - 작업 디렉토리: 에이전트 CLAUDE.md가 있는 경로
 6. 서버: Claude Code 실행 (tmux send-keys)
    - claude --dangerously-skip-permissions

@@ -17,11 +17,11 @@ assignee: ''
 
 ## 개요
 
-Codex CLI의 hook 시스템을 활용해 SessionStart/UserPromptSubmit/Stop/PermissionRequest 4개 이벤트를 purplemux 서버로 흘려보낸다. 사용자 `~/.codex/config.toml`을 건드리지 않고 launch 시점에 inline TOML(`-c hooks.<E>=[...]`)로 우리 entry를 머지 주입한다.
+Codex CLI의 hook 시스템을 활용해 SessionStart/UserPromptSubmit/Stop/PermissionRequest 4개 이벤트를 bluemux 서버로 흘려보낸다. 사용자 `~/.codex/config.toml`을 건드리지 않고 launch 시점에 inline TOML(`-c hooks.<E>=[...]`)로 우리 entry를 머지 주입한다.
 
 ## 주요 기능
 
-### 1. `~/.purplemux/codex-hook.sh` 부트 시 작성
+### 1. `~/.bluemux/codex-hook.sh` 부트 시 작성
 
 - 서버 부트 시 mode 0700으로 작성 (Claude hook script와 동일 컨벤션)
 - 단일 스크립트로 4개 이벤트 모두 처리
@@ -31,7 +31,7 @@ Codex CLI의 hook 시스템을 활용해 SessionStart/UserPromptSubmit/Stop/Perm
 
 ### 2. Codex 인자 빌더에 hook 등록
 
-`-c hooks.<Event>=[{matcher=".*", hooks=[{type="command", command="~/.purplemux/codex-hook.sh"}]}]` 형태로 4개 이벤트 등록.
+`-c hooks.<Event>=[{matcher=".*", hooks=[{type="command", command="~/.bluemux/codex-hook.sh"}]}]` 형태로 4개 이벤트 등록.
 
 - 등록 이벤트: `SessionStart`, `UserPromptSubmit`, `Stop`, `PermissionRequest`
 - PreToolUse/PostToolUse는 v19 외부(예정 작업)
@@ -107,8 +107,8 @@ if (eventName === 'session-start') {
 
 ### 7. 보안
 
-- `~/.purplemux/codex-hook.sh` mode 0700
-- `~/.purplemux/cli-token` mode 0600 (`fs.writeFileSync` `mode: 0o600`)
+- `~/.bluemux/codex-hook.sh` mode 0700
+- `~/.bluemux/cli-token` mode 0600 (`fs.writeFileSync` `mode: 0o600`)
 - `/api/status/hook`은 256-bit hex 토큰 + `timingSafeEqual` + IP 필터(`isRequestAllowed`) 다층 보호
 - 바인드 호스트는 `networkAccess` 설정 따라 `127.0.0.1` 또는 `0.0.0.0` (기본 `'all'`이라 외부 인터페이스 열려 있으나 토큰 없으면 403)
 - codex-hook.sh는 `http://localhost:${PORT}` 호출 → bind 무관 loopback 도달
@@ -116,7 +116,7 @@ if (eventName === 'session-start') {
 ### 8. 에러 표면화
 
 - hook script 작성/권한 실패: `logger.error` + 서버 부트 시 1회 토스트 ("Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다.")
-- 사용자 config.toml 파싱 실패: `logger.warn` + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, purplemux hook만 적용됨"). session storage로 dedupe
+- 사용자 config.toml 파싱 실패: `logger.warn` + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, bluemux hook만 적용됨"). session storage로 dedupe
 
 ## 하위 문서
 

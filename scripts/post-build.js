@@ -75,7 +75,7 @@ if (fs.existsSync(turbopackExternals)) {
 }
 
 if (!electronMode) {
-  // Web mode ships purplemux via npm; the consumer's install already contains
+  // Web mode ships bluemux via npm; the consumer's install already contains
   // every runtime dependency (next, react-dom, pino, node-pty, ...) thanks to
   // package.json#dependencies, so Node resolves them via the normal walk-up
   // from standalone/. Dropping standalone/node_modules reclaims ~30MB and

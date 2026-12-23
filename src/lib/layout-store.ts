@@ -23,7 +23,7 @@ import { defaultTabNameForPanelType, resolveTabNameForPanelTypeChange } from '@/
 
 const log = createLogger('layout');
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 
 interface ILayoutReconciler {
   reconcileWorkspaceTabs: (wsId: string, validTabIds: readonly string[]) => void;

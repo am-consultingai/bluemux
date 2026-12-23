@@ -19,8 +19,8 @@ import type { IAgentState, ITab } from '@/types/terminal';
 const log = createLogger('codex-provider');
 
 export const CODEX_PROVIDER_ID = 'codex';
-const PURPLEMUX_DIR = path.join(os.homedir(), '.purplemux');
-const CODEX_LAUNCHER_SCRIPT = path.join(PURPLEMUX_DIR, 'codex-launcher.js');
+const BLUEMUX_DIR = path.join(os.homedir(), '.bluemux');
+const CODEX_LAUNCHER_SCRIPT = path.join(BLUEMUX_DIR, 'codex-launcher.js');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -100,7 +100,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const baseDir = path.join(os.homedir(), '.purplemux');
+const baseDir = path.join(os.homedir(), '.bluemux');
 
 const readTrim = (filePath) => {
   try {
@@ -132,10 +132,10 @@ const parseArgs = (argv) => {
 
 const fetchArgs = async (payload) => {
   if (typeof fetch !== 'function') {
-    throw new Error('Node.js 20+ is required to launch Codex from purplemux');
+    throw new Error('Node.js 20+ is required to launch Codex from bluemux');
   }
   const port = readTrim(path.join(baseDir, 'port'));
-  if (!port) throw new Error('purplemux port file is missing');
+  if (!port) throw new Error('bluemux port file is missing');
   const token = readTrim(path.join(baseDir, 'cli-token'));
   const headers = { 'content-type': 'application/json' };
   if (token) headers['x-pmux-token'] = token;
@@ -179,7 +179,7 @@ main().catch((err) => {
 `;
 
 const ensureCodexLauncherScript = async (): Promise<string> => {
-  await fs.mkdir(PURPLEMUX_DIR, { recursive: true, mode: 0o700 });
+  await fs.mkdir(BLUEMUX_DIR, { recursive: true, mode: 0o700 });
   try {
     const existing = await fs.readFile(CODEX_LAUNCHER_SCRIPT, 'utf-8');
     if (existing === CODEX_LAUNCHER_SCRIPT_CONTENT) {

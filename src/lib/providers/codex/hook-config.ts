@@ -90,7 +90,7 @@ const readUserHookEntries = async (): Promise<IUserHookEntries> => {
     parseError = true;
     log.warn(
       { err: err instanceof Error ? err.message : err, path: USER_CONFIG_PATH },
-      'codex config.toml parse failed — applying purplemux hook only',
+      'codex config.toml parse failed — applying bluemux hook only',
     );
   }
 
@@ -143,7 +143,7 @@ export const buildCodexHookFlags = async (): Promise<ICodexHookFlagsResult> => {
       type: 'system-toast',
       key: TOAST_KEY_CONFIG_PARSE,
       variant: 'info',
-      message: '~/.codex/config.toml 파싱 실패. purplemux hook만 적용됩니다.',
+      message: '~/.codex/config.toml 파싱 실패. bluemux hook만 적용됩니다.',
       durationMs: 6000,
       action: {
         kind: 'copy',

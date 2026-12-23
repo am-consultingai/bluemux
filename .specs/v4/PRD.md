@@ -80,7 +80,7 @@ Phase 4 (목표):
 - 분할 시 현재 리프 노드가 내부 노드로 변환: 기존 Pane → 첫 번째 자식, 새 Pane → 두 번째 자식
 - 새 Pane은 기본 탭 1개("Terminal 1")와 새 tmux 세션으로 시작한다
 - 새 Pane의 터미널은 **원래 Pane의 현재 작업 디렉토리(CWD)를 유지**한다
-  - CWD 조회: `tmux -L purple display-message -p -t {session} '#{pane_current_path}'`
+  - CWD 조회: `tmux -L bluemux display-message -p -t {session} '#{pane_current_path}'`
 - 초기 분할 비율: 50:50
 - 분할 트리거: 탭 바 영역의 분할 버튼 (수평/수직 아이콘)
 - 새 Pane 생성 시 자동으로 포커스 이동
@@ -246,7 +246,7 @@ Phase 4 (목표):
 ## 기술 구성
 
 ```
-Browser                                    Server (Custom)                  tmux (-L purple)
+Browser                                    Server (Custom)                  tmux (-L bluemux)
 ┌────────────────────────────────────┐     ┌─────────────────┐              ┌──────────────┐
 │ ┌─Tab A1─┬─Tab A2─┬─+─┐│┌─Tab B1─┐│     │  server.ts      │              │ pt-...-A1    │
 │ │ Pane A (xterm)   ││ Pane B  │ │ WS×N │  (다중 세션 관리) │   attach     │ pt-...-A2    │

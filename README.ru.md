@@ -1,4 +1,4 @@
-# purplemux
+# bluemux
 
 **Claude Code и Codex, много задач одновременно. Быстрее.**
 
@@ -6,23 +6,23 @@
 
 Русский | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.de.md">Deutsch</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.pt-BR.md">Português (Brasil)</a> | <a href="README.tr.md">Türkçe</a>
 
-![purplemux](docs/images/screenshot.png)
+![bluemux](docs/images/screenshot.png)
 
-![purplemux mobile](docs/images/screenshot-mobile.png)
+![bluemux mobile](docs/images/screenshot-mobile.png)
 
 ## Установка
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
-Откройте [http://localhost:8022](http://localhost:8022) в браузере. Готово.
+Откройте [http://localhost:28022](http://localhost:28022) в браузере. Готово.
 
 > Требуется Node.js 20+ и tmux. macOS или Linux.
 
-Предпочитаете нативное приложение? Скачайте сборку macOS Electron из [последнего релиза](https://github.com/subicura/purplemux/releases/latest) (`.dmg` для Apple Silicon и Intel).
+Предпочитаете нативное приложение? Скачайте сборку macOS Electron из [последнего релиза](https://github.com/am-consultingai/bluemux/releases/latest) (`.dmg` для Apple Silicon и Intel).
 
-## Почему purplemux
+## Почему bluemux
 
 - **Дашборд нескольких сессий** — одним взглядом видите статус «работает / ждёт ввода» по каждой сессии Claude Code и Codex
 - **Мониторинг rate limit** — остаток за 5 часов / 7 дней и обратный отсчёт до сброса
@@ -38,7 +38,7 @@ npx purplemux@latest
 
 ## Отличия от официального Remote Control
 
-> Официальный Remote Control сфокусирован на удалённом управлении одной сессией. purplemux нужен, когда требуется управление множеством сессий, push-уведомления и устойчивые сессии.
+> Официальный Remote Control сфокусирован на удалённом управлении одной сессией. bluemux нужен, когда требуется управление множеством сессий, push-уведомления и устойчивые сессии.
 
 ## Возможности
 
@@ -50,7 +50,7 @@ npx purplemux@latest
 - **Темы терминала** — тёмный / светлый режим, несколько цветовых тем
 - **Рабочие пространства и группы** — сохранение и восстановление раскладки панелей, вкладок и рабочих каталогов в пределах рабочего пространства. Объединяйте рабочие пространства в группы перетаскиванием
 - **Git-воркфлоу** — Side-by-side / Line-by-line с подсветкой синтаксиса, инлайновое раскрытие hunk и отдельная вкладка истории с пагинацией. Fetch / pull / push прямо из панели с индикаторами ahead/behind — при ошибке синхронизации (dirty worktree, конфликты) можно в один клик Ask Claude или Codex
-- **Панель веб-браузера** — встроенный браузер рядом с терминалом для проверки результата разработки (Electron). Управляется через CLI `purplemux`, со встроенным эмулятором устройств для переключения viewport
+- **Панель веб-браузера** — встроенный браузер рядом с терминалом для проверки результата разработки (Electron). Управляется через CLI `bluemux`, со встроенным эмулятором устройств для переключения viewport
 - **Вкладки агентов** — запускайте Claude, Codex или общий список сессий из меню новой вкладки
 
 ### Интеграция с Claude Code и Codex
@@ -112,28 +112,28 @@ brew install --cask codex
 ### npx (самый быстрый способ)
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
 ### Глобальная установка
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g bluemux
+bluemux
 ```
 
 ### Примеры CLI
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+bluemux tab create -w WS -t codex-cli -n "fix auth"
+bluemux tab create -w WS -t agent-sessions
 ```
 
 ### Запуск из исходников
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/am-consultingai/bluemux.git
+cd bluemux
 pnpm install
 pnpm start
 ```
@@ -167,22 +167,22 @@ LOG_LEVELS=hooks=debug,status=warn pnpm dev
 ## Внешний доступ (Tailscale Serve)
 
 ```bash
-tailscale serve --bg 8022
+tailscale serve --bg 28022
 ```
 
 Доступ по адресу `https://<machine>.<tailnet>.ts.net`. Отключение:
 
 ```bash
-tailscale serve --bg off 8022
+tailscale serve --bg off 28022
 ```
 
 ## Безопасность
 
 ### Пароль
 
-Пароль задаётся при первом входе. Он хешируется scrypt и сохраняется в `~/.purplemux/config.json`.
+Пароль задаётся при первом входе. Он хешируется scrypt и сохраняется в `~/.bluemux/config.json`.
 
-Чтобы сбросить, удалите `~/.purplemux/config.json` и перезапустите сервер — окно онбординга появится снова.
+Чтобы сбросить, удалите `~/.bluemux/config.json` и перезапустите сервер — окно онбординга появится снова.
 
 ### HTTPS
 
@@ -191,7 +191,7 @@ tailscale serve --bg off 8022
 - **Tailscale Serve** — шифрование WireGuard и автоматические сертификаты
 - **Nginx / Caddy** — необходимо пробрасывать заголовки WebSocket upgrade (`Upgrade`, `Connection`)
 
-### Каталог данных (`~/.purplemux/`)
+### Каталог данных (`~/.bluemux/`)
 
 | Файл | Описание |
 |---|---|
@@ -215,7 +215,7 @@ tailscale serve --bg off 8022
          │/terminal    │/timeline   │/status       │/sync
          ▼             ▼            ▼              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Node.js Server (:8022)                                     │
+│  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
 │  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │

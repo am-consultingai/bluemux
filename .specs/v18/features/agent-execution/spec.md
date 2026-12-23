@@ -16,17 +16,17 @@ assignee: ''
 
 ## 개요
 
-에이전트가 **사람이 purplemux를 쓰는 방식과 완전히 동일하게** 작업을 수행하는 실행 엔진. 에이전트 Claude Code 세션(Brain)은 직접 코드를 수정하지 않고, purplemux의 워크스페이스에 탭을 생성하여 별도의 Claude Code 세션에 작업을 위임한다. 서버는 에이전트가 탭을 제어할 수 있도록 tmux API를 제공하고, 태스크 탭의 완료/실패를 감지하여 에이전트에 알린다.
+에이전트가 **사람이 bluemux를 쓰는 방식과 완전히 동일하게** 작업을 수행하는 실행 엔진. 에이전트 Claude Code 세션(Brain)은 직접 코드를 수정하지 않고, bluemux의 워크스페이스에 탭을 생성하여 별도의 Claude Code 세션에 작업을 위임한다. 서버는 에이전트가 탭을 제어할 수 있도록 tmux API를 제공하고, 태스크 탭의 완료/실패를 감지하여 에이전트에 알린다.
 
 ### 현재 문제
 
-에이전트가 단일 Claude Code 세션에서 직접 파일을 수정하는 구조. 사람이 purplemux를 사용하는 방식(탭 생성 → Claude Code 대화 → 완료 → 닫기)과 다르며, 병렬 태스크, 프로젝트별 컨텍스트 분리, 실시간 관찰이 불가능하다.
+에이전트가 단일 Claude Code 세션에서 직접 파일을 수정하는 구조. 사람이 bluemux를 사용하는 방식(탭 생성 → Claude Code 대화 → 완료 → 닫기)과 다르며, 병렬 태스크, 프로젝트별 컨텍스트 분리, 실시간 관찰이 불가능하다.
 
 ### 목표 구조
 
 ```
 에이전트 Brain (오케스트레이터)
-  ~/.purplemux/agents/{id}/ 에서 실행
+  ~/.bluemux/agents/{id}/ 에서 실행
   │
   ├─ 미션 분석 → 태스크 분리
   ├─ 프로젝트 워크스페이스에 탭 생성 (tmux)
@@ -42,7 +42,7 @@ assignee: ''
 
 ### 1. 에이전트 탭 제어 API
 
-에이전트 Brain이 curl로 호출하여 purplemux 탭을 제어하는 HTTP API.
+에이전트 Brain이 curl로 호출하여 bluemux 탭을 제어하는 HTTP API.
 
 - **탭 생성** — `POST /api/agent/{agentId}/tab`
   - 지정한 워크스페이스(프로젝트)에 새 탭 생성

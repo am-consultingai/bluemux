@@ -59,7 +59,7 @@ interface IChatIndex {
 ## 파일 구조
 
 ```
-~/.purplemux/agents/
+~/.bluemux/agents/
 ├── {agentId}/
 │   ├── config.md             # 에이전트 설정
 │   └── chat/

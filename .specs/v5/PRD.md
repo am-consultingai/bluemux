@@ -207,7 +207,7 @@ Phase 5 (목표):
 ## 기술 구성
 
 ```
-Browser                                          Server (Custom)           tmux (-L purple)
+Browser                                          Server (Custom)           tmux (-L bluemux)
 ┌──────────┐┌──────────────────────────────┐     ┌────────────────┐        ┌──────────────┐
 │ Sidebar  ││ ┌─Tab─┬─Tab─┬─+─┐│┌─Tab─┐   │     │ server.ts      │        │ pt-ws1-...-A │
 │          ││ │ Pane A     ││Pane B│   │ WS×N│ (Workspace 관리)│ attach │ pt-ws1-...-B │

@@ -109,7 +109,7 @@ Workspace CRUD와 영속성을 관리하는 REST API. Workspace 생성/조회/�
 ### 서버 시작 시 정합성 체크
 
 - `workspaces.json` 로드 → 각 Workspace의 `layout.json` 로드
-- 각 Workspace별로 `tmux -L purple ls`와 크로스 체크:
+- 각 Workspace별로 `tmux -L bluemux ls`와 크로스 체크:
   - tmux 세션 네이밍 `pt-{wsId}-*`로 그룹핑
   - layout.json의 탭 중 tmux 세션 없는 탭 → 제거
   - tmux 세션이 있지만 layout.json에 없는 세션 → 해당 Workspace 첫 번째 Pane에 orphan 탭 추가

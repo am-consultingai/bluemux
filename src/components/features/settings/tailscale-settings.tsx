@@ -23,7 +23,7 @@ interface ITailscaleStatus {
   serverPort: number;
 }
 
-const DEFAULT_PORT = 8022;
+const DEFAULT_PORT = 28022;
 
 const CopyButton = ({ text }: { text: string }) => {
   const [copied, setCopied] = useState(false);
@@ -206,7 +206,7 @@ const TailscaleSettings = () => {
             </p>
             <div className="rounded-md bg-muted p-2.5 font-mono text-xs leading-relaxed">
               <p className="text-muted-foreground/60">{t('commentFixedPort', { port: DEFAULT_PORT })}</p>
-              <p>PORT={DEFAULT_PORT} purplemux</p>
+              <p>PORT={DEFAULT_PORT} bluemux</p>
               <p className="mt-1.5 text-muted-foreground/60">{t('commentOrTerminate', { port: DEFAULT_PORT })}</p>
             </div>
           </div>

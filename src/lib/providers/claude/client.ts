@@ -16,9 +16,9 @@ export const buildClaudeLaunchCommand = ({
 }: IBuildClaudeLaunchCommandOptions): string => {
   const parts: string[] = [];
   if (resumeSessionId) parts.push(`--resume ${resumeSessionId}`);
-  parts.push('--settings ~/.purplemux/hooks.json');
+  parts.push('--settings ~/.bluemux/hooks.json');
   if (workspaceId) {
-    parts.push(`--append-system-prompt-file ~/.purplemux/workspaces/${workspaceId}/claude-prompt.md`);
+    parts.push(`--append-system-prompt-file ~/.bluemux/workspaces/${workspaceId}/claude-prompt.md`);
   }
   if (dangerouslySkipPermissions) parts.push('--dangerously-skip-permissions');
   return `claude ${parts.join(' ')}`;

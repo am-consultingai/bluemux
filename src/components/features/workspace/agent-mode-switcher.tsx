@@ -124,7 +124,7 @@ const AgentModeSwitcher = ({
       });
     }
     if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
-      window.dispatchEvent(new CustomEvent('purplemux-start-agent', {
+      window.dispatchEvent(new CustomEvent('bluemux-start-agent', {
         detail: {
           paneId,
           tabId,

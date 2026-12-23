@@ -15,9 +15,9 @@
 → layout.json 로드 성공
 → tmux 세션 크로스 체크:
   1. layout.json의 모든 탭 순회
-  2. 각 탭의 sessionName으로 `tmux -L purple has-session -t {name}` 확인
+  2. 각 탭의 sessionName으로 `tmux -L bluemux has-session -t {name}` 확인
   3. 세션 없는 탭 → 제거
-  4. `tmux -L purple ls`로 `pt-*` 세션 전체 조회
+  4. `tmux -L bluemux ls`로 `pt-*` 세션 전체 조회
   5. layout.json에 없는 세션 → 첫 번째 Pane에 orphan 탭 추가
   6. 빈 Pane 정리 (탭 0개 Pane → 단일 Pane이면 기본 탭 생성, 복수면 Pane 제거)
   7. 트리 정규화 (자식 1개인 split 노드 → 자식으로 교체)
@@ -88,7 +88,7 @@ tabs.json 읽기
 → 새 Pane ID 생성 ("pane-{nanoid(6)}")
 → 새 탭 ID 생성 ("tab-{nanoid(6)}")
 → 새 tmux 세션 생성:
-  tmux -L purple new-session -d -s "pt-{w}-{p}-{s}" -x 80 -y 24 [-c {cwd}]
+  tmux -L bluemux new-session -d -s "pt-{w}-{p}-{s}" -x 80 -y 24 [-c {cwd}]
 → 응답: { paneId, tab: { id, sessionName, name: "Terminal 1", order: 0 } }
 ```
 
@@ -101,7 +101,7 @@ tabs.json 읽기
 
 ```
 클라이언트 요청: ?session={sessionName}
-→ tmux -L purple display-message -p -t {session} '#{pane_current_path}'
+→ tmux -L bluemux display-message -p -t {session} '#{pane_current_path}'
 → 응답: { cwd: "/Users/user/projects/my-app" }
 ```
 
@@ -117,7 +117,7 @@ tabs.json 읽기
 클라이언트 요청
 → 메모리 스토어에서 해당 Pane 조회
 → Pane의 모든 탭 순회:
-  각 탭의 tmux 세션 kill: tmux -L purple kill-session -t {sessionName}
+  각 탭의 tmux 세션 kill: tmux -L bluemux kill-session -t {sessionName}
   활성 WebSocket이 있으면 close code 1000 전송
 → 메모리 스토어에서 Pane은 제거하지 않음 (클라이언트가 PUT으로 전체 트리 갱신)
 → 204 No Content

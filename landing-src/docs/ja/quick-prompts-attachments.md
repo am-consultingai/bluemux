@@ -10,7 +10,7 @@ permalink: /ja/docs/quick-prompts-attachments/index.html
 
 ## クイックプロンプト
 
-クイックプロンプトは `~/.purplemux/quick-prompts.json` に保存される短い名前付きエントリです。入力バーの上にチップとして表示され — クリック 1 回でそのプロンプトを入力したかのように送信されます。
+クイックプロンプトは `~/.bluemux/quick-prompts.json` に保存される短い名前付きエントリです。入力バーの上にチップとして表示され — クリック 1 回でそのプロンプトを入力したかのように送信されます。
 
 2 つのビルトインがすぐに使え、いつでも無効化できます:
 
@@ -31,7 +31,7 @@ permalink: /ja/docs/quick-prompts-attachments/index.html
 
 ## 画像のドラッグ&ドロップ
 
-画像ファイル (PNG、JPG、WebP など) を入力バーのどこかにドロップすると添付されます。purplemux はファイルをサーバ上のテンポラリパスにアップロードし、プロンプトに参照を自動で挿入します。
+画像ファイル (PNG、JPG、WebP など) を入力バーのどこかにドロップすると添付されます。bluemux はファイルをサーバ上のテンポラリパスにアップロードし、プロンプトに参照を自動で挿入します。
 
 他にも以下が可能です:
 
@@ -43,7 +43,7 @@ permalink: /ja/docs/quick-prompts-attachments/index.html
 
 ## その他のファイル添付
 
-同じクリップアイコンは画像以外のファイルにも使えます — markdown、JSON、CSV、ソースファイル、何でも。purplemux はそれらをテンポラリディレクトリに置き、Claude が `read` できるようパスを挿入します。
+同じクリップアイコンは画像以外のファイルにも使えます — markdown、JSON、CSV、ソースファイル、何でも。bluemux はそれらをテンポラリディレクトリに置き、Claude が `read` できるようパスを挿入します。
 
 これは Claude が自力で到達できないもの — 別マシンから貼り付けたスタックトレースや別プロジェクトの設定ファイルなど — を共有する一番楽な方法です。
 
@@ -60,7 +60,7 @@ permalink: /ja/docs/quick-prompts-attachments/index.html
 - 空の入力バーで <kbd>↑</kbd> を押して最近のメッセージを順に表示
 - **履歴** ピッカーを開いて検索可能なリストを表示
 
-古いエントリはピッカーから削除できます。履歴は他のワークスペースデータと一緒に `~/.purplemux/` に保存され、マシン外には決して送信されません。
+古いエントリはピッカーから削除できます。履歴は他のワークスペースデータと一緒に `~/.bluemux/` に保存され、マシン外には決して送信されません。
 
 ## キーボード
 
@@ -74,6 +74,6 @@ permalink: /ja/docs/quick-prompts-attachments/index.html
 
 ## 次のステップ
 
-- **[ライブセッションビュー](/purplemux/ja/docs/live-session-view/)** — あなたのプロンプトと Claude の返信が表示される場所。
-- **[キーボードショートカット](/purplemux/ja/docs/keyboard-shortcuts/)** — 完全なバインディング表。
-- **[権限プロンプト](/purplemux/ja/docs/permission-prompts/)** — 承認が必要なリクエストを送った後に何が起きるか。
+- **[ライブセッションビュー](/bluemux/ja/docs/live-session-view/)** — あなたのプロンプトと Claude の返信が表示される場所。
+- **[キーボードショートカット](/bluemux/ja/docs/keyboard-shortcuts/)** — 完全なバインディング表。
+- **[権限プロンプト](/bluemux/ja/docs/permission-prompts/)** — 承認が必要なリクエストを送った後に何が起きるか。

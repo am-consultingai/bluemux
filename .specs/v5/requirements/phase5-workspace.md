@@ -197,7 +197,7 @@ Workspace가 1개인 상태에서 사이드바를 접으면 Phase 4와 동일한
 ## 기술 구성
 
 ```
-Browser                                          Server (Custom)           tmux (-L purple)
+Browser                                          Server (Custom)           tmux (-L bluemux)
 ┌──────────┐┌──────────────────────────────┐     ┌────────────────┐        ┌──────────────┐
 │ Sidebar  ││ ┌─Tab─┬─Tab─┬─+─┐│┌─Tab─┐   │     │ server.ts      │        │ pt-ws1-...-A │
 │          ││ │ Pane A     ││Pane B│   │ WS×N│ (Workspace 관리)│ attach │ pt-ws1-...-B │

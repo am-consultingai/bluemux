@@ -6,7 +6,7 @@ permalink: /es/docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux trae un look único y coherente y un pequeño grupo de interruptores: tema de la app, tamaño de fuente y una paleta separada para la terminal. Esta página cubre los dos primeros — los colores de terminal viven en su propia página.
+bluemux trae un look único y coherente y un pequeño grupo de interruptores: tema de la app, tamaño de fuente y una paleta separada para la terminal. Esta página cubre los dos primeros — los colores de terminal viven en su propia página.
 
 ## Abrir Configuración
 
@@ -24,7 +24,7 @@ Tres modos, aplicados al instante:
 | **Oscuro** | Fuerza el tema oscuro. |
 | **Sistema** | Sigue al SO — cambia automáticamente cuando macOS / GNOME / KDE alterna entre claro y oscuro. |
 
-El tema se almacena en `~/.purplemux/config.json` bajo `appTheme` y se sincroniza con cada pestaña de navegador conectada al servidor. En la app nativa de macOS, la barra de título del SO también se actualiza.
+El tema se almacena en `~/.bluemux/config.json` bajo `appTheme` y se sincroniza con cada pestaña de navegador conectada al servidor. En la app nativa de macOS, la barra de título del SO también se actualiza.
 
 {% call callout('note', 'Diseñado dark-first') %}
 La marca está construida alrededor de un neutro tintado de morado profundo, y el modo oscuro mantiene el chroma a cero para una superficie estrictamente acromática. El modo claro aplica un tinte morado apenas perceptible (tono 287) por calidez. Ambos están afinados para sesiones largas; elige el que prefieran tus ojos.
@@ -48,7 +48,7 @@ El tamaño de fuente escala el **chrome de la UI y el texto de terminal**. No ca
 - El espaciado — las proporciones se preservan
 - El estilo de sintaxis de los bloques de código
 
-Si quieres ajustar elementos individuales (p. ej. solo la terminal, o solo la barra lateral), consulta [CSS personalizado](/purplemux/es/docs/custom-css/).
+Si quieres ajustar elementos individuales (p. ej. solo la terminal, o solo la barra lateral), consulta [CSS personalizado](/bluemux/es/docs/custom-css/).
 
 ## Por dispositivo, no por navegador
 
@@ -58,6 +58,6 @@ Si prefieres mantener móvil y escritorio diferentes, eso no está soportado act
 
 ## Siguientes pasos
 
-- **[CSS personalizado](/purplemux/es/docs/custom-css/)** — sobrescribe colores y espaciado individuales.
-- **[Temas de terminal](/purplemux/es/docs/terminal-themes/)** — paleta separada para xterm.js.
-- **[Atajos de teclado](/purplemux/es/docs/keyboard-shortcuts/)** — todos los atajos en una tabla.
+- **[CSS personalizado](/bluemux/es/docs/custom-css/)** — sobrescribe colores y espaciado individuales.
+- **[Temas de terminal](/bluemux/es/docs/terminal-themes/)** — paleta separada para xterm.js.
+- **[Atajos de teclado](/bluemux/es/docs/keyboard-shortcuts/)** — todos los atajos en una tabla.

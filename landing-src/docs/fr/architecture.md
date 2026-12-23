@@ -6,12 +6,12 @@ permalink: /fr/docs/architecture/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux est constitué de trois couches cousues ensemble : un front-end navigateur, un serveur Node.js sur `:8022`, et tmux + la CLI Claude sur l'hôte. Tout entre eux est soit un WebSocket binaire, soit un petit POST HTTP.
+bluemux est constitué de trois couches cousues ensemble : un front-end navigateur, un serveur Node.js sur `:28022`, et tmux + la CLI Claude sur l'hôte. Tout entre eux est soit un WebSocket binaire, soit un petit POST HTTP.
 
 ## Les trois couches
 
 ```
-Browser                         Node.js server (:8022)            Host
+Browser                         Node.js server (:28022)            Host
 ─────────                       ────────────────────────          ──────────────
 xterm.js  ◀──ws /api/terminal──▶  terminal-server.ts  ──node-pty──▶ tmux (purple socket)
 Timeline  ◀──ws /api/timeline──▶  timeline-server.ts                    │
@@ -71,11 +71,11 @@ Backpressure : `pty.pause` quand WS `bufferedAmount > 1 Mo`, reprise sous `256 K
 
 `src/lib/status-manager.ts` est la source unique de vérité pour `cliState`. Les événements de hook arrivent via `/api/status/hook` (POST authentifié par token), sont séquencés (`eventSeq` par onglet), et sont réduits en `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` par `deriveStateFromEvent`. Le watcher JSONL ne met à jour que les métadonnées sauf pour un événement `interrupt` synthétique.
 
-Pour la machine d'état complète voir [Statut de session (STATUS.md)](https://github.com/subicura/purplemux/blob/main/docs/STATUS.md).
+Pour la machine d'état complète voir [Statut de session (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md).
 
 ## Couche tmux
 
-purplemux fait tourner un tmux isolé sur un socket dédié — `-L purple` — avec sa propre config dans `src/config/tmux.conf`. Votre `~/.tmux.conf` n'est jamais lu.
+bluemux fait tourner un tmux isolé sur un socket dédié — `-L bluemux` — avec sa propre config dans `src/config/tmux.conf`. Votre `~/.tmux.conf` n'est jamais lu.
 
 Les sessions sont nommées `pt-{workspaceId}-{paneId}-{tabId}`. Un volet terminal dans le navigateur correspond à une session tmux, rattachée via `node-pty`.
 
@@ -88,22 +88,22 @@ tmux socket: purple
 
 `prefix` est désactivé, la barre de status est off (xterm.js dessine le chrome), `set-titles` est on, et `mouse on` met la molette en copy-mode. tmux est la raison pour laquelle les sessions survivent à un navigateur fermé, une coupure Wi-Fi ou un redémarrage du serveur.
 
-Pour la config tmux complète, le wrapper de commandes et les détails de détection de processus, voir [tmux & détection de processus (TMUX.md)](https://github.com/subicura/purplemux/blob/main/docs/TMUX.md).
+Pour la config tmux complète, le wrapper de commandes et les détails de détection de processus, voir [tmux & détection de processus (TMUX.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/TMUX.md).
 
 ## Intégration de la CLI Claude
 
-purplemux ne fork ni n'enveloppe Claude — le binaire `claude` est juste celui que vous avez installé. Deux choses sont ajoutées :
+bluemux ne fork ni n'enveloppe Claude — le binaire `claude` est juste celui que vous avez installé. Deux choses sont ajoutées :
 
-1. **Réglages de hook** — Au démarrage, `ensureHookSettings()` écrit `~/.purplemux/hooks.json`, `status-hook.sh` et `statusline.sh`. Chaque onglet Claude se lance avec `--settings ~/.purplemux/hooks.json`, donc `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` font tous un POST de retour vers le serveur.
+1. **Réglages de hook** — Au démarrage, `ensureHookSettings()` écrit `~/.bluemux/hooks.json`, `status-hook.sh` et `statusline.sh`. Chaque onglet Claude se lance avec `--settings ~/.bluemux/hooks.json`, donc `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` font tous un POST de retour vers le serveur.
 2. **Lectures JSONL** — `~/.claude/projects/**/*.jsonl` est parsé par `timeline-server.ts` pour la vue de conversation en direct, et surveillé par `session-detection.ts` pour détecter un processus Claude en cours via les fichiers PID dans `~/.claude/sessions/`.
 
-Les scripts hook lisent `~/.purplemux/port` et `~/.purplemux/cli-token` et POST avec `x-pmux-token`. Ils échouent silencieusement si le serveur est down, donc fermer purplemux pendant que Claude tourne ne crashe rien.
+Les scripts hook lisent `~/.bluemux/port` et `~/.bluemux/cli-token` et POST avec `x-pmux-token`. Ils échouent silencieusement si le serveur est down, donc fermer bluemux pendant que Claude tourne ne crashe rien.
 
 ## Séquence de démarrage
 
 `server.ts:start()` exécute ces étapes dans l'ordre :
 
-1. `acquireLock(port)` — garde-instance unique via `~/.purplemux/pmux.lock`
+1. `acquireLock(port)` — garde-instance unique via `~/.bluemux/pmux.lock`
 2. `initConfigStore()` + `initShellPath()` (résout le `PATH` du shell de login utilisateur)
 3. `initAuthCredentials()` — charge le mot de passe haché en scrypt et le secret HMAC dans l'env
 4. `scanSessions()` + `applyConfig()` — nettoie les sessions tmux mortes, applique `tmux.conf`
@@ -113,7 +113,7 @@ Les scripts hook lisent `~/.purplemux/port` et `~/.purplemux/cli-token` et POST 
 8. `app.prepare()` (Next.js dev) ou `require('.next/standalone/server.js')` (prod)
 9. `listenWithFallback()` sur `bindPlan.host:port` (`0.0.0.0` ou `127.0.0.1` selon politique d'accès)
 10. `ensureHookSettings(result.port)` — écrit ou rafraîchit les scripts hook avec le port réel
-11. `getCliToken()` — lit ou génère `~/.purplemux/cli-token`
+11. `getCliToken()` — lit ou génère `~/.bluemux/cli-token`
 12. `writeAllClaudePromptFiles()` — rafraîchit le `claude-prompt.md` de chaque espace
 
 La fenêtre entre la résolution du port et l'étape 10 est la raison pour laquelle les scripts hook sont régénérés à chaque démarrage : ils ont besoin du port réel inséré.
@@ -126,12 +126,12 @@ Le serveur custom externe (`server.ts`) et Next.js (pages + routes API) partagen
 
 ## Pour lire plus
 
-- [`docs/TMUX.md`](https://github.com/subicura/purplemux/blob/main/docs/TMUX.md) — config tmux, wrapper de commandes, parcours d'arbre de processus, protocole binaire terminal.
-- [`docs/STATUS.md`](https://github.com/subicura/purplemux/blob/main/docs/STATUS.md) — machine d'état CLI Claude, flux des hooks, événement interrupt synthétique, watcher JSONL.
-- [`docs/DATA-DIR.md`](https://github.com/subicura/purplemux/blob/main/docs/DATA-DIR.md) — chaque fichier que purplemux écrit.
+- [`docs/TMUX.md`](https://github.com/am-consultingai/bluemux/blob/main/docs/TMUX.md) — config tmux, wrapper de commandes, parcours d'arbre de processus, protocole binaire terminal.
+- [`docs/STATUS.md`](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md) — machine d'état CLI Claude, flux des hooks, événement interrupt synthétique, watcher JSONL.
+- [`docs/DATA-DIR.md`](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md) — chaque fichier que bluemux écrit.
 
 ## Pour aller plus loin
 
-- **[Répertoire de données](/purplemux/fr/docs/data-directory/)** — chaque fichier que l'architecture ci-dessus touche.
-- **[Référence CLI](/purplemux/fr/docs/cli-reference/)** — parler au serveur depuis l'extérieur du navigateur.
-- **[Dépannage](/purplemux/fr/docs/troubleshooting/)** — diagnostic quand quelque chose ici dérape.
+- **[Répertoire de données](/bluemux/fr/docs/data-directory/)** — chaque fichier que l'architecture ci-dessus touche.
+- **[Référence CLI](/bluemux/fr/docs/cli-reference/)** — parler au serveur depuis l'extérieur du navigateur.
+- **[Dépannage](/bluemux/fr/docs/troubleshooting/)** — diagnostic quand quelque chose ici dérape.

@@ -41,7 +41,7 @@ export interface IConfigData {
   updatedAt: string;
 }
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const CONFIG_FILE = path.join(BASE_DIR, 'config.json');
 
 const g = globalThis as unknown as {

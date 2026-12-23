@@ -1,5 +1,5 @@
-appId: com.subicura.purplemux
-productName: purplemux
+appId: ai.amconsulting.bluemux
+productName: bluemux
 directories:
   buildResources: build-resources
   output: release
@@ -24,8 +24,8 @@ mac:
 
 publish:
   provider: github
-  owner: subicura
-  repo: purplemux
+  owner: am-consultingai
+  repo: bluemux
 
 dmg:
   contents:

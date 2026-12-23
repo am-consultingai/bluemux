@@ -1,16 +1,16 @@
 {
-  "name": "purplemux",
+  "name": "bluemux",
   "version": "0.4.5",
   "description": "Manage multiple Claude Code sessions from your browser",
   "license": "MIT",
   "author": "subicura",
   "repository": {
     "type": "git",
-    "url": "https://github.com/subicura/purplemux.git"
+    "url": "https://github.com/am-consultingai/bluemux.git"
   },
-  "homepage": "https://github.com/subicura/purplemux",
+  "homepage": "https://github.com/am-consultingai/bluemux",
   "bugs": {
-    "url": "https://github.com/subicura/purplemux/issues"
+    "url": "https://github.com/am-consultingai/bluemux/issues"
   },
   "keywords": [
     "claude",
@@ -25,8 +25,8 @@
   "packageManager": "pnpm@11.5.2",
   "main": "dist-electron/main.js",
   "bin": {
-    "purplemux": "./bin/purplemux.js",
-    "pmux": "./bin/purplemux.js"
+    "bluemux": "./bin/bluemux.js",
+    "pmux": "./bin/bluemux.js"
   },
   "files": [
     "bin/",
@@ -42,7 +42,7 @@
     "build:server": "tsup",
     "build:electron:main": "tsup --config electron/tsup.config.ts",
     "build:electron": "next build && node scripts/post-build.js --electron && tsup && pnpm build:electron:main",
-    "dev:electron": "ELECTRON_DEV_URL=http://localhost:8022 electron .",
+    "dev:electron": "ELECTRON_DEV_URL=http://localhost:28022 electron .",
     "pack:electron": "pnpm build:electron && electron-builder --mac",
     "pack:electron:dev": "pnpm build:electron && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac -c.mac.identity=null -c.mac.notarize=false",
     "start": "NODE_ENV=production tsx server.ts",

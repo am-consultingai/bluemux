@@ -1,24 +1,24 @@
 ---
 title: Ports & Umgebungsvariablen
-description: Jeder Port, den purplemux öffnet, und jede Umgebungsvariable, die beeinflusst, wie es läuft.
+description: Jeder Port, den bluemux öffnet, und jede Umgebungsvariable, die beeinflusst, wie es läuft.
 eyebrow: Referenz
 permalink: /de/docs/ports-env-vars/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux soll eine Ein-Zeilen-Installation sein, aber die Runtime ist konfigurierbar. Diese Seite listet jeden Port, den es öffnet, und jede Umgebungsvariable, die der Server liest.
+bluemux soll eine Ein-Zeilen-Installation sein, aber die Runtime ist konfigurierbar. Diese Seite listet jeden Port, den es öffnet, und jede Umgebungsvariable, die der Server liest.
 
 ## Ports
 
 | Port | Default | Override | Hinweise |
 |---|---|---|---|
-| HTTP + WebSocket | `8022` | `PORT=9000 purplemux` | Ist `8022` schon belegt, loggt der Server eine Warnung und bindet stattdessen auf einen zufälligen freien Port. |
-| Internes Next.js (Production) | zufällig | — | In `pnpm start` / `purplemux start` proxyt der Outer-Server an ein Next.js-Standalone, gebunden auf `127.0.0.1:<random>`. Nicht exponiert. |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | Ist `28022` schon belegt, loggt der Server eine Warnung und bindet stattdessen auf einen zufälligen freien Port. |
+| Internes Next.js (Production) | zufällig | — | In `pnpm start` / `bluemux start` proxyt der Outer-Server an ein Next.js-Standalone, gebunden auf `127.0.0.1:<random>`. Nicht exponiert. |
 
-`8022` ist `web` + `ssh` zusammengeklebt. Die Wahl ist Humor, kein Protokoll.
+`28022` ist `web` + `ssh` zusammengeklebt. Die Wahl ist Humor, kein Protokoll.
 
 {% call callout('note', 'Gebundenes Interface folgt der Access-Policy') %}
-purplemux bindet nur dann auf `0.0.0.0`, wenn die Access-Policy externe Clients tatsächlich erlaubt. Reine Localhost-Setups binden auf `127.0.0.1`, sodass andere Maschinen im LAN nicht mal eine TCP-Verbindung öffnen können. Siehe `HOST` unten.
+bluemux bindet nur dann auf `0.0.0.0`, wenn die Access-Policy externe Clients tatsächlich erlaubt. Reine Localhost-Setups binden auf `127.0.0.1`, sodass andere Maschinen im LAN nicht mal eine TCP-Verbindung öffnen können. Siehe `HOST` unten.
 {% endcall %}
 
 ## Server-Umgebungsvariablen
@@ -27,14 +27,14 @@ Gelesen von `server.ts` und den Modulen, die es beim Startup lädt.
 
 | Variable | Default | Effekt |
 |---|---|---|
-| `PORT` | `8022` | HTTP/WS-Listen-Port. Fällt auf einen zufälligen Port bei `EADDRINUSE` zurück. |
+| `PORT` | `28022` | HTTP/WS-Listen-Port. Fällt auf einen zufälligen Port bei `EADDRINUSE` zurück. |
 | `HOST` | nicht gesetzt | Komma-getrennte CIDR-/Keyword-Spec für erlaubte Clients. Keywords: `localhost`, `tailscale`, `lan`, `all` (oder `*` / `0.0.0.0`). Beispiele: `HOST=localhost`, `HOST=localhost,tailscale`, `HOST=10.0.0.0/8,localhost`. Wenn per Env gesetzt, ist die in-App-**Einstellungen → Netzwerk-Zugriff** gesperrt. |
-| `NODE_ENV` | `production` (in `purplemux start`), `development` (in `pnpm dev`) | Wählt zwischen Dev-Pipeline (`tsx watch`, Next dev) und Prod-Pipeline (`tsup`-Bundle, das an Next-Standalone proxyt). |
-| `__PMUX_APP_DIR` | `process.cwd()` | Override für das Verzeichnis, das `dist/server.js` und `.next/standalone/` hält. Wird automatisch von `bin/purplemux.js` gesetzt; normalerweise solltest du es nicht anfassen. |
+| `NODE_ENV` | `production` (in `bluemux start`), `development` (in `pnpm dev`) | Wählt zwischen Dev-Pipeline (`tsx watch`, Next dev) und Prod-Pipeline (`tsup`-Bundle, das an Next-Standalone proxyt). |
+| `__PMUX_APP_DIR` | `process.cwd()` | Override für das Verzeichnis, das `dist/server.js` und `.next/standalone/` hält. Wird automatisch von `bin/bluemux.js` gesetzt; normalerweise solltest du es nicht anfassen. |
 | `__PMUX_APP_DIR_UNPACKED` | nicht gesetzt | Variante von `__PMUX_APP_DIR` für den asar-unpacked-Pfad innerhalb der macOS-Electron-App. |
 | `__PMUX_ELECTRON` | nicht gesetzt | Wenn der Electron-Main-Prozess den Server in-process startet, setzt er das, sodass `server.ts` den auto-`start()`-Call überspringt und Electron den Lifecycle steuern lässt. |
-| `PURPLEMUX_CLI` | `1` (gesetzt von `bin/purplemux.js`) | Marker, der Shared-Modulen zeigt, dass der Prozess die CLI/Server ist, nicht Electron. Genutzt von `pristine-env.ts`. |
-| `__PMUX_PRISTINE_ENV` | nicht gesetzt | JSON-Snapshot des Parent-Shell-Envs, von `bin/purplemux.js` gefangen, sodass Child-Prozesse (claude, tmux) den User-`PATH` erben statt einer sanitisierten Variante. Intern — wird automatisch gesetzt. |
+| `BLUEMUX_CLI` | `1` (gesetzt von `bin/bluemux.js`) | Marker, der Shared-Modulen zeigt, dass der Prozess die CLI/Server ist, nicht Electron. Genutzt von `pristine-env.ts`. |
+| `__PMUX_PRISTINE_ENV` | nicht gesetzt | JSON-Snapshot des Parent-Shell-Envs, von `bin/bluemux.js` gefangen, sodass Child-Prozesse (claude, tmux) den User-`PATH` erben statt einer sanitisierten Variante. Intern — wird automatisch gesetzt. |
 | `AUTH_PASSWORD` | nicht gesetzt | Vom Server aus dem scrypt-Hash in `config.json` gesetzt, bevor Next startet. NextAuth liest es von dort. Setz es nicht manuell. |
 | `NEXTAUTH_SECRET` | nicht gesetzt | Gleiche Geschichte — beim Startup aus `config.json` befüllt. |
 
@@ -50,13 +50,13 @@ Gelesen von `src/lib/logger.ts`.
 Levels in Reihenfolge: `trace` · `debug` · `info` · `warn` · `error` · `fatal`.
 
 ```bash
-LOG_LEVEL=debug purplemux
+LOG_LEVEL=debug bluemux
 
 # nur das Claude-Hook-Modul debuggen
-LOG_LEVELS=hooks=debug purplemux
+LOG_LEVELS=hooks=debug bluemux
 
 # mehrere Module gleichzeitig
-LOG_LEVELS=hooks=debug,status=warn,tmux=trace purplemux
+LOG_LEVELS=hooks=debug,status=warn,tmux=trace bluemux
 ```
 
 Die nützlichsten Modul-Namen:
@@ -68,7 +68,7 @@ Die nützlichsten Modul-Namen:
 | `tmux` | `lib/tmux.ts` | Jeder tmux-Befehl und sein Ergebnis |
 | `server`, `lock` usw. | passende `lib/*.ts` | Prozess-Lifecycle |
 
-Log-Dateien landen unabhängig vom Level unter `~/.purplemux/logs/`.
+Log-Dateien landen unabhängig vom Level unter `~/.bluemux/logs/`.
 
 ## Dateien (env-äquivalent)
 
@@ -76,45 +76,45 @@ Ein paar Werte verhalten sich wie Umgebungsvariablen, leben aber auf der Disk, s
 
 | Datei | Hält | Genutzt von |
 |---|---|---|
-| `~/.purplemux/port` | aktueller Server-Port (Plain-Text) | `bin/cli.js`, `status-hook.sh`, `statusline.sh` |
-| `~/.purplemux/cli-token` | 32-Byte-Hex-CLI-Token | `bin/cli.js`, Hook-Skripte (gesendet als `x-pmux-token`) |
+| `~/.bluemux/port` | aktueller Server-Port (Plain-Text) | `bin/cli.js`, `status-hook.sh`, `statusline.sh` |
+| `~/.bluemux/cli-token` | 32-Byte-Hex-CLI-Token | `bin/cli.js`, Hook-Skripte (gesendet als `x-pmux-token`) |
 
 Die CLI akzeptiert sie auch via Env, was Vorrang hat:
 
 | Variable | Default | Effekt |
 |---|---|---|
-| `PMUX_PORT` | Inhalt von `~/.purplemux/port` | Port, mit dem die CLI redet. |
-| `PMUX_TOKEN` | Inhalt von `~/.purplemux/cli-token` | Bearer-Token, gesendet als `x-pmux-token`. |
+| `PMUX_PORT` | Inhalt von `~/.bluemux/port` | Port, mit dem die CLI redet. |
+| `PMUX_TOKEN` | Inhalt von `~/.bluemux/cli-token` | Bearer-Token, gesendet als `x-pmux-token`. |
 
-Siehe [CLI-Referenz](/purplemux/de/docs/cli-reference/) für die volle Oberfläche.
+Siehe [CLI-Referenz](/bluemux/de/docs/cli-reference/) für die volle Oberfläche.
 
 ## Zusammen genommen
 
 Ein paar gängige Kombinationen:
 
 ```bash
-# Default: nur localhost, Port 8022
-purplemux
+# Default: nur localhost, Port 28022
+bluemux
 
 # Überall binden (LAN + Tailscale + Remote)
-HOST=all purplemux
+HOST=all bluemux
 
 # Nur Localhost + Tailscale
-HOST=localhost,tailscale purplemux
+HOST=localhost,tailscale bluemux
 
 # Custom-Port + verbose Hook-Tracing
-PORT=9000 LOG_LEVELS=hooks=debug purplemux
+PORT=9000 LOG_LEVELS=hooks=debug bluemux
 
 # Maximaler Debug-Mode
-PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace purplemux
+PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-Bei einer persistenten Installation setzt du diese im `Environment=`-Block deiner launchd-/systemd-Unit. Siehe [Installation](/purplemux/de/docs/installation/#beim-booten-starten) für eine Beispiel-Unit-Datei.
+Bei einer persistenten Installation setzt du diese im `Environment=`-Block deiner launchd-/systemd-Unit. Siehe [Installation](/bluemux/de/docs/installation/#beim-booten-starten) für eine Beispiel-Unit-Datei.
 {% endcall %}
 
 ## Wie es weitergeht
 
-- **[Installation](/purplemux/de/docs/installation/)** — wo diese Variablen üblicherweise hingehören.
-- **[Daten-Verzeichnis](/purplemux/de/docs/data-directory/)** — wie `port` und `cli-token` mit Hook-Skripten interagieren.
-- **[CLI-Referenz](/purplemux/de/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` im Kontext.
+- **[Installation](/bluemux/de/docs/installation/)** — wo diese Variablen üblicherweise hingehören.
+- **[Daten-Verzeichnis](/bluemux/de/docs/data-directory/)** — wie `port` und `cli-token` mit Hook-Skripten interagieren.
+- **[CLI-Referenz](/bluemux/de/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` im Kontext.

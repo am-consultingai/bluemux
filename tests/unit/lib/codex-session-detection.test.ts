@@ -41,7 +41,7 @@ describe('codex watchSessionsDir', () => {
 
 describe('findLatestCodexSessionForCwd', () => {
   it('returns the most recently modified Codex session for a cwd', async () => {
-    const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-sessions-'));
+    const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-sessions-'));
     const dayDir = path.join(sessionsRoot, '2026', '05', '02');
     await fs.mkdir(dayDir, { recursive: true });
 
@@ -94,7 +94,7 @@ describe('findLatestCodexSessionForCwd', () => {
   });
 
   it('resolves a Codex session by id without using cwd recency', async () => {
-    const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-session-id-'));
+    const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-session-id-'));
     const dayDir = path.join(sessionsRoot, '2026', '05', '02');
     await fs.mkdir(dayDir, { recursive: true });
 

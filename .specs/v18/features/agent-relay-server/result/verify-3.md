@@ -34,7 +34,7 @@ Now I have a comprehensive picture of the implementation. Let me do a thorough s
 - [x] 에이전트 상태 산출 로직 (offline/idle/working/blocked) 일치
 - [x] `IChatMessage` 스키마 일치
 - [x] `IChatIndex` 스키마 일치 (missionId 포함)
-- [x] 파일 구조 (`~/.purplemux/agents/{agentId}/config.md` + `chat/index.json` + `{sessionId}.jsonl`) 일치
+- [x] 파일 구조 (`~/.bluemux/agents/{agentId}/config.md` + `chat/index.json` + `{sessionId}.jsonl`) 일치
 
 #### flow.md 대조
 - [x] 에이전트 세션 시작 흐름 (디렉토리 생성 → config → index.json → tmux → Claude Code)

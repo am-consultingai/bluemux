@@ -6,13 +6,13 @@ permalink: /de/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn etwas hier nicht zu dem passt, was du siehst, [eröffne bitte ein Issue](https://github.com/subicura/purplemux/issues) mit deiner Plattform, deinem Browser und der relevanten Log-Datei aus `~/.purplemux/logs/`.
+Wenn etwas hier nicht zu dem passt, was du siehst, [eröffne bitte ein Issue](https://github.com/am-consultingai/bluemux/issues) mit deiner Plattform, deinem Browser und der relevanten Log-Datei aus `~/.bluemux/logs/`.
 
 ## Installation & Startup
 
 ### `tmux: command not found`
 
-purplemux braucht tmux 3.0+ auf dem Host. Installier es:
+bluemux braucht tmux 3.0+ auf dem Host. Installier es:
 
 ```bash
 # macOS (Homebrew)
@@ -31,41 +31,41 @@ Verifizieren mit `tmux -V`. tmux 2.9+ besteht den Preflight-Check technisch, abe
 
 Installier Node 20 LTS oder neuer. Prüfen mit `node -v`. Die native macOS-App bringt ihr eigenes Node mit, das gilt also nur für die `npx` / `npm install -g`-Pfade.
 
-### „purplemux is already running (pid=…, port=…)"
+### „bluemux is already running (pid=…, port=…)"
 
-Eine andere purplemux-Instanz lebt und antwortet auf `/api/health`. Entweder die nutzen (gedruckte URL öffnen) oder zuerst stoppen:
+Eine andere bluemux-Instanz lebt und antwortet auf `/api/health`. Entweder die nutzen (gedruckte URL öffnen) oder zuerst stoppen:
 
 ```bash
 # finden
-ps aux | grep purplemux
+ps aux | grep bluemux
 
 # oder via Lock-File killen
-kill $(jq -r .pid ~/.purplemux/pmux.lock)
+kill $(jq -r .pid ~/.bluemux/pmux.lock)
 ```
 
 ### Veraltete Lock — startet nicht, aber kein Prozess läuft
 
-`~/.purplemux/pmux.lock` ist übrig geblieben. Entfernen:
+`~/.bluemux/pmux.lock` ist übrig geblieben. Entfernen:
 
 ```bash
-rm ~/.purplemux/pmux.lock
+rm ~/.bluemux/pmux.lock
 ```
 
-Falls du purplemux jemals mit `sudo` gestartet hast, gehört die Datei evtl. root — `sudo rm` einmalig.
+Falls du bluemux jemals mit `sudo` gestartet hast, gehört die Datei evtl. root — `sudo rm` einmalig.
 
-### `Port 8022 is in use, finding an available port...`
+### `Port 28022 is in use, finding an available port...`
 
-Ein anderer Prozess hält `8022`. Der Server fällt auf einen zufälligen freien Port zurück und gibt die neue URL aus. Um den Port selbst zu wählen:
+Ein anderer Prozess hält `28022`. Der Server fällt auf einen zufälligen freien Port zurück und gibt die neue URL aus. Um den Port selbst zu wählen:
 
 ```bash
-PORT=9000 purplemux
+PORT=9000 bluemux
 ```
 
-Finde, was `8022` hält, mit `lsof -iTCP:8022 -sTCP:LISTEN -n -P`.
+Finde, was `28022` hält, mit `lsof -iTCP:28022 -sTCP:LISTEN -n -P`.
 
 ### Funktioniert es unter Windows?
 
-**Nicht offiziell.** purplemux hängt an `node-pty` und tmux, beide laufen nicht nativ unter Windows. WSL2 funktioniert meistens (du bist effektiv unter Linux), ist aber außerhalb unserer Test-Matrix.
+**Nicht offiziell.** bluemux hängt an `node-pty` und tmux, beide laufen nicht nativ unter Windows. WSL2 funktioniert meistens (du bist effektiv unter Linux), ist aber außerhalb unserer Test-Matrix.
 
 ## Sessions & Restore
 
@@ -73,11 +73,11 @@ Finde, was `8022` hält, mit `lsof -iTCP:8022 -sTCP:LISTEN -n -P`.
 
 Sollte nicht — tmux hält jede Shell auf dem Server offen. Wenn ein Refresh die Tabs nicht zurückbringt:
 
-1. Prüf, dass der Server noch läuft (`http://localhost:8022/api/health`).
-2. Prüf, dass die tmux-Sessions existieren: `tmux -L purple ls`.
-3. Schau in `~/.purplemux/logs/purplemux.YYYY-MM-DD.N.log` nach Fehlern während `autoResumeOnStartup`.
+1. Prüf, dass der Server noch läuft (`http://localhost:28022/api/health`).
+2. Prüf, dass die tmux-Sessions existieren: `tmux -L bluemux ls`.
+3. Schau in `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` nach Fehlern während `autoResumeOnStartup`.
 
-Sagt tmux „no server running", hat der Host rebooted oder etwas hat tmux gekillt. Sessions sind weg, aber das Layout (Workspaces, Tabs, Arbeitsverzeichnisse) bleibt in `~/.purplemux/workspaces/{wsId}/layout.json` erhalten und wird beim nächsten purplemux-Start neu gestartet.
+Sagt tmux „no server running", hat der Host rebooted oder etwas hat tmux gekillt. Sessions sind weg, aber das Layout (Workspaces, Tabs, Arbeitsverzeichnisse) bleibt in `~/.bluemux/workspaces/{wsId}/layout.json` erhalten und wird beim nächsten bluemux-Start neu gestartet.
 
 ### Eine Claude-Session lässt sich nicht resumen
 
@@ -85,7 +85,7 @@ Sagt tmux „no server running", hat der Host rebooted oder etwas hat tmux gekil
 
 ### Meine Tabs zeigen alle „unknown"
 
-`unknown` bedeutet, ein Tab war `busy` vor einem Server-Restart, und Recovery läuft noch. `resolveUnknown` läuft im Hintergrund und bestätigt `idle` (Claude beendet) oder `ready-for-review` (finale Assistant-Nachricht vorhanden). Steht ein Tab länger als zehn Minuten in `unknown`, kippt das **Busy-Stuck-Sicherheitsnetz** ihn still auf `idle`. Siehe [STATUS.md](https://github.com/subicura/purplemux/blob/main/docs/STATUS.md) für die vollständige State-Machine.
+`unknown` bedeutet, ein Tab war `busy` vor einem Server-Restart, und Recovery läuft noch. `resolveUnknown` läuft im Hintergrund und bestätigt `idle` (Claude beendet) oder `ready-for-review` (finale Assistant-Nachricht vorhanden). Steht ein Tab länger als zehn Minuten in `unknown`, kippt das **Busy-Stuck-Sicherheitsnetz** ihn still auf `idle`. Siehe [STATUS.md](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md) für die vollständige State-Machine.
 
 ## Browser & UI
 
@@ -96,10 +96,10 @@ Geh diese Checkliste durch:
 1. **Nur iOS Safari ≥ 16.4.** Frühere iOS hat überhaupt kein Web Push.
 2. **Auf iOS muss es eine PWA sein.** Tipp **Teilen → Zum Home-Bildschirm** zuerst; Push feuert nicht aus einem normalen Safari-Tab.
 3. **HTTPS erforderlich.** Selbstsignierte Zertifikate funktionieren nicht — Web Push verweigert die Registrierung still. Nutz Tailscale Serve (kostenloses Let's Encrypt) oder eine echte Domain hinter Nginx / Caddy.
-4. **Notification-Berechtigung erteilt.** **Einstellungen → Notification → An** in purplemux *und* die Browser-Berechtigung müssen beide erlaubt sein.
-5. **Abonnements existieren.** `~/.purplemux/push-subscriptions.json` sollte einen Eintrag fürs Gerät haben. Falls leer, erteil die Berechtigung neu.
+4. **Notification-Berechtigung erteilt.** **Einstellungen → Notification → An** in bluemux *und* die Browser-Berechtigung müssen beide erlaubt sein.
+5. **Abonnements existieren.** `~/.bluemux/push-subscriptions.json` sollte einen Eintrag fürs Gerät haben. Falls leer, erteil die Berechtigung neu.
 
-Siehe [Browser-Unterstützung](/purplemux/de/docs/browser-support/) für die vollständige Kompatibilitätsmatrix.
+Siehe [Browser-Unterstützung](/bluemux/de/docs/browser-support/) für die vollständige Kompatibilitätsmatrix.
 
 ### iOS Safari 16.4+, aber trotzdem keine Notifications
 
@@ -111,7 +111,7 @@ IndexedDB ist in Safari 17+ Privatfenstern deaktiviert, der Workspace-Cache übe
 
 ### Mobile-Terminal verschwindet nach Backgrounding
 
-iOS Safari baut den WebSocket nach ca. 30 s Backgrounding ab. tmux hält die eigentliche Session am Leben — wenn du zum Tab zurückkehrst, verbindet sich purplemux neu und rendert neu. Das ist iOS, nicht wir.
+iOS Safari baut den WebSocket nach ca. 30 s Backgrounding ab. tmux hält die eigentliche Session am Leben — wenn du zum Tab zurückkehrst, verbindet sich bluemux neu und rendert neu. Das ist iOS, nicht wir.
 
 ### Firefox + Tailscale Serve = Zertifikats-Warnung
 
@@ -119,30 +119,30 @@ Wenn dein Tailnet eine Custom-Domain nutzt, die nicht `*.ts.net` ist, ist Firefo
 
 ### „Browser zu alt" oder Features fehlen
 
-Führ **Einstellungen → Browser-Check** für einen Pro-API-Bericht aus. Alles unter den Mindestversionen in [Browser-Unterstützung](/purplemux/de/docs/browser-support/) verliert Features graceful, ist aber nicht unterstützt.
+Führ **Einstellungen → Browser-Check** für einen Pro-API-Bericht aus. Alles unter den Mindestversionen in [Browser-Unterstützung](/bluemux/de/docs/browser-support/) verliert Features graceful, ist aber nicht unterstützt.
 
 ## Netzwerk & Remote-Zugriff
 
-### Kann ich purplemux ins Internet exponieren?
+### Kann ich bluemux ins Internet exponieren?
 
 Ja, aber immer über HTTPS. Empfohlen:
 
-1. **Tailscale Serve** — `tailscale serve --bg 8022` gibt WireGuard-Verschlüsselung + automatische Zertifikate. Kein Port-Forwarding nötig.
+1. **Tailscale Serve** — `tailscale serve --bg 28022` gibt WireGuard-Verschlüsselung + automatische Zertifikate. Kein Port-Forwarding nötig.
 2. **Reverse-Proxy** — Nginx / Caddy / Traefik. Stell sicher, die `Upgrade`- und `Connection`-Header zu forwarden, sonst brechen WebSockets.
 
 Plain HTTP über das offene Internet ist eine schlechte Idee — der Auth-Cookie ist HMAC-signiert, aber die WebSocket-Payloads (Terminal-Bytes!) sind nicht verschlüsselt.
 
-### Andere Geräte im LAN erreichen purplemux nicht
+### Andere Geräte im LAN erreichen bluemux nicht
 
-Standardmäßig erlaubt purplemux nur Localhost. Öffne den Zugriff via Env oder in den App-Einstellungen:
+Standardmäßig erlaubt bluemux nur Localhost. Öffne den Zugriff via Env oder in den App-Einstellungen:
 
 ```bash
-HOST=lan,localhost purplemux       # LAN-freundlich
-HOST=tailscale,localhost purplemux # tailnet-freundlich
-HOST=all purplemux                 # alles
+HOST=lan,localhost bluemux       # LAN-freundlich
+HOST=tailscale,localhost bluemux # tailnet-freundlich
+HOST=all bluemux                 # alles
 ```
 
-Oder **Einstellungen → Netzwerk-Zugriff** in der App, das in `~/.purplemux/config.json` schreibt. (Wenn `HOST` per Env gesetzt ist, ist das Feld gesperrt.) Siehe [Ports & Umgebungsvariablen](/purplemux/de/docs/ports-env-vars/) für Keyword- und CIDR-Syntax.
+Oder **Einstellungen → Netzwerk-Zugriff** in der App, das in `~/.bluemux/config.json` schreibt. (Wenn `HOST` per Env gesetzt ist, ist das Feld gesperrt.) Siehe [Ports & Umgebungsvariablen](/bluemux/de/docs/ports-env-vars/) für Keyword- und CIDR-Syntax.
 
 ### Reverse-Proxy-WebSocket-Probleme
 
@@ -150,7 +150,7 @@ Wenn `/api/terminal` verbindet und sofort wieder abbricht, strippt der Proxy `Up
 
 ```nginx
 location / {
-  proxy_pass http://127.0.0.1:8022;
+  proxy_pass http://127.0.0.1:28022;
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
@@ -158,17 +158,17 @@ location / {
 }
 ```
 
-Caddy: WebSocket-Forwarding ist Default; einfach `reverse_proxy 127.0.0.1:8022`.
+Caddy: WebSocket-Forwarding ist Default; einfach `reverse_proxy 127.0.0.1:28022`.
 
 ## Daten & Speicherung
 
 ### Wo sind meine Daten?
 
-Alles ist lokal unter `~/.purplemux/`. Nichts verlässt deine Maschine. Das Login-Passwort ist ein scrypt-Hash in `config.json`. Siehe [Daten-Verzeichnis](/purplemux/de/docs/data-directory/) für das vollständige Layout.
+Alles ist lokal unter `~/.bluemux/`. Nichts verlässt deine Maschine. Das Login-Passwort ist ein scrypt-Hash in `config.json`. Siehe [Daten-Verzeichnis](/bluemux/de/docs/data-directory/) für das vollständige Layout.
 
 ### Ich habe mein Passwort vergessen
 
-Lösch `~/.purplemux/config.json` und starte neu. Onboarding läuft erneut. Workspaces, Layouts und History bleiben (das sind separate Dateien).
+Lösch `~/.bluemux/config.json` und starte neu. Onboarding läuft erneut. Workspaces, Layouts und History bleiben (das sind separate Dateien).
 
 ### Tab-Indikator hängt für immer auf „Busy"
 
@@ -176,24 +176,24 @@ Das `Busy-Stuck-Sicherheitsnetz` kippt einen Tab nach zehn Minuten still auf `id
 
 ### Konfligiert es mit meiner bestehenden tmux-Config?
 
-Nein. purplemux betreibt ein isoliertes tmux auf einem dedizierten Socket (`-L purple`) mit eigener Config (`src/config/tmux.conf`). Deine `~/.tmux.conf` und alle bestehenden tmux-Sessions bleiben unangetastet.
+Nein. bluemux betreibt ein isoliertes tmux auf einem dedizierten Socket (`-L bluemux`) mit eigener Config (`src/config/tmux.conf`). Deine `~/.tmux.conf` und alle bestehenden tmux-Sessions bleiben unangetastet.
 
 ## Kosten & Nutzung
 
-### Spart purplemux mir Geld?
+### Spart bluemux mir Geld?
 
 Direkt nicht. Was es tut: **Nutzung transparent machen** — heutige / monatliche / pro-Projekt-Kosten, pro-Modell-Token-Aufschlüsselungen und 5h- / 7d-Rate-Limit-Countdowns sind alle auf einem Bildschirm, sodass du dein Tempo dosieren kannst, bevor du an die Wand knallst.
 
-### Ist purplemux selbst kostenpflichtig?
+### Ist bluemux selbst kostenpflichtig?
 
-Nein. purplemux ist MIT-lizensierte Open Source. Claude-Code-Nutzung wird separat von Anthropic abgerechnet.
+Nein. bluemux ist MIT-lizensierte Open Source. Claude-Code-Nutzung wird separat von Anthropic abgerechnet.
 
 ### Werden meine Daten irgendwohin gesendet?
 
-Nein. purplemux ist vollständig self-hosted. Die einzigen Netzwerk-Calls sind zu deiner lokalen Claude-CLI (die selbst mit Anthropic redet) und der Versions-Check via `update-notifier` beim Start. Versions-Check mit `NO_UPDATE_NOTIFIER=1` deaktivieren.
+Nein. bluemux ist vollständig self-hosted. Die einzigen Netzwerk-Calls sind zu deiner lokalen Claude-CLI (die selbst mit Anthropic redet) und der Versions-Check via `update-notifier` beim Start. Versions-Check mit `NO_UPDATE_NOTIFIER=1` deaktivieren.
 
 ## Wie es weitergeht
 
-- **[Browser-Unterstützung](/purplemux/de/docs/browser-support/)** — detaillierte Kompatibilitätsmatrix und bekannte Browser-Eigenheiten.
-- **[Daten-Verzeichnis](/purplemux/de/docs/data-directory/)** — was jede Datei tut und was sicher gelöscht werden kann.
-- **[Architektur](/purplemux/de/docs/architecture/)** — wie die Teile zusammenpassen, wenn etwas tieferes Graben braucht.
+- **[Browser-Unterstützung](/bluemux/de/docs/browser-support/)** — detaillierte Kompatibilitätsmatrix und bekannte Browser-Eigenheiten.
+- **[Daten-Verzeichnis](/bluemux/de/docs/data-directory/)** — was jede Datei tut und was sicher gelöscht werden kann.
+- **[Architektur](/bluemux/de/docs/architecture/)** — wie die Teile zusammenpassen, wenn etwas tieferes Graben braucht.

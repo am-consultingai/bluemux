@@ -76,7 +76,7 @@ API 요청 → withLock() → readWorkspacesFile() → 수정 → writeWorkspace
 
 ```
 1. checkTmux() → tmux 설치/실행 확인
-2. scanSessions() → tmux -L purple list-sessions
+2. scanSessions() → tmux -L bluemux list-sessions
 3. initWorkspaceStore():
    a. workspaces.json 읽기 (없으면 마이그레이션 시도)
    b. 각 Workspace의 layout.json 읽기

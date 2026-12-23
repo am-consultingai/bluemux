@@ -600,8 +600,8 @@ const MobileSurfaceView = ({
       })();
     };
 
-    window.addEventListener('purplemux-start-agent', handleStartAgentRequest);
-    return () => window.removeEventListener('purplemux-start-agent', handleStartAgentRequest);
+    window.addEventListener('bluemux-start-agent', handleStartAgentRequest);
+    return () => window.removeEventListener('bluemux-start-agent', handleStartAgentRequest);
   }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, handleNewCodexSession, onUpdateTabPanelType, paneId]);
 
   useEffect(() => {
@@ -690,8 +690,8 @@ const MobileSurfaceView = ({
       void handleSendToAgent(detail.text, detail.provider);
     };
 
-    window.addEventListener('purplemux-send-to-agent', handleGitAgentRequest);
-    return () => window.removeEventListener('purplemux-send-to-agent', handleGitAgentRequest);
+    window.addEventListener('bluemux-send-to-agent', handleGitAgentRequest);
+    return () => window.removeEventListener('bluemux-send-to-agent', handleGitAgentRequest);
   }, [paneId, handleSendToAgent]);
 
   useEffect(() => {

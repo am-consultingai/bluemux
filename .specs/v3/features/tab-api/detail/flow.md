@@ -7,7 +7,7 @@
 ```
 서버 시작
 → tabs.json 읽기 (없거나 파싱 실패 시 빈 상태)
-→ tmux -L purple ls → pt-* 세션 목록 조회
+→ tmux -L bluemux ls → pt-* 세션 목록 조회
 → 크로스 체크:
 
   tabs.json에 있지만 tmux에 없는 탭:
@@ -30,7 +30,7 @@ POST /api/tabs
 → body에서 name 추출 (없으면 "Terminal {N}" 생성)
 → nanoid로 tab ID 생성 (tab-{nanoid})
 → nanoid로 세션 이름 생성 (pt-{w}-{p}-{s})
-→ tmux -L purple new-session -d -s {sessionName} -x 80 -y 24 -f {configPath}
+→ tmux -L bluemux new-session -d -s {sessionName} -x 80 -y 24 -f {configPath}
   - 실패 시 500 + 에러 메시지
 → 탭 목록에 추가 (order = 현재 최대 + 1)
 → tabs.json 저장 (디바운스)
@@ -43,7 +43,7 @@ POST /api/tabs
 DELETE /api/tabs/{tabId}
 → tabId로 탭 찾기 (없으면 404)
 → 해당 탭의 sessionName 확인
-→ tmux -L purple kill-session -t {sessionName}
+→ tmux -L bluemux kill-session -t {sessionName}
   - 실패 무시 (이미 종료된 세션일 수 있음)
 → tabs.json에서 탭 제거
 → tabs.json 저장

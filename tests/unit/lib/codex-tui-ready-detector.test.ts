@@ -22,7 +22,7 @@ describe('isCodexTuiReadyContent', () => {
 
 › Implement {feature}
 
-  gpt-5.5 high · ~/Workspace/github.com/subicura/purplemux
+  gpt-5.5 high · ~/Workspace/github.com/am-consultingai/bluemux
 `)).toBe(true);
   });
 
@@ -85,7 +85,7 @@ describe('isCodexTuiReadyContent', () => {
 
 ›
 
-  gpt-5.5 high · ~/Workspace/github.com/subicura/purplemux
+  gpt-5.5 high · ~/Workspace/github.com/am-consultingai/bluemux
 `)).toBe(true);
   });
 
@@ -95,7 +95,7 @@ describe('isCodexTuiReadyContent', () => {
 │ >_ OpenAI Codex (v0.128.0)                    │
 │                                               │
 │ model:       gpt-5.5 high   /model to change  │
-│ directory:   ~/Workspace/…/subicura/purplemux │
+│ directory:   ~/Workspace/…/subicura/bluemux │
 │ permissions: YOLO mode                        │
 ╰───────────────────────────────────────────────╯
 

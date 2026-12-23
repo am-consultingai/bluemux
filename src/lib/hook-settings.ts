@@ -7,7 +7,7 @@ import { STATUSLINE_SCRIPT_PATH, STATUSLINE_SCRIPT_CONTENT } from '@/lib/statusl
 const log = createLogger('hooks');
 const codexLog = createLogger('codex-hook');
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const HOOKS_FILE = path.join(BASE_DIR, 'hooks.json');
 const PORT_FILE = path.join(BASE_DIR, 'port');
 const HOOK_SCRIPT = path.join(BASE_DIR, 'status-hook.sh');
@@ -18,8 +18,8 @@ export const CODEX_HOOK_SCRIPT_PATH = CODEX_HOOK_SCRIPT;
 
 const HOOK_SCRIPT_CONTENT = `#!/bin/sh
 EVENT="\${1:-poll}"
-PORT_FILE="$HOME/.purplemux/port"
-TOKEN_FILE="$HOME/.purplemux/cli-token"
+PORT_FILE="$HOME/.bluemux/port"
+TOKEN_FILE="$HOME/.bluemux/cli-token"
 [ -f "$PORT_FILE" ] || exit 0
 [ -f "$TOKEN_FILE" ] || exit 0
 PORT=$(cat "$PORT_FILE")
@@ -43,8 +43,8 @@ exit 0
 
 const CODEX_HOOK_SCRIPT_CONTENT = `#!/usr/bin/env bash
 set -u
-PORT_FILE="$HOME/.purplemux/port"
-TOKEN_FILE="$HOME/.purplemux/cli-token"
+PORT_FILE="$HOME/.bluemux/port"
+TOKEN_FILE="$HOME/.bluemux/cli-token"
 [ -f "$PORT_FILE" ] || exit 0
 [ -f "$TOKEN_FILE" ] || exit 0
 PORT=$(cat "$PORT_FILE")

@@ -147,7 +147,7 @@ Phase 3 (목표):
 ## 기술 구성
 
 ```
-Browser                              Server (Custom)                  tmux (-L purple)
+Browser                              Server (Custom)                  tmux (-L bluemux)
 ┌──────────────────────────┐          ┌─────────────────┐              ┌──────────────┐
 │ ┌─Tab 1─┬─Tab 2─┬─ + ─┐ │          │  server.ts      │              │ pt-...-...-A │
 │ │                      │ │   WS     │  (세션 매칭)     │   attach     │ pt-...-...-B │

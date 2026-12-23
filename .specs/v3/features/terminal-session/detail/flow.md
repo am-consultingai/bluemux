@@ -10,8 +10,8 @@
 → URL 파싱: session = "pt-a1b2c3-..."
 → 활성 연결 수 확인 (10개 초과 → 1013)
 → WebSocket 업그레이드
-→ tmux -L purple has-session -t pt-a1b2c3-...
-  - 있음 → pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName])
+→ tmux -L bluemux has-session -t pt-a1b2c3-...
+  - 있음 → pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName])
   - 없음 → WebSocket close (1011, "Session not found")
 → tmux 자동 redraw → 클라이언트에 화면 전달
 → 양방향 I/O 중계 시작
@@ -26,7 +26,7 @@
 → 활성 연결 수 확인
 → WebSocket 업그레이드
 → 새 tmux 세션 생성 (nanoid 기반 이름)
-→ pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', newSessionName])
+→ pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', newSessionName])
 → 쉘 프롬프트 렌더링
 → 양방향 I/O 중계 시작
 ```
@@ -70,7 +70,7 @@ Phase 2 하위 호환. 단, Phase 3에서는 주로 탭 API를 통해 세션을 
 
 ```
 클라이언트: DELETE /api/tabs/{id}
-→ 서버: tmux -L purple kill-session -t {sessionName}
+→ 서버: tmux -L bluemux kill-session -t {sessionName}
 → tmux 세션 강제 종료
 → 해당 세션에 활성 WebSocket이 있으면:
   → attach PTY onExit 발생

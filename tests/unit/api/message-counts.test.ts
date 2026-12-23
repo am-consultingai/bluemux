@@ -6,7 +6,7 @@ import { countMessages } from '@/pages/api/timeline/message-counts';
 
 describe('countMessages', () => {
   it('counts Codex user and assistant event messages', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-message-counts-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-message-counts-'));
     const jsonlPath = path.join(dir, 'codex.jsonl');
     const lines = [
       {

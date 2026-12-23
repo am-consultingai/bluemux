@@ -195,7 +195,7 @@ const handleCodexHook = async (req, res) => {
 ```
 codex hook 발사
   ↓
-~/.purplemux/codex-hook.sh
+~/.bluemux/codex-hook.sh
   ↓
 POST /api/status/hook?provider=codex
   ↓

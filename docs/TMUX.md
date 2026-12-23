@@ -1,6 +1,6 @@
 # tmux-based Terminal Management and Process Detection
 
-PT uses tmux as its terminal backend. It runs on a dedicated socket (`purple`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
+PT uses tmux as its terminal backend. It runs on a dedicated socket (`bluemux`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
 
 ---
 
@@ -15,14 +15,14 @@ terminal-server.ts
   │
   │  node-pty (tmux attach-session)
   ▼
-tmux socket (purple)
+tmux socket (bluemux)
   │
   ├─ pt-{wsId}-{paneId}-{tabId}   session 1
   ├─ pt-{wsId}-{paneId}-{tabId}   session 2
   └─ ...
 ```
 
-- **Socket name**: `purple` (`-L purple`). Fully isolated from the system tmux.
+- **Socket name**: `purple` (`-L bluemux`). Fully isolated from the system tmux.
 - **Session naming**: `pt-{workspaceId}-{paneId}-{tabId}` format
 - **Config file**: `src/config/tmux.conf` (prefix disabled, status bar off, mouse on)
 
@@ -51,10 +51,10 @@ All tmux invocations go through `tmux.ts`. Do not call tmux directly via `child_
 
 | Function | tmux command | Purpose |
 | --- | --- | --- |
-| `listSessions()` | `tmux -L purple ls -F '#{session_name}'` | List sessions with the `pt-` prefix |
-| `createSession(name, cols, rows, cwd)` | `tmux -L purple new-session -d -s {name} -x {cols} -y {rows}` | Create a background session |
+| `listSessions()` | `tmux -L bluemux ls -F '#{session_name}'` | List sessions with the `pt-` prefix |
+| `createSession(name, cols, rows, cwd)` | `tmux -L bluemux new-session -d -s {name} -x {cols} -y {rows}` | Create a background session |
 | `killSession(name)` | SIGTERM → `kill-session` → recheck → SIGKILL fallback | End a session (process group level) |
-| `hasSession(name)` | `tmux -L purple has-session -t {name}` | Check whether a session exists |
+| `hasSession(name)` | `tmux -L bluemux has-session -t {name}` | Check whether a session exists |
 | `cleanDeadSessions()` | `listSessions` + `hasSession` loop | Clean up dead sessions |
 | `scanSessions()` | Called at server start | Scan and clean existing sessions |
 
@@ -200,7 +200,7 @@ When a change is detected, `detectActiveSession` is re-run and the result is del
 
 | Command | Caller | Purpose |
 | --- | --- | --- |
-| `tmux -L purple ...` | `tmux.ts` | Session management, info, key send |
+| `tmux -L bluemux ...` | `tmux.ts` | Session management, info, key send |
 | `pgrep -P {pid}` | `session-detection.ts` | List child PIDs |
 | `ps -p {pid}` | `session-detection.ts` | Check process existence/args |
 | `ps -p {pid} -o args=` | `session-detection.ts` | Inspect args (claude or not) |

@@ -10,7 +10,7 @@ Zaman tünelinin altındaki girdi çubuğu bir textarea'dan fazlasıdır. Kayıt
 
 ## Hızlı promptlar
 
-Hızlı promptlar `~/.purplemux/quick-prompts.json`'da saklanan kısa, adlandırılmış girişlerdir. Girdi çubuğunun üstünde çipler olarak görünürler — tek tıkla, sanki yazmışsınız gibi prompt'u gönderir.
+Hızlı promptlar `~/.bluemux/quick-prompts.json`'da saklanan kısa, adlandırılmış girişlerdir. Girdi çubuğunun üstünde çipler olarak görünürler — tek tıkla, sanki yazmışsınız gibi prompt'u gönderir.
 
 Kutudan iki yerleşik gelir ve istediğiniz zaman devre dışı bırakılabilir:
 
@@ -31,7 +31,7 @@ Hızlı promptlar Claude Code slash komutları için tek tıklamalı tetikleyici
 
 ## Görüntüleri sürükle-bırak
 
-Bir görüntü dosyasını (PNG, JPG, WebP, vb.) girdi çubuğunun herhangi bir yerine bırakarak ekleyin. purplemux dosyayı sunucuda geçici bir yola yükler ve prompt'unuza otomatik bir referans ekler.
+Bir görüntü dosyasını (PNG, JPG, WebP, vb.) girdi çubuğunun herhangi bir yerine bırakarak ekleyin. bluemux dosyayı sunucuda geçici bir yola yükler ve prompt'unuza otomatik bir referans ekler.
 
 Ayrıca şunları yapabilirsiniz:
 
@@ -43,7 +43,7 @@ Ekler beklerken girdinin üstünde bir küçük resim şeridi belirir. Her küç
 
 ## Diğer dosya ekleri
 
-Aynı ataş, görüntü olmayan dosyalar için de çalışır — markdown, JSON, CSV, kaynak dosyalar, her şey. purplemux onları geçici bir dizine koyar ve Claude'un istek kapsamında `read` edebilmesi için yolu ekler.
+Aynı ataş, görüntü olmayan dosyalar için de çalışır — markdown, JSON, CSV, kaynak dosyalar, her şey. bluemux onları geçici bir dizine koyar ve Claude'un istek kapsamında `read` edebilmesi için yolu ekler.
 
 Bu, başka bir makineden yapıştırılan bir yığın izi veya farklı bir projeden bir yapılandırma dosyası gibi Claude'un kendisi ulaşamadığı şeyleri paylaşmanın en kolay yoludur.
 
@@ -60,7 +60,7 @@ Bir çalışma alanında gönderdiğiniz her prompt çalışma alanı başına g
 - Boş bir girdi çubuğunda son mesajları gezmek için <kbd>↑</kbd>'ya basın
 - Veya aranabilir bir liste için **Geçmiş** seçicisini açın
 
-Eski girdiler seçiciden silinebilir. Geçmiş diğer çalışma alanı verileriyle birlikte `~/.purplemux/` altında saklanır, makineden hiç çıkmaz.
+Eski girdiler seçiciden silinebilir. Geçmiş diğer çalışma alanı verileriyle birlikte `~/.bluemux/` altında saklanır, makineden hiç çıkmaz.
 
 ## Klavye
 
@@ -74,6 +74,6 @@ Eski girdiler seçiciden silinebilir. Geçmiş diğer çalışma alanı verileri
 
 ## Sıradaki adımlar
 
-- **[Canlı oturum görünümü](/purplemux/tr/docs/live-session-view/)** — promptlarınızın ve Claude'un yanıtlarının göründüğü yer.
-- **[Klavye kısayolları](/purplemux/tr/docs/keyboard-shortcuts/)** — tam bağlama tablosu.
-- **[İzin istemleri](/purplemux/tr/docs/permission-prompts/)** — onay gerektiren bir istek gönderdikten sonra olanlar.
+- **[Canlı oturum görünümü](/bluemux/tr/docs/live-session-view/)** — promptlarınızın ve Claude'un yanıtlarının göründüğü yer.
+- **[Klavye kısayolları](/bluemux/tr/docs/keyboard-shortcuts/)** — tam bağlama tablosu.
+- **[İzin istemleri](/bluemux/tr/docs/permission-prompts/)** — onay gerektiren bir istek gönderdikten sonra olanlar.

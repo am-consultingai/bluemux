@@ -6,7 +6,7 @@ permalink: /docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-If you ran `npx purplemux@latest` in [Quickstart](/purplemux/docs/quickstart/) and that was enough, you're done. This page is for everyone who wants a persistent install, a desktop app, or to run from source.
+If you ran `npx bluemux@latest` in [Quickstart](/bluemux/docs/quickstart/) and that was enough, you're done. This page is for everyone who wants a persistent install, a desktop app, or to run from source.
 
 ## Requirements
 
@@ -19,27 +19,27 @@ If you ran `npx purplemux@latest` in [Quickstart](/purplemux/docs/quickstart/) a
 ### npx (no install)
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
-Downloads purplemux on first run and caches it under `~/.npm/_npx/`. Best for trying it out or running ad hoc on a remote box. Each run uses the latest published version.
+Downloads bluemux on first run and caches it under `~/.npm/_npx/`. Best for trying it out or running ad hoc on a remote box. Each run uses the latest published version.
 
 ### Global install
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g bluemux
+bluemux
 ```
 
-pnpm and yarn work the same way (`pnpm add -g purplemux` / `yarn global add purplemux`). Starts faster on subsequent runs because nothing needs to be resolved. Upgrade with `npm update -g purplemux`.
+pnpm and yarn work the same way (`pnpm add -g bluemux` / `yarn global add bluemux`). Starts faster on subsequent runs because nothing needs to be resolved. Upgrade with `npm update -g bluemux`.
 
 The binary is also available as `pmux` for brevity.
 
 ### macOS native app
 
-Download the latest `.dmg` from [Releases](https://github.com/subicura/purplemux/releases/latest) — Apple Silicon and Intel builds are provided. Auto-update is built in.
+Download the latest `.dmg` from [Releases](https://github.com/am-consultingai/bluemux/releases/latest) — Apple Silicon and Intel builds are provided. Auto-update is built in.
 
-The app bundles Node, tmux, and the purplemux server, and adds:
+The app bundles Node, tmux, and the bluemux server, and adds:
 
 - A menu bar icon with server status
 - Native notifications (separate from Web Push)
@@ -48,8 +48,8 @@ The app bundles Node, tmux, and the purplemux server, and adds:
 ### Run from source
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/am-consultingai/bluemux.git
+cd bluemux
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## Port and env vars
 
-purplemux listens on **8022** (web + ssh, for humor). Override with `PORT`:
+bluemux listens on **28022** (web + ssh, for humor). Override with `PORT`:
 
 ```bash
-PORT=9000 purplemux
+PORT=9000 bluemux
 ```
 
 Logging is controlled with `LOG_LEVEL` (default `info`) and `LOG_LEVELS` for per-module overrides:
 
 ```bash
-LOG_LEVEL=debug purplemux
+LOG_LEVEL=debug bluemux
 # only debug the Claude hook module
-LOG_LEVELS=hooks=debug purplemux
+LOG_LEVELS=hooks=debug bluemux
 # multiple modules at once
-LOG_LEVELS=hooks=debug,status=warn purplemux
+LOG_LEVELS=hooks=debug,status=warn bluemux
 ```
 
 Available levels: `trace` · `debug` · `info` · `warn` · `error` · `fatal`. Modules not listed in `LOG_LEVELS` fall back to `LOG_LEVEL`.
 
-See [Ports & env vars](/purplemux/docs/ports-env-vars/) for the full list.
+See [Ports & env vars](/bluemux/docs/ports-env-vars/) for the full list.
 
 ## Start on boot
 
@@ -91,12 +91,12 @@ If you use the macOS app, enable **Settings → General → Launch at login**. N
 For a CLI install, wrap it in launchd (macOS) or systemd (Linux). A minimal systemd unit looks like:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/bluemux.service
 [Unit]
-Description=purplemux
+Description=bluemux
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/bluemux
 Restart=on-failure
 
 [Install]
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now purplemux
+systemctl --user enable --now bluemux
 ```
 
 ## Updating
@@ -112,15 +112,15 @@ systemctl --user enable --now purplemux
 | Method | Command |
 |---|---|
 | npx | automatic (latest each run) |
-| Global npm | `npm update -g purplemux` |
+| Global npm | `npm update -g bluemux` |
 | macOS app | automatic (app updates on launch) |
 | From source | `git pull && pnpm install && pnpm start` |
 
 ## Uninstall
 
 ```bash
-npm uninstall -g purplemux          # or pnpm remove -g / yarn global remove
-rm -rf ~/.purplemux                 # wipes settings and session data
+npm uninstall -g bluemux          # or pnpm remove -g / yarn global remove
+rm -rf ~/.bluemux                 # wipes settings and session data
 ```
 
-The native app drags to Trash normally. See [Data directory](/purplemux/docs/data-directory/) for exactly what's stored under `~/.purplemux/`.
+The native app drags to Trash normally. See [Data directory](/bluemux/docs/data-directory/) for exactly what's stored under `~/.bluemux/`.

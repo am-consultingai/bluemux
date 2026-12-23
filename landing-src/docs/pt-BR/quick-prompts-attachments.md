@@ -10,7 +10,7 @@ A barra de input abaixo da timeline é mais que um textarea. É onde vivem os pr
 
 ## Quick prompts
 
-Quick prompts são entradas curtas, com nome, armazenadas em `~/.purplemux/quick-prompts.json`. Aparecem como chips acima da barra de input — um clique envia o prompt como se você o tivesse digitado.
+Quick prompts são entradas curtas, com nome, armazenadas em `~/.bluemux/quick-prompts.json`. Aparecem como chips acima da barra de input — um clique envia o prompt como se você o tivesse digitado.
 
 Dois built-ins vêm de fábrica e podem ser desabilitados a qualquer hora:
 
@@ -31,7 +31,7 @@ Quick prompts funcionam bem como gatilhos de um clique para slash commands do Cl
 
 ## Drag and drop de imagens
 
-Solte um arquivo de imagem (PNG, JPG, WebP, etc.) em qualquer lugar da barra de input para anexar. O purplemux faz upload do arquivo para um caminho temporário no servidor e insere uma referência no seu prompt automaticamente.
+Solte um arquivo de imagem (PNG, JPG, WebP, etc.) em qualquer lugar da barra de input para anexar. O bluemux faz upload do arquivo para um caminho temporário no servidor e insere uma referência no seu prompt automaticamente.
 
 Você também pode:
 
@@ -43,7 +43,7 @@ Uma faixa de thumbnails aparece acima do input enquanto há anexos pendentes. Ca
 
 ## Outros tipos de anexo
 
-O mesmo clipe vale para arquivos não-imagem — markdown, JSON, CSV, código-fonte, qualquer coisa. O purplemux os coloca em um diretório temporário e insere o caminho, para que o Claude possa `read` como parte da requisição.
+O mesmo clipe vale para arquivos não-imagem — markdown, JSON, CSV, código-fonte, qualquer coisa. O bluemux os coloca em um diretório temporário e insere o caminho, para que o Claude possa `read` como parte da requisição.
 
 Esse é o jeito mais fácil de compartilhar algo que o Claude não alcança sozinho, como um stack trace colado de outra máquina ou um arquivo de configuração de outro projeto.
 
@@ -60,7 +60,7 @@ Cada prompt que você enviou em um workspace fica em um histórico por workspace
 - Pressione <kbd>↑</kbd> em uma barra de input vazia para percorrer mensagens recentes
 - Ou abra o seletor **Histórico** para uma lista pesquisável
 
-Entradas antigas podem ser apagadas pelo seletor. O histórico é salvo junto aos outros dados do workspace em `~/.purplemux/`, nunca enviado para fora da máquina.
+Entradas antigas podem ser apagadas pelo seletor. O histórico é salvo junto aos outros dados do workspace em `~/.bluemux/`, nunca enviado para fora da máquina.
 
 ## Teclado
 
@@ -74,6 +74,6 @@ Entradas antigas podem ser apagadas pelo seletor. O histórico é salvo junto ao
 
 ## Próximos passos
 
-- **[Visualização de sessão ao vivo](/purplemux/pt-BR/docs/live-session-view/)** — onde seus prompts e as respostas do Claude aparecem.
-- **[Atalhos de teclado](/purplemux/pt-BR/docs/keyboard-shortcuts/)** — a tabela completa.
-- **[Prompts de permissão](/purplemux/pt-BR/docs/permission-prompts/)** — o que acontece depois de enviar uma requisição que precisa de aprovação.
+- **[Visualização de sessão ao vivo](/bluemux/pt-BR/docs/live-session-view/)** — onde seus prompts e as respostas do Claude aparecem.
+- **[Atalhos de teclado](/bluemux/pt-BR/docs/keyboard-shortcuts/)** — a tabela completa.
+- **[Prompts de permissão](/bluemux/pt-BR/docs/permission-prompts/)** — o que acontece depois de enviar uma requisição que precisa de aprovação.

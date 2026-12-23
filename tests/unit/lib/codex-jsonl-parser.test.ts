@@ -13,7 +13,7 @@ describe('readCodexTimelineSessionStats', () => {
   });
 
   it('extracts tokens, model, context, and API cost from Codex token_count events', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-jsonl-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-jsonl-'));
     const sessionId = '55555555-5555-4555-8555-555555555555';
     const jsonlPath = path.join(dir, `rollout-2026-05-02T03-00-00-${sessionId}.jsonl`);
     const lines = [

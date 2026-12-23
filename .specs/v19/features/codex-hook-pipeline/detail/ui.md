@@ -7,7 +7,7 @@
 | 영역 | 표시 내용 | 트리거 |
 | --- | --- | --- |
 | 시스템 토스트 | "Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다." | 서버 부트 시 hook script write/chmod 실패 |
-| 시스템 토스트 | "config.toml 파싱 실패, purplemux hook만 적용됨" | 첫 codex 탭 생성 시 (session storage dedupe) |
+| 시스템 토스트 | "config.toml 파싱 실패, bluemux hook만 적용됨" | 첫 codex 탭 생성 시 (session storage dedupe) |
 | 페인 타이틀 | `[ ! ] Action Required` | PermissionRequest hook 수신 |
 | 패널 인디케이터 | busy ↔ idle ↔ needs-input 전환 | SessionStart/Stop/PermissionRequest hook |
 
@@ -48,7 +48,7 @@ hook 이벤트가 cliState에 반영되는 패턴 (Claude와 동일 컴포넌트
 
 - 사용자 hook entry 개수 (머지 결과)
 - 마지막 hook 수신 시각 + 이벤트 종류
-- `~/.purplemux/codex-hook.sh` 권한 (0700 OK / 비정상 표시)
+- `~/.bluemux/codex-hook.sh` 권한 (0700 OK / 비정상 표시)
 
 ## 5. 빈 / 로딩 / 에러 상태
 

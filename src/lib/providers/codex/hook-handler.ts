@@ -15,7 +15,7 @@ export interface IHandleCodexHookResult {
 }
 
 /**
- * Converts Codex's hook payload shape into purplemux's provider-neutral hook
+ * Converts Codex's hook payload shape into bluemux's provider-neutral hook
  * translation. The caller owns applying metadata and dispatching state events.
  */
 export const processCodexHookPayload = (

@@ -6,8 +6,8 @@ const handler = (req: NextApiRequest, res: NextApiResponse) => {
   const startUrl = `${proto}://${host}/`;
 
   const manifest = {
-    name: 'purplemux',
-    short_name: 'purplemux',
+    name: 'bluemux',
+    short_name: 'bluemux',
     start_url: startUrl,
     display: 'standalone',
     theme_color: '#131313',

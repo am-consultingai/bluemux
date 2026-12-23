@@ -127,15 +127,15 @@ const TerminalPage = () => {
 
   const handleSendDiffToAgent = useCallback((text: string, provider: TGitAskProvider) => {
     if (!focusedPane?.id) return;
-    window.dispatchEvent(new CustomEvent('purplemux-send-to-agent', {
+    window.dispatchEvent(new CustomEvent('bluemux-send-to-agent', {
       detail: { paneId: focusedPane.id, text, provider },
     }));
   }, [focusedPane?.id]);
 
   useEffect(() => {
     const handleToggle = () => setGitPanelOpenPersisted(!gitPanelOpen);
-    window.addEventListener('purplemux-toggle-git-panel', handleToggle);
-    return () => window.removeEventListener('purplemux-toggle-git-panel', handleToggle);
+    window.addEventListener('bluemux-toggle-git-panel', handleToggle);
+    return () => window.removeEventListener('bluemux-toggle-git-panel', handleToggle);
   }, [gitPanelOpen, setGitPanelOpenPersisted]);
 
   useEffect(() => {

@@ -31,7 +31,7 @@
   "appearanceDescription": "アプリ全体の表示テーマを選択します。",
   "skipPermissions": "権限チェックをスキップ",
   "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
-  "networkDescription": "どのネットワークから purplemux にアクセスできるかを選択します。設定 > システムで後から変更できます。",
+  "networkDescription": "どのネットワークから bluemux にアクセスできるかを選択します。設定 > システムで後から変更できます。",
   "networkFootnote": "リバースプロキシ、トンネル、Tailscale Serve を経由する場合は「Localhost のみ」で十分です。",
   "networkOptions": {
     "localhost": {
@@ -40,7 +40,7 @@
     },
     "tailscale": {
       "label": "Localhost + Tailscale",
-      "hint": "他のデバイスから Tailscale IP で直接アクセスする場合（例: http://100.x.x.x:8022）。"
+      "hint": "他のデバイスから Tailscale IP で直接アクセスする場合（例: http://100.x.x.x:28022）。"
     },
     "all": {
       "label": "すべてのインターフェース",

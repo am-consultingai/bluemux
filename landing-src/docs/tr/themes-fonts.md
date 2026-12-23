@@ -6,7 +6,7 @@ permalink: /tr/docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux, tutarlı tek bir görünüm ve küçük bir anahtar setiyle gelir: uygulama teması, font boyutu ve ayrı bir terminal paleti. Bu sayfa ilk ikisini ele alıyor — terminal renkleri kendi sayfasında.
+bluemux, tutarlı tek bir görünüm ve küçük bir anahtar setiyle gelir: uygulama teması, font boyutu ve ayrı bir terminal paleti. Bu sayfa ilk ikisini ele alıyor — terminal renkleri kendi sayfasında.
 
 ## Ayarlar'ı açın
 
@@ -24,7 +24,7 @@ Ayarlar'ı açmak için <kbd>⌘,</kbd> (macOS) veya <kbd>Ctrl,</kbd> (Linux) tu
 | **Koyu** | Koyu temayı zorla. |
 | **Sistem** | OS'u takip et — macOS / GNOME / KDE açık ile koyu arasında geçtiğinde otomatik değişir. |
 
-Tema, `~/.purplemux/config.json`'da `appTheme` altında saklanır ve sunucuya bağlı her tarayıcı sekmesine senkronize edilir. macOS yerel uygulamasında, OS başlık çubuğu da güncellenir.
+Tema, `~/.bluemux/config.json`'da `appTheme` altında saklanır ve sunucuya bağlı her tarayıcı sekmesine senkronize edilir. macOS yerel uygulamasında, OS başlık çubuğu da güncellenir.
 
 {% call callout('note', 'Önce-koyu tasarlandı') %}
 Marka, derin mor tonlu bir nötr etrafında kuruludur ve koyu mod, kesinlikle akromatik bir yüzey için chroma'yı sıfırda tutar. Açık mod, sıcaklık için neredeyse algılanmaz bir mor ton (hue 287) uygular. İkisi de uzun seanslar için ayarlanmıştır; gözünüz hangisini tercih ederse onu seçin.
@@ -48,7 +48,7 @@ Font boyutu **UI kromu ve terminal metnini** ölçeklendirir. Şunları değişt
 - Boşluk — oranlar korunur
 - Kod bloğu sözdizimi stili
 
-Tek tek öğeleri ince ayarlamak istiyorsanız (örneğin yalnızca terminal veya yalnızca kenar çubuğu), [Özel CSS](/purplemux/tr/docs/custom-css/) sayfasına bakın.
+Tek tek öğeleri ince ayarlamak istiyorsanız (örneğin yalnızca terminal veya yalnızca kenar çubuğu), [Özel CSS](/bluemux/tr/docs/custom-css/) sayfasına bakın.
 
 ## Cihaz başına, tarayıcı başına değil
 
@@ -58,6 +58,6 @@ Mobil ile masaüstünü farklı tutmayı tercih ediyorsanız, bu şu anda destek
 
 ## Sıradaki adımlar
 
-- **[Özel CSS](/purplemux/tr/docs/custom-css/)** — tek tek renkleri ve boşlukları geçersiz kılın.
-- **[Terminal temaları](/purplemux/tr/docs/terminal-themes/)** — xterm.js için ayrı palet.
-- **[Klavye kısayolları](/purplemux/tr/docs/keyboard-shortcuts/)** — tüm bağlamalar tek tabloda.
+- **[Özel CSS](/bluemux/tr/docs/custom-css/)** — tek tek renkleri ve boşlukları geçersiz kılın.
+- **[Terminal temaları](/bluemux/tr/docs/terminal-themes/)** — xterm.js için ayrı palet.
+- **[Klavye kısayolları](/bluemux/tr/docs/keyboard-shortcuts/)** — tüm bağlamalar tek tabloda.

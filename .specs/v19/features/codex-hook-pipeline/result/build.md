@@ -7,7 +7,7 @@ status: completed
 All files created. Summary of v19 codex-hook-pipeline build:
 
 **Backend pipeline**
-- `src/lib/hook-settings.ts` — writes `~/.purplemux/codex-hook.sh` (mode 0700) at boot; returns `{ codexHookInstallFailed }`
+- `src/lib/hook-settings.ts` — writes `~/.bluemux/codex-hook.sh` (mode 0700) at boot; returns `{ codexHookInstallFailed }`
 - `src/lib/providers/codex/hook-events.ts` — `__ptCodexHookEvents` EventEmitter (CLAUDE.md rule 18 globalThis namespace)
 - `src/lib/providers/codex/work-state-observer.ts` — `translateCodexHookEvent` payload→event mapper
 - `src/lib/providers/codex/hook-handler.ts` — applies meta + dispatches via `statusManager.updateTabFromHook` with source-aware race guards

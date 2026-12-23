@@ -33,8 +33,8 @@ Codex는 optional provider — 미설치 환경에서 Claude만 정상 동작 �
 | 케이스 | 표면화 방식 | 비고 |
 | --- | --- | --- |
 | **A. codex CLI 미설치** | (1) `pane-new-tab-menu`의 "Codex 새 대화"/"Codex 세션 목록" 항목 disabled + tooltip "Codex CLI가 설치되어 있지 않습니다" (2) 클릭 시 install 안내 토스트 (3) preflight 페이지 codex 섹션 명시(`installed: false` + 시각 트리트먼트 Claude와 동일) (4) 패널 내 안내 (`agentInstalled: false`일 때 빈 상태 + Install 링크 — Claude의 `claudeInstalled` 패턴 미러링) | **4중 다층 노출**. `isRuntimeOk`엔 미포함 |
-| **B. `~/.purplemux/codex-hook.sh` 작성/권한 실패** | logger.error + 서버 부트 시 1회 시스템 토스트(sync-server push). 메시지: "Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다." | 부트 1회면 충분 — 영구 배너는 노이즈 |
-| **C. 사용자 `~/.codex/config.toml` 파싱 실패 → graceful merge 실패** | logger.warn + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, purplemux hook만 적용됨"). 우리 entry는 정상 적용됨 강조 | first-use 시점에만 표시. session storage로 dedupe |
+| **B. `~/.bluemux/codex-hook.sh` 작성/권한 실패** | logger.error + 서버 부트 시 1회 시스템 토스트(sync-server push). 메시지: "Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다." | 부트 1회면 충분 — 영구 배너는 노이즈 |
+| **C. 사용자 `~/.codex/config.toml` 파싱 실패 → graceful merge 실패** | logger.warn + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, bluemux hook만 적용됨"). 우리 entry는 정상 적용됨 강조 | first-use 시점에만 표시. session storage로 dedupe |
 | **D. runtime send-keys 실패 (resume / launch / 일반 명령)** | `toast.error('codex launch failed')` / `toast.error('resumeFailed')` — Claude `claude-code-panel.tsx:79-82` 패턴 그대로 미러 | Phase 2 CodexPanel 구현 시 동일 메시지 키 |
 | **E. PermissionRequest 응답 send-keys 실패** | `toast.error('approval send failed')` + 재시도 버튼 (UI 상에 Yes/No 버튼 다시 활성화). 추가로 `y`/`n` send 후 3초 내 PermissionRequest 상태가 풀리지 않으면 토스트 "응답이 codex에 닿지 않았습니다. keymap을 확인하세요" | Phase 2 — `permission-prompt-item.tsx` 수정 |
 

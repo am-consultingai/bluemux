@@ -15,7 +15,7 @@
 → workspaces.json 로드 성공
 → 각 Workspace별 layout.json 로드
 → 각 Workspace별 tmux 세션 크로스 체크:
-  1. tmux -L purple ls → 전체 pt-* 세션 목록
+  1. tmux -L bluemux ls → 전체 pt-* 세션 목록
   2. pt-{wsId}-* 패턴으로 Workspace별 그룹핑
   3. 각 Workspace의 layout.json 탭과 매칭
   4. 세션 없는 탭 → 제거
@@ -91,7 +91,7 @@ Phase 4 layout.json 읽기
 → Workspace 미존재: 404
 → 존재:
   → 해당 Workspace의 모든 탭 순회
-  → 각 탭의 tmux 세션 kill: tmux -L purple kill-session -t {sessionName}
+  → 각 탭의 tmux 세션 kill: tmux -L bluemux kill-session -t {sessionName}
   → 활성 WebSocket이 있으면 close code 1000 전송
   → workspaces/{id}/ 디렉토리 삭제 (rm -rf)
   → 메모리 스토어에서 Workspace 제거

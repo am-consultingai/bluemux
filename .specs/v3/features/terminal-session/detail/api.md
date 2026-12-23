@@ -56,7 +56,7 @@ if (sessionId) {
 }
 
 // tmux attach (Phase 2와 동일)
-const ptyProcess = pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName], {
+const ptyProcess = pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName], {
   cols: 80,
   rows: 24,
 });

@@ -23,7 +23,7 @@ const assertLocalRenderer = (event: IpcMainInvokeEvent) => {
   } catch {
     // fall through
   }
-  throw new Error('Startup settings can only be changed from the local purplemux app.');
+  throw new Error('Startup settings can only be changed from the local bluemux app.');
 };
 
 const fixEnv = () => {
@@ -41,7 +41,7 @@ const fixEnv = () => {
   }
 };
 
-// --- Server Config (~/.purplemux/config.json) ---
+// --- Server Config (~/.bluemux/config.json) ---
 
 interface IServerConfig {
   mode: 'local' | 'remote';
@@ -67,13 +67,13 @@ interface IAppConfig {
 
 const MAX_RECENT_REMOTE_URLS = 10;
 
-const CONFIG_DIR = path.join(os.homedir(), '.purplemux');
+const CONFIG_DIR = path.join(os.homedir(), '.bluemux');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 const PORT_FILE = path.join(CONFIG_DIR, 'port');
-const LAUNCH_AGENT_LABEL = 'com.subicura.purplemux.server';
+const LAUNCH_AGENT_LABEL = 'com.subicura.bluemux.server';
 const LAUNCH_AGENT_DIR = path.join(os.homedir(), 'Library', 'LaunchAgents');
 const LAUNCH_AGENT_FILE = path.join(LAUNCH_AGENT_DIR, `${LAUNCH_AGENT_LABEL}.plist`);
-const LAUNCH_AGENT_LOG_DIR = path.join(os.homedir(), 'Library', 'Logs', 'purplemux');
+const LAUNCH_AGENT_LOG_DIR = path.join(os.homedir(), 'Library', 'Logs', 'bluemux');
 
 const readAppConfig = (): IAppConfig => {
   try {
@@ -133,7 +133,7 @@ const isServerLaunchAgentSupported = (): { supported: boolean; reason?: string }
   if (process.platform !== 'darwin') return { supported: false, reason: 'macOS only' };
   if (!app.isPackaged) return { supported: false, reason: 'Available in packaged app only' };
   if (process.execPath.startsWith('/Volumes/') || process.execPath.includes('/AppTranslocation/')) {
-    return { supported: false, reason: 'Move purplemux to Applications before enabling startup.' };
+    return { supported: false, reason: 'Move bluemux to Applications before enabling startup.' };
   }
   return { supported: true };
 };
@@ -143,7 +143,7 @@ const buildServerLaunchAgentPlist = (): string => {
   const appPathUnpacked = appPath.replace('app.asar', 'app.asar.unpacked');
   const standaloneMods = path.join(appPath, '.next', 'standalone', 'node_modules');
   const launcherPath = path.join(appPath, 'dist-electron', 'server-launcher.js');
-  const nodeHelperPath = path.resolve(path.dirname(process.execPath), '..', 'Resources', 'purplemux-node');
+  const nodeHelperPath = path.resolve(path.dirname(process.execPath), '..', 'Resources', 'bluemux-node');
   const pathEntries = [
     '/opt/homebrew/bin',
     '/usr/local/bin',
@@ -385,7 +385,7 @@ button{padding:6px 16px;border-radius:6px;border:1px solid #27272a;font-size:13p
 .recent-del:hover{background:#3f3f46;color:#fafafa}
 </style></head><body>
 <label>${m.serverAddress}</label>
-<input id="url" value="${escaped}" placeholder="https://192.168.1.100:8022"/>
+<input id="url" value="${escaped}" placeholder="https://192.168.1.100:28022"/>
 <div class="buttons">
 <button class="cancel" id="cancelBtn">${m.cancel}</button>
 <button class="connect" id="connectBtn">${m.connect}</button>
@@ -481,17 +481,17 @@ interface IMenuMessages {
 }
 
 const menuMessages: Record<string, IMenuMessages> = {
-  en: { server: 'Server', useLocalServer: 'Use Local Server', connectRemoteServer: 'Connect to Remote Server…', serverConnection: 'Server Connection', serverAddress: 'Server Address', recentConnections: 'Recent Connections', remove: 'Remove', cancel: 'Cancel', connect: 'Connect', checkForUpdates: 'Check for Updates…', updateAvailableMessage: 'A new version ({version}) is available', updateAvailableDetail: 'Would you like to download it now?', download: 'Download', later: 'Later', updateReadyMessage: 'Version {version} is ready to install', updateReadyDetail: 'Restart purplemux to apply the update.', restartNow: 'Restart Now', upToDateMessage: "You're up to date", upToDateDetail: 'purplemux {version} is the latest version.', updateErrorMessage: 'Failed to check for updates' },
-  ko: { server: '서버', useLocalServer: '로컬 서버 사용', connectRemoteServer: '원격 서버 연결…', serverConnection: '서버 연결', serverAddress: '서버 주소', recentConnections: '최근 연결', remove: '삭제', cancel: '취소', connect: '연결', checkForUpdates: '업데이트 확인…', updateAvailableMessage: '새 버전({version})이 있습니다', updateAvailableDetail: '지금 다운로드할까요?', download: '다운로드', later: '나중에', updateReadyMessage: '{version} 버전 설치 준비 완료', updateReadyDetail: 'purplemux를 재시작하면 업데이트가 적용됩니다.', restartNow: '지금 재시작', upToDateMessage: '최신 버전입니다', upToDateDetail: 'purplemux {version}을 사용 중입니다.', updateErrorMessage: '업데이트 확인에 실패했습니다' },
-  ja: { server: 'サーバー', useLocalServer: 'ローカルサーバーを使用', connectRemoteServer: 'リモートサーバーに接続…', serverConnection: 'サーバー接続', serverAddress: 'サーバーアドレス', recentConnections: '最近の接続', remove: '削除', cancel: 'キャンセル', connect: '接続', checkForUpdates: 'アップデートを確認…', updateAvailableMessage: '新しいバージョン ({version}) が利用可能です', updateAvailableDetail: '今すぐダウンロードしますか?', download: 'ダウンロード', later: '後で', updateReadyMessage: 'バージョン {version} のインストール準備が完了しました', updateReadyDetail: 'purplemux を再起動してアップデートを適用します。', restartNow: '今すぐ再起動', upToDateMessage: '最新バージョンです', upToDateDetail: 'purplemux {version} を使用しています。', updateErrorMessage: 'アップデートの確認に失敗しました' },
-  'zh-CN': { server: '服务器', useLocalServer: '使用本地服务器', connectRemoteServer: '连接远程服务器…', serverConnection: '服务器连接', serverAddress: '服务器地址', recentConnections: '最近的连接', remove: '删除', cancel: '取消', connect: '连接', checkForUpdates: '检查更新…', updateAvailableMessage: '发现新版本 ({version})', updateAvailableDetail: '是否立即下载?', download: '下载', later: '稍后', updateReadyMessage: '版本 {version} 已准备好安装', updateReadyDetail: '重启 purplemux 以应用更新。', restartNow: '立即重启', upToDateMessage: '已是最新版本', upToDateDetail: '当前正在使用 purplemux {version}。', updateErrorMessage: '检查更新失败' },
-  'zh-TW': { server: '伺服器', useLocalServer: '使用本機伺服器', connectRemoteServer: '連線遠端伺服器…', serverConnection: '伺服器連線', serverAddress: '伺服器位址', recentConnections: '最近的連線', remove: '刪除', cancel: '取消', connect: '連線', checkForUpdates: '檢查更新…', updateAvailableMessage: '發現新版本 ({version})', updateAvailableDetail: '是否立即下載?', download: '下載', later: '稍後', updateReadyMessage: '版本 {version} 已準備好安裝', updateReadyDetail: '重新啟動 purplemux 以套用更新。', restartNow: '立即重新啟動', upToDateMessage: '已是最新版本', upToDateDetail: '目前正在使用 purplemux {version}。', updateErrorMessage: '檢查更新失敗' },
-  es: { server: 'Servidor', useLocalServer: 'Usar servidor local', connectRemoteServer: 'Conectar a servidor remoto…', serverConnection: 'Conexión al servidor', serverAddress: 'Dirección del servidor', recentConnections: 'Conexiones recientes', remove: 'Eliminar', cancel: 'Cancelar', connect: 'Conectar', checkForUpdates: 'Buscar actualizaciones…', updateAvailableMessage: 'Nueva versión ({version}) disponible', updateAvailableDetail: '¿Deseas descargarla ahora?', download: 'Descargar', later: 'Más tarde', updateReadyMessage: 'La versión {version} está lista para instalar', updateReadyDetail: 'Reinicia purplemux para aplicar la actualización.', restartNow: 'Reiniciar ahora', upToDateMessage: 'Estás al día', upToDateDetail: 'purplemux {version} es la última versión.', updateErrorMessage: 'Error al buscar actualizaciones' },
-  de: { server: 'Server', useLocalServer: 'Lokalen Server verwenden', connectRemoteServer: 'Mit Remote-Server verbinden…', serverConnection: 'Serververbindung', serverAddress: 'Serveradresse', recentConnections: 'Letzte Verbindungen', remove: 'Entfernen', cancel: 'Abbrechen', connect: 'Verbinden', checkForUpdates: 'Nach Updates suchen…', updateAvailableMessage: 'Neue Version ({version}) verfügbar', updateAvailableDetail: 'Möchten Sie sie jetzt herunterladen?', download: 'Herunterladen', later: 'Später', updateReadyMessage: 'Version {version} kann installiert werden', updateReadyDetail: 'Starten Sie purplemux neu, um das Update anzuwenden.', restartNow: 'Jetzt neu starten', upToDateMessage: 'Sie verwenden die neueste Version', upToDateDetail: 'purplemux {version} ist die aktuellste Version.', updateErrorMessage: 'Fehler beim Prüfen auf Updates' },
-  fr: { server: 'Serveur', useLocalServer: 'Utiliser le serveur local', connectRemoteServer: 'Se connecter à un serveur distant…', serverConnection: 'Connexion au serveur', serverAddress: 'Adresse du serveur', recentConnections: 'Connexions récentes', remove: 'Supprimer', cancel: 'Annuler', connect: 'Connecter', checkForUpdates: 'Rechercher les mises à jour…', updateAvailableMessage: 'Nouvelle version ({version}) disponible', updateAvailableDetail: 'Voulez-vous la télécharger maintenant ?', download: 'Télécharger', later: 'Plus tard', updateReadyMessage: 'La version {version} est prête à être installée', updateReadyDetail: 'Redémarrez purplemux pour appliquer la mise à jour.', restartNow: 'Redémarrer maintenant', upToDateMessage: 'Vous êtes à jour', upToDateDetail: 'purplemux {version} est la dernière version.', updateErrorMessage: 'Échec de la recherche de mises à jour' },
-  'pt-BR': { server: 'Servidor', useLocalServer: 'Usar servidor local', connectRemoteServer: 'Conectar a servidor remoto…', serverConnection: 'Conexão com servidor', serverAddress: 'Endereço do servidor', recentConnections: 'Conexões recentes', remove: 'Remover', cancel: 'Cancelar', connect: 'Conectar', checkForUpdates: 'Buscar atualizações…', updateAvailableMessage: 'Nova versão ({version}) disponível', updateAvailableDetail: 'Deseja baixá-la agora?', download: 'Baixar', later: 'Depois', updateReadyMessage: 'A versão {version} está pronta para instalar', updateReadyDetail: 'Reinicie o purplemux para aplicar a atualização.', restartNow: 'Reiniciar agora', upToDateMessage: 'Você está atualizado', upToDateDetail: 'purplemux {version} é a versão mais recente.', updateErrorMessage: 'Falha ao verificar atualizações' },
-  ru: { server: 'Сервер', useLocalServer: 'Использовать локальный сервер', connectRemoteServer: 'Подключиться к удалённому серверу…', serverConnection: 'Подключение к серверу', serverAddress: 'Адрес сервера', recentConnections: 'Недавние подключения', remove: 'Удалить', cancel: 'Отмена', connect: 'Подключить', checkForUpdates: 'Проверить обновления…', updateAvailableMessage: 'Доступна новая версия ({version})', updateAvailableDetail: 'Загрузить её сейчас?', download: 'Загрузить', later: 'Позже', updateReadyMessage: 'Версия {version} готова к установке', updateReadyDetail: 'Перезапустите purplemux, чтобы применить обновление.', restartNow: 'Перезапустить', upToDateMessage: 'У вас последняя версия', upToDateDetail: 'purplemux {version} — это актуальная версия.', updateErrorMessage: 'Не удалось проверить обновления' },
-  tr: { server: 'Sunucu', useLocalServer: 'Yerel sunucuyu kullan', connectRemoteServer: 'Uzak sunucuya bağlan…', serverConnection: 'Sunucu bağlantısı', serverAddress: 'Sunucu adresi', recentConnections: 'Son bağlantılar', remove: 'Kaldır', cancel: 'İptal', connect: 'Bağlan', checkForUpdates: 'Güncellemeleri denetle…', updateAvailableMessage: 'Yeni sürüm ({version}) kullanılabilir', updateAvailableDetail: 'Şimdi indirmek ister misiniz?', download: 'İndir', later: 'Sonra', updateReadyMessage: '{version} sürümü yüklemeye hazır', updateReadyDetail: 'Güncellemeyi uygulamak için purplemux’u yeniden başlatın.', restartNow: 'Şimdi Yeniden Başlat', upToDateMessage: 'Güncelsiniz', upToDateDetail: 'purplemux {version} en son sürümdür.', updateErrorMessage: 'Güncelleme kontrolü başarısız' },
+  en: { server: 'Server', useLocalServer: 'Use Local Server', connectRemoteServer: 'Connect to Remote Server…', serverConnection: 'Server Connection', serverAddress: 'Server Address', recentConnections: 'Recent Connections', remove: 'Remove', cancel: 'Cancel', connect: 'Connect', checkForUpdates: 'Check for Updates…', updateAvailableMessage: 'A new version ({version}) is available', updateAvailableDetail: 'Would you like to download it now?', download: 'Download', later: 'Later', updateReadyMessage: 'Version {version} is ready to install', updateReadyDetail: 'Restart bluemux to apply the update.', restartNow: 'Restart Now', upToDateMessage: "You're up to date", upToDateDetail: 'bluemux {version} is the latest version.', updateErrorMessage: 'Failed to check for updates' },
+  ko: { server: '서버', useLocalServer: '로컬 서버 사용', connectRemoteServer: '원격 서버 연결…', serverConnection: '서버 연결', serverAddress: '서버 주소', recentConnections: '최근 연결', remove: '삭제', cancel: '취소', connect: '연결', checkForUpdates: '업데이트 확인…', updateAvailableMessage: '새 버전({version})이 있습니다', updateAvailableDetail: '지금 다운로드할까요?', download: '다운로드', later: '나중에', updateReadyMessage: '{version} 버전 설치 준비 완료', updateReadyDetail: 'bluemux를 재시작하면 업데이트가 적용됩니다.', restartNow: '지금 재시작', upToDateMessage: '최신 버전입니다', upToDateDetail: 'bluemux {version}을 사용 중입니다.', updateErrorMessage: '업데이트 확인에 실패했습니다' },
+  ja: { server: 'サーバー', useLocalServer: 'ローカルサーバーを使用', connectRemoteServer: 'リモートサーバーに接続…', serverConnection: 'サーバー接続', serverAddress: 'サーバーアドレス', recentConnections: '最近の接続', remove: '削除', cancel: 'キャンセル', connect: '接続', checkForUpdates: 'アップデートを確認…', updateAvailableMessage: '新しいバージョン ({version}) が利用可能です', updateAvailableDetail: '今すぐダウンロードしますか?', download: 'ダウンロード', later: '後で', updateReadyMessage: 'バージョン {version} のインストール準備が完了しました', updateReadyDetail: 'bluemux を再起動してアップデートを適用します。', restartNow: '今すぐ再起動', upToDateMessage: '最新バージョンです', upToDateDetail: 'bluemux {version} を使用しています。', updateErrorMessage: 'アップデートの確認に失敗しました' },
+  'zh-CN': { server: '服务器', useLocalServer: '使用本地服务器', connectRemoteServer: '连接远程服务器…', serverConnection: '服务器连接', serverAddress: '服务器地址', recentConnections: '最近的连接', remove: '删除', cancel: '取消', connect: '连接', checkForUpdates: '检查更新…', updateAvailableMessage: '发现新版本 ({version})', updateAvailableDetail: '是否立即下载?', download: '下载', later: '稍后', updateReadyMessage: '版本 {version} 已准备好安装', updateReadyDetail: '重启 bluemux 以应用更新。', restartNow: '立即重启', upToDateMessage: '已是最新版本', upToDateDetail: '当前正在使用 bluemux {version}。', updateErrorMessage: '检查更新失败' },
+  'zh-TW': { server: '伺服器', useLocalServer: '使用本機伺服器', connectRemoteServer: '連線遠端伺服器…', serverConnection: '伺服器連線', serverAddress: '伺服器位址', recentConnections: '最近的連線', remove: '刪除', cancel: '取消', connect: '連線', checkForUpdates: '檢查更新…', updateAvailableMessage: '發現新版本 ({version})', updateAvailableDetail: '是否立即下載?', download: '下載', later: '稍後', updateReadyMessage: '版本 {version} 已準備好安裝', updateReadyDetail: '重新啟動 bluemux 以套用更新。', restartNow: '立即重新啟動', upToDateMessage: '已是最新版本', upToDateDetail: '目前正在使用 bluemux {version}。', updateErrorMessage: '檢查更新失敗' },
+  es: { server: 'Servidor', useLocalServer: 'Usar servidor local', connectRemoteServer: 'Conectar a servidor remoto…', serverConnection: 'Conexión al servidor', serverAddress: 'Dirección del servidor', recentConnections: 'Conexiones recientes', remove: 'Eliminar', cancel: 'Cancelar', connect: 'Conectar', checkForUpdates: 'Buscar actualizaciones…', updateAvailableMessage: 'Nueva versión ({version}) disponible', updateAvailableDetail: '¿Deseas descargarla ahora?', download: 'Descargar', later: 'Más tarde', updateReadyMessage: 'La versión {version} está lista para instalar', updateReadyDetail: 'Reinicia bluemux para aplicar la actualización.', restartNow: 'Reiniciar ahora', upToDateMessage: 'Estás al día', upToDateDetail: 'bluemux {version} es la última versión.', updateErrorMessage: 'Error al buscar actualizaciones' },
+  de: { server: 'Server', useLocalServer: 'Lokalen Server verwenden', connectRemoteServer: 'Mit Remote-Server verbinden…', serverConnection: 'Serververbindung', serverAddress: 'Serveradresse', recentConnections: 'Letzte Verbindungen', remove: 'Entfernen', cancel: 'Abbrechen', connect: 'Verbinden', checkForUpdates: 'Nach Updates suchen…', updateAvailableMessage: 'Neue Version ({version}) verfügbar', updateAvailableDetail: 'Möchten Sie sie jetzt herunterladen?', download: 'Herunterladen', later: 'Später', updateReadyMessage: 'Version {version} kann installiert werden', updateReadyDetail: 'Starten Sie bluemux neu, um das Update anzuwenden.', restartNow: 'Jetzt neu starten', upToDateMessage: 'Sie verwenden die neueste Version', upToDateDetail: 'bluemux {version} ist die aktuellste Version.', updateErrorMessage: 'Fehler beim Prüfen auf Updates' },
+  fr: { server: 'Serveur', useLocalServer: 'Utiliser le serveur local', connectRemoteServer: 'Se connecter à un serveur distant…', serverConnection: 'Connexion au serveur', serverAddress: 'Adresse du serveur', recentConnections: 'Connexions récentes', remove: 'Supprimer', cancel: 'Annuler', connect: 'Connecter', checkForUpdates: 'Rechercher les mises à jour…', updateAvailableMessage: 'Nouvelle version ({version}) disponible', updateAvailableDetail: 'Voulez-vous la télécharger maintenant ?', download: 'Télécharger', later: 'Plus tard', updateReadyMessage: 'La version {version} est prête à être installée', updateReadyDetail: 'Redémarrez bluemux pour appliquer la mise à jour.', restartNow: 'Redémarrer maintenant', upToDateMessage: 'Vous êtes à jour', upToDateDetail: 'bluemux {version} est la dernière version.', updateErrorMessage: 'Échec de la recherche de mises à jour' },
+  'pt-BR': { server: 'Servidor', useLocalServer: 'Usar servidor local', connectRemoteServer: 'Conectar a servidor remoto…', serverConnection: 'Conexão com servidor', serverAddress: 'Endereço do servidor', recentConnections: 'Conexões recentes', remove: 'Remover', cancel: 'Cancelar', connect: 'Conectar', checkForUpdates: 'Buscar atualizações…', updateAvailableMessage: 'Nova versão ({version}) disponível', updateAvailableDetail: 'Deseja baixá-la agora?', download: 'Baixar', later: 'Depois', updateReadyMessage: 'A versão {version} está pronta para instalar', updateReadyDetail: 'Reinicie o bluemux para aplicar a atualização.', restartNow: 'Reiniciar agora', upToDateMessage: 'Você está atualizado', upToDateDetail: 'bluemux {version} é a versão mais recente.', updateErrorMessage: 'Falha ao verificar atualizações' },
+  ru: { server: 'Сервер', useLocalServer: 'Использовать локальный сервер', connectRemoteServer: 'Подключиться к удалённому серверу…', serverConnection: 'Подключение к серверу', serverAddress: 'Адрес сервера', recentConnections: 'Недавние подключения', remove: 'Удалить', cancel: 'Отмена', connect: 'Подключить', checkForUpdates: 'Проверить обновления…', updateAvailableMessage: 'Доступна новая версия ({version})', updateAvailableDetail: 'Загрузить её сейчас?', download: 'Загрузить', later: 'Позже', updateReadyMessage: 'Версия {version} готова к установке', updateReadyDetail: 'Перезапустите bluemux, чтобы применить обновление.', restartNow: 'Перезапустить', upToDateMessage: 'У вас последняя версия', upToDateDetail: 'bluemux {version} — это актуальная версия.', updateErrorMessage: 'Не удалось проверить обновления' },
+  tr: { server: 'Sunucu', useLocalServer: 'Yerel sunucuyu kullan', connectRemoteServer: 'Uzak sunucuya bağlan…', serverConnection: 'Sunucu bağlantısı', serverAddress: 'Sunucu adresi', recentConnections: 'Son bağlantılar', remove: 'Kaldır', cancel: 'İptal', connect: 'Bağlan', checkForUpdates: 'Güncellemeleri denetle…', updateAvailableMessage: 'Yeni sürüm ({version}) kullanılabilir', updateAvailableDetail: 'Şimdi indirmek ister misiniz?', download: 'İndir', later: 'Sonra', updateReadyMessage: '{version} sürümü yüklemeye hazır', updateReadyDetail: 'Güncellemeyi uygulamak için bluemux’u yeniden başlatın.', restartNow: 'Şimdi Yeniden Başlat', upToDateMessage: 'Güncelsiniz', upToDateDetail: 'bluemux {version} en son sürümdür.', updateErrorMessage: 'Güncelleme kontrolü başarısız' },
 };
 
 let currentLocale = 'en';
@@ -677,7 +677,7 @@ const stopUpdateCheckTimer = () => {
 
 // --- Local Server ---
 
-const DEFAULT_PORT = 8022;
+const DEFAULT_PORT = 28022;
 
 interface IServerHealth {
   app?: string;
@@ -694,7 +694,7 @@ const getServerHealth = (port: number): Promise<IServerHealth | null> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body) as IServerHealth;
-          resolve(data.app === 'purplemux' ? data : null);
+          resolve(data.app === 'bluemux' ? data : null);
         } catch {
           resolve(null);
         }
@@ -772,7 +772,7 @@ const startLocalServer = async (): Promise<number> => {
   }
   serverShutdown = result.shutdown;
   localPort = result.port;
-  process.title = 'purplemux';
+  process.title = 'bluemux';
   return result.port;
 };
 

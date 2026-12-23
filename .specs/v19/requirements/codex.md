@@ -14,7 +14,7 @@
 
 | Phase | 범위 | 결과물 |
 | --- | --- | --- |
-| **1** | Provider 코어 + hook 인프라 + 에러 표면화 | Codex가 purplemux 안에서 동작 (terminal 모드). 상태 감지/auto-resume/시스템 프롬프트 ✓ |
+| **1** | Provider 코어 + hook 인프라 + 에러 표면화 | Codex가 bluemux 안에서 동작 (terminal 모드). 상태 감지/auto-resume/시스템 프롬프트 ✓ |
 | **2** | UI 1급 시민화 | Codex 메뉴/아이콘/단축키/패널(타임라인 placeholder)/세션 목록/권한 응답 |
 | **3** | jsonl 파서 + 타임라인 | Codex jsonl 파서 + ITimelineEntry 6개 신규 타입 + 컴포넌트 6개 + timeline-server provider 분기 → CodexPanel placeholder 제거 |
 | **4** | stats / session-history / observer 통합 | `jsonl-parser.ts` 일반화 (token + rate_limits) + `~/.codex/sessions/` 디렉토리 스캔 + `attachWorkStateObserver` 정식 구독 |
@@ -22,7 +22,7 @@
 
 ## 배경
 
-v18까지 purplemux는 Claude Code 한 종류의 코딩 CLI만 지원했다. 직전 작업으로 `IAgentProvider` 추상화를 도입해 신규 provider 추가 골격이 마련됐다. 이 문서는 그 첫 검증으로 **OpenAI Codex CLI**(`@openai/codex`)를 두 번째 provider로 붙이는 데 필요한 사실 정리와 매핑 초안이다.
+v18까지 bluemux는 Claude Code 한 종류의 코딩 CLI만 지원했다. 직전 작업으로 `IAgentProvider` 추상화를 도입해 신규 provider 추가 골격이 마련됐다. 이 문서는 그 첫 검증으로 **OpenAI Codex CLI**(`@openai/codex`)를 두 번째 provider로 붙이는 데 필요한 사실 정리와 매핑 초안이다.
 
 참조 저장소: `~/Workspace/github.com/openai/codex`
 
@@ -117,7 +117,7 @@ Claude의 `--settings <FILE>` 같은 별도 hook 파일 머지 플래그는 **�
 - VS Code/Cursor/Windsurf의 Codex IDE 확장은 **hooks를 안 씀**.
 - `-c hooks.X=[...]` 런타임 주입을 쓰는 외부 도구는 (조사 시점 기준) 없음. 우리가 첫 사례.
 
-→ purplemux는 SDK가 검증한 `-c` 패턴을 채택. 사용자 config 무수정 보장.
+→ bluemux는 SDK가 검증한 `-c` 패턴을 채택. 사용자 config 무수정 보장.
 
 ### Legacy notify
 `config.toml`의 `notify = ["program", "args..."]` 설정 시, 매 턴 종료마다 다음 페이로드를 마지막 인자로 전달:
@@ -164,7 +164,7 @@ Claude의 `--append-system-prompt-file` 같은 직접적인 prompt-file 플래�
 | `parsePaneTitle` | Codex TUI 페인 타이틀 패턴 파악 필요 (별도 조사) |
 | `sessionIdFromJsonlPath` | 파일명에서 마지막 UUID 추출 (`rollout-…-{uuid}.jsonl`) |
 | `preflight` | `codex --version` + `~/.codex` 존재 + `~/.codex/auth.json` 로그인 확인 |
-| `writeWorkspacePrompt?` | `~/.purplemux/workspaces/{wsId}/codex-prompt.md` 작성 (Claude의 prompt 파일과 짝). `buildLaunchCommand`가 이 경로 내용을 `-c developer_instructions`로 inline 전달 |
+| `writeWorkspacePrompt?` | `~/.bluemux/workspaces/{wsId}/codex-prompt.md` 작성 (Claude의 prompt 파일과 짝). `buildLaunchCommand`가 이 경로 내용을 `-c developer_instructions`로 inline 전달 |
 | `attachWorkStateObserver?` | 예정 작업: hook 이벤트 변환 + jsonl tail 감시 |
 | `read*/write*SessionId/JsonlPath/Summary` | `tab.agentState` (Step 1 추상)에 저장 |
 
@@ -199,16 +199,16 @@ Claude jsonl 파서(`session-parser.ts`, 1092줄)는 Claude 포맷 전용. Codex
 **Phase 1**(이번 작업): jsonl 파싱은 미지원 — 타임라인 패널은 Codex 탭에 대해 비활성. 페인 표시(터미널)와 상태 감지(busy/idle)만 지원.
 
 #### 3. 시스템 프롬프트 주입
-**현재 상태**: Claude는 `--append-system-prompt-file ~/.purplemux/.../claude-prompt.md`로 워크스페이스 컨텍스트(workspaceId, CLI 사용법) 주입.
+**현재 상태**: Claude는 `--append-system-prompt-file ~/.bluemux/.../claude-prompt.md`로 워크스페이스 컨텍스트(workspaceId, CLI 사용법) 주입.
 
 **Codex 결정**: `-c developer_instructions="<프롬프트 내용>"` 사용.
 
 ```bash
-codex -c developer_instructions="$(cat ~/.purplemux/workspaces/{wsId}/codex-prompt.md)"
+codex -c developer_instructions="$(cat ~/.bluemux/workspaces/{wsId}/codex-prompt.md)"
 ```
 
 장점:
-- 디스크에 새 파일 추가 안 함 (purplemux 디렉토리는 이미 prompt 파일 보유)
+- 디스크에 새 파일 추가 안 함 (bluemux 디렉토리는 이미 prompt 파일 보유)
 - 사용자 `~/.codex/config.toml`, `AGENTS.md`, `auth.json` 일체 미변경
 - 매 실행마다 inline으로 전달 → 워크스페이스 컨텍스트 변경 시 즉시 반영
 - `developer_instructions`는 append 의미 → 기본 시스템 프롬프트 보존
@@ -259,11 +259,11 @@ Codex는 `--settings` 같은 플래그 없음. **`-c hooks.<Event>=[...]` 인라
 - `transcript_path`가 직접 들어옴 → Claude처럼 PID 파일 스캔으로 jsonl 찾을 필요 없음
 
 **구현 세부**:
-1. **공용 Hook 스크립트** `~/.purplemux/codex-hook.sh` (서버 부트 시 한 번 작성, 인자 불필요)
+1. **공용 Hook 스크립트** `~/.bluemux/codex-hook.sh` (서버 부트 시 한 번 작성, 인자 불필요)
    ```bash
    #!/bin/sh
-   PORT_FILE="$HOME/.purplemux/port"
-   TOKEN_FILE="$HOME/.purplemux/cli-token"
+   PORT_FILE="$HOME/.bluemux/port"
+   TOKEN_FILE="$HOME/.bluemux/cli-token"
    [ -f "$PORT_FILE" ] || exit 0
    [ -f "$TOKEN_FILE" ] || exit 0
    PORT=$(cat "$PORT_FILE")
@@ -369,8 +369,8 @@ Codex는 `--settings` 같은 플래그 없음. **`-c hooks.<Event>=[...]` 인라
 
 → `ensureCodexHookScript()` 부트스트랩(스크립트 작성) + `buildCodexHookOverrides(userConfigToml)` 헬퍼 필요.
 
-#### 6. CLI 통합 — `purplemux` 명령
-현재 `bin/purplemux.js`는 Claude 세션 관리에 종속되지 않은 CLI라 큰 변경 없음. 다만 `purplemux api-guide` 출력의 panelType 목록에 `codex-cli` 추가 필요.
+#### 6. CLI 통합 — `bluemux` 명령
+현재 `bin/bluemux.js`는 Claude 세션 관리에 종속되지 않은 CLI라 큰 변경 없음. 다만 `bluemux api-guide` 출력의 panelType 목록에 `codex-cli` 추가 필요.
 
 #### 7. UI/단축키 (이번 단계 범위 밖)
 사용자가 "5번(UI 등록)은 일단 제외"라고 했으니 UI 신규 패널/아이콘/단축키는 스킵. 다만 panelType union에 codex 값을 추가하면 기존 `panelType === 'claude-code'` 분기 코드가 codex 탭에 대해 모두 false 떨어짐 → 동작 안 함이 아니라 **terminal 탭처럼 폴백**. 의도한 동작.
@@ -392,7 +392,7 @@ Codex는 `--settings` 같은 플래그 없음. **`-c hooks.<Event>=[...]` 인라
    - `buildResumeCommand`: `codex resume <SESSION_ID> -c developer_instructions=...`
 4. `workspace-store.ts`의 `writeAllWorkspacePrompts`가 codex provider도 호출하게 됨 (이미 provider iteration 패턴 적용됨 — 자동)
 5. `providers/index.ts`에서 codex provider 등록 (`registerProvider(codexProvider)`)
-6. `ensureCodexHookScript()` 구현 → 서버 부트 시 `~/.purplemux/codex-hook.sh` 작성. (Claude의 `ensureHookSettings`와 짝)
+6. `ensureCodexHookScript()` 구현 → 서버 부트 시 `~/.bluemux/codex-hook.sh` 작성. (Claude의 `ensureHookSettings`와 짝)
 7. TOML 파서 의존성 추가 (`smol-toml` 또는 `@iarna/toml`) — 사용자 config 머지에만 사용
 8. `cli/api-guide.ts` 응답에 `codex-cli` 추가
 9. `process-icon.ts`의 명시적 리스트는 이미 `'claude', 'codex'` 포함 — 확인만
@@ -535,7 +535,7 @@ Codex 탭이 사용자 입장에서 자연스럽게 보이게 하는 최소 UI �
 - **사용자 keymap 인지** — 사용자가 `~/.codex/config.toml`의 `[keymap.approval]` 변경한 경우 권한 응답 키 매핑 동적 처리. (Phase 2는 default `y`/`n` + 3초 timeout fallback 토스트로 대처)
 - **다중 provider 동시 detection 성능** — 폴링 비용 측정 + 사이클 동적 조정
 - **세션 검색/필터링** — 디렉토리 스캔 비용 ↑ 시 SQLite state DB 활용
-- **`--add-dir` 매핑** — codex 멀티 디렉토리 옵션과 purplemux 워크스페이스 multiple directories 매핑
+- **`--add-dir` 매핑** — codex 멀티 디렉토리 옵션과 bluemux 워크스페이스 multiple directories 매핑
 
 ## 구현 전 마지막 검토 항목
 
@@ -595,7 +595,7 @@ export const writeCodexPromptFile: (ws: IWorkspace) => Promise<void>;
 export const getCodexPromptPath: (wsId: string) => string;
 
 // providers/codex/hook-config.ts
-/** 서버 부트 시 한 번 호출 — ~/.purplemux/codex-hook.sh 작성 (mode 0700)
+/** 서버 부트 시 한 번 호출 — ~/.bluemux/codex-hook.sh 작성 (mode 0700)
  *  호출 위치: server.ts에서 ensureHookSettings(result.port) 다음 줄.
  *  Claude 패턴과 동일하게 내용 동일성 비교 후 변경 시에만 갱신. */
 export const ensureCodexHookScript: () => Promise<void>;
@@ -711,7 +711,7 @@ export const isRuntimeOk = (status: IRuntimePreflightResult): boolean =>
 ```
 
 ### Codex 미설치 환경 격리
-Codex가 optional이므로 미설치 환경에서도 purplemux 정상 동작 + Codex 관련 시도가 사용자에게 혼란 주지 않게:
+Codex가 optional이므로 미설치 환경에서도 bluemux 정상 동작 + Codex 관련 시도가 사용자에게 혼란 주지 않게:
 
 1. **Provider 등록은 unconditional** — `registerProvider(codexProvider)` 항상 호출. 등록 자체는 안전, 사용 시점에 graceful.
 2. **Hook config 머지** — `buildCodexHookOverrides()`가 `~/.codex/config.toml` 없으면 우리 entry만 (이미 명시).
@@ -725,8 +725,8 @@ Codex가 optional이므로 미설치 환경에서도 purplemux 정상 동작 + C
 5. **Status detection은 자동 graceful** — `detectActiveSession`이 `~/.codex` 없음 감지 → `status: 'not-installed'`로 반환 (Claude의 `isClaudeInstalled` 체크 패턴 동일).
 
 ### 보안/생명주기 체크리스트
-- [ ] `~/.purplemux/codex-hook.sh` 권한 0700 (실행 own only)
-- [ ] `~/.purplemux/cli-token` 권한 0600 (이미 충족 가정 — 검증 필요)
+- [ ] `~/.bluemux/codex-hook.sh` 권한 0700 (실행 own only)
+- [ ] `~/.bluemux/cli-token` 권한 0600 (이미 충족 가정 — 검증 필요)
 - [ ] `/api/status/hook` localhost 전용 바인딩 (이미 충족 가정 — 검증 필요)
 - [ ] 사용자 `~/.codex/config.toml` 파싱 실패 시 우리 entry만 적용 (graceful degrade)
 - [ ] 사용자 config가 없을 때(`~/.codex/` 미존재) preflight에서 `not-installed` 또는 `not-initialized`
@@ -747,7 +747,7 @@ Codex가 optional이므로 미설치 환경에서도 purplemux 정상 동작 + C
 | Layer | 신호 | 비용 | 정확성 |
 | --- | --- | --- | --- |
 | 1 | `provider.isAgentRunning(panePid)` true (codex Rust 자식 PID 검출) | 낮음 (pgrep + ps args) | 너무 이름 — binary up 즉시 true, TUI 미렌더 가능 |
-| 2 | pane title이 shell-style 아님 — purplemux tmux conf의 `<command>\|<path>` 형식 깨짐. codex가 SessionConfigured 후 `set_terminal_title` 호출 시 OSC 0 발사 (`chatwidget.rs:2061`). | 낮음 (`getPaneTitle` 1회) | 양호 — backend session 설정 완료 보장. composer 렌더는 직후 |
+| 2 | pane title이 shell-style 아님 — bluemux tmux conf의 `<command>\|<path>` 형식 깨짐. codex가 SessionConfigured 후 `set_terminal_title` 호출 시 OSC 0 발사 (`chatwidget.rs:2061`). | 낮음 (`getPaneTitle` 1회) | 양호 — backend session 설정 완료 보장. composer 렌더는 직후 |
 | 3 | pane content에 **composer 박스(`╭` AND `╰`) AND 마커(`›` U+203A 또는 `!`)**. codex composer의 두 줄 박스 + 입력 prompt indicator (`chat_composer.rs:4334-4351`). **2026-05-01 강화**: 단순 `›`/`!` substring 검색은 spaceship/oh-my-posh 일부 zsh 테마 + codex 시작 직전 zsh prompt 잔상 + splash/changelog의 `!` 등으로 false positive → false idle 전환 시 dead state 위험. 박스 문자(`╭`, `╰`)는 일반 shell prompt에서 거의 안 씀 | 중간 (`capturePaneAtWidth` 캡처) | 가장 정확 — composer 실제 렌더링 확인 |
 
 **Phase 1 — Layer 1+2+3 통합** (race condition 회피 위해 처음부터 Layer 3 포함):
@@ -920,13 +920,13 @@ listCodexSessions({ cwd: workspace.directories[0] })
 3. 응답 완료 → Stop → ready-for-review
 4. 권한 요청 → PermissionRequest → needs-input → 페인 타이틀 `[ ! ] Action Required` 확인
 5. `/clear` → SessionStart(source=clear) → 새 `agentSessionId` + 이전 turn 메타(`agentSummary`/`lastUserMessage`/`lastAssistantMessage`) reset + 강제 idle 전환 + timeline `session-changed` (reason=`new-session-started`) + ContextRing token 0% reset
-6. `codex resume <id>` 직접 입력 vs purplemux auto-resume 둘 다 정상 동작
+6. `codex resume <id>` 직접 입력 vs bluemux auto-resume 둘 다 정상 동작
 7. 사용자가 자체 hook 등록한 상태(예: code-notify)에서 우리 hook 동시 실행 (병렬, 우리 hook 영향 없음)
 8. **종료 흐름**: codex 탭에서 `/quit` 또는 Ctrl+D → process 종료 → shell 복귀 → tmux set-titles 자동 갱신(`zsh|/path`) → §5 F2 통과 안 함 → cliState='inactive' 자동 전환 → UI에 빈 상태 + 시작 안내. Claude도 `/exit` 후 동일 회귀 검증 (기존 잠재 버그 자연 해결)
 9. 서버 재시작 → auto-resume → 셸 ready 타이밍(500ms) 충분한지 + §5 F1 grace 5초로 ping-pong 차단
 
 ### 문서 동기화 (구현 시 같이)
-- `docs/DATA-DIR.md` — `~/.purplemux/codex-hook.sh`, `workspaces/{wsId}/codex-prompt.md` 추가
+- `docs/DATA-DIR.md` — `~/.bluemux/codex-hook.sh`, `workspaces/{wsId}/codex-prompt.md` 추가
 - `docs/STATUS.md` — codex 통합 플로우 (cliState 어휘 그대로지만 hook 경로 다름)
 - `CLAUDE.md` rule 14 — codex provider 함수 매핑 추가 (직접 ps/lsof 호출 금지 정책 유지)
 
@@ -954,7 +954,7 @@ listCodexSessions({ cwd: workspace.directories[0] })
      ```
    - `getProviderByProcessName` 호출 사이트(`auto-resume.ts:62` 등)에서 args도 같이 전달하도록 수정 필요.
 
-3. **Hook endpoint 인증**: 결정됨. Claude는 `--settings` 머지 파일에 토큰 임베드. Codex는 `~/.purplemux/codex-hook.sh` 셸 스크립트가 launch 시 `~/.purplemux/{port,cli-token}` 파일에서 읽어 `curl -H` 발사. 명령줄 노출 없음.
+3. **Hook endpoint 인증**: 결정됨. Claude는 `--settings` 머지 파일에 토큰 임베드. Codex는 `~/.bluemux/codex-hook.sh` 셸 스크립트가 launch 시 `~/.bluemux/{port,cli-token}` 파일에서 읽어 `curl -H` 발사. 명령줄 노출 없음.
 
 4. **Approval 정책 기본값**: 결정됨. `useConfigStore.dangerouslySkipPermissions` 단일 토글 유지. 켜면 Claude `--dangerously-skip-permissions` + Codex `--yolo`(`--dangerously-bypass-approvals-and-sandbox`) 동시 적용. provider별 분리는 명확한 요구가 생기면 그때 갈라기.
 
@@ -973,7 +973,7 @@ listCodexSessions({ cwd: workspace.directories[0] })
 
 8. **`-c developer_instructions=...` escaping**: Codex는 TOML 파싱 시도 후 실패하면 raw string 처리. 따옴표/줄바꿈 포함 시 셸 escaping 필요. 실제 테스트:
    ```bash
-   codex -c developer_instructions="$(cat ~/.purplemux/.../codex-prompt.md)"
+   codex -c developer_instructions="$(cat ~/.bluemux/.../codex-prompt.md)"
    ```
    `$()` substitution 후 inline arg로 들어가니 OK이지만, prompt 내용에 따옴표/`$` 포함 시 cat 출력 그대로 전달되는지 검증 필요.
 

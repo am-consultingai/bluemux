@@ -23,7 +23,7 @@ status: completed
 ### 핵심 동작 변경
 - **세션 영속성**: 새로고침/네트워크 끊김/서버 재시작 시 tmux 세션 유지 → 재연결하면 이전 작업 복원
 - **detach vs 종료 구분**: `detaching` 플래그로 의도적 detach(WS close → tmux 세션 유지)와 세션 종료(exit → close 1000)를 정확히 구분
-- **설정 격리**: 전용 소켓(`-L purple`)과 설정 파일(`-f tmux.conf`)로 사용자 환경과 완전 격리
+- **설정 격리**: 전용 소켓(`-L bluemux`)과 설정 파일(`-f tmux.conf`)로 사용자 환경과 완전 격리
 - **graceful shutdown**: 서버 종료 시 close 1001 전송 + PTY detach만 수행, tmux 세션 보존
 
 ---

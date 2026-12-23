@@ -3,7 +3,7 @@
 ## 1. 권한 요청 도착 → UI 활성화
 
 1. codex가 PermissionRequest hook 발사 (예: `ExecApprovalRequest`)
-2. `~/.purplemux/codex-hook.sh` → `/api/status/hook?provider=codex`
+2. `~/.bluemux/codex-hook.sh` → `/api/status/hook?provider=codex`
 3. `handleCodexHook`이 `cliState='needs-input'` 전환 + `currentAction` 설정
 4. tmux pane title: `[ ! ] Action Required` (기존 메커니즘)
 5. 클라이언트: cliState 변경 수신 → `<PermissionPromptCard />` 마운트

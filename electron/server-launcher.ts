@@ -4,13 +4,13 @@ import * as net from 'net';
 import * as os from 'os';
 import * as path from 'path';
 
-const PORT_FILE = path.join(os.homedir(), '.purplemux', 'port');
-const DEFAULT_PORT = 8022;
+const PORT_FILE = path.join(os.homedir(), '.bluemux', 'port');
+const DEFAULT_PORT = 28022;
 const PORT_BUSY_GRACE_MS = 30_000;
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-const isPurplemuxServerHealthy = (port: number): Promise<boolean> =>
+const isBluemuxServerHealthy = (port: number): Promise<boolean> =>
   new Promise((resolve) => {
     const req = http.get(`http://127.0.0.1:${port}/api/health`, { timeout: 1500 }, (res) => {
       let body = '';
@@ -20,7 +20,7 @@ const isPurplemuxServerHealthy = (port: number): Promise<boolean> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body) as { app?: string };
-          resolve(data.app === 'purplemux');
+          resolve(data.app === 'bluemux');
         } catch {
           resolve(false);
         }
@@ -38,7 +38,7 @@ const getExistingLocalServerPort = async (): Promise<number | null> => {
     const raw = fs.readFileSync(PORT_FILE, 'utf-8').trim();
     const port = Number(raw);
     if (!Number.isInteger(port) || port <= 0) return null;
-    return (await isPurplemuxServerHealthy(port)) ? port : null;
+    return (await isBluemuxServerHealthy(port)) ? port : null;
   } catch {
     return null;
   }
@@ -62,7 +62,7 @@ const waitForServerPort = async (port: number): Promise<void> => {
       continue;
     }
     if (await isPortFree(port)) return;
-    // purplemux 서버가 막 바인드했지만 헬스체크가 아직 안 뜨는 부팅 구간과
+    // bluemux 서버가 막 바인드했지만 헬스체크가 아직 안 뜨는 부팅 구간과
     // 외부 프로세스 점유를 구분하기 위한 유예 시간
     busySince ??= Date.now();
     if (Date.now() - busySince >= PORT_BUSY_GRACE_MS) {

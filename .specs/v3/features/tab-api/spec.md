@@ -39,7 +39,7 @@ assignee: ''
 - `POST /api/tabs` — 새 탭 생성
 - 요청 body: `{ "name"?: string }` (선택, 미지정 시 "Terminal {N}")
 - 서버 동작:
-  1. 새 tmux 세션 생성 (`tmux -L purple new-session -d -s {name}`)
+  1. 새 tmux 세션 생성 (`tmux -L bluemux new-session -d -s {name}`)
   2. 탭 항목 생성 (nanoid ID, 세션 이름, 기본 이름, 순서)
   3. tabs.json 저장
 - 응답: 생성된 탭 정보 (id, sessionName, name, order)
@@ -49,7 +49,7 @@ assignee: ''
 
 - `DELETE /api/tabs/{tabId}` — 탭 삭제
 - 서버 동작:
-  1. 해당 탭의 tmux 세션 kill (`tmux -L purple kill-session -t {name}`)
+  1. 해당 탭의 tmux 세션 kill (`tmux -L bluemux kill-session -t {name}`)
   2. tabs.json에서 탭 제거
   3. tabs.json 저장
 - 해당 세션에 활성 WebSocket이 있으면 close code 1000 전송 (세션 종료)
@@ -94,7 +94,7 @@ assignee: ''
 
 ### 서버 시작 시 정합성 체크
 
-서버 시작 시 `tabs.json`과 `tmux -L purple ls`를 크로스 체크:
+서버 시작 시 `tabs.json`과 `tmux -L bluemux ls`를 크로스 체크:
 
 - tabs.json에 있지만 tmux 세션이 없는 탭 → 탭에서 제거
 - tmux 세션(`pt-*`)이 있지만 tabs.json에 없는 세션 → orphan 복구 (자동으로 탭 추가)

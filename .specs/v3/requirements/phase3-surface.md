@@ -161,7 +161,7 @@ Phase 2의 세션 영속성(서버 재시작 복원, detaching 플래그, close 
 ## 기술 구성
 
 ```
-Browser                              Server (Custom)                  tmux (-L purple)
+Browser                              Server (Custom)                  tmux (-L bluemux)
 ┌──────────────────────────┐          ┌─────────────────┐              ┌──────────────┐
 │ ┌─Tab 1─┬─Tab 2─┬─ + ─┐ │  WS×N    │  server.ts      │              │ session A    │
 │ │                      │ │ ◄──────► │  (다중 세션 관리) │ ◄──────────► │ session B    │

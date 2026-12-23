@@ -4,7 +4,7 @@ import path from 'path';
 import os from 'os';
 import { countCodexJsonlFiles } from '@/lib/stats/jsonl-parser-codex';
 
-const CACHE_PATH = path.join(os.homedir(), '.purplemux', 'stats', 'cache.json');
+const CACHE_PATH = path.join(os.homedir(), '.bluemux', 'stats', 'cache.json');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
 
 const countJsonlFiles = async (): Promise<number> => {

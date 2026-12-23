@@ -178,7 +178,7 @@ const MobileTabHeader = ({
     })) return;
     setModeDrawerOpen(false);
     if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
-      window.dispatchEvent(new CustomEvent('purplemux-start-agent', {
+      window.dispatchEvent(new CustomEvent('bluemux-start-agent', {
         detail: {
           tabId,
           provider: mode.type === 'codex-cli' ? 'codex' : 'claude',

@@ -2,7 +2,7 @@ import pino from 'pino';
 import path from 'path';
 import os from 'os';
 
-const LOG_DIR = path.join(os.homedir(), '.purplemux', 'logs');
+const LOG_DIR = path.join(os.homedir(), '.bluemux', 'logs');
 const DEFAULT_LEVEL: pino.Level = (process.env.LOG_LEVEL as pino.Level) || 'info';
 
 // LOG_LEVELS=hooks=debug,status=warn,tmux=trace
@@ -38,7 +38,7 @@ if (!g.__ptRootLogger) {
           target: 'pino-roll',
           level: rootLevel,
           options: {
-            file: path.join(LOG_DIR, 'purplemux'),
+            file: path.join(LOG_DIR, 'bluemux'),
             frequency: 'daily',
             dateFormat: 'yyyy-MM-dd',
             limit: { count: 7 },
