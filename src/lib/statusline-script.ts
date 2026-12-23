@@ -1,13 +1,13 @@
 import path from 'path';
 import os from 'os';
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 export const STATUSLINE_SCRIPT_PATH = path.join(BASE_DIR, 'statusline.sh');
 export const RATE_LIMITS_FILE = path.join(BASE_DIR, 'rate-limits.json');
 
 export const STATUSLINE_SCRIPT_CONTENT = `#!/bin/sh
-PORT_FILE="$HOME/.purplemux/port"
-TOKEN_FILE="$HOME/.purplemux/cli-token"
+PORT_FILE="$HOME/.bluemux/port"
+TOKEN_FILE="$HOME/.bluemux/cli-token"
 [ -f "$PORT_FILE" ] || exit 0
 [ -f "$TOKEN_FILE" ] || exit 0
 PORT=$(cat "$PORT_FILE")

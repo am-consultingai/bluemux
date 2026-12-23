@@ -94,7 +94,7 @@ v8은 새로운 페이지 추가가 아닌, 기존 터미널 탭에 Claude Code 
 ### `claude` 명령어 감지
 
 - tmux 세션 내에서 `claude` 프로세스 실행을 감지하여 `panelType`을 자동 전환
-- 감지 방식: `tmux -L purple display-message -t {sessionName} -p '#{pane_current_command}'`로 포그라운드 프로세스 확인
+- 감지 방식: `tmux -L bluemux display-message -t {sessionName} -p '#{pane_current_command}'`로 포그라운드 프로세스 확인
 - `claude` 감지 시: `panelType`을 `claude-code`로 전환 + 활성 세션 매핑 시작
 - **`claude` 프로세스 종료 시: `claude-code` 타입 유지** (타임라인을 다시 보고 싶을 수 있음)
 - 폴링 주기: 1~2초 (성능과 반응성 균형)

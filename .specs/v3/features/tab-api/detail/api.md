@@ -41,7 +41,7 @@
 - 서버 동작:
   1. nanoid로 탭 ID 생성
   2. nanoid로 세션 이름 생성 (`pt-{w}-{p}-{s}`)
-  3. `tmux -L purple new-session -d -s {name} -x 80 -y 24 -f {configPath}`
+  3. `tmux -L bluemux new-session -d -s {name} -x 80 -y 24 -f {configPath}`
   4. 탭 목록에 추가
   5. tabs.json 저장
 - 응답 201:
@@ -63,7 +63,7 @@
 - 파라미터: `id` (URL path)
 - 서버 동작:
   1. 탭 찾기
-  2. `tmux -L purple kill-session -t {sessionName}`
+  2. `tmux -L bluemux kill-session -t {sessionName}`
   3. 탭 목록에서 제거
   4. tabs.json 저장
 - 응답: 204 No Content
@@ -180,7 +180,7 @@ const flushToDisk = async () => {
 
 ```typescript
 const syncWithTmux = async () => {
-  const tmuxSessions = await listSessions(); // tmux -L purple ls
+  const tmuxSessions = await listSessions(); // tmux -L bluemux ls
   const tabSessions = new Set(store.tabs.map(t => t.sessionName));
 
   // stale 탭 제거

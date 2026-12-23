@@ -6,7 +6,7 @@ import { readClaudeSessionHistoryStats } from '@/lib/providers/claude/session-hi
 import { readCodexSessionHistoryStats } from '@/lib/providers/codex/session-history-stats';
 
 const writeJsonl = async (lines: unknown[]): Promise<string> => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-history-stats-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-history-stats-'));
   const filePath = path.join(dir, 'session.jsonl');
   await fs.writeFile(filePath, lines.map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf-8');
   return filePath;

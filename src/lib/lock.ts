@@ -7,7 +7,7 @@ import { createLogger } from '@/lib/logger';
 
 const log = createLogger('lock');
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const LOCK_FILE = path.join(BASE_DIR, 'pmux.lock');
 
 interface ILockData {
@@ -54,7 +54,7 @@ const checkHealth = (port: number): Promise<boolean> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body);
-          resolve(data.app === 'purplemux');
+          resolve(data.app === 'bluemux');
         } catch {
           resolve(false);
         }
@@ -89,7 +89,7 @@ export const acquireLock = async (port: number): Promise<void> => {
 
     if (code === 'EACCES') {
       console.error(`\x1b[31mCannot acquire lock: ${LOCK_FILE} has wrong permissions.\x1b[0m`);
-      console.error('If you previously ran purplemux with sudo, remove the lock file manually:');
+      console.error('If you previously ran bluemux with sudo, remove the lock file manually:');
       console.error(`  sudo rm ${LOCK_FILE}`);
       process.exit(1);
     }
@@ -121,11 +121,11 @@ export const acquireLock = async (port: number): Promise<void> => {
 
   const healthy = await checkHealth(existing.port);
   if (healthy) {
-    console.error(`\x1b[31mpurplemux is already running (pid=${existing.pid}, port=${existing.port})\x1b[0m`);
+    console.error(`\x1b[31mbluemux is already running (pid=${existing.pid}, port=${existing.port})\x1b[0m`);
     process.exit(1);
   }
 
-  log.warn(`PID ${existing.pid} is alive but not purplemux, reclaiming lock`);
+  log.warn(`PID ${existing.pid} is alive but not bluemux, reclaiming lock`);
   await removeStaleLock();
   await writeLockData(data);
   log.debug(`Lock acquired (pid=${process.pid})`);

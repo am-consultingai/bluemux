@@ -107,7 +107,7 @@ interface ICodexHookEntry {
   matcher: string;          // ".*" — 모든 이벤트 매칭
   hooks: Array<{
     type: 'command';
-    command: string;        // "~/.purplemux/codex-hook.sh"
+    command: string;        // "~/.bluemux/codex-hook.sh"
   }>;
   display_order?: number;   // deterministic 출력용
 }

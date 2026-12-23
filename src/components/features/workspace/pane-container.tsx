@@ -781,8 +781,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       void handleSendToAgent(detail.text, detail.provider);
     };
 
-    window.addEventListener('purplemux-send-to-agent', handleSidePanelAgentRequest);
-    return () => window.removeEventListener('purplemux-send-to-agent', handleSidePanelAgentRequest);
+    window.addEventListener('bluemux-send-to-agent', handleSidePanelAgentRequest);
+    return () => window.removeEventListener('bluemux-send-to-agent', handleSidePanelAgentRequest);
   }, [paneId, handleSendToAgent]);
 
   useEffect(() => {
@@ -995,8 +995,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       })();
     };
 
-    window.addEventListener('purplemux-start-agent', handleStartAgentRequest);
-    return () => window.removeEventListener('purplemux-start-agent', handleStartAgentRequest);
+    window.addEventListener('bluemux-start-agent', handleStartAgentRequest);
+    return () => window.removeEventListener('bluemux-start-agent', handleStartAgentRequest);
   }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, handleNewCodexSession, handleSwitchPanelType, paneId]);
 
   const handleSwitchToAgentMode = useCallback(async () => {

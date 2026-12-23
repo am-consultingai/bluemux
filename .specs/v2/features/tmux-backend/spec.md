@@ -25,7 +25,7 @@ Phase 1의 `node-pty` 직접 쉘 실행을 tmux 세션 기반으로 교체한다
 - 서버 시작 시 tmux 설치 여부를 확인한다
 - tmux 버전이 2.9 이상인지 확인한다 (`resize-window` 명령 지원 필요)
 - 미달 시 명확한 에러 메시지와 함께 서버를 종료한다
-- 전용 소켓 `-L purple`을 사용하여 사용자의 기존 tmux 세션과 완전 격리
+- 전용 소켓 `-L bluemux`을 사용하여 사용자의 기존 tmux 세션과 완전 격리
 
 ### tmux 전용 설정
 
@@ -39,7 +39,7 @@ Phase 1의 `node-pty` 직접 쉘 실행을 tmux 세션 기반으로 교체한다
 
 ### tmux 세션 생성
 
-- `child_process.exec`로 tmux 세션을 백그라운드 생성 (`tmux -L purple new-session -d -s {name} -x {cols} -y {rows}`)
+- `child_process.exec`로 tmux 세션을 백그라운드 생성 (`tmux -L bluemux new-session -d -s {name} -x {cols} -y {rows}`)
 - 세션 네이밍: `pt-{workspaceId}-{paneId}-{surfaceId}` (각 ID는 nanoid로 생성)
 - 사용자의 기본 쉘(`$SHELL` 또는 `/bin/zsh`)을 tmux 세션 내에서 실행
 - TERM 환경변수는 `xterm-256color` 유지
@@ -47,7 +47,7 @@ Phase 1의 `node-pty` 직접 쉘 실행을 tmux 세션 기반으로 교체한다
 
 ### tmux 세션 연결 (node-pty 방식)
 
-- `pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName])`으로 세션에 attach
+- `pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName])`으로 세션에 attach
 - tmux attach 시 tmux가 자동으로 현재 화면을 redraw (별도 capture-pane 불필요)
 - node-pty의 `onData`/`write`로 입출력을 WebSocket과 중계 (Phase 1 I/O 로직 재활용)
 - 기존 바이너리 메시지 프로토콜 유지:
@@ -59,7 +59,7 @@ Phase 1의 `node-pty` 직접 쉘 실행을 tmux 세션 기반으로 교체한다
 
 ### 세션 매칭 및 재연결
 
-- 서버 시작 시 `tmux -L purple ls`로 `pt-` 세션 목록 조회
+- 서버 시작 시 `tmux -L bluemux ls`로 `pt-` 세션 목록 조회
 - dead 상태의 `pt-` 세션이 있으면 정리
 - **세션 매칭 규칙 (Phase 2)**: 클라이언트 연결 시 `pt-*` 세션이 하나라도 있으면 해당 세션에 attach. 없으면 새 세션 생성
 - 브라우저 새로고침, 네트워크 끊김, 서버 재시작 후에도 기존 세션에 다시 붙음
@@ -71,7 +71,7 @@ Phase 1의 `node-pty` 직접 쉘 실행을 tmux 세션 기반으로 교체한다
 세션은 사용자의 명시적 액션으로만 종료된다:
 
 - **`exit` 실행**: 쉘 종료 → tmux 세션 소멸 → attach PTY `onExit` → close code 1000 → session-ended UI
-- **UI 종료 버튼**: `tmux -L purple kill-session -t {name}` → close code 1000 → session-ended UI
+- **UI 종료 버튼**: `tmux -L bluemux kill-session -t {name}` → close code 1000 → session-ended UI
 - **새로고침/네트워크 끊김/탭 닫기**: `pty.kill()`만 수행 (tmux detach), 세션 유지
 - **서버 종료 (SIGTERM/SIGINT)**: close code 1001 전송, WebSocket + attach PTY만 정리, tmux 세션 유지
 - **세션 종료 후 재생성**: 새 WebSocket 연결 → `pt-*` 세션 없음 → 새 세션(새 nanoid) 생성

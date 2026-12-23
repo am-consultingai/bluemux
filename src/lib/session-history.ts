@@ -7,23 +7,23 @@ import type { ISessionHistoryEntry, ISessionHistoryData } from '@/types/session-
 const log = createLogger('session-history');
 
 const MAX_ENTRIES = 200;
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const SESSION_HISTORY_FILE = path.join(BASE_DIR, 'session-history.json');
 
 const g = globalThis as unknown as {
-  __purplemuxSessionHistoryLock?: Promise<void>;
-  __purplemuxSessionHistoryContentCache?: string;
+  __bluemuxSessionHistoryLock?: Promise<void>;
+  __bluemuxSessionHistoryContentCache?: string;
   __ptSessionHistoryLegacyLogged?: boolean;
 };
-if (!g.__purplemuxSessionHistoryLock) g.__purplemuxSessionHistoryLock = Promise.resolve();
+if (!g.__bluemuxSessionHistoryLock) g.__bluemuxSessionHistoryLock = Promise.resolve();
 
 const withLock = async <T>(fn: () => Promise<T>): Promise<T> => {
   let release: () => void;
   const next = new Promise<void>((r) => {
     release = r;
   });
-  const prev = g.__purplemuxSessionHistoryLock!;
-  g.__purplemuxSessionHistoryLock = next;
+  const prev = g.__bluemuxSessionHistoryLock!;
+  g.__bluemuxSessionHistoryLock = next;
   await prev;
   try {
     return await fn();
@@ -108,7 +108,7 @@ const stripDeprecatedFields = (entries: ISessionHistoryEntry[]): ISessionHistory
 const writeSessionHistory = async (data: ISessionHistoryData): Promise<void> => {
   const cleaned: ISessionHistoryData = { version: data.version, entries: stripDeprecatedFields(data.entries) };
   const contentKey = JSON.stringify(cleaned.entries);
-  if (g.__purplemuxSessionHistoryContentCache === contentKey) return;
+  if (g.__bluemuxSessionHistoryContentCache === contentKey) return;
 
   const tmpFile = SESSION_HISTORY_FILE + '.tmp';
   try {
@@ -119,7 +119,7 @@ const writeSessionHistory = async (data: ISessionHistoryData): Promise<void> => 
     throw err;
   }
 
-  g.__purplemuxSessionHistoryContentCache = contentKey;
+  g.__bluemuxSessionHistoryContentCache = contentKey;
 };
 
 export const addSessionHistoryEntry = async (entry: ISessionHistoryEntry): Promise<void> => {

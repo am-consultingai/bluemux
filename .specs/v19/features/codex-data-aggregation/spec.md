@@ -62,7 +62,7 @@ export const aggregateStats = async (period) => {
 ### 5. session-history (notification-sheet) 일반화 (옵션 A — lazy 마이그)
 
 - `ISessionHistoryEntry.claudeSessionId` → `agentSessionId: string | null` + `providerId: string` (default 'claude') 마이그
-- 디스크 호환: `~/.purplemux/session-history.json` read 시 legacy `claudeSessionId` 발견하면 `{ agentSessionId: claudeSessionId, providerId: 'claude' }`로 lazy 변환. `claudeSessionId` 필드는 deprecated 마크
+- 디스크 호환: `~/.bluemux/session-history.json` read 시 legacy `claudeSessionId` 발견하면 `{ agentSessionId: claudeSessionId, providerId: 'claude' }`로 lazy 변환. `claudeSessionId` 필드는 deprecated 마크
 - `notification-sheet.tsx` (656줄):
   - `groupHistoryBySession` (line 144-148) key를 `${providerId}:${agentSessionId ?? entry.id}`로 변경
   - 그룹 렌더 시 providerId에 따라 `<ClaudeIcon>` 또는 `<OpenAIIcon>` 시각 구분

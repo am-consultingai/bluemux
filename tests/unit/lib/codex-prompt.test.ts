@@ -6,10 +6,10 @@ import { toTomlBasicString } from '@/lib/providers/codex/prompt';
 describe('codex prompt config encoding', () => {
   it('encodes multiline developer instructions as a single command-line TOML value', () => {
     const content = [
-      '# purplemux context',
+      '# bluemux context',
       '',
       "It can include 'single quotes' and ''' triple quotes.",
-      'Use `purplemux workspaces` when needed.',
+      'Use `bluemux workspaces` when needed.',
     ].join('\n');
 
     const encoded = toTomlBasicString(content);

@@ -1,17 +1,17 @@
 ---
 title: Veri dizini
-description: ~/.purplemux/ altında ne yaşar, neyi silmek güvenli ve nasıl yedeklenir.
+description: ~/.bluemux/ altında ne yaşar, neyi silmek güvenli ve nasıl yedeklenir.
 eyebrow: Referans
 permalink: /tr/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, oturum geçmişi, önbellekler — `~/.purplemux/` altında yaşar. Başka hiçbir yerde değil. `localStorage` yok, sistem keychain'i yok, dış servis yok.
+bluemux'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, oturum geçmişi, önbellekler — `~/.bluemux/` altında yaşar. Başka hiçbir yerde değil. `localStorage` yok, sistem keychain'i yok, dış servis yok.
 
 ## Bir bakışta düzen
 
 ```
-~/.purplemux/
+~/.bluemux/
 ├── config.json              # uygulama yapılandırması (auth, tema, yerel, …)
 ├── workspaces.json          # çalışma alanı listesi + kenar çubuğu durumu
 ├── workspaces/
@@ -51,12 +51,12 @@ Sırlar içeren dosyalar (config, tokenler, düzenler, VAPID anahtarları, kilit
 | `quick-prompts.json`, `sidebar-items.json` | Yerleşik listeler üzerine `{ custom: […], disabledBuiltinIds: […], order: […] }` örtüleri | Evet — varsayılanları geri yükler |
 | `vapid-keys.json` | İlk çalıştırmada üretilen Web Push VAPID anahtar çifti | `push-subscriptions.json`'u da silmediyseniz hayır (mevcut abonelikler bozulur) |
 | `push-subscriptions.json` | Tarayıcı başına push uç noktaları | Evet — her cihazda yeniden abone olun |
-| `cli-token` | `purplemux` CLI ve hook betikleri için 32-baytlık hex token (`x-pmux-token` başlığı) | Evet — sonraki başlangıçta yeniden üretilir, ama zaten üretilmiş herhangi bir hook betiği sunucu üzerine yazana kadar eski tokeni saklar |
+| `cli-token` | `bluemux` CLI ve hook betikleri için 32-baytlık hex token (`x-pmux-token` başlığı) | Evet — sonraki başlangıçta yeniden üretilir, ama zaten üretilmiş herhangi bir hook betiği sunucu üzerine yazana kadar eski tokeni saklar |
 | `port` | Hook betikleri ve CLI tarafından okunan düz metin geçerli port | Evet — sonraki başlangıçta yeniden üretilir |
-| `pmux.lock` | Tek-örnek koruyucu `{ pid, port, startedAt }` | Yalnızca canlı bir purplemux süreci yoksa |
+| `pmux.lock` | Tek-örnek koruyucu `{ pid, port, startedAt }` | Yalnızca canlı bir bluemux süreci yoksa |
 
 {% call callout('warning', 'Kilit dosyası tuzakları') %}
-purplemux "zaten çalışıyor" diyerek başlamayı reddediyor ama hiçbir süreç canlı değilse, `pmux.lock` eskimiştir. `rm ~/.purplemux/pmux.lock` deneyin. purplemux'ı bir kez `sudo` ile çalıştırdıysanız, kilit dosyası root'a ait olabilir — `sudo rm` ile bir kez silin.
+bluemux "zaten çalışıyor" diyerek başlamayı reddediyor ama hiçbir süreç canlı değilse, `pmux.lock` eskimiştir. `rm ~/.bluemux/pmux.lock` deneyin. bluemux'ı bir kez `sudo` ile çalıştırdıysanız, kilit dosyası root'a ait olabilir — `sudo rm` ile bir kez silin.
 {% endcall %}
 
 ## Çalışma alanı başına dizin (`workspaces/{wsId}/`)
@@ -76,10 +76,10 @@ Diğerlerine dokunmadan o çalışma alanının düzenini varsayılan bir panele
 Pino-roll çıktısı, UTC günü başına bir dosya, boyut sınırları aşıldığında sayısal son ekle:
 
 ```
-logs/purplemux.2026-04-19.1.log
+logs/bluemux.2026-04-19.1.log
 ```
 
-Varsayılan seviye `info`. `LOG_LEVEL` ile veya modül başına `LOG_LEVELS` ile geçersiz kılın — [Portlar & ortam değişkenleri](/purplemux/tr/docs/ports-env-vars/) sayfasına bakın.
+Varsayılan seviye `info`. `LOG_LEVEL` ile veya modül başına `LOG_LEVELS` ile geçersiz kılın — [Portlar & ortam değişkenleri](/bluemux/tr/docs/ports-env-vars/) sayfasına bakın.
 
 Loglar haftalık döner (7-dosya sınırı). İstediğiniz zaman silebilirsiniz.
 
@@ -98,7 +98,7 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Saf önbellek. `~/.claude/projects/**/*.jsonl`'den türetilir — purplemux yalnızca o dizini okur.
+Saf önbellek. `~/.claude/projects/**/*.jsonl`'den türetilir — bluemux yalnızca o dizini okur.
 
 | Dosya | İçerik |
 |---|---|
@@ -118,7 +118,7 @@ Bir sonraki istatistik isteğinde yeniden hesaplamayı zorlamak için tüm klas�
 | Kullanım istatistikleri | `stats/` |
 | Push abonelikleri | `push-subscriptions.json` |
 | Takılı "zaten çalışıyor" | `pmux.lock` (yalnızca canlı süreç yoksa) |
-| Her şey (fabrika ayarlarına dön) | `~/.purplemux/` |
+| Her şey (fabrika ayarlarına dön) | `~/.bluemux/` |
 
 `hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token` ve `vapid-keys.json` hepsi bir sonraki başlangıçta otomatik yeniden üretilir, dolayısıyla silmek zararsızdır.
 
@@ -127,10 +127,10 @@ Bir sonraki istatistik isteğinde yeniden hesaplamayı zorlamak için tüm klas�
 Tüm dizin düz JSON ve birkaç shell betiğidir. Yedeklemek için:
 
 ```bash
-tar czf purplemux-backup.tgz -C ~ .purplemux
+tar czf bluemux-backup.tgz -C ~ .bluemux
 ```
 
-Yeni bir makineye geri yüklemek için, çıkartın ve purplemux'ı başlatın. Hook betikleri yeni sunucunun portu ile yeniden yazılır; geri kalan her şey (çalışma alanları, geçmiş, ayarlar) olduğu gibi taşınır.
+Yeni bir makineye geri yüklemek için, çıkartın ve bluemux'ı başlatın. Hook betikleri yeni sunucunun portu ile yeniden yazılır; geri kalan her şey (çalışma alanları, geçmiş, ayarlar) olduğu gibi taşınır.
 
 {% call callout('warning') %}
 `pmux.lock`'u geri yüklemeyin — belirli bir PID'ye bağlıdır ve başlangıcı engeller. Hariç tutun: `--exclude pmux.lock`.
@@ -139,13 +139,13 @@ Yeni bir makineye geri yüklemek için, çıkartın ve purplemux'ı başlatın. 
 ## Her şeyi sil
 
 ```bash
-rm -rf ~/.purplemux
+rm -rf ~/.bluemux
 ```
 
-Önce purplemux'ın çalışmadığından emin olun. Sonraki başlatma yine ilk-çalıştırma deneyimi olacak.
+Önce bluemux'ın çalışmadığından emin olun. Sonraki başlatma yine ilk-çalıştırma deneyimi olacak.
 
 ## Sıradaki adımlar
 
-- **[Portlar & ortam değişkenleri](/purplemux/tr/docs/ports-env-vars/)** — bu dizini etkileyen her değişken.
-- **[Mimari](/purplemux/tr/docs/architecture/)** — dosyaların çalışan sunucuya nasıl bağlandığı.
-- **[Sorun giderme](/purplemux/tr/docs/troubleshooting/)** — yaygın sorunlar ve çözümler.
+- **[Portlar & ortam değişkenleri](/bluemux/tr/docs/ports-env-vars/)** — bu dizini etkileyen her değişken.
+- **[Mimari](/bluemux/tr/docs/architecture/)** — dosyaların çalışan sunucuya nasıl bağlandığı.
+- **[Sorun giderme](/bluemux/tr/docs/troubleshooting/)** — yaygın sorunlar ve çözümler.

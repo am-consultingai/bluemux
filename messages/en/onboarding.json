@@ -31,7 +31,7 @@
   "appearanceDescription": "Select the app-wide display theme.",
   "skipPermissions": "Skip Permission Checks",
   "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
-  "networkDescription": "Choose which networks can reach purplemux. You can change this later in Settings > System.",
+  "networkDescription": "Choose which networks can reach bluemux. You can change this later in Settings > System.",
   "networkFootnote": "If you go through a reverse proxy, tunnel, or Tailscale Serve, \"Localhost only\" is enough.",
   "networkOptions": {
     "localhost": {
@@ -40,7 +40,7 @@
     },
     "tailscale": {
       "label": "Localhost + Tailscale",
-      "hint": "Connecting from another device by Tailscale IP directly (e.g. http://100.x.x.x:8022)."
+      "hint": "Connecting from another device by Tailscale IP directly (e.g. http://100.x.x.x:28022)."
     },
     "all": {
       "label": "All interfaces",

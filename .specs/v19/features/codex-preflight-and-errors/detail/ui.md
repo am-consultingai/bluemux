@@ -123,8 +123,8 @@ Claude `claudeInstalled: false` 패턴을 정확히 미러링.
 | 속성 | 값 |
 | --- | --- |
 | key | `codexConfigParseFailed` |
-| 한국어 | `"~/.codex/config.toml 파싱 실패. purplemux hook만 적용됩니다."` |
-| 영문 | `"Failed to parse ~/.codex/config.toml. Only purplemux hooks applied."` |
+| 한국어 | `"~/.codex/config.toml 파싱 실패. bluemux hook만 적용됩니다."` |
+| 영문 | `"Failed to parse ~/.codex/config.toml. Only bluemux hooks applied."` |
 | 아이콘 | `Info` |
 | 자동 닫힘 | 6초 |
 | 액션 | "config.toml 경로 복사" |

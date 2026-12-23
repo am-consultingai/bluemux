@@ -2,7 +2,7 @@
 
 // CLI 진입점에서는 부모 shell의 env를 이미 상속받은 상태라
 // Electron의 login shell resolve 로직이 재동작할 필요가 없다.
-process.env.PURPLEMUX_CLI = '1';
+process.env.BLUEMUX_CLI = '1';
 
 if (!process.env.__PMUX_PRISTINE_ENV) {
   process.env.__PMUX_PRISTINE_ENV = JSON.stringify(process.env);
@@ -29,6 +29,6 @@ if (cmd && CLI_COMMANDS.has(cmd)) {
   process.env.__PMUX_APP_DIR = path.resolve(__dirname, '..');
   require('../dist/server.js');
 } else {
-  process.stderr.write(`unknown command: ${cmd}\nRun 'purplemux help' for usage.\n`);
+  process.stderr.write(`unknown command: ${cmd}\nRun 'bluemux help' for usage.\n`);
   process.exit(1);
 }

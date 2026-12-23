@@ -86,13 +86,13 @@ UI에서 명시적으로 세션을 종료하기 위한 메커니즘. 두 가지 
 ```
 
 - 기존 프로토콜에 타입 추가
-- 서버 수신 시 `tmux -L purple kill-session` 실행
+- 서버 수신 시 `tmux -L bluemux kill-session` 실행
 
 ### 방식 B: HTTP API
 
 ```
 POST /api/terminal/kill
-→ 서버: tmux -L purple kill-session -t {현재 세션}
+→ 서버: tmux -L bluemux kill-session -t {현재 세션}
 → 응답: 200 OK
 ```
 

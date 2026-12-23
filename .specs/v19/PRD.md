@@ -13,7 +13,7 @@ v19은 페이지 추가가 아닌 **provider 추상 계층 위에 두 번째 CLI
 | 작업 단위 | 설명 | 우선순위 | Phase |
 | --- | --- | --- | --- |
 | Codex provider 코어 | `providers/codex/` 모듈 7개 (index/session-detection/preflight/client/work-state-observer/prompt/hook-config). `IAgentProvider` 슬롯 채우기. transcript 파서 제외. | P0 | 1 |
-| Hook 인프라 | `~/.purplemux/codex-hook.sh` 부트 시 작성. 사용자 `~/.codex/config.toml` 머지 후 `-c hooks.<E>=[...]` 인자 발사. 4개 이벤트(SessionStart/UserPromptSubmit/Stop/PermissionRequest). | P0 | 1 |
+| Hook 인프라 | `~/.bluemux/codex-hook.sh` 부트 시 작성. 사용자 `~/.codex/config.toml` 머지 후 `-c hooks.<E>=[...]` 인자 발사. 4개 이벤트(SessionStart/UserPromptSubmit/Stop/PermissionRequest). | P0 | 1 |
 | Hook endpoint 어댑터 | `/api/status/hook?provider=codex&tmuxSession=...` 분기. payload → `TAgentWorkStateEvent` 변환 + entry 메타 갱신. SessionStart 동시성 보정. | P0 | 1 |
 | TUI ready 감지 | 3-layer (process + pane title + composer 박스+마커) 체크 → synthetic SessionStart 발사. | P0 | 1 |
 | Status 보강 (ping-pong 방지 포함) | poll loop에서 `isAgentRunning` false면 cliState='inactive' 복귀 (F1 recent-launch grace 5s + F2 pane title fallback). send-keys 분리 헬퍼. `matchesProcess(cmd, args?)` 시그니처 확장. | P0 | 1 |
@@ -77,7 +77,7 @@ v19은 페이지 추가가 아닌 **provider 추상 계층 위에 두 번째 CLI
 
 - `-c hooks.<Event>=[{matcher=".*", hooks=[{type="command", command="..."}]}]` 형태로 4개 이벤트 등록
 - 등록 이벤트: `SessionStart`, `UserPromptSubmit`, `Stop`, `PermissionRequest` (PreToolUse/PostToolUse는 예정 작업으로 분리)
-- Hook 명령은 `~/.purplemux/codex-hook.sh` 단일 스크립트 (서버 부트 시 mode 0700 작성)
+- Hook 명령은 `~/.bluemux/codex-hook.sh` 단일 스크립트 (서버 부트 시 mode 0700 작성)
 - 스크립트 동작: `tmux display-message`로 tmux session 추출 → query param으로 inject (payload는 codex stdin 그대로 forward) → `/api/status/hook?provider=codex&tmuxSession=...`
 - 인증 헤더 `x-pmux-token` (Claude와 통일)
 - **HTTP API backward compat 정책**: 기존 Claude hook script(`hook-settings.ts:37`)는 `?provider=` query param 없이 호출. endpoint 핸들러는 `req.query.provider ?? 'claude'`로 default 분기:
@@ -264,8 +264,8 @@ Claude의 기존 패턴(전체 페이지 차단 / 토스트 / silent log 3단계
 | 케이스 | 표면화 방식 | 비고 |
 | --- | --- | --- |
 | **A.** codex CLI 미설치 | (1) `pane-new-tab-menu`의 "Codex 새 대화"/"Codex 세션 목록" 항목 disabled + tooltip "Codex CLI가 설치되어 있지 않습니다" (2) 클릭 시 install 안내 토스트 (3) preflight 페이지 codex 섹션 명시(`installed: false` + 시각 트리트먼트 Claude와 동일) (4) 패널 내 안내 (`agentInstalled: false`일 때 빈 상태 + Install 링크 — Claude의 `claudeInstalled` 패턴 미러링) | 4중 다층 노출. `isRuntimeOk`엔 미포함 (§7) |
-| **B.** `~/.purplemux/codex-hook.sh` 작성/권한 실패 | logger.error + 서버 부트 시 1회 시스템 토스트(sync-server push). 토스트 메시지: "Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다." | 부트 1회면 충분 — 영구 배너는 노이즈 |
-| **C.** 사용자 `~/.codex/config.toml` 파싱 실패 → graceful merge 실패 | logger.warn + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, purplemux hook만 적용됨"). 우리 entry는 정상 적용됨 강조 | first-use 시점에만 표시. session storage로 dedupe |
+| **B.** `~/.bluemux/codex-hook.sh` 작성/권한 실패 | logger.error + 서버 부트 시 1회 시스템 토스트(sync-server push). 토스트 메시지: "Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다." | 부트 1회면 충분 — 영구 배너는 노이즈 |
+| **C.** 사용자 `~/.codex/config.toml` 파싱 실패 → graceful merge 실패 | logger.warn + 첫 codex 탭 생성 시 1회 토스트 ("config.toml 파싱 실패, bluemux hook만 적용됨"). 우리 entry는 정상 적용됨 강조 | first-use 시점에만 표시. session storage로 dedupe |
 | **D.** runtime send-keys 실패 (resume / launch / 일반 명령) | `toast.error('codex launch failed')` / `toast.error('resumeFailed')` — Claude `claude-code-panel.tsx:79-82` 패턴 그대로 미러 | Phase 2 CodexPanel 구현 시 동일 메시지 키 |
 | **E.** PermissionRequest 응답 send-keys 실패 | `toast.error('approval send failed')` + 재시도 버튼 (UI 상에 Yes/No 버튼 다시 활성화) | Phase 2 — `permission-prompt-item.tsx` 수정 |
 
@@ -405,7 +405,7 @@ Claude의 기존 패턴(전체 페이지 차단 / 토스트 / silent log 3단계
 
 **session-history (`notification-sheet`) 일반화 (옵션 A — lazy 마이그)**:
 - `ISessionHistoryEntry.claudeSessionId` → `agentSessionId: string | null` + `providerId: string` (default 'claude') 마이그
-- 디스크 호환: `~/.purplemux/session-history.json` read 시 legacy `claudeSessionId` 발견하면 `{ agentSessionId: claudeSessionId, providerId: 'claude' }`로 lazy 변환. `claudeSessionId` 필드는 deprecated 마크
+- 디스크 호환: `~/.bluemux/session-history.json` read 시 legacy `claudeSessionId` 발견하면 `{ agentSessionId: claudeSessionId, providerId: 'claude' }`로 lazy 변환. `claudeSessionId` 필드는 deprecated 마크
 - `notification-sheet.tsx`(656줄):
   - `groupHistoryBySession` (line 144-148) key를 `${providerId}:${agentSessionId ?? entry.id}`로 변경
   - 그룹 렌더 시 providerId에 따라 `<ClaudeIcon>` 또는 `<OpenAIIcon>` 시각 구분
@@ -435,8 +435,8 @@ Claude 파서(`session-parser.ts`, 1092줄)와 **동일 수준 — 자동 테스
 - ARG_MAX 256KB+ vs 우리 인자 ~3KB → 한참 여유
 
 ### 보안/생명주기
-- `~/.purplemux/codex-hook.sh` mode 0700
-- `~/.purplemux/cli-token` mode 0600 — 신규 생성 시 보장 (`fs.writeFileSync` `mode: 0o600` 옵션). overwrite 안전성은 별도 강화 항목
+- `~/.bluemux/codex-hook.sh` mode 0700
+- `~/.bluemux/cli-token` mode 0600 — 신규 생성 시 보장 (`fs.writeFileSync` `mode: 0o600` 옵션). overwrite 안전성은 별도 강화 항목
 - `/api/status/hook` 보호: **256-bit hex 토큰(`x-pmux-token`) + `timingSafeEqual` + IP 필터(`isRequestAllowed`)**. 바인드 호스트는 사용자 `networkAccess` 설정에 따라 `127.0.0.1` 또는 `0.0.0.0`. 기본값 `'all'`이라 외부 인터페이스에 열려 있으나 토큰 없으면 403
 - codex-hook.sh는 Claude hook과 동일하게 `http://localhost:${PORT}` 호출 → bind 설정 무관 loopback 도달
 - 사용자 config 파싱은 trusted (외부 입력 아님)
@@ -454,7 +454,7 @@ Claude 파서(`session-parser.ts`, 1092줄)와 **동일 수준 — 자동 테스
 ## 미확인 사항
 
 ### Phase 1 즉시 검증 필요
-- [x] `purplemux/cli-token` 파일 권한이 실제 0600인지 — **통과** (`src/lib/cli-token.ts:23`, 디스크 `-rw-------`). overwrite 시 mode 비강제 + 부모 디렉토리 0755는 마이너 이슈로 보류
+- [x] `bluemux/cli-token` 파일 권한이 실제 0600인지 — **통과** (`src/lib/cli-token.ts:23`, 디스크 `-rw-------`). overwrite 시 mode 비강제 + 부모 디렉토리 0755는 마이너 이슈로 보류
 - [x] `/api/status/hook` 엔드포인트가 localhost-only 바인딩인지 — **정정**: localhost-only 아님. 기본 바인드 `0.0.0.0` + 256-bit 토큰(`x-pmux-token`) + IP 필터로 다층 보호. 보안 모델은 위 "보안/생명주기" 섹션 참조
 - [x] auto-resume의 `SHELL_READY_DELAY_MS = 500ms`가 codex Rust binary 부팅에 충분한지 — **정정**: 이 상수는 **shell prompt 준비 대기**(`auto-resume.ts:10,95`, `tabs/index.ts:11,63`, `workspace/index.ts:12,60`)이지 codex 부팅 대기가 아님. send-keys는 shell이 PROMPT 그린 후 텍스트를 받아 `codex resume <id>` 실행 → 이 이후 codex 부팅은 별개 메커니즘(3-layer ready 감지 §4)으로 처리. codex 부팅 후 cliState 안정화 우려는 아래 "사용자 시나리오 검증 필요"의 ping-pong 항목으로 이관. 500ms는 zsh/bash 무거운 케이스(oh-my-zsh+p10k ~200-400ms) 기준 안전 마진 충분, Claude도 동일 값으로 이슈 없음 → 유지
 - [x] `tmux send-keys cmd Enter`가 정말 atomic PTY write인지 — **이미 정당화됨**: 엄밀히는 "tmux 단일 호출 내 sequential PTY write라 한 chunk로 도달 가능성 높음"이지만, `codex.md:807-839`에서 web-input-bar 50ms 분리 패턴(`web-input-bar.tsx:236-237`)으로 분리 필요성과 Claude 영향 없음 모두 실증. `sendKeysSeparated` 헬퍼 무조건 도입 (작업 단위 "Status 보강" 행에 P0 포함). 기존 `sendKeys` callers는 모두 shell이 받는 경로라 50ms 분리 영향 없음. codex paste burst 실제 재현은 도입 후 자연 검증
@@ -472,7 +472,7 @@ Claude 파서(`session-parser.ts`, 1092줄)와 **동일 수준 — 자동 테스
 - [x] codex `/quit` 또는 Ctrl+D 후 cliState='inactive' 복귀 (Claude도 같은 시나리오로 회귀 검증) — **메커니즘 완전, 명세 보강 불필요**: codex `chatwidget.rs:6638-6647`의 `AppEvent::Exit` → `handle_exit_mode` → process exit → shell 복귀 → tmux `set-titles-string "#{pane_current_command}\|#{pane_current_path}"` (`tmux.conf:67-68`) 자동 발동 → title이 `zsh\|/path` 형식 → §5 F2 fallback 통과 안 함 → 정상 inactive 전환. Claude `/exit`도 동일 메커니즘 + §5 새 로직(F1+F2)으로 기존 잠재 버그(busy stuck 외 일반 종료 미처리) 자연 해결. Edge case: 종료 직후 vim 같은 alternate screen TUI 즉시 실행 시 1 polling cycle(30s) 동안 cliState='idle' 잔재 가능 — 빈도 낮아 무시. 수동 검증 시나리오 8번 추가
 - [x] 사용자가 자체 hook(예: `code-notify`) 등록한 환경에서 우리 머지 동작 — **결정 완료 + 정정**: codex 소스(`dispatcher.rs:88-101`) 직접 검증 결과 hook 배열은 **`join_all` 병렬 실행 + codex 본체가 await로 기다림** (`HookExecutionMode::Sync`). codex.md/PRD §3의 "async=true" 가정 정정. 머지 순서는 그대로 유지(병렬이라 의미 없지만 deterministic 출력). 사용자 hook이 stdin 소비/실패해도 각 hook은 별 프로세스 + stdin 격리라 우리 영향 없음. 사용자 hook 지연 = codex 본체 지연(우리 책임 밖, caveat 문서화). 머지 시 `logger.info('codex hooks merged: N user entries')` 디버깅 보조
 - [x] auto-resume 직후 잠깐 process 미감지 윈도우가 inactive로 떨어뜨리는 ping-pong 가능성 — **결정 완료**: 본문 §5 "Agent 종료 복귀" 항목에 두 fallback 조건(F1 recent-launch grace 5초 + F2 pane title agent 형식) 명세 추가. 시나리오 S1(부팅 윈도우) F1으로 차단, S2(fork/exec 순간) F2로 차단, S3(정상 종료) shell 복귀 시 title 변경되며 정상 inactive 전환. Claude/Codex 공통 적용
-- [→] `--add-dir` 같은 codex 멀티 디렉토리 옵션과 purplemux 워크스페이스 multiple directories 매핑 — 예정 작업으로 위임
+- [→] `--add-dir` 같은 codex 멀티 디렉토리 옵션과 bluemux 워크스페이스 multiple directories 매핑 — 예정 작업으로 위임
 
 ### 예정 작업 (v19 외부)
 - `AgentPanel` 일반화 (ClaudeCodePanel/CodexPanel 코드 중복 제거)

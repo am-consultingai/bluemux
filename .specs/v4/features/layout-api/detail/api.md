@@ -66,7 +66,7 @@
   1. `paneId` = `"pane-{nanoid(6)}"`
   2. `tabId` = `"tab-{nanoid(6)}"`
   3. `sessionName` = `"pt-{nanoid(6)}-{nanoid(6)}-{nanoid(6)}"`
-  4. tmux 세션 생성: `tmux -L purple new-session -d -s {sessionName} -x 80 -y 24 [-c {cwd}]`
+  4. tmux 세션 생성: `tmux -L bluemux new-session -d -s {sessionName} -x 80 -y 24 [-c {cwd}]`
 - **응답 (200)**:
   ```typescript
   interface ICreatePaneResponse {
@@ -84,7 +84,7 @@ tmux 세션의 현재 작업 디렉토리를 조회한다.
 
 - **엔드포인트**: `GET /api/layout/cwd?session={sessionName}`
 - **파라미터**: `session` (query, 필수) — tmux 세션 이름
-- **서버 동작**: `tmux -L purple display-message -p -t {session} '#{pane_current_path}'`
+- **서버 동작**: `tmux -L bluemux display-message -p -t {session} '#{pane_current_path}'`
 - **응답 (200)**: `{ cwd: string }`
 - **응답 (404)**: `{ error: "세션을 찾을 수 없습니다" }` — 세션 없음
 - **응답 (500)**: `{ error: string }` — tmux 명령 실패
@@ -99,7 +99,7 @@ Pane의 모든 탭과 tmux 세션을 종료한다.
 - **파라미터**: `paneId` (path, 필수)
 - **서버 동작**:
   1. 메모리 스토어에서 해당 Pane의 탭 목록 조회
-  2. 각 탭의 tmux 세션: `tmux -L purple kill-session -t {sessionName}`
+  2. 각 탭의 tmux 세션: `tmux -L bluemux kill-session -t {sessionName}`
   3. 해당 세션에 활성 WebSocket이 있으면 close code 1000 전송
 - **응답 (204)**: No Content
 - **응답 (404)**: `{ error: "Pane을 찾을 수 없습니다" }`

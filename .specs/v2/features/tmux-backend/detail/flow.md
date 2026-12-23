@@ -9,8 +9,8 @@
 → tmux 환경 검증
   - which tmux → 없으면 에러 + 종료
   - tmux -V → 2.9 미만이면 에러 + 종료
-→ tmux -L purple ls → 기존 pt-* 세션 목록 조회
-  - dead 세션 발견 → tmux -L purple kill-session -t {name}
+→ tmux -L bluemux ls → 기존 pt-* 세션 목록 조회
+  - dead 세션 발견 → tmux -L bluemux kill-session -t {name}
   - 살아있는 세션 발견 → 로그 출력 (재연결 대기)
   - 세션 없음 → 로그 출력 (새 세션 대기)
 → HTTP 서버 + WebSocket 서버 시작
@@ -25,15 +25,15 @@
 3. 활성 연결 수 확인
    - 10개 초과 → WebSocket close (1013) + 종료
 4. HTTP → WebSocket 업그레이드 수행
-5. 기존 tmux 세션 확인 (tmux -L purple ls | grep pt-)
+5. 기존 tmux 세션 확인 (tmux -L bluemux ls | grep pt-)
    - 있음 → 6a로
    - 없음 → 6b로
 6a. 기존 세션에 attach
-   - pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName])
+   - pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName])
    - tmux가 자동으로 현재 화면 redraw → 클라이언트에 전달
 6b. 새 세션 생성 후 attach
-   - child_process.exec('tmux -L purple new-session -d -s {name} -x 80 -y 24')
-   - pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', {name}])
+   - child_process.exec('tmux -L bluemux new-session -d -s {name} -x 80 -y 24')
+   - pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', {name}])
    - 쉘 프롬프트가 렌더링됨
 7. PTY 이벤트 바인딩
    - onData → WebSocket 전송 (0x01 + data)
@@ -107,7 +107,7 @@ PTY onData 이벤트 (tmux attach 프로세스의 stdout)
 
 ```
 클라이언트가 종료 요청 전송
-→ 서버가 tmux -L purple kill-session -t {name} 실행
+→ 서버가 tmux -L bluemux kill-session -t {name} 실행
 → tmux 세션 강제 종료
 → attach된 PTY onExit 발생
 → detaching === false → 세션이 진짜 끝남
@@ -159,13 +159,13 @@ process.on('SIGTERM') / process.on('SIGINT')
 ```
 서버 재시작
 → tmux 환경 검증 (통과)
-→ tmux -L purple ls → 기존 pt-* 세션 발견
+→ tmux -L bluemux ls → 기존 pt-* 세션 발견
 → 로그: "[terminal] existing tmux session found: pt-..."
 
 클라이언트 자동 재연결 (지수 백오프)
 → WebSocket 연결 성공
 → 서버: 기존 pt-* 세션에 attach
-→ pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName])
+→ pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName])
 → tmux가 자동 redraw → 이전 화면 상태 복원
 → 클라이언트: 터미널에 이전 상태가 렌더링됨
 → 사용자 체감: "잠깐 끊겼다가 이어지는" 경험

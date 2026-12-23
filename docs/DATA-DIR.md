@@ -1,6 +1,6 @@
-# `~/.purplemux/` Settings Directory
+# `~/.bluemux/` Settings Directory
 
-All persistent state (settings, layouts, session history, caches) lives under `~/.purplemux/`. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
+All persistent state (settings, layouts, session history, caches) lives under `~/.bluemux/`. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
 
 File permissions are `0600` for anything containing a secret (config, tokens, layouts, VAPID keys, lock file). Writes go through a `tmpFile → rename` pattern plus a `withLock` promise queue (in-process) to avoid interleaved writes.
 
@@ -9,7 +9,7 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 ## Directory Layout
 
 ```
-~/.purplemux/
+~/.bluemux/
 ├── config.json              # app config (auth, theme, locale, …)
 ├── workspaces.json          # workspace list + sidebar state
 ├── workspaces/
@@ -30,7 +30,7 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 ├── port                     # current server port (hook scripts read it)
 ├── pmux.lock                # single-instance lock {pid, port, startedAt}
 ├── logs/                    # pino-roll log files
-│   └── purplemux.YYYY-MM-DD.N.log
+│   └── bluemux.YYYY-MM-DD.N.log
 ├── uploads/                 # images attached via web input bar
 │   └── {wsId}/{tabId}/{ts}-{rand}-{name}.{ext}
 └── stats/                   # Claude usage statistics
@@ -73,7 +73,7 @@ Workspace index and sidebar state. Per-workspace tab/pane tree lives under `work
 ```jsonc
 {
   "workspaces": [
-    { "id": "ws-MMKl07", "name": "purplemux", "directories": ["/path"], "order": 0 }
+    { "id": "ws-MMKl07", "name": "bluemux", "directories": ["/path"], "order": 0 }
   ],
   "activeWorkspaceId": "ws-MMKl07",
   "sidebarCollapsed": false,
@@ -99,7 +99,7 @@ Hooks mapped to `status-hook.sh`:
 | `PreCompact` | `pre-compact` |
 | `PostCompact` | `post-compact` |
 
-Plus `statusLine.command = sh "~/.purplemux/statusline.sh"`.
+Plus `statusLine.command = sh "~/.bluemux/statusline.sh"`.
 
 See [STATUS.md](./STATUS.md) for the full status-detection flow.
 
@@ -107,7 +107,7 @@ See [STATUS.md](./STATUS.md) for the full status-detection flow.
 
 Auto-generated from `HOOK_SCRIPT_CONTENT` (`hook-settings.ts`) and `STATUSLINE_SCRIPT_CONTENT` (`statusline-script.ts`). Both:
 
-1. Read `port` and `cli-token` from `~/.purplemux/`
+1. Read `port` and `cli-token` from `~/.bluemux/`
 2. `POST` to the local server with `x-pmux-token` header
 3. Fail silently if the server is down
 
@@ -147,7 +147,7 @@ Shared handshake between the server and any CLI/hook that needs to reach it:
 Single-instance guard. Contains `{pid, port, startedAt}`. On startup:
 
 1. Attempt `open(LOCK_FILE, 'wx')` — if successful, we own it.
-2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not reply `{ app: 'purplemux' }` → reclaim.
+2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not reply `{ app: 'bluemux' }` → reclaim.
 3. Alive + healthy → abort with "already running".
 
 Released on `process.on('exit')`.
@@ -177,7 +177,7 @@ The `--append-system-prompt-file` content passed to every Claude tab in the work
 Pino-roll output. One file per UTC day with numeric suffix when size is exceeded:
 
 ```
-purplemux.2026-04-19.1.log
+bluemux.2026-04-19.1.log
 ```
 
 Root level defaults to `info`; override with `LOG_LEVEL=debug` or per-group with `LOG_LEVELS=hooks=debug,status=warn,tmux=trace`. See `src/lib/logger.ts`.
@@ -198,7 +198,7 @@ Images attached via the chat input bar (drag/drop, paste, paperclip). Saved as `
 
 ## `stats/`
 
-Claude usage statistics cache. Derived from `~/.claude/projects/**/*.jsonl` — purplemux only reads that directory.
+Claude usage statistics cache. Derived from `~/.claude/projects/**/*.jsonl` — bluemux only reads that directory.
 
 | File | Contents |
 | --- | --- |
@@ -219,6 +219,6 @@ All files here are regeneratable — deleting them just triggers a recompute on 
 | A single workspace's layout | `workspaces/{wsId}/layout.json` (it will be recreated as a default pane) |
 | Usage statistics | `stats/` |
 | Push subscriptions | `push-subscriptions.json` |
-| Stuck "already running" | `pmux.lock` (only if no purplemux process is alive) |
+| Stuck "already running" | `pmux.lock` (only if no bluemux process is alive) |
 
 `hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token`, `vapid-keys.json` are auto-regenerated on the next startup.

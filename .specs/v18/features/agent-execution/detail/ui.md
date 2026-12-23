@@ -2,7 +2,7 @@
 
 ## 개요
 
-agent-execution은 백엔드 실행 엔진으로 직접적인 UI 페이지가 없다. 에이전트가 생성한 탭은 기존 purplemux 워크스페이스/탭 UI에 그대로 표시되며, 사용자는 일반 탭과 동일하게 관찰할 수 있다.
+agent-execution은 백엔드 실행 엔진으로 직접적인 UI 페이지가 없다. 에이전트가 생성한 탭은 기존 bluemux 워크스페이스/탭 UI에 그대로 표시되며, 사용자는 일반 탭과 동일하게 관찰할 수 있다.
 
 ## 에이전트 탭 데이터 모델
 
@@ -10,7 +10,7 @@ agent-execution은 백엔드 실행 엔진으로 직접적인 UI 페이지가 �
 
 ```typescript
 interface IAgentTab {
-  tabId: string;              // purplemux 탭 ID
+  tabId: string;              // bluemux 탭 ID
   agentId: string;            // 소유 에이전트
   workspaceId: string;        // 소속 워크스페이스
   tmuxSession: string;        // tmux 세션명 (pt-{wsId}-{paneId}-{tabId})
@@ -41,7 +41,7 @@ type TAgentTabStatus = 'idle' | 'working' | 'completed' | 'error';
 
 ## Brain CLAUDE.md 구조
 
-에이전트 디렉토리(`~/.purplemux/agents/{id}/CLAUDE.md`)에 생성되는 Brain 지침서.
+에이전트 디렉토리(`~/.bluemux/agents/{id}/CLAUDE.md`)에 생성되는 Brain 지침서.
 
 ```markdown
 # Agent Instructions
@@ -91,7 +91,7 @@ curl -s -X DELETE http://localhost:{port}/api/agent/{id}/tab/{tabId}
 ## 파일 구조
 
 ```
-~/.purplemux/agents/
+~/.bluemux/agents/
 ├── {agentId}/
 │   ├── config.md             # 에이전트 설정
 │   ├── CLAUDE.md             # Brain 지침서 (탭 API + relay API)

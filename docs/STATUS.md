@@ -179,13 +179,13 @@ Uses Claude Code's [Hook](https://docs.anthropic.com/en/docs/claude-code/hooks) 
 
 ### Hook Settings
 
-`ensureHookSettings()` runs at server startup and creates `~/.purplemux/hooks.json`.
+`ensureHookSettings()` runs at server startup and creates `~/.bluemux/hooks.json`.
 
 | File | Purpose |
 | --- | --- |
-| `~/.purplemux/hooks.json` | Hook event → shell script mapping |
-| `~/.purplemux/status-hook.sh` | Script that POSTs to the server |
-| `~/.purplemux/port` | Current server port (referenced by the script) |
+| `~/.bluemux/hooks.json` | Hook event → shell script mapping |
+| `~/.bluemux/status-hook.sh` | Script that POSTs to the server |
+| `~/.bluemux/port` | Current server port (referenced by the script) |
 
 ### Hook Event Mapping
 
@@ -214,7 +214,7 @@ The hook script parses `notification_type` from the stdin JSON and includes it i
 
 ### Hook Script
 
-`~/.purplemux/status-hook.sh` is generated from `HOOK_SCRIPT_CONTENT` in `hook-settings.ts`. Core behavior:
+`~/.bluemux/status-hook.sh` is generated from `HOOK_SCRIPT_CONTENT` in `hook-settings.ts`. Core behavior:
 
 - Looks up the session name with `tmux display-message` (so the server knows which tab)
 - If `event === 'notification'`, parses `notification_type` from stdin JSON and includes it in the payload
@@ -374,7 +374,7 @@ Removing the `cliState` decision and the `hasPermissionPrompt` check has reduced
 
 ```
 [Claude Code Hook]
-  ~/.purplemux/status-hook.sh
+  ~/.bluemux/status-hook.sh
   └─ curl POST /api/status/hook
      │
      ▼

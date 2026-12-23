@@ -22,7 +22,7 @@
 
 ## 실행 방식
 
-**사람이 purplemux를 쓰는 방식과 완전히 동일하게 에이전트가 동작한다.**
+**사람이 bluemux를 쓰는 방식과 완전히 동일하게 에이전트가 동작한다.**
 
 ### 구조
 
@@ -61,7 +61,7 @@
 - 결과 확인 → jsonl 파싱 또는 tmux 버퍼
 
 UI(워크스페이스, 탭, Claude Code 패널, 타임라인)는 **사용자가 관찰하는 용도**로만 사용.
-기존 purplemux 인프라를 활용하되, 에이전트 전용으로 더 효율적인 경로가 있으면 그쪽을 선택.
+기존 bluemux 인프라를 활용하되, 에이전트 전용으로 더 효율적인 경로가 있으면 그쪽을 선택.
 
 - CLAUDE.md를 통해 프로젝트별 시스템 프롬프트 적용
 - Claude API 대신 Claude Code 사용 (비용 효율)
@@ -132,7 +132,7 @@ Mission: "A 프로젝트 인증 시스템 교체"
 ### 구조
 
 ```
-~/.purplemux/agents/
+~/.bluemux/agents/
 ├── shared/                            # 전체 에이전트 공유
 │   ├── user.md                        # 사용자 선호도, 작업 스타일
 │   ├── global-learnings.md            # 공통 교훈
@@ -226,7 +226,7 @@ Phase 1 ─→ Phase 2 ─→ Phase 3
 
 경험을 축적하고 재활용한다.
 
-- `~/.purplemux/agents/` 파일 기반 메모리
+- `~/.bluemux/agents/` 파일 기반 메모리
 - 프로젝트 컨텍스트 (기술 스택, 컨벤션, 인덱스)
 - 에이전트별 경험/판단 기록
 - 미션 이력 아카이브
@@ -250,7 +250,7 @@ Phase 1 ─→ Phase 2 ─→ Phase 3
 | 결과 읽기 | jsonl 기본 | 필요시 tmux 버퍼 보조 |
 | 채팅 UI | 별도 페이지 (헤더에서 진입) | 메시지 영속화, 인턴과 메신저하는 느낌 |
 | 서버 역할 | 얇은 중계 레이어 | 메시지 전달, 상태 관리, 세션 복구 |
-| 상태 저장 | JSON 파일, 디렉토리 단위로 분리 | `~/.purplemux/agents/` 하위 |
+| 상태 저장 | JSON 파일, 디렉토리 단위로 분리 | `~/.bluemux/agents/` 하위 |
 | 컨텍스트 관리 | 에이전트가 스스로 주기적 요약 | |
 | 에이전트 CLAUDE.md | 역할, 도구 사용법, 보고 규칙 등 | 에이전트 행동 지침 정의 |
 | 권한 | 제한 없음 | 우선은 에이전트가 모든 작업 수행 가능 |
@@ -287,7 +287,7 @@ Phase 1 ─→ Phase 2 ─→ Phase 3
 세션별 JSONL (append-only). OpenClaw 방식 참고.
 
 ```
-~/.purplemux/agents/{agent}/chat/
+~/.bluemux/agents/{agent}/chat/
 ├── index.json                    # 세션 목록 (메타데이터)
 └── {sessionId}.jsonl             # 메시지 한 줄씩 append
 ```

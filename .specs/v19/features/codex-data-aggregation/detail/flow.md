@@ -12,7 +12,7 @@
 
 1. 사용자 헤더 알림 아이콘 클릭 (또는 단축키)
 2. Sheet 열림 + skeleton 3개
-3. `loadSessionHistory()` → 메모리 캐시 또는 `~/.purplemux/session-history.json` read
+3. `loadSessionHistory()` → 메모리 캐시 또는 `~/.bluemux/session-history.json` read
 4. legacy `claudeSessionId` 발견 시 lazy 마이그 (`{ agentSessionId, providerId: 'claude' }`)
 5. `groupHistoryBySession` (key=`${providerId}:${agentSessionId ?? entry.id}`) → 그룹 렌더
 6. 그룹 헤더에 provider 아이콘 + 토큰 표시
@@ -42,7 +42,7 @@
 
 ## 6. session-history 마이그 흐름 (lazy)
 
-1. 서버 부트 시 `~/.purplemux/session-history.json` read
+1. 서버 부트 시 `~/.bluemux/session-history.json` read
 2. 각 entry 검사:
    - `agentSessionId` 있음 → 그대로
    - `claudeSessionId` 있음 + `agentSessionId` 없음 → `{ agentSessionId: claudeSessionId, providerId: 'claude' }`로 마이그 (메모리만 — 디스크는 다음 write 시 새 형식)

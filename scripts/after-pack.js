@@ -10,7 +10,7 @@ exports.default = async (context) => {
 
   if (process.platform === 'darwin') {
     const appExecutable = path.join(contents, 'MacOS', context.packager.appInfo.productFilename);
-    const nodeExecutable = path.join(resources, 'purplemux-node');
+    const nodeExecutable = path.join(resources, 'bluemux-node');
     if (fs.existsSync(appExecutable)) {
       fs.copyFileSync(appExecutable, nodeExecutable);
       fs.chmodSync(nodeExecutable, 0o755);

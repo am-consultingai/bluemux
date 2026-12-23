@@ -1,4 +1,4 @@
-if (!process.env.PURPLEMUX_CLI) process.env.PURPLEMUX_CLI = '1';
+if (!process.env.BLUEMUX_CLI) process.env.BLUEMUX_CLI = '1';
 import './src/lib/pristine-env';
 import { createServer, request as httpRequest } from 'http';
 import type { IncomingMessage, ServerResponse } from 'http';
@@ -346,7 +346,7 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
   return { port: actualPort, shutdown };
 };
 
-export const DEFAULT_PORT = 8022;
+export const DEFAULT_PORT = 28022;
 
 
 
@@ -411,7 +411,7 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
   const mode = dev ? 'development' : process.env.NODE_ENV;
   const urls = listInterfaceIps(accessSpec, result.port);
   console.log('');
-  console.log(`  \x1b[1m\x1b[35m⚡ purplemux\x1b[0m  \x1b[2mv${pkg.version}\x1b[0m`);
+  console.log(`  \x1b[1m\x1b[35m⚡ bluemux\x1b[0m  \x1b[2mv${pkg.version}\x1b[0m`);
   console.log(`  \x1b[2m➜\x1b[0m  Available on:`);
   for (const url of urls) {
     console.log(`       \x1b[36m${url}\x1b[0m`);

@@ -6,7 +6,7 @@ permalink: /docs/save-restore/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux is built around the idea that closing a tab in your browser shouldn't end a session. Two pieces work together: tmux keeps the shells running, and `~/.purplemux/workspaces.json` remembers the layout.
+bluemux is built around the idea that closing a tab in your browser shouldn't end a session. Two pieces work together: tmux keeps the shells running, and `~/.bluemux/workspaces.json` remembers the layout.
 
 ## What gets persisted
 
@@ -18,13 +18,13 @@ Anything you can see in a workspace:
 - Working directory of every shell
 - Workspace groups, names, and order
 
-`workspaces.json` is updated transactionally on every layout change, so the file always reflects the current state. See [Data directory](/purplemux/docs/data-directory/) for the on-disk file map.
+`workspaces.json` is updated transactionally on every layout change, so the file always reflects the current state. See [Data directory](/bluemux/docs/data-directory/) for the on-disk file map.
 
 ## Closing the browser
 
 Close the tab, refresh, or shut your laptop. None of it kills sessions.
 
-Each shell lives in a tmux session on the dedicated `purple` socket — fully isolated from your personal `~/.tmux.conf`. Reopen `http://localhost:8022` an hour later and the WebSocket reattaches to the same tmux session, replays the scrollback, and hands the live PTY back to xterm.js.
+Each shell lives in a tmux session on the dedicated `purple` socket — fully isolated from your personal `~/.tmux.conf`. Reopen `http://localhost:28022` an hour later and the WebSocket reattaches to the same tmux session, replays the scrollback, and hands the live PTY back to xterm.js.
 
 You don't restore anything; you reconnect.
 
@@ -34,7 +34,7 @@ The same applies on your phone. Close the PWA, lock the device, come back tomorr
 
 ## Recovering after a server reboot
 
-A reboot does kill the tmux processes — they're just OS processes. purplemux handles this on next start:
+A reboot does kill the tmux processes — they're just OS processes. bluemux handles this on next start:
 
 1. **Read the layout** — `workspaces.json` describes every workspace, pane, and tab.
 2. **Recreate sessions in parallel** — for each tab, a new tmux session is spawned in its saved working directory.
@@ -56,14 +56,14 @@ This is the standard tmux contract: the shell survives, processes inside it don'
 
 You don't normally need to touch this, but for the curious:
 
-- The tmux socket is named `purple`. Inspect with `tmux -L purple ls`.
+- The tmux socket is named `purple`. Inspect with `tmux -L bluemux ls`.
 - Sessions are named `pt-{workspaceId}-{paneId}-{tabId}`.
-- Editing `workspaces.json` while purplemux is running is unsafe — the server holds it open and writes through.
+- Editing `workspaces.json` while bluemux is running is unsafe — the server holds it open and writes through.
 
-For the deeper story (binary protocol, backpressure, JSONL watching) see [How it works](/purplemux/#how) on the landing page.
+For the deeper story (binary protocol, backpressure, JSONL watching) see [How it works](/bluemux/#how) on the landing page.
 
 ## What's next
 
-- **[Workspaces & groups](/purplemux/docs/workspaces-groups/)** — what gets saved per workspace.
-- **[Tabs & panes](/purplemux/docs/tabs-panes/)** — what gets saved per tab.
-- **[Browser support](/purplemux/docs/browser-support/)** — known quirks around mobile background tabs and reconnects.
+- **[Workspaces & groups](/bluemux/docs/workspaces-groups/)** — what gets saved per workspace.
+- **[Tabs & panes](/bluemux/docs/tabs-panes/)** — what gets saved per tab.
+- **[Browser support](/bluemux/docs/browser-support/)** — known quirks around mobile background tabs and reconnects.

@@ -59,7 +59,7 @@ describe('codex active session detection fallback', () => {
   beforeEach(async () => {
     vi.resetModules();
     vi.clearAllMocks();
-    mockHome.value = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-home-'));
+    mockHome.value = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-home-'));
   });
 
   it('does not attach the latest cwd session unless cwd fallback is explicit', async () => {

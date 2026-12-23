@@ -208,7 +208,7 @@ Pane당 xterm.js 인스턴스를 유지하므로 메모리 사용량이 증가�
 ## 기술 구성
 
 ```
-Browser                                    Server (Custom)                  tmux (-L purple)
+Browser                                    Server (Custom)                  tmux (-L bluemux)
 ┌────────────────────────────────────┐     ┌─────────────────┐              ┌──────────────┐
 │ ┌─Tab A1─┬─Tab A2─┬─+─┐│┌─Tab B1─┐│     │  server.ts      │              │ pt-...-A1    │
 │ │  Pane A (xterm)  ││ Pane B  │ │ WS×N │  (다중 세션 관리) │   attach     │ pt-...-A2    │

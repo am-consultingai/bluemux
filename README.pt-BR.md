@@ -1,4 +1,4 @@
-# purplemux
+# bluemux
 
 **Claude Code e Codex, várias tarefas ao mesmo tempo. Mais rápido.**
 
@@ -6,23 +6,23 @@ Todas as sessões em uma tela só. Sem quebras, até no celular.
 
 Português (Brasil) | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.de.md">Deutsch</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.ru.md">Русский</a> | <a href="README.tr.md">Türkçe</a>
 
-![purplemux](docs/images/screenshot.png)
+![bluemux](docs/images/screenshot.png)
 
-![purplemux mobile](docs/images/screenshot-mobile.png)
+![bluemux mobile](docs/images/screenshot-mobile.png)
 
 ## Instalação
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
-Abra [http://localhost:8022](http://localhost:8022) no navegador. Pronto.
+Abra [http://localhost:28022](http://localhost:28022) no navegador. Pronto.
 
 > Requer Node.js 20+ e tmux. macOS ou Linux.
 
-Prefere um app nativo? Baixe a versão Electron para macOS na [última release](https://github.com/subicura/purplemux/releases/latest) (`.dmg` para Apple Silicon e Intel).
+Prefere um app nativo? Baixe a versão Electron para macOS na [última release](https://github.com/am-consultingai/bluemux/releases/latest) (`.dmg` para Apple Silicon e Intel).
 
-## Por que purplemux
+## Por que bluemux
 
 - **Painel multissessão** — Veja o status «trabalhando / aguardando entrada» de todas as sessões do Claude Code e do Codex de relance
 - **Monitor de rate limit** — Saldo de 5 horas / 7 dias com contagem regressiva até o reset
@@ -38,7 +38,7 @@ E ainda
 
 ## Diferenças para o Remote Control oficial
 
-> O Remote Control oficial foca no controle remoto de uma única sessão. Use o purplemux quando precisar de gestão multissessão, notificações push e persistência de sessão.
+> O Remote Control oficial foca no controle remoto de uma única sessão. Use o bluemux quando precisar de gestão multissessão, notificações push e persistência de sessão.
 
 ## Recursos
 
@@ -50,7 +50,7 @@ E ainda
 - **Temas do terminal** — Modo escuro / claro e vários esquemas de cores
 - **Workspaces e grupos** — Salve e restaure layouts de painéis, abas e diretórios de trabalho por workspace. Organize os workspaces em grupos com arrastar e soltar
 - **Fluxo de trabalho Git** — Side-by-side / Line-by-line com destaque de sintaxe, expansão de hunks inline e uma aba de histórico paginada. Fetch / pull / push direto do painel com indicadores ahead/behind — se o sync falhar (dirty worktree, conflitos), Ask Claude ou Codex em um clique
-- **Painel de navegador web** — Navegador embutido ao lado do terminal para conferir o resultado de desenvolvimento (Electron). Controle pelo CLI `purplemux` e alterne viewports com um emulador de dispositivo integrado
+- **Painel de navegador web** — Navegador embutido ao lado do terminal para conferir o resultado de desenvolvimento (Electron). Controle pelo CLI `bluemux` e alterne viewports com um emulador de dispositivo integrado
 - **Abas de agentes** — Inicie Claude, Codex ou uma lista de sessões combinada pelo menu de nova aba
 
 ### Integração com Claude Code e Codex
@@ -112,28 +112,28 @@ brew install --cask codex
 ### npx (mais rápido)
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
 ### Instalação global
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g bluemux
+bluemux
 ```
 
 ### Exemplos de CLI
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+bluemux tab create -w WS -t codex-cli -n "fix auth"
+bluemux tab create -w WS -t agent-sessions
 ```
 
 ### A partir do código-fonte
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/am-consultingai/bluemux.git
+cd bluemux
 pnpm install
 pnpm start
 ```
@@ -167,22 +167,22 @@ Módulos não listados em `LOG_LEVELS` usam o valor de `LOG_LEVEL`.
 ## Acesso externo (Tailscale Serve)
 
 ```bash
-tailscale serve --bg 8022
+tailscale serve --bg 28022
 ```
 
 Acesse em `https://<machine>.<tailnet>.ts.net`. Para desativar:
 
 ```bash
-tailscale serve --bg off 8022
+tailscale serve --bg off 28022
 ```
 
 ## Segurança
 
 ### Senha
 
-Defina uma senha no primeiro acesso. Ela é armazenada com hash scrypt em `~/.purplemux/config.json`.
+Defina uma senha no primeiro acesso. Ela é armazenada com hash scrypt em `~/.bluemux/config.json`.
 
-Para redefinir, apague `~/.purplemux/config.json` e reinicie — a tela de onboarding aparece novamente.
+Para redefinir, apague `~/.bluemux/config.json` e reinicie — a tela de onboarding aparece novamente.
 
 ### HTTPS
 
@@ -191,7 +191,7 @@ Por padrão, o protocolo é HTTP. Sempre use HTTPS ao expor externamente:
 - **Tailscale Serve** — Criptografia WireGuard com certificados automáticos
 - **Nginx / Caddy** — Deve encaminhar os cabeçalhos de upgrade de WebSocket (`Upgrade`, `Connection`)
 
-### Diretório de dados (`~/.purplemux/`)
+### Diretório de dados (`~/.bluemux/`)
 
 | Arquivo | Descrição |
 |---|---|
@@ -215,7 +215,7 @@ Por padrão, o protocolo é HTTP. Sempre use HTTPS ao expor externamente:
          │/terminal    │/timeline   │/status       │/sync
          ▼             ▼            ▼              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Node.js Server (:8022)                                     │
+│  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
 │  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
@@ -241,7 +241,7 @@ Por padrão, o protocolo é HTTP. Sempre use HTTPS ao expor externamente:
 
 **Timeline** — Observa os logs de sessão JSONL em `~/.claude/projects/` e `~/.codex/sessions/`, faz o parse das novas linhas a cada mudança e envia entradas estruturadas para o navegador.
 
-**Isolamento do tmux** — Usa um socket `purple` dedicado, completamente separado do seu tmux existente. Sem tecla prefixo nem barra de status.
+**Isolamento do tmux** — Usa um socket `bluemux` dedicado, completamente separado do seu tmux existente. Sem tecla prefixo nem barra de status.
 
 **Recuperação automática** — Ao iniciar o servidor, sessões anteriores do Claude são restauradas via `claude --resume {sessionId}`. Sessões do Codex podem ser retomadas pela lista de sessões ou com `codex resume {sessionId}`.
 

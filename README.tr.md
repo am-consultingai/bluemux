@@ -1,4 +1,4 @@
-# purplemux
+# bluemux
 
 **Claude Code ve Codex, birden çok işi aynı anda. Daha hızlı.**
 
@@ -6,23 +6,23 @@ Tüm oturumlarınız tek bir ekranda. Telefonda bile kopuksuz.
 
 Türkçe | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.de.md">Deutsch</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.ru.md">Русский</a> | <a href="README.pt-BR.md">Português (Brasil)</a>
 
-![purplemux](docs/images/screenshot.png)
+![bluemux](docs/images/screenshot.png)
 
-![purplemux mobile](docs/images/screenshot-mobile.png)
+![bluemux mobile](docs/images/screenshot-mobile.png)
 
 ## Kurulum
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
-Tarayıcınızda [http://localhost:8022](http://localhost:8022) adresini açın. Hepsi bu.
+Tarayıcınızda [http://localhost:28022](http://localhost:28022) adresini açın. Hepsi bu.
 
 > Node.js 20+ ve tmux gerekir. macOS veya Linux.
 
-Yerel bir uygulama mı tercih edersiniz? macOS Electron sürümünü [en son sürümden](https://github.com/subicura/purplemux/releases/latest) indirebilirsiniz (Apple Silicon ve Intel için `.dmg`).
+Yerel bir uygulama mı tercih edersiniz? macOS Electron sürümünü [en son sürümden](https://github.com/am-consultingai/bluemux/releases/latest) indirebilirsiniz (Apple Silicon ve Intel için `.dmg`).
 
-## Neden purplemux
+## Neden bluemux
 
 - **Çoklu oturum panosu** — Tüm Claude Code ve Codex oturumlarının «çalışıyor / giriş bekliyor» durumunu tek bakışta görün
 - **Rate limit takibi** — 5 saat / 7 gün kalan kullanım ve sıfırlama geri sayımı
@@ -38,7 +38,7 @@ Ayrıca
 
 ## Resmi Remote Control'den farkı
 
-> Resmi Remote Control tek bir oturumun uzaktan kontrolüne odaklanır. Çoklu oturum yönetimi, push bildirimleri ve kalıcı oturumlara ihtiyaç duyduğunuzda purplemux'u kullanın.
+> Resmi Remote Control tek bir oturumun uzaktan kontrolüne odaklanır. Çoklu oturum yönetimi, push bildirimleri ve kalıcı oturumlara ihtiyaç duyduğunuzda bluemux'u kullanın.
 
 ## Özellikler
 
@@ -50,7 +50,7 @@ Ayrıca
 - **Terminal temaları** — Koyu / açık mod, çeşitli renk temaları
 - **Çalışma alanları & gruplar** — Panel düzenini, sekmeleri ve çalışma dizinlerini çalışma alanı bazında kaydedin ve geri yükleyin. Çalışma alanlarını sürükle-bırak ile gruplara ayırarak yönetin
 - **Git iş akışı** — Side-by-side / Line-by-line geçişi ve sözdizimi vurgulamasıyla birlikte satır içi hunk genişletme ve sayfalandırılmış geçmiş sekmesi. Panelden doğrudan fetch / pull / push (ahead/behind göstergeleriyle) — sync başarısız olursa (dirty worktree, çakışma) tek tıkla Ask Claude veya Codex
-- **Web tarayıcı paneli** — Geliştirme çıktısını kontrol etmek için terminalin yanında gömülü tarayıcı (Electron). `purplemux` CLI'dan kontrol edin ve dahili cihaz öykünücüsüyle viewport'u değiştirin
+- **Web tarayıcı paneli** — Geliştirme çıktısını kontrol etmek için terminalin yanında gömülü tarayıcı (Electron). `bluemux` CLI'dan kontrol edin ve dahili cihaz öykünücüsüyle viewport'u değiştirin
 - **Ajan sekmeleri** — Yeni sekme menüsünden Claude, Codex veya birleşik oturum listesini başlatın
 
 ### Claude Code ve Codex entegrasyonu
@@ -112,28 +112,28 @@ brew install --cask codex
 ### npx (en hızlısı)
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
 ### Global kurulum
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g bluemux
+bluemux
 ```
 
 ### CLI örnekleri
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+bluemux tab create -w WS -t codex-cli -n "fix auth"
+bluemux tab create -w WS -t agent-sessions
 ```
 
 ### Kaynaktan çalıştırma
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/am-consultingai/bluemux.git
+cd bluemux
 pnpm install
 pnpm start
 ```
@@ -167,22 +167,22 @@ LOG_LEVELS=hooks=debug,status=warn pnpm dev
 ## Dış erişim (Tailscale Serve)
 
 ```bash
-tailscale serve --bg 8022
+tailscale serve --bg 28022
 ```
 
 `https://<machine>.<tailnet>.ts.net` üzerinden erişin. Kapatmak için:
 
 ```bash
-tailscale serve --bg off 8022
+tailscale serve --bg off 28022
 ```
 
 ## Güvenlik
 
 ### Parola
 
-İlk erişimde bir parola belirleyin. scrypt ile hash'lenip `~/.purplemux/config.json` içinde saklanır.
+İlk erişimde bir parola belirleyin. scrypt ile hash'lenip `~/.bluemux/config.json` içinde saklanır.
 
-Sıfırlamak için `~/.purplemux/config.json` dosyasını silin ve yeniden başlatın — onboarding ekranı tekrar görünecektir.
+Sıfırlamak için `~/.bluemux/config.json` dosyasını silin ve yeniden başlatın — onboarding ekranı tekrar görünecektir.
 
 ### HTTPS
 
@@ -191,7 +191,7 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
 - **Tailscale Serve** — WireGuard şifrelemesi ve otomatik sertifikalar
 - **Nginx / Caddy** — WebSocket upgrade başlıklarını (`Upgrade`, `Connection`) iletmek zorunludur
 
-### Veri dizini (`~/.purplemux/`)
+### Veri dizini (`~/.bluemux/`)
 
 | Dosya | Açıklama |
 |---|---|
@@ -215,7 +215,7 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
          │/terminal    │/timeline   │/status       │/sync
          ▼             ▼            ▼              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Node.js Server (:8022)                                     │
+│  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
 │  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │

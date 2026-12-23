@@ -1181,7 +1181,7 @@ class StatusManager {
     if (subs.length === 0) return;
 
     const keys = await getVAPIDKeys();
-    webpush.setVapidDetails('mailto:noreply@purplemux.app', keys.publicKey, keys.privateKey);
+    webpush.setVapidDetails('https://github.com/am-consultingai/bluemux', keys.publicKey, keys.privateKey);
 
     const title = pushType === 'needs-input' ? 'Input Required' : 'Task Complete';
     const body = entry.lastUserMessage?.slice(0, 100) || entry.tabName || tabId;

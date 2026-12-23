@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// purplemux CLI — workspace-scoped HTTP API wrapper
-// Falls back to ~/.purplemux/{port,cli-token} when env vars absent.
+// bluemux CLI — workspace-scoped HTTP API wrapper
+// Falls back to ~/.bluemux/{port,cli-token} when env vars absent.
 
 'use strict';
 
@@ -16,8 +16,8 @@ const readFileOrNull = (file) => {
   }
 };
 
-const PORT = process.env.PMUX_PORT || readFileOrNull(path.join(os.homedir(), '.purplemux', 'port'));
-const TOKEN = process.env.PMUX_TOKEN || readFileOrNull(path.join(os.homedir(), '.purplemux', 'cli-token'));
+const PORT = process.env.PMUX_PORT || readFileOrNull(path.join(os.homedir(), '.bluemux', 'port'));
+const TOKEN = process.env.PMUX_TOKEN || readFileOrNull(path.join(os.homedir(), '.bluemux', 'cli-token'));
 const BASE = `http://localhost:${PORT}`;
 
 const die = (msg) => {
@@ -26,8 +26,8 @@ const die = (msg) => {
 };
 
 const requireEnv = () => {
-  if (!PORT) die('PMUX_PORT not set and ~/.purplemux/port missing (is the server running?)');
-  if (!TOKEN) die('PMUX_TOKEN not set and ~/.purplemux/cli-token missing (is the server running?)');
+  if (!PORT) die('PMUX_PORT not set and ~/.bluemux/port missing (is the server running?)');
+  if (!TOKEN) die('PMUX_TOKEN not set and ~/.bluemux/cli-token missing (is the server running?)');
 };
 
 const out = (body) => {
@@ -257,9 +257,9 @@ const stripFlags = (args, names) => {
 };
 
 const usage = () => {
-  process.stdout.write(`purplemux CLI
+  process.stdout.write(`bluemux CLI
 
-Usage: purplemux <command> [args...]
+Usage: bluemux <command> [args...]
 
 Commands:
   workspaces                               List workspaces
@@ -304,7 +304,7 @@ const main = async () => {
         case 'result': return cmdTabResult(rest);
         case 'close': return cmdTabClose(rest);
         case 'browser': return cmdTabBrowser(rest);
-        default: die(`unknown tab command: ${sub || '(none)'}. Run 'purplemux help' for usage.`);
+        default: die(`unknown tab command: ${sub || '(none)'}. Run 'bluemux help' for usage.`);
       }
       break;
     case 'api-guide':
@@ -314,7 +314,7 @@ const main = async () => {
     case '--help':
       return usage();
     default:
-      die(`unknown command: ${cmd}. Run 'purplemux help' for usage.`);
+      die(`unknown command: ${cmd}. Run 'bluemux help' for usage.`);
   }
 };
 

@@ -17,7 +17,7 @@ Avoid using Tailwind's high-saturation/high-lightness defaults directly; rely on
 
 ### Base: Purple-tinted Neutral
 
-The shadcn base color is Neutral, but in light mode a subtle tint toward hue 287 (purple) is applied. This is intentional, to subconsciously reinforce the "purplemux" brand.
+The shadcn base color is Neutral, but in light mode a subtle tint toward hue 287 (purple) is applied. This is intentional, to subconsciously reinforce the "bluemux" brand.
 
 - Light mode: chroma 0.003–0.015 (hue 287) — barely perceivable individually, providing an overall warm cohesion
 - Dark mode: chroma 0 (pure achromatic) — dark mode stays achromatic

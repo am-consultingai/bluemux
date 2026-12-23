@@ -119,7 +119,7 @@ Phase 5에서 Workspace별 레이아웃 저장/로드 인프라를 구축했다.
 
 서버 시작 시 layout 파일과 실제 tmux 세션의 일치를 검증하고 자동 보정한다.
 
-- 서버 시작 시 `tmux -L purple list-sessions`로 전체 세션 스캔
+- 서버 시작 시 `tmux -L bluemux list-sessions`로 전체 세션 스캔
 - 각 Workspace별로 세션을 그룹핑 (`pt-{workspaceId}-*` 패턴)
 - **layout에는 있지만 tmux에 없는 세션**: layout에서 해당 탭 제거
 - **tmux에는 있지만 layout에 없는 세션**: 해당 Workspace의 첫 번째 Pane에 탭으로 추가

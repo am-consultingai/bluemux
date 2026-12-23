@@ -10,7 +10,7 @@ status: completed
 - `src/types/memory.ts` — `IMemoryNode`, `IMemoryTreeResponse`, `IMemoryFileResponse`, `ISaveMemoryFileRequest`, `IMemorySearchResponse` 등
 
 ### API Routes
-- `GET /api/agent/[agentId]/memory` — `~/.purplemux/agents/` 디렉토리 트리 조회 + 통계
+- `GET /api/agent/[agentId]/memory` — `~/.bluemux/agents/` 디렉토리 트리 조회 + 통계
 - `GET /api/agent/memory/file?path=` — 파일 내용 조회 (path traversal 방��)
 - `PUT /api/agent/memory/file` — 파일 저장 (path traversal 방지)
 - `GET /api/agent/[agentId]/memory/search?q=` — 전체 메모리 키워드 검색

@@ -6,7 +6,7 @@ permalink: /docs/custom-css/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux is built on a CSS variable system. You can change almost anything visual without touching the source — paste rules into the **Appearance** tab, click Apply, and they take effect immediately on every connected client.
+bluemux is built on a CSS variable system. You can change almost anything visual without touching the source — paste rules into the **Appearance** tab, click Apply, and they take effect immediately on every connected client.
 
 ## Where to put it
 
@@ -16,7 +16,7 @@ Open Settings (<kbd>⌘,</kbd>) and pick **Appearance**. You'll see a single tex
 2. Click **Apply**. The CSS is injected into a `<style>` tag on every page.
 3. Click **Reset** to clear all overrides.
 
-The CSS is stored on the server in `~/.purplemux/config.json` (`customCSS`), so it applies on every device that connects.
+The CSS is stored on the server in `~/.bluemux/config.json` (`customCSS`), so it applies on every device that connects.
 
 {% call callout('note', 'Server-wide, not per-device') %}
 Custom CSS lives in the server config and follows you to every browser. If you want one device to look different from another, that's not currently supported.
@@ -24,7 +24,7 @@ Custom CSS lives in the server config and follows you to every browser. If you w
 
 ## How it works
 
-Most colors, surfaces, and accents in purplemux are exposed as CSS variables under `:root` (light) and `.dark`. Overriding the variable cascades the change everywhere that variable is used — sidebar, dialogs, charts, status badges.
+Most colors, surfaces, and accents in bluemux are exposed as CSS variables under `:root` (light) and `.dark`. Overriding the variable cascades the change everywhere that variable is used — sidebar, dialogs, charts, status badges.
 
 Changing a single variable is almost always better than overriding component selectors directly. Component classes are not a stable API; variables are.
 
@@ -65,7 +65,7 @@ The Appearance panel exposes the full list under **Available Variables**. The ma
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Semantic** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-For the full token list with default oklch values and the design rationale, see [`docs/STYLE.md`](https://github.com/subicura/purplemux/blob/main/docs/STYLE.md) in the repo. That document is the source of truth.
+For the full token list with default oklch values and the design rationale, see [`docs/STYLE.md`](https://github.com/am-consultingai/bluemux/blob/main/docs/STYLE.md) in the repo. That document is the source of truth.
 
 ## Targeting only one mode
 
@@ -85,10 +85,10 @@ If you only need to change one mode, leave the other untouched.
 
 ## What about the terminal?
 
-The xterm.js terminal uses its own palette, picked from a curated list — it's not driven by these CSS variables. Switch it on the **Terminal** tab. See [Terminal themes](/purplemux/docs/terminal-themes/).
+The xterm.js terminal uses its own palette, picked from a curated list — it's not driven by these CSS variables. Switch it on the **Terminal** tab. See [Terminal themes](/bluemux/docs/terminal-themes/).
 
 ## What's next
 
-- **[Themes & fonts](/purplemux/docs/themes-fonts/)** — light, dark, system; font-size presets.
-- **[Terminal themes](/purplemux/docs/terminal-themes/)** — separate palette for the terminal area.
-- **[Sidebar & Claude options](/purplemux/docs/sidebar-options/)** — reorder items, toggle Claude flags.
+- **[Themes & fonts](/bluemux/docs/themes-fonts/)** — light, dark, system; font-size presets.
+- **[Terminal themes](/bluemux/docs/terminal-themes/)** — separate palette for the terminal area.
+- **[Sidebar & Claude options](/bluemux/docs/sidebar-options/)** — reorder items, toggle Claude flags.

@@ -25,7 +25,7 @@ status: completed
 
 ### 핵심 구현 사항
 
-- **정합성 체크**: 서버 시작 시 `tabs.json` ↔ `tmux -L purple ls` 크로스 체크 (stale 제거 + orphan 복구)
+- **정합성 체크**: 서버 시작 시 `tabs.json` ↔ `tmux -L bluemux ls` 크로스 체크 (stale 제거 + orphan 복구)
 - **디바운스 저장**: 300ms 디바운스로 빈번한 디스크 I/O 방지, graceful shutdown 시 즉시 flush
 - **세션 종료 자동 삭제**: terminal에서 `exit` 시 `removeTabBySession` → 탭 자동 제거 + `tabs.json` 갱신
 - **에러 처리**: 모든 API에 적절한 HTTP 상태 코드(200/201/204/400/404/500) + 에러 메시지

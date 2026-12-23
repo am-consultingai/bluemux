@@ -1,35 +1,35 @@
 ---
 title: Tailscale access
-description: Reach purplemux from your phone over HTTPS via Tailscale Serve — no port forwarding, no certificate juggling.
+description: Reach bluemux from your phone over HTTPS via Tailscale Serve — no port forwarding, no certificate juggling.
 eyebrow: Mobile & Remote
 permalink: /docs/tailscale/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-By default purplemux only listens locally. Tailscale Serve is the cleanest way to expose it to your other devices: WireGuard-encrypted, automatic Let's Encrypt certificates, and zero firewall changes.
+By default bluemux only listens locally. Tailscale Serve is the cleanest way to expose it to your other devices: WireGuard-encrypted, automatic Let's Encrypt certificates, and zero firewall changes.
 
 ## Why Tailscale
 
 - **WireGuard** — every connection is encrypted device-to-device.
 - **Automatic HTTPS** — Tailscale provisions a real cert for `*.<tailnet>.ts.net`.
 - **No port forwarding** — your machine never opens a port to the public internet.
-- **HTTPS is mandatory for iOS** — PWA install and Web Push both refuse to work without it. See [PWA setup](/purplemux/docs/pwa-setup/) and [Web Push](/purplemux/docs/web-push/).
+- **HTTPS is mandatory for iOS** — PWA install and Web Push both refuse to work without it. See [PWA setup](/bluemux/docs/pwa-setup/) and [Web Push](/bluemux/docs/web-push/).
 
 ## Prerequisites
 
-- A Tailscale account, with the `tailscale` daemon installed and signed in on the machine running purplemux.
+- A Tailscale account, with the `tailscale` daemon installed and signed in on the machine running bluemux.
 - HTTPS enabled on the tailnet (Admin console → DNS → enable HTTPS Certificates, if it isn't already).
-- purplemux running on the default port `8022` (or wherever you've set `PORT`).
+- bluemux running on the default port `28022` (or wherever you've set `PORT`).
 
 ## Run it
 
 One line:
 
 ```bash
-tailscale serve --bg 8022
+tailscale serve --bg 28022
 ```
 
-Tailscale wraps your local `http://localhost:8022` in HTTPS and exposes it inside the tailnet at:
+Tailscale wraps your local `http://localhost:28022` in HTTPS and exposes it inside the tailnet at:
 
 ```
 https://<machine>.<tailnet>.ts.net
@@ -40,28 +40,28 @@ https://<machine>.<tailnet>.ts.net
 To stop serving:
 
 ```bash
-tailscale serve --bg off 8022
+tailscale serve --bg off 28022
 ```
 
 ## What you can do once it works
 
-- Open the URL on your phone, tap **Share → Add to Home Screen**, and follow [PWA setup](/purplemux/docs/pwa-setup/).
-- Turn on push from inside the standalone PWA: [Web Push](/purplemux/docs/web-push/).
+- Open the URL on your phone, tap **Share → Add to Home Screen**, and follow [PWA setup](/bluemux/docs/pwa-setup/).
+- Turn on push from inside the standalone PWA: [Web Push](/bluemux/docs/web-push/).
 - Reach the same dashboard from a tablet, a laptop, or another desktop — workspace state syncs in real time.
 
 {% call callout('tip', 'Funnel vs Serve') %}
-`tailscale serve` keeps purplemux private to your tailnet — that's almost always what you want. `tailscale funnel` would expose it to the public internet, which is overkill (and risky) for a personal multiplexer.
+`tailscale serve` keeps bluemux private to your tailnet — that's almost always what you want. `tailscale funnel` would expose it to the public internet, which is overkill (and risky) for a personal multiplexer.
 {% endcall %}
 
 ## Reverse-proxy fallback
 
-If Tailscale isn't an option, any reverse proxy with a real TLS certificate will do. The one thing you must get right is **WebSocket upgrades** — purplemux uses them for terminal I/O, status sync, and the live timeline.
+If Tailscale isn't an option, any reverse proxy with a real TLS certificate will do. The one thing you must get right is **WebSocket upgrades** — bluemux uses them for terminal I/O, status sync, and the live timeline.
 
 Nginx (sketch):
 
 ```
 location / {
-  proxy_pass http://127.0.0.1:8022;
+  proxy_pass http://127.0.0.1:28022;
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
@@ -70,19 +70,19 @@ location / {
 }
 ```
 
-Caddy is simpler — `reverse_proxy 127.0.0.1:8022` handles upgrade headers automatically.
+Caddy is simpler — `reverse_proxy 127.0.0.1:28022` handles upgrade headers automatically.
 
 Without `Upgrade` / `Connection` forwarding the dashboard renders, but terminals never connect and status stays stuck. If something feels half-working, suspect those headers first.
 
 ## Troubleshooting
 
-- **HTTPS not provisioned yet** — first cert can take a minute. Re-running `tailscale serve --bg 8022` after a short wait usually settles it.
+- **HTTPS not provisioned yet** — first cert can take a minute. Re-running `tailscale serve --bg 28022` after a short wait usually settles it.
 - **Browser warns about cert** — make sure you're hitting the `<machine>.<tailnet>.ts.net` URL exactly, not the LAN IP.
 - **Mobile says "not reachable"** — confirm the phone is signed into the same tailnet and that Tailscale is active in the OS settings.
 - **Self-signed certs** — Web Push won't register. Use Tailscale Serve or a real ACME-issued cert via your reverse proxy.
 
 ## What's next
 
-- **[PWA setup](/purplemux/docs/pwa-setup/)** — install on the home screen now that you have HTTPS.
-- **[Web Push notifications](/purplemux/docs/web-push/)** — turn on background alerts.
-- **[Security & auth](/purplemux/docs/security-auth/)** — password, hashing, and what the tailnet exposure implies.
+- **[PWA setup](/bluemux/docs/pwa-setup/)** — install on the home screen now that you have HTTPS.
+- **[Web Push notifications](/bluemux/docs/web-push/)** — turn on background alerts.
+- **[Security & auth](/bluemux/docs/security-auth/)** — password, hashing, and what the tailnet exposure implies.

@@ -9,7 +9,7 @@ import { getConfig, type TNoteSummaryProvider } from '@/lib/config-store';
 import { collectJsonlFiles } from './stats-cache';
 import type { IDailyReportDay } from '@/types/stats';
 
-const CACHE_DIR = path.join(os.homedir(), '.purplemux', 'stats', 'daily-reports');
+const CACHE_DIR = path.join(os.homedir(), '.bluemux', 'stats', 'daily-reports');
 const CODEX_SESSIONS_ROOT = path.join(os.homedir(), '.codex', 'sessions');
 
 // --- Cache read/write ---
@@ -296,7 +296,7 @@ const callCodexCli = async (input: string, systemPrompt: string): Promise<string
   const prompt = `${systemPrompt}\n\n${input}`;
   const outputPath = path.join(
     os.tmpdir(),
-    `purplemux-daily-report-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`,
+    `bluemux-daily-report-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`,
   );
   return new Promise((resolve, reject) => {
     const child = execFile(

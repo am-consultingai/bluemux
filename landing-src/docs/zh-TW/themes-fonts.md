@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux 提供一套一致的視覺風格，加上一小組切換：應用程式主題、字級，以及獨立的終端機調色盤。本頁涵蓋前兩者 — 終端機色彩在另一頁說明。
+bluemux 提供一套一致的視覺風格，加上一小組切換：應用程式主題、字級，以及獨立的終端機調色盤。本頁涵蓋前兩者 — 終端機色彩在另一頁說明。
 
 ## 開啟設定
 
@@ -24,7 +24,7 @@ purplemux 提供一套一致的視覺風格，加上一小組切換：應用程�
 | **深色** | 強制深色主題。 |
 | **跟隨系統** | 跟隨 OS — macOS / GNOME / KDE 在淺/深之間切換時自動跟著切換。 |
 
-主題儲存於 `~/.purplemux/config.json` 的 `appTheme`，並同步到所有連線到伺服器的瀏覽器分頁。在 macOS 原生 App 上，OS 標題列也會跟著更新。
+主題儲存於 `~/.bluemux/config.json` 的 `appTheme`，並同步到所有連線到伺服器的瀏覽器分頁。在 macOS 原生 App 上，OS 標題列也會跟著更新。
 
 {% call callout('note', '為深色而設計') %}
 品牌建立在帶有深紫色調的中性色之上，深色模式把 chroma 維持在零，呈現嚴格無彩的表面。淺色模式套用幾乎不可察覺的紫色色相（hue 287）以增加溫度。兩者都為長時間工作調校過；選你眼睛喜歡的就好。
@@ -48,7 +48,7 @@ purplemux 提供一套一致的視覺風格，加上一小組切換：應用程�
 - 間距 — 比例保留
 - 程式碼區塊語法樣式
 
-如果你想微調個別元素（例如只調整終端機，或只調整側邊欄），請見 [自訂 CSS](/purplemux/zh-TW/docs/custom-css/)。
+如果你想微調個別元素（例如只調整終端機，或只調整側邊欄），請見 [自訂 CSS](/bluemux/zh-TW/docs/custom-css/)。
 
 ## 跨裝置共用，非每瀏覽器獨立
 
@@ -58,6 +58,6 @@ purplemux 提供一套一致的視覺風格，加上一小組切換：應用程�
 
 ## 下一步
 
-- **[自訂 CSS](/purplemux/zh-TW/docs/custom-css/)** — 覆寫個別色彩與間距。
-- **[終端機主題](/purplemux/zh-TW/docs/terminal-themes/)** — xterm.js 獨立的調色盤。
-- **[鍵盤快速鍵](/purplemux/zh-TW/docs/keyboard-shortcuts/)** — 所有繫結一覽表。
+- **[自訂 CSS](/bluemux/zh-TW/docs/custom-css/)** — 覆寫個別色彩與間距。
+- **[終端機主題](/bluemux/zh-TW/docs/terminal-themes/)** — xterm.js 獨立的調色盤。
+- **[鍵盤快速鍵](/bluemux/zh-TW/docs/keyboard-shortcuts/)** — 所有繫結一覽表。

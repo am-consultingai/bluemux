@@ -86,7 +86,7 @@ export const getEndpoint = async (): Promise<string | null> => {
   }
 };
 
-const DEVICE_ID_KEY = 'purplemux-device-id';
+const DEVICE_ID_KEY = 'bluemux-device-id';
 
 const getDeviceId = (): string => {
   let id = localStorage.getItem(DEVICE_ID_KEY);

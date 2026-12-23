@@ -1,4 +1,4 @@
-# purplemux
+# bluemux
 
 **Claude Code と Codex、複数のタスクを同時に。もっと速く。**
 
@@ -6,23 +6,23 @@
 
 日本語 | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.de.md">Deutsch</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.ru.md">Русский</a> | <a href="README.pt-BR.md">Português (Brasil)</a> | <a href="README.tr.md">Türkçe</a>
 
-![purplemux](docs/images/screenshot.png)
+![bluemux](docs/images/screenshot.png)
 
-![purplemux mobile](docs/images/screenshot-mobile.png)
+![bluemux mobile](docs/images/screenshot-mobile.png)
 
 ## インストール
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
-ブラウザで [http://localhost:8022](http://localhost:8022) を開いてください。以上。
+ブラウザで [http://localhost:28022](http://localhost:28022) を開いてください。以上。
 
 > Node.js 20+ と tmux が必要です。macOS または Linux。
 
-ネイティブアプリがお好みなら、[最新リリース](https://github.com/subicura/purplemux/releases/latest) から macOS Electron ビルドを入手できます(Apple Silicon & Intel 向け `.dmg`)。
+ネイティブアプリがお好みなら、[最新リリース](https://github.com/am-consultingai/bluemux/releases/latest) から macOS Electron ビルドを入手できます(Apple Silicon & Intel 向け `.dmg`)。
 
-## purplemux を選ぶ理由
+## bluemux を選ぶ理由
 
 - **マルチセッションダッシュボード** — すべての Claude Code と Codex セッションの「作業中 / 入力待ち」ステータスを一目で把握
 - **レート制限モニタリング** — 5 時間 / 7 日の残量とリセットまでのカウントダウンを表示
@@ -38,7 +38,7 @@ npx purplemux@latest
 
 ## 公式 Remote Control との違い
 
-> 公式 Remote Control は単一セッションのリモート操作に特化しています。マルチセッション管理、プッシュ通知、セッション永続化が必要なときは purplemux を使ってください。
+> 公式 Remote Control は単一セッションのリモート操作に特化しています。マルチセッション管理、プッシュ通知、セッション永続化が必要なときは bluemux を使ってください。
 
 ## 特徴
 
@@ -50,7 +50,7 @@ npx purplemux@latest
 - **ターミナルテーマ** — ダーク / ライトモード、多彩なカラーテーマ
 - **ワークスペース & グループ** — ペインレイアウト、タブ、作業ディレクトリをワークスペース単位で保存 / 復元。ドラッグ & ドロップでワークスペースをグループ化して管理
 - **Git ワークフロー** — Side-by-side / Line-by-line 切り替えとシンタックスハイライトに加え、インライン hunk 展開、ページネーション付き履歴タブ。パネルから直接 fetch / pull / push (ahead/behind 表示) — 同期失敗 (dirty worktree、コンフリクト) はワンクリックで Claude または Codex に質問
-- **Web ブラウザペイン** — ターミナル隣の組み込みブラウザで開発結果を確認 (Electron)。`purplemux` CLI から操作でき、内蔵のデバイスエミュレータでビューポートを切り替え
+- **Web ブラウザペイン** — ターミナル隣の組み込みブラウザで開発結果を確認 (Electron)。`bluemux` CLI から操作でき、内蔵のデバイスエミュレータでビューポートを切り替え
 - **エージェントタブ** — 新規タブメニューから Claude、Codex、または統合セッション一覧を開始
 
 ### Claude Code と Codex 連携
@@ -112,28 +112,28 @@ brew install --cask codex
 ### npx (最速)
 
 ```bash
-npx purplemux@latest
+npx bluemux@latest
 ```
 
 ### グローバルインストール
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g bluemux
+bluemux
 ```
 
 ### CLI 例
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+bluemux tab create -w WS -t codex-cli -n "fix auth"
+bluemux tab create -w WS -t agent-sessions
 ```
 
 ### ソースから実行
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/am-consultingai/bluemux.git
+cd bluemux
 pnpm install
 pnpm start
 ```
@@ -167,22 +167,22 @@ LOG_LEVELS=hooks=debug,status=warn pnpm dev
 ## 外部アクセス (Tailscale Serve)
 
 ```bash
-tailscale serve --bg 8022
+tailscale serve --bg 28022
 ```
 
 `https://<machine>.<tailnet>.ts.net` でアクセスできます。解除:
 
 ```bash
-tailscale serve --bg off 8022
+tailscale serve --bg off 28022
 ```
 
 ## セキュリティ
 
 ### パスワード
 
-初回アクセス時にパスワードを設定します。scrypt でハッシュ化され `~/.purplemux/config.json` に保存されます。
+初回アクセス時にパスワードを設定します。scrypt でハッシュ化され `~/.bluemux/config.json` に保存されます。
 
-初期化するには `~/.purplemux/config.json` を削除して再起動すると、オンボーディング画面が再表示されます。
+初期化するには `~/.bluemux/config.json` を削除して再起動すると、オンボーディング画面が再表示されます。
 
 ### HTTPS
 
@@ -191,7 +191,7 @@ tailscale serve --bg off 8022
 - **Tailscale Serve** — WireGuard 暗号化 + 証明書自動適用
 - **Nginx / Caddy** — WebSocket アップグレードヘッダー (`Upgrade`, `Connection`) の転送が必須
 
-### データディレクトリ (`~/.purplemux/`)
+### データディレクトリ (`~/.bluemux/`)
 
 | ファイル | 説明 |
 |---|---|
@@ -215,7 +215,7 @@ tailscale serve --bg off 8022
          │/terminal    │/timeline   │/status       │/sync
          ▼             ▼            ▼              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Node.js Server (:8022)                                     │
+│  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
 │  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │

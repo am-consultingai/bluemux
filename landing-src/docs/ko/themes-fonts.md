@@ -6,7 +6,7 @@ permalink: /ko/docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux는 하나의 통일된 디자인을 기본으로, 앱 테마·폰트 크기·터미널 팔레트라는 세 개의 스위치를 제공합니다. 이 페이지에서는 앞의 두 가지를 다룹니다. 터미널 컬러는 별도 페이지에 있습니다.
+bluemux는 하나의 통일된 디자인을 기본으로, 앱 테마·폰트 크기·터미널 팔레트라는 세 개의 스위치를 제공합니다. 이 페이지에서는 앞의 두 가지를 다룹니다. 터미널 컬러는 별도 페이지에 있습니다.
 
 ## 설정 열기
 
@@ -24,7 +24,7 @@ purplemux는 하나의 통일된 디자인을 기본으로, 앱 테마·폰트 �
 | **Dark** | 항상 다크 |
 | **System** | OS 설정에 따라 자동 전환 — macOS / GNOME / KDE의 라이트/다크 전환에 맞춰 즉시 바뀝니다 |
 
-선택값은 `~/.purplemux/config.json`의 `appTheme`에 저장되며, 서버에 연결된 모든 브라우저 탭에 동기화됩니다. macOS 네이티브 앱에서는 타이틀 바도 함께 변경됩니다.
+선택값은 `~/.bluemux/config.json`의 `appTheme`에 저장되며, 서버에 연결된 모든 브라우저 탭에 동기화됩니다. macOS 네이티브 앱에서는 타이틀 바도 함께 변경됩니다.
 
 {% call callout('note', '다크를 기준으로 설계됨') %}
 브랜드 컬러는 짙은 퍼플이 섞인 뉴트럴이며, 다크 모드는 chroma 0(완전 무채색)을 유지합니다. 라이트 모드는 hue 287에 매우 약한 퍼플 틴트만 더해 따뜻한 인상을 만듭니다. 둘 다 장시간 작업을 전제로 튜닝되어 있으니 편한 쪽을 고르면 됩니다.
@@ -48,7 +48,7 @@ UI 전체가 `rem` 단위로 짜여 있어, 프리셋을 바꾸면 사이드바�
 - 여백 비율
 - 코드 블록 신택스 스타일
 
-특정 영역(예: 터미널만, 사이드바만)을 따로 조정하려면 [커스텀 CSS](/purplemux/ko/docs/custom-css/)를 활용하세요.
+특정 영역(예: 터미널만, 사이드바만)을 따로 조정하려면 [커스텀 CSS](/bluemux/ko/docs/custom-css/)를 활용하세요.
 
 ## 디바이스별이 아닌 서버 단위 설정
 
@@ -58,6 +58,6 @@ UI 전체가 `rem` 단위로 짜여 있어, 프리셋을 바꾸면 사이드바�
 
 ## 다음으로
 
-- **[커스텀 CSS](/purplemux/ko/docs/custom-css/)** — 개별 컬러·여백 오버라이드
-- **[터미널 테마](/purplemux/ko/docs/terminal-themes/)** — xterm.js 전용 팔레트
-- **[키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에
+- **[커스텀 CSS](/bluemux/ko/docs/custom-css/)** — 개별 컬러·여백 오버라이드
+- **[터미널 테마](/bluemux/ko/docs/terminal-themes/)** — xterm.js 전용 팔레트
+- **[키보드 단축키](/bluemux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에

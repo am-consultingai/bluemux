@@ -48,24 +48,24 @@ const nextWorkspaceName = (workspaces: IWorkspace[]): string => {
   return `${WORKSPACE_PREFIX}${max + 1}`;
 };
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const WORKSPACES_FILE = path.join(BASE_DIR, 'workspaces.json');
 const LEGACY_LAYOUT_FILE = path.join(BASE_DIR, 'layout.json');
 const LEGACY_TABS_FILE = path.join(BASE_DIR, 'tabs.json');
 
 const g = globalThis as unknown as {
-  __purplemuxWorkspaceLock?: Promise<void>;
-  __purplemuxWorkspacesContentCache?: string;
+  __bluemuxWorkspaceLock?: Promise<void>;
+  __bluemuxWorkspacesContentCache?: string;
 };
-if (!g.__purplemuxWorkspaceLock) g.__purplemuxWorkspaceLock = Promise.resolve();
+if (!g.__bluemuxWorkspaceLock) g.__bluemuxWorkspaceLock = Promise.resolve();
 
 const withLock = async <T>(fn: () => Promise<T>): Promise<T> => {
   let release: () => void;
   const next = new Promise<void>((r) => {
     release = r;
   });
-  const prev = g.__purplemuxWorkspaceLock!;
-  g.__purplemuxWorkspaceLock = next;
+  const prev = g.__bluemuxWorkspaceLock!;
+  g.__bluemuxWorkspaceLock = next;
   await prev;
   try {
     return await fn();
@@ -135,7 +135,7 @@ const writeWorkspacesFile = async (data: IWorkspacesData): Promise<void> => {
   const { workspaces, groups, activeWorkspaceId, sidebarCollapsed, sidebarWidth } = data;
   const contentKey = JSON.stringify({ workspaces, groups: groups ?? [], activeWorkspaceId, sidebarCollapsed, sidebarWidth });
 
-  if (g.__purplemuxWorkspacesContentCache === contentKey) return;
+  if (g.__bluemuxWorkspacesContentCache === contentKey) return;
 
   data.updatedAt = new Date().toISOString();
   const tmpFile = WORKSPACES_FILE + '.tmp';
@@ -147,7 +147,7 @@ const writeWorkspacesFile = async (data: IWorkspacesData): Promise<void> => {
     throw err;
   }
 
-  g.__purplemuxWorkspacesContentCache = contentKey;
+  g.__bluemuxWorkspacesContentCache = contentKey;
   broadcastSync({ type: 'workspace' });
 };
 

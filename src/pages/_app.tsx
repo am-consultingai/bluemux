@@ -75,7 +75,7 @@ const CustomCSSSync = () => {
   const customCSS = useConfigStore((s) => s.customCSS);
 
   useEffect(() => {
-    const id = 'purplemux-custom-css';
+    const id = 'bluemux-custom-css';
     let el = document.getElementById(id) as HTMLStyleElement | null;
     if (!customCSS) {
       el?.remove();

@@ -32,8 +32,8 @@ status: completed
 - **상태 산출**: 5초 간격 폴링으로 tmux 세션 + Claude JSONL 기반 idle/working/blocked/offline 판별
 - **메시지 큐잉**: busy 상태에서 수신한 메시지를 인메모리 배열(최대 10개)에 저장, idle 전환 시 순차 전달
 - **자동 재시작**: 세션 죽음 감지 시 최대 3회 재시작 시도
-- **서버 시작 시 복구**: `scanExistingAgents()`로 `~/.purplemux/agents/` 스캔 → config.md가 있는 에이전트 재등록
-- **영속화**: `~/.purplemux/agents/{id}/config.md` (YAML frontmatter) + `chat/index.json` + `{sessionId}.jsonl` (append-only)
+- **서버 시작 시 복구**: `scanExistingAgents()`로 `~/.bluemux/agents/` 스캔 → config.md가 있는 에이전트 재등록
+- **영속화**: `~/.bluemux/agents/{id}/config.md` (YAML frontmatter) + `chat/index.json` + `{sessionId}.jsonl` (append-only)
 
 ---
 

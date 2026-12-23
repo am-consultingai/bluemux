@@ -6,7 +6,7 @@ permalink: /es/docs/terminal-themes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-El panel de terminal usa xterm.js con su propia paleta de colores, independiente del resto de la UI. Eliges un tema oscuro y un tema claro; purplemux alterna entre ellos a la vez que cambia el tema de la app.
+El panel de terminal usa xterm.js con su propia paleta de colores, independiente del resto de la UI. Eliges un tema oscuro y un tema claro; bluemux alterna entre ellos a la vez que cambia el tema de la app.
 
 ## Abrir el selector
 
@@ -68,6 +68,6 @@ Las entradas de tema personalizadas no forman parte de la UI actualmente. La lis
 
 ## Siguientes pasos
 
-- **[Temas y fuentes](/purplemux/es/docs/themes-fonts/)** — tema de la app y tamaño de fuente.
-- **[CSS personalizado](/purplemux/es/docs/custom-css/)** — sobrescribe el resto de la UI.
-- **[Integración con el editor](/purplemux/es/docs/editor-integration/)** — abre archivos en un editor externo.
+- **[Temas y fuentes](/bluemux/es/docs/themes-fonts/)** — tema de la app y tamaño de fuente.
+- **[CSS personalizado](/bluemux/es/docs/custom-css/)** — sobrescribe el resto de la UI.
+- **[Integración con el editor](/bluemux/es/docs/editor-integration/)** — abre archivos en un editor externo.

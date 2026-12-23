@@ -8,7 +8,7 @@ export interface IKeybindingsFile {
   overrides: Record<string, TKeybindingOverride>;
 }
 
-const BASE_DIR = path.join(os.homedir(), '.purplemux');
+const BASE_DIR = path.join(os.homedir(), '.bluemux');
 const FILE_PATH = path.join(BASE_DIR, 'keybindings.json');
 
 const EMPTY: IKeybindingsFile = { overrides: {} };

@@ -23,8 +23,8 @@ interface ICreateAgentResponse {
 ```
 
 부수 효과:
-- `~/.purplemux/agents/{id}/config.md` 생성
-- `~/.purplemux/agents/{id}/chat/index.json` 초기화
+- `~/.bluemux/agents/{id}/config.md` 생성
+- `~/.bluemux/agents/{id}/chat/index.json` 초기화
 - tmux 세션 생성 + Claude Code 실행
 
 ### GET /api/agent — 에이전트 목록
@@ -79,7 +79,7 @@ interface IUpdateAgentRequest {
 
 부수 효과:
 - tmux 세션 kill
-- `~/.purplemux/agents/{id}/` 디렉토리 삭제
+- `~/.bluemux/agents/{id}/` 디렉토리 삭제
 
 ## 메시지 송수신
 

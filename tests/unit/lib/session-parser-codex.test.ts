@@ -63,7 +63,7 @@ describe('parseCodexContent', () => {
   });
 
   it('reads Codex tail entries with byte-offset pagination', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-tail-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-tail-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       await fs.writeFile(
@@ -96,7 +96,7 @@ describe('parseCodexContent', () => {
   });
 
   it('replays warmup lines when expanding a Codex page', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-warmup-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-warmup-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       const lines = [
@@ -170,7 +170,7 @@ describe('parseCodexContent', () => {
   });
 
   it('preserves UTF-8 messages across tail pagination', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-utf8-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-utf8-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       const messages = [
@@ -200,7 +200,7 @@ describe('parseCodexContent', () => {
   });
 
   it('keeps incremental partial JSONL in pendingBuffer until complete', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-incremental-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-incremental-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       const parser = new CodexParser(jsonlPath);
@@ -231,7 +231,7 @@ describe('parseCodexContent', () => {
   });
 
   it('resets incremental state when the Codex JSONL file is truncated', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-truncate-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-truncate-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       const parser = new CodexParser(jsonlPath);
@@ -263,7 +263,7 @@ describe('parseCodexContent', () => {
   });
 
   it('keeps completed exec entries when begin/end span a pagination boundary', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-boundary-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-codex-boundary-'));
     const jsonlPath = path.join(dir, 'session.jsonl');
     try {
       const lines = [

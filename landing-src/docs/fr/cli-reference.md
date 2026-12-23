@@ -1,63 +1,63 @@
 ---
 title: Référence CLI
-description: Chaque sous-commande et flag des binaires purplemux et pmux.
+description: Chaque sous-commande et flag des binaires bluemux et pmux.
 eyebrow: Référence
 permalink: /fr/docs/cli-reference/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-`purplemux` propose deux façons d'utiliser le binaire : comme démarreur de serveur (`purplemux` / `purplemux start`) et comme wrapper d'API HTTP (`purplemux <sous-commande>`) qui parle à un serveur en cours d'exécution. L'alias court `pmux` est identique.
+`bluemux` propose deux façons d'utiliser le binaire : comme démarreur de serveur (`bluemux` / `bluemux start`) et comme wrapper d'API HTTP (`bluemux <sous-commande>`) qui parle à un serveur en cours d'exécution. L'alias court `pmux` est identique.
 
 ## Deux rôles, un binaire
 
 | Forme | Ce qu'elle fait |
 |---|---|
-| `purplemux` | Démarre le serveur. Comme `purplemux start`. |
-| `purplemux <sous-commande>` | Parle à l'API HTTP CLI d'un serveur en cours. |
-| `pmux ...` | Alias pour `purplemux ...`. |
+| `bluemux` | Démarre le serveur. Comme `bluemux start`. |
+| `bluemux <sous-commande>` | Parle à l'API HTTP CLI d'un serveur en cours. |
+| `pmux ...` | Alias pour `bluemux ...`. |
 
-Le dispatcher dans `bin/purplemux.js` décortique le premier argument : les sous-commandes connues routent vers `bin/cli.js`, n'importe quoi d'autre (ou rien) lance le serveur.
+Le dispatcher dans `bin/bluemux.js` décortique le premier argument : les sous-commandes connues routent vers `bin/cli.js`, n'importe quoi d'autre (ou rien) lance le serveur.
 
 ## Démarrer le serveur
 
 ```bash
-purplemux              # défaut
-purplemux start        # pareil, explicite
-PORT=9000 purplemux    # port personnalisé
-HOST=all purplemux     # bind partout
+bluemux              # défaut
+bluemux start        # pareil, explicite
+PORT=9000 bluemux    # port personnalisé
+HOST=all bluemux     # bind partout
 ```
 
-Voir [Ports & variables d'environnement](/purplemux/fr/docs/ports-env-vars/) pour la surface env complète.
+Voir [Ports & variables d'environnement](/bluemux/fr/docs/ports-env-vars/) pour la surface env complète.
 
 Le serveur affiche ses URL bindées, le mode et le statut auth :
 
 ```
-  ⚡ purplemux  v0.x.x
+  ⚡ bluemux  v0.x.x
   ➜  Available on:
-       http://127.0.0.1:8022
-       http://192.168.1.42:8022
+       http://127.0.0.1:28022
+       http://192.168.1.42:28022
   ➜  Mode:   production
   ➜  Auth:   configured
 ```
 
-Si `8022` est déjà pris, le serveur prévient et se bind sur un port libre aléatoire à la place.
+Si `28022` est déjà pris, le serveur prévient et se bind sur un port libre aléatoire à la place.
 
 ## Sous-commandes
 
-Toutes les sous-commandes demandent un serveur en cours. Elles lisent le port depuis `~/.purplemux/port` et le token d'auth depuis `~/.purplemux/cli-token`, tous deux écrits automatiquement au démarrage du serveur.
+Toutes les sous-commandes demandent un serveur en cours. Elles lisent le port depuis `~/.bluemux/port` et le token d'auth depuis `~/.bluemux/cli-token`, tous deux écrits automatiquement au démarrage du serveur.
 
 | Commande | Rôle |
 |---|---|
-| `purplemux workspaces` | Liste les espaces de travail |
-| `purplemux tab list [-w WS]` | Liste les onglets (optionnellement scopés à un espace) |
-| `purplemux tab create -w WS [-n NAME] [-t TYPE]` | Crée un nouvel onglet |
-| `purplemux tab send -w WS TAB_ID CONTENT...` | Envoie une saisie à un onglet |
-| `purplemux tab status -w WS TAB_ID` | Inspecte le statut d'un onglet |
-| `purplemux tab result -w WS TAB_ID` | Capture le contenu courant du volet de l'onglet |
-| `purplemux tab close -w WS TAB_ID` | Ferme un onglet |
-| `purplemux tab browser ...` | Pilote un onglet `web-browser` (Electron uniquement) |
-| `purplemux api-guide` | Affiche la référence complète de l'API HTTP |
-| `purplemux help` | Affiche l'usage |
+| `bluemux workspaces` | Liste les espaces de travail |
+| `bluemux tab list [-w WS]` | Liste les onglets (optionnellement scopés à un espace) |
+| `bluemux tab create -w WS [-n NAME] [-t TYPE]` | Crée un nouvel onglet |
+| `bluemux tab send -w WS TAB_ID CONTENT...` | Envoie une saisie à un onglet |
+| `bluemux tab status -w WS TAB_ID` | Inspecte le statut d'un onglet |
+| `bluemux tab result -w WS TAB_ID` | Capture le contenu courant du volet de l'onglet |
+| `bluemux tab close -w WS TAB_ID` | Ferme un onglet |
+| `bluemux tab browser ...` | Pilote un onglet `web-browser` (Electron uniquement) |
+| `bluemux api-guide` | Affiche la référence complète de l'API HTTP |
+| `bluemux help` | Affiche l'usage |
 
 La sortie est en JSON sauf indication. `--workspace` et `-w` sont interchangeables.
 
@@ -80,63 +80,63 @@ Elles ne fonctionnent que quand le type de panneau de l'onglet est `web-browser`
 
 | Sous-commande | Ce qu'elle retourne |
 |---|---|
-| `purplemux tab browser url -w WS TAB_ID` | URL courante + titre de page |
-| `purplemux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG. Avec `-o` sauve sur disque ; sans, retourne du base64. `--full` capture la page entière. |
-| `purplemux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Entrées console récentes (ring buffer, 500 entrées) |
-| `purplemux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Entrées réseau récentes ; `--request ID` récupère un corps |
-| `purplemux tab browser eval -w WS TAB_ID EXPR` | Évalue une expression JS et sérialise le résultat |
+| `bluemux tab browser url -w WS TAB_ID` | URL courante + titre de page |
+| `bluemux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG. Avec `-o` sauve sur disque ; sans, retourne du base64. `--full` capture la page entière. |
+| `bluemux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Entrées console récentes (ring buffer, 500 entrées) |
+| `bluemux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Entrées réseau récentes ; `--request ID` récupère un corps |
+| `bluemux tab browser eval -w WS TAB_ID EXPR` | Évalue une expression JS et sérialise le résultat |
 
 ## Exemples
 
 ```bash
 # Trouver votre espace
-purplemux workspaces
+bluemux workspaces
 
 # Créer un onglet Claude dans l'espace ws-MMKl07
-purplemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
+bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Lui envoyer un prompt (TAB_ID vient de `tab list`)
-purplemux tab send -w ws-MMKl07 tb-abc "Refactor src/lib/auth.ts to remove the cookie path"
+bluemux tab send -w ws-MMKl07 tb-abc "Refactor src/lib/auth.ts to remove the cookie path"
 
 # Surveiller son état
-purplemux tab status -w ws-MMKl07 tb-abc
+bluemux tab status -w ws-MMKl07 tb-abc
 
 # Snapshot du volet
-purplemux tab result -w ws-MMKl07 tb-abc
+bluemux tab result -w ws-MMKl07 tb-abc
 
 # Capture pleine page d'un onglet web-browser
-purplemux tab browser screenshot -w ws-MMKl07 tb-xyz -o page.png --full
+bluemux tab browser screenshot -w ws-MMKl07 tb-xyz -o page.png --full
 ```
 
 ## Authentification
 
-Chaque sous-commande envoie `x-pmux-token: $(cat ~/.purplemux/cli-token)` et est vérifiée côté serveur via `timingSafeEqual`. Le fichier `~/.purplemux/cli-token` est généré au premier démarrage du serveur avec `randomBytes(32)` et stocké en mode `0600`.
+Chaque sous-commande envoie `x-pmux-token: $(cat ~/.bluemux/cli-token)` et est vérifiée côté serveur via `timingSafeEqual`. Le fichier `~/.bluemux/cli-token` est généré au premier démarrage du serveur avec `randomBytes(32)` et stocké en mode `0600`.
 
-Si vous devez piloter la CLI depuis un autre shell ou un script qui ne voit pas `~/.purplemux/`, réglez les variables d'env à la place :
+Si vous devez piloter la CLI depuis un autre shell ou un script qui ne voit pas `~/.bluemux/`, réglez les variables d'env à la place :
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `PMUX_PORT` | contenu de `~/.purplemux/port` | Port auquel la CLI parle |
-| `PMUX_TOKEN` | contenu de `~/.purplemux/cli-token` | Token bearer envoyé en `x-pmux-token` |
+| `PMUX_PORT` | contenu de `~/.bluemux/port` | Port auquel la CLI parle |
+| `PMUX_TOKEN` | contenu de `~/.bluemux/cli-token` | Token bearer envoyé en `x-pmux-token` |
 
 ```bash
-PMUX_PORT=8022 PMUX_TOKEN=$(cat ~/.purplemux/cli-token) purplemux workspaces
+PMUX_PORT=28022 PMUX_TOKEN=$(cat ~/.bluemux/cli-token) bluemux workspaces
 ```
 
 {% call callout('warning') %}
-Le token CLI accorde un accès complet au serveur. Traitez-le comme un mot de passe. Ne le collez pas dans un chat, ne le commitez pas, ne l'exposez pas comme env var de build. Pour le faire tourner, supprimez `~/.purplemux/cli-token` et redémarrez le serveur.
+Le token CLI accorde un accès complet au serveur. Traitez-le comme un mot de passe. Ne le collez pas dans un chat, ne le commitez pas, ne l'exposez pas comme env var de build. Pour le faire tourner, supprimez `~/.bluemux/cli-token` et redémarrez le serveur.
 {% endcall %}
 
 ## update-notifier
 
-`purplemux` vérifie npm pour une version plus récente à chaque lancement (via `update-notifier`) et affiche une bannière s'il en existe une. Désactivable avec `NO_UPDATE_NOTIFIER=1` ou n'importe lequel des [opt-out standard `update-notifier`](https://github.com/yeoman/update-notifier#user-settings).
+`bluemux` vérifie npm pour une version plus récente à chaque lancement (via `update-notifier`) et affiche une bannière s'il en existe une. Désactivable avec `NO_UPDATE_NOTIFIER=1` ou n'importe lequel des [opt-out standard `update-notifier`](https://github.com/yeoman/update-notifier#user-settings).
 
 ## API HTTP complète
 
-`purplemux api-guide` affiche la référence complète de l'API HTTP pour chaque endpoint `/api/cli/*`, y compris les corps de requête et formes de réponse — utile quand vous voulez piloter purplemux directement depuis `curl` ou un autre runtime.
+`bluemux api-guide` affiche la référence complète de l'API HTTP pour chaque endpoint `/api/cli/*`, y compris les corps de requête et formes de réponse — utile quand vous voulez piloter bluemux directement depuis `curl` ou un autre runtime.
 
 ## Pour aller plus loin
 
-- **[Ports & variables d'environnement](/purplemux/fr/docs/ports-env-vars/)** — `PMUX_PORT` / `PMUX_TOKEN` dans la surface env plus large.
-- **[Architecture](/purplemux/fr/docs/architecture/)** — à quoi la CLI parle vraiment.
-- **[Dépannage](/purplemux/fr/docs/troubleshooting/)** — quand la CLI dit « le serveur tourne-t-il ? ».
+- **[Ports & variables d'environnement](/bluemux/fr/docs/ports-env-vars/)** — `PMUX_PORT` / `PMUX_TOKEN` dans la surface env plus large.
+- **[Architecture](/bluemux/fr/docs/architecture/)** — à quoi la CLI parle vraiment.
+- **[Dépannage](/bluemux/fr/docs/troubleshooting/)** — quand la CLI dit « le serveur tourne-t-il ? ».

@@ -48,11 +48,11 @@ Phase 2 (목표):  Browser ←→ WebSocket ←→ Server ←→ tmux session �
 
 - 서버 시작 시 tmux 설치 여부 및 버전(2.9+)을 확인한다
 - 미달 시 명확한 에러 메시지와 함께 종료
-- 전용 소켓 `-L purple`을 사용하여 사용자의 기존 tmux 세션과 격리한다
+- 전용 소켓 `-L bluemux`을 사용하여 사용자의 기존 tmux 세션과 격리한다
 
 #### tmux 세션 생성
 
-- `child_process.exec`로 tmux 세션을 백그라운드 생성한다 (`tmux -L purple new-session -d -s {name} ...`)
+- `child_process.exec`로 tmux 세션을 백그라운드 생성한다 (`tmux -L bluemux new-session -d -s {name} ...`)
 - 세션 네이밍: `pt-{workspaceId}-{paneId}-{surfaceId}` (각 ID는 nanoid로 생성, 예: `pt-a1b2c3-d4e5f6-g7h8i9`)
 - 사용자의 기본 쉘(`$SHELL` 또는 `/bin/zsh`)을 tmux 세션 내에서 실행한다
 - 클라이언트로부터 받은 cols/rows로 초기 크기를 설정한다 (`-x {cols} -y {rows}`)
@@ -61,7 +61,7 @@ Phase 2 (목표):  Browser ←→ WebSocket ←→ Server ←→ tmux session �
 
 #### tmux 세션 연결 및 데이터 중계 (node-pty 방식)
 
-- `pty.spawn('tmux', ['-L', 'purple', 'attach', '-t', sessionName])`으로 세션에 attach한다
+- `pty.spawn('tmux', ['-L', 'bluemux', 'attach', '-t', sessionName])`으로 세션에 attach한다
 - tmux attach 시 tmux가 자동으로 현재 화면을 redraw한다 (별도 capture-pane 불필요)
 - node-pty의 `onData`/`write`로 입출력을 WebSocket과 중계한다 (Phase 1 I/O 로직 재활용)
 - 기존 바이너리 메시지 프로토콜(0x00 STDIN, 0x01 STDOUT, 0x02 RESIZE, 0x03 HEARTBEAT)을 그대로 유지한다
@@ -69,7 +69,7 @@ Phase 2 (목표):  Browser ←→ WebSocket ←→ Server ←→ tmux session �
 
 #### 세션 매칭 및 재연결
 
-- 서버 시작 시 `tmux -L purple ls`로 `pt-` 접두사를 가진 세션 목록을 조회한다
+- 서버 시작 시 `tmux -L bluemux ls`로 `pt-` 접두사를 가진 세션 목록을 조회한다
 - dead 상태의 `pt-` 세션이 있으면 정리한다
 - **세션 매칭 규칙 (Phase 2)**: `pt-*` 세션이 하나라도 있으면 해당 세션에 attach. 없으면 새 세션 생성
 - 브라우저 새로고침, 네트워크 끊김, 서버 재시작 후 재연결 시에도 기존 세션에 다시 붙는다
@@ -84,7 +84,7 @@ Phase 2 (목표):  Browser ←→ WebSocket ←→ Server ←→ tmux session �
 #### 세션 종료 정책
 
 - **`exit` 실행**: tmux 세션 내 쉘 종료 → tmux 세션 소멸 → attach PTY의 `onExit` 발생 → close code 1000 → 세션 종료 UI
-- **UI 종료 버튼**: `tmux -L purple kill-session -t {name}`으로 명시적 종료 → close code 1000 → 세션 종료 UI
+- **UI 종료 버튼**: `tmux -L bluemux kill-session -t {name}`으로 명시적 종료 → close code 1000 → 세션 종료 UI
 - **새로고침/네트워크 끊김/탭 닫기**: `pty.kill()`만 수행 (tmux detach), 세션 유지
 - **서버 종료**: close code 1001 전송, WebSocket + attach PTY만 정리, tmux 세션 유지
 - **세션 종료 후**: "새 세션 시작" 버튼 → 새 WebSocket 연결 → 새 tmux 세션(새 nanoid) 생성
@@ -129,7 +129,7 @@ Phase 2 (목표):  Browser ←→ WebSocket ←→ Server ←→ tmux session �
 ## 기술 구성
 
 ```
-Browser                          Server (Custom)                  tmux (-L purple)
+Browser                          Server (Custom)                  tmux (-L bluemux)
 ┌──────────────┐    WebSocket    ┌──────────────────────┐         ┌──────────────────┐
 │  xterm.js    │ ◄────────────► │  server.ts           │ ◄─────► │  session          │
 │  (터미널 UI)  │                │  (tmux 연결 관리)     │  pty    │  pt-a1b2c3-d4e5f6-g7h8i9│
@@ -146,7 +146,7 @@ Browser                          Server (Custom)                  tmux (-L purpl
 | 서버 종료 시 | PTY 프로세스 소멸 | tmux 세션 유지 (attach PTY만 정리) |
 | 서버 시작 시 | 새 PTY 생성 | 기존 tmux 세션 탐색 → attach |
 | 리사이즈 | `pty.resize()` | `pty.resize()` + `aggressive-resize` |
-| 세션 격리 | 없음 | tmux 전용 소켓 `-L purple` |
+| 세션 격리 | 없음 | tmux 전용 소켓 `-L bluemux` |
 
 | 용도 | 라이브러리 |
 |---|---|
@@ -186,7 +186,7 @@ Browser                          Server (Custom)                  tmux (-L purpl
 ## 제약 조건 / 참고 사항
 
 - **tmux 2.9+ 필수**: `resize-window` 명령 지원을 위해 tmux 2.9 이상 필요. 서버 시작 시 버전 체크하여 미달 시 에러와 함께 종료
-- **전용 소켓 격리**: `-L purple` 옵션으로 전용 소켓을 사용하여 사용자의 기존 tmux 세션과 완전히 격리. 디버깅 시 `tmux -L purple ls`로 확인 가능
+- **전용 소켓 격리**: `-L bluemux` 옵션으로 전용 소켓을 사용하여 사용자의 기존 tmux 세션과 완전히 격리. 디버깅 시 `tmux -L bluemux ls`로 확인 가능
 - **tmux 설정 격리**: Purple Terminal 전용 tmux 설정 파일(`-f`)을 사용하여 사용자의 `~/.tmux.conf`와 충돌 방지
 - **tmux 투명성 설정**: status bar 비활성(`set -g status off`), prefix key 비활성, `aggressive-resize on`
 - **I/O 중계**: node-pty로 `tmux attach`를 spawn하여 기존 Phase 1 I/O 로직(backpressure, heartbeat 등)을 그대로 재활용
@@ -203,7 +203,7 @@ Browser                          Server (Custom)                  tmux (-L purpl
 |---|---|---|
 | I/O 중계 방식 | node-pty 단독 (tmux는 세션 관리만) | Phase 1 I/O 로직 최대 재활용, 변경 최소화 |
 | tmux 세션 크기 | `aggressive-resize on` | 가장 최근 attach 클라이언트 크기에 맞춤 |
-| tmux 소켓 | 전용 소켓 `-L purple` | 사용자 tmux 세션과 완전 격리 |
+| tmux 소켓 | 전용 소켓 `-L bluemux` | 사용자 tmux 세션과 완전 격리 |
 | 세션 네이밍 | `pt-{workspaceId}-{paneId}-{surfaceId}` (nanoid) | 순서 무관 고유성, 삭제/재정렬에 안전 |
 | 스크롤백 버퍼 | tmux `history-limit` = xterm.js `scrollback` | 설정 불일치 방지 |
 | tmux 버전 | 2.9+ 필수, 서버 시작 시 체크 | `resize-window` 명령 지원 |

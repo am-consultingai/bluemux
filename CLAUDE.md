@@ -17,7 +17,7 @@ Always respond in the same language the user wrote in. Project rules like "commi
 
 ## Port
 
-The default port is **8022** (a portmanteau of web + ssh). It can be overridden via the `PORT` env var in `server.ts`.
+The default port is **28022** (a portmanteau of web + ssh). It can be overridden via the `PORT` env var in `server.ts`.
 
 ## Core Rules
 
@@ -247,10 +247,10 @@ tmux sends the title in the format `"#{pane_current_command}|#{pane_current_path
 
 ### 15. Settings Storage
 
-App settings (workspaces, user preferences, etc.) are stored in **`~/.purplemux/workspaces.json`**:
+App settings (workspaces, user preferences, etc.) are stored in **`~/.bluemux/workspaces.json`**:
 
 ```
-✅ ~/.purplemux/workspaces.json (filesystem)
+✅ ~/.bluemux/workspaces.json (filesystem)
 ❌ Memory only (variables, global state)
 ❌ localStorage (browser dependent)
 ```
@@ -326,7 +326,7 @@ const store = new Map<string, IFoo>();
 
 #### Conventions
 
-- **Key prefix**: `__pt` + PascalCase (e.g. `__ptStatusManager`, `__ptConfigLock`). Older code uses `__purplemux_` — keep existing keys as-is, but use `__pt` for new entries.
+- **Key prefix**: `__pt` + PascalCase (e.g. `__ptStatusManager`, `__ptConfigLock`). Older code uses `__bluemux_` — keep existing keys as-is, but use `__pt` for new entries.
 - **Guard every write**: `if (!g.__ptX) g.__ptX = ...` — never unconditionally assign, or HMR will clobber live state.
 - **Type the cast once per file**: `const g = globalThis as unknown as { __ptX?: T }` at the top, then use `g.__ptX` inline.
 - Existing examples: `src/lib/status-manager.ts`, `src/lib/config-store.ts`, `src/lib/sync-server.ts`, `src/lib/terminal-server.ts`, `src/lib/logger.ts`, `src/lib/cli-token.ts`.
@@ -342,7 +342,7 @@ Complex topics live as separate documents under `docs/`:
 | [docs/STYLE.md](./docs/STYLE.md)         | Muted palette, theme, color usage rules                  |
 | [docs/STATUS.md](./docs/STATUS.md)       | Claude CLI work-state detection logic and data flow      |
 | [docs/TMUX.md](./docs/TMUX.md)           | tmux terminal management, process detection, WebSocket   |
-| [docs/DATA-DIR.md](./docs/DATA-DIR.md)   | `~/.purplemux/` directory structure and file purposes    |
+| [docs/DATA-DIR.md](./docs/DATA-DIR.md)   | `~/.bluemux/` directory structure and file purposes    |
 
 **When modifying status-related code (`TClaudeStatus`, `TCliState`, `selectSessionView`, `setClaudeStatus`, etc.), update `docs/STATUS.md` together.**
 

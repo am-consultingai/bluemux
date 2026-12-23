@@ -6,7 +6,7 @@ import { readClaudeRuntimeSnapshot } from '@/lib/providers/claude/runtime-snapsh
 import { readCodexRuntimeSnapshot } from '@/lib/providers/codex/runtime-snapshot';
 
 const writeJsonl = async (lines: unknown[]): Promise<string> => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-runtime-snapshot-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bluemux-runtime-snapshot-'));
   const filePath = path.join(dir, 'session.jsonl');
   await fs.writeFile(filePath, lines.map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf-8');
   return filePath;

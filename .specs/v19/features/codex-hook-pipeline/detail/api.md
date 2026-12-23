@@ -141,14 +141,14 @@ export const codexHookEvents = g.__ptCodexHookEvents;
 
 `__pt` prefix + 가드 패턴 — HMR/multi-graph 안전.
 
-## 5. hook script (`~/.purplemux/codex-hook.sh`)
+## 5. hook script (`~/.bluemux/codex-hook.sh`)
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 SESSION="$(tmux display-message -p '#S' 2>/dev/null || echo '')"
-TOKEN="$(cat ~/.purplemux/cli-token 2>/dev/null || echo '')"
-PORT="$(cat ~/.purplemux/port 2>/dev/null || echo '8022')"
+TOKEN="$(cat ~/.bluemux/cli-token 2>/dev/null || echo '')"
+PORT="$(cat ~/.bluemux/port 2>/dev/null || echo '28022')"
 cat | curl -sS -X POST \
   -H "x-pmux-token: ${TOKEN}" \
   -H "Content-Type: application/json" \
@@ -165,7 +165,7 @@ cat | curl -sS -X POST \
 ```toml
 # -c hooks.SessionStart=
 [
-  {matcher=".*", hooks=[{type="command", command="~/.purplemux/codex-hook.sh"}]},
+  {matcher=".*", hooks=[{type="command", command="~/.bluemux/codex-hook.sh"}]},
   # 사용자 entry들 — 원본 보존
 ]
 ```

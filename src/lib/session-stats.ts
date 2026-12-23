@@ -7,7 +7,7 @@ import type { ISessionStats } from '@/types/timeline';
 
 const log = createLogger('session-stats');
 
-const SESSION_STATS_DIR = path.join(os.homedir(), '.purplemux', 'session-stats');
+const SESSION_STATS_DIR = path.join(os.homedir(), '.bluemux', 'session-stats');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
 
 const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

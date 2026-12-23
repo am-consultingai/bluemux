@@ -1,17 +1,17 @@
 ---
 title: Directorio de datos
-description: Qué vive bajo ~/.purplemux/, qué es seguro borrar y cómo respaldarlo.
+description: Qué vive bajo ~/.bluemux/, qué es seguro borrar y cómo respaldarlo.
 eyebrow: Referencia
 permalink: /es/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cada pieza persistente de estado que purplemux guarda — ajustes, disposiciones, historial de sesiones, cachés — vive bajo `~/.purplemux/`. Nada más. Sin `localStorage`, sin keychain del sistema, sin servicio externo.
+Cada pieza persistente de estado que bluemux guarda — ajustes, disposiciones, historial de sesiones, cachés — vive bajo `~/.bluemux/`. Nada más. Sin `localStorage`, sin keychain del sistema, sin servicio externo.
 
 ## Disposición de un vistazo
 
 ```
-~/.purplemux/
+~/.bluemux/
 ├── config.json              # config de la app (auth, tema, locale, …)
 ├── workspaces.json          # lista de espacios + estado de la barra lateral
 ├── workspaces/
@@ -51,12 +51,12 @@ Los archivos que contienen secretos (config, tokens, disposiciones, claves VAPID
 | `quick-prompts.json`, `sidebar-items.json` | `{ custom: […], disabledBuiltinIds: […], order: […] }` superpuestos sobre las listas integradas | Sí — restaura por defecto |
 | `vapid-keys.json` | keypair VAPID de Web Push, generado al primer arranque | No, salvo que también borres `push-subscriptions.json` (las suscripciones existentes se rompen) |
 | `push-subscriptions.json` | endpoints de push por navegador | Sí — vuelve a suscribirte en cada dispositivo |
-| `cli-token` | token hex de 32 bytes para el CLI `purplemux` y los scripts de hook (cabecera `x-pmux-token`) | Sí — se regenera al siguiente arranque, pero cualquier script de hook ya generado mantiene el token viejo hasta que el servidor lo sobrescriba |
+| `cli-token` | token hex de 32 bytes para el CLI `bluemux` y los scripts de hook (cabecera `x-pmux-token`) | Sí — se regenera al siguiente arranque, pero cualquier script de hook ya generado mantiene el token viejo hasta que el servidor lo sobrescriba |
 | `port` | puerto actual en texto plano, leído por scripts de hook y el CLI | Sí — se regenera al siguiente arranque |
-| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt }` | Solo si no hay un proceso purplemux vivo |
+| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt }` | Solo si no hay un proceso bluemux vivo |
 
 {% call callout('warning', 'Detalles del archivo lock') %}
-Si purplemux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.purplemux/pmux.lock` y vuelve a intentar. Si alguna vez ejecutaste purplemux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
+Si bluemux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.bluemux/pmux.lock` y vuelve a intentar. Si alguna vez ejecutaste bluemux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
 {% endcall %}
 
 ## Directorio por espacio (`workspaces/{wsId}/`)
@@ -76,10 +76,10 @@ Borra un solo `workspaces/{wsId}/layout.json` para resetear la disposición de e
 Salida de pino-roll, un archivo por día UTC, con un sufijo numérico cuando se exceden los límites de tamaño:
 
 ```
-logs/purplemux.2026-04-19.1.log
+logs/bluemux.2026-04-19.1.log
 ```
 
-Nivel por defecto `info`. Sobrescribe con `LOG_LEVEL` o por módulo con `LOG_LEVELS` — consulta [Puertos y variables de entorno](/purplemux/es/docs/ports-env-vars/).
+Nivel por defecto `info`. Sobrescribe con `LOG_LEVEL` o por módulo con `LOG_LEVELS` — consulta [Puertos y variables de entorno](/bluemux/es/docs/ports-env-vars/).
 
 Los logs rotan semanalmente (límite de 7 archivos). Seguro borrar en cualquier momento.
 
@@ -98,7 +98,7 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Caché pura. Derivada de `~/.claude/projects/**/*.jsonl` — purplemux solo lee ese directorio.
+Caché pura. Derivada de `~/.claude/projects/**/*.jsonl` — bluemux solo lee ese directorio.
 
 | Archivo | Contenido |
 |---|---|
@@ -118,7 +118,7 @@ Borra la carpeta entera para forzar un recálculo en la siguiente petición de e
 | Estadísticas de uso | `stats/` |
 | Suscripciones push | `push-subscriptions.json` |
 | "Ya en marcha" atascado | `pmux.lock` (solo si no hay proceso vivo) |
-| Todo (reset de fábrica) | `~/.purplemux/` |
+| Todo (reset de fábrica) | `~/.bluemux/` |
 
 `hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token` y `vapid-keys.json` se regeneran automáticamente al siguiente arranque, así que borrarlos es inocuo.
 
@@ -127,10 +127,10 @@ Borra la carpeta entera para forzar un recálculo en la siguiente petición de e
 Todo el directorio es JSON plano más unos pocos shell scripts. Para respaldar:
 
 ```bash
-tar czf purplemux-backup.tgz -C ~ .purplemux
+tar czf bluemux-backup.tgz -C ~ .bluemux
 ```
 
-Para restaurar en una máquina nueva, descomprime y arranca purplemux. Los scripts de hook se reescribirán con el puerto del servidor nuevo; todo lo demás (espacios, historial, ajustes) se traslada tal cual.
+Para restaurar en una máquina nueva, descomprime y arranca bluemux. Los scripts de hook se reescribirán con el puerto del servidor nuevo; todo lo demás (espacios, historial, ajustes) se traslada tal cual.
 
 {% call callout('warning') %}
 No restaures `pmux.lock` — está atado a un PID concreto y bloqueará el arranque. Excluye con `--exclude pmux.lock`.
@@ -139,13 +139,13 @@ No restaures `pmux.lock` — está atado a un PID concreto y bloqueará el arran
 ## Borrar todo
 
 ```bash
-rm -rf ~/.purplemux
+rm -rf ~/.bluemux
 ```
 
-Asegúrate de que ningún purplemux esté corriendo primero. El siguiente arranque será la experiencia de primer uso de nuevo.
+Asegúrate de que ningún bluemux esté corriendo primero. El siguiente arranque será la experiencia de primer uso de nuevo.
 
 ## Siguientes pasos
 
-- **[Puertos y variables de entorno](/purplemux/es/docs/ports-env-vars/)** — cada variable que influye en este directorio.
-- **[Arquitectura](/purplemux/es/docs/architecture/)** — cómo se conectan los archivos al servidor en marcha.
-- **[Solución de problemas](/purplemux/es/docs/troubleshooting/)** — problemas comunes y soluciones.
+- **[Puertos y variables de entorno](/bluemux/es/docs/ports-env-vars/)** — cada variable que influye en este directorio.
+- **[Arquitectura](/bluemux/es/docs/architecture/)** — cómo se conectan los archivos al servidor en marcha.
+- **[Solución de problemas](/bluemux/es/docs/troubleshooting/)** — problemas comunes y soluciones.

@@ -3,7 +3,7 @@
 ## 1. 서버 부트 시 hook script 설치
 
 1. 서버 시작 (`server.ts`)
-2. `~/.purplemux/codex-hook.sh` 존재 확인
+2. `~/.bluemux/codex-hook.sh` 존재 확인
 3. 미존재 또는 내용 다름 → write (mode 0700)
 4. write 실패 → `logger.error('codex-hook write failed')` + 다음 SyncServer push에 시스템 토스트 큐 추가
 5. write 성공 → silent (정상 동작)
@@ -23,7 +23,7 @@
 
 1. codex 본체에서 SessionStart 이벤트 발생
 2. dispatcher가 `[...ourEntries, ...userEntries]` 모든 hook을 `join_all` 병렬 실행 (각 별 프로세스 + stdin 격리)
-3. 우리 hook script `~/.purplemux/codex-hook.sh` 실행:
+3. 우리 hook script `~/.bluemux/codex-hook.sh` 실행:
    - `tmux display-message -p '#S'`로 tmux session 추출
    - stdin payload (`{ session_id, hook_event_name, source, transcript_path, ... }`)을 그대로 forward
    - `curl -X POST -H "x-pmux-token: <token>" -H "Content-Type: application/json" -d @- "http://localhost:${PORT}/api/status/hook?provider=codex&tmuxSession=<session>"`
@@ -87,7 +87,7 @@ stateDiagram-v2
 | codex가 `transcript_path` null 반환 (이론상) | jsonlPath 갱신 skip + 메타 보존 (race 시나리오) |
 | 사용자가 hook script 직접 수정 | 다음 부트에 덮어씀 (auto-managed file) |
 | 서버 부트 직후 hook 발사 (race) | hook은 토큰 검증 통과 — 단 서버 ready 전이면 connection refused → codex 측 hook 실패 (codex 본체엔 영향 없음) |
-| 토큰 변경 후 codex 본체는 그대로 (이전 토큰 캐시 안 함) | hook script가 매번 `~/.purplemux/cli-token` read → 자동 동기화 |
+| 토큰 변경 후 codex 본체는 그대로 (이전 토큰 캐시 안 함) | hook script가 매번 `~/.bluemux/cli-token` read → 자동 동기화 |
 
 ## 8. 빠른 체감 속도
 

@@ -10,7 +10,7 @@ The input bar under the timeline is more than a textarea. It's where saved promp
 
 ## Quick prompts
 
-Quick prompts are short, named entries stored in `~/.purplemux/quick-prompts.json`. They appear as chips above the input bar — one click sends the prompt as if you typed it.
+Quick prompts are short, named entries stored in `~/.bluemux/quick-prompts.json`. They appear as chips above the input bar — one click sends the prompt as if you typed it.
 
 Two built-ins ship out of the box and can be disabled at any time:
 
@@ -31,7 +31,7 @@ Quick prompts work nicely as one-click triggers for Claude Code slash commands. 
 
 ## Drag and drop images
 
-Drop an image file (PNG, JPG, WebP, etc.) anywhere on the input bar to attach it. purplemux uploads the file to a temp path on the server and inserts a reference into your prompt automatically.
+Drop an image file (PNG, JPG, WebP, etc.) anywhere on the input bar to attach it. bluemux uploads the file to a temp path on the server and inserts a reference into your prompt automatically.
 
 You can also:
 
@@ -43,7 +43,7 @@ A thumbnail strip appears above the input while attachments are pending. Each th
 
 ## Other file attachments
 
-The same paperclip works for non-image files too — markdown, JSON, CSV, source files, anything. purplemux puts them in a temp directory and inserts the path so Claude can `read` them as part of the request.
+The same paperclip works for non-image files too — markdown, JSON, CSV, source files, anything. bluemux puts them in a temp directory and inserts the path so Claude can `read` them as part of the request.
 
 This is the easiest way to share something Claude can't reach by itself, like a stack trace pasted from another machine or a config file from a different project.
 
@@ -60,7 +60,7 @@ Every prompt you've sent in a workspace is kept in a per-workspace history. To r
 - Press <kbd>↑</kbd> in an empty input bar to step through recent messages
 - Or open the **History** picker for a searchable list
 
-Old entries can be deleted from the picker. History is stored alongside other workspace data under `~/.purplemux/`, never sent off-machine.
+Old entries can be deleted from the picker. History is stored alongside other workspace data under `~/.bluemux/`, never sent off-machine.
 
 ## Keyboard
 
@@ -74,6 +74,6 @@ Old entries can be deleted from the picker. History is stored alongside other wo
 
 ## What's next
 
-- **[Live session view](/purplemux/docs/live-session-view/)** — where your prompts and Claude's replies show up.
-- **[Keyboard shortcuts](/purplemux/docs/keyboard-shortcuts/)** — the full binding table.
-- **[Permission prompts](/purplemux/docs/permission-prompts/)** — what happens after you send a request that needs approval.
+- **[Live session view](/bluemux/docs/live-session-view/)** — where your prompts and Claude's replies show up.
+- **[Keyboard shortcuts](/bluemux/docs/keyboard-shortcuts/)** — the full binding table.
+- **[Permission prompts](/bluemux/docs/permission-prompts/)** — what happens after you send a request that needs approval.

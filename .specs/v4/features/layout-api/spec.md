@@ -60,7 +60,7 @@ Pane 트리 구조와 각 Pane의 탭 목록을 통합 관리하는 REST API. Ph
 ### Pane CWD 조회
 
 - `GET /api/layout/cwd?session={sessionName}` — tmux 세션의 현재 작업 디렉토리 조회
-- 서버: `tmux -L purple display-message -p -t {session} '#{pane_current_path}'` 실행
+- 서버: `tmux -L bluemux display-message -p -t {session} '#{pane_current_path}'` 실행
 - 응답: `{ "cwd": "/Users/user/projects/my-app" }`
 - 분할 시 새 Pane의 시작 디렉토리를 결정하는 데 사용
 
@@ -104,7 +104,7 @@ Pane 트리 구조와 각 Pane의 탭 목록을 통합 관리하는 REST API. Ph
 
 ### 서버 시작 시 정합성 체크
 
-- layout.json + `tmux -L purple ls` 크로스 체크:
+- layout.json + `tmux -L bluemux ls` 크로스 체크:
   - layout.json의 탭 중 tmux 세션이 없는 탭 → 해당 탭 제거
   - tmux 세션(`pt-*`)이 있지만 layout.json에 없는 세션 → 첫 번째 Pane에 orphan 탭 추가
   - 모든 Pane의 탭이 비면 → 기본 탭 1개 자동 생성

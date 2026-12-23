@@ -2,8 +2,8 @@
   var modal = document.getElementById('archModal');
   if (!modal) return;
 
-  var API = 'https://api.github.com/repos/subicura/purplemux/releases/latest';
-  var FALLBACK = 'https://github.com/subicura/purplemux/releases/latest';
+  var API = 'https://api.github.com/repos/subicura/bluemux/releases/latest';
+  var FALLBACK = 'https://github.com/am-consultingai/bluemux/releases/latest';
   var releasePromise = null;
   var lastFocus = null;
 

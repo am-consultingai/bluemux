@@ -46,7 +46,7 @@
 - **서버 동작**:
   1. Workspace ID: `ws-{nanoid(6)}`
   2. 이름: `name || path.basename(directory)`
-  3. tmux 세션 생성: `tmux -L purple new-session -d -s pt-{wsId}-{paneId}-{surfaceId} -c {directory}`
+  3. tmux 세션 생성: `tmux -L bluemux new-session -d -s pt-{wsId}-{paneId}-{surfaceId} -c {directory}`
   4. 레이아웃 파일: `workspaces/{id}/layout.json` 생성
   5. `workspaces.json` 갱신
 - **응답 (200)**: 생성된 `IWorkspace`

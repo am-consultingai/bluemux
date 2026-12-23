@@ -31,7 +31,7 @@
   "appearanceDescription": "選擇應用程式的顯示主題。",
   "skipPermissions": "跳過權限檢查",
   "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
-  "networkDescription": "選擇哪些網路可以存取 purplemux。稍後可在設定 > 系統中變更。",
+  "networkDescription": "選擇哪些網路可以存取 bluemux。稍後可在設定 > 系統中變更。",
   "networkFootnote": "透過反向代理、通道或 Tailscale Serve 存取時，選擇「僅 Localhost」即可。",
   "networkOptions": {
     "localhost": {
@@ -40,7 +40,7 @@
     },
     "tailscale": {
       "label": "Localhost + Tailscale",
-      "hint": "從其他裝置使用 Tailscale IP 直接連線（例如 http://100.x.x.x:8022）。"
+      "hint": "從其他裝置使用 Tailscale IP 直接連線（例如 http://100.x.x.x:28022）。"
     },
     "all": {
       "label": "所有介面",

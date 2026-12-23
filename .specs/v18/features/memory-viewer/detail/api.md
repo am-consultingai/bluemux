@@ -20,7 +20,7 @@ interface IMemoryTreeResponse {
 
 interface IMemoryNode {
   name: string;
-  path: string;               // ~/.purplemux/agents/ 기준 상대 경로
+  path: string;               // ~/.bluemux/agents/ 기준 상대 경로
   type: 'file' | 'directory';
   sizeBytes?: number;         // file만
   modifiedAt?: string;        // file만
@@ -34,7 +34,7 @@ interface IMemoryNode {
 
 - **엔드포인트**: `GET /api/agent/memory/file`
 - **파라미터**:
-  - `path` — `~/.purplemux/agents/` 기준 상대 경로
+  - `path` — `~/.bluemux/agents/` 기준 상대 경로
 - **응답**:
 
 ```typescript
@@ -46,7 +46,7 @@ interface IMemoryFileResponse {
 }
 ```
 
-- **보안**: `~/.purplemux/agents/` 밖의 경로 접근 차단 (path traversal 방지)
+- **보안**: `~/.bluemux/agents/` 밖의 경로 접근 차단 (path traversal 방지)
 
 ### 메모리 검색
 
@@ -68,7 +68,7 @@ interface IMemorySearchResponse {
 }
 ```
 
-- **검색 범위**: `~/.purplemux/agents/` 하위 전체 (shared + 모든 에이전트)
+- **검색 범위**: `~/.bluemux/agents/` 하위 전체 (shared + 모든 에이전트)
 - **캐시 전략**: 캐시 없음
 
 ## 변경 API

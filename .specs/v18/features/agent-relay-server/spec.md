@@ -16,7 +16,7 @@ assignee: ''
 
 ## 개요
 
-에이전트와 사용자 사이의 메시지 전달, 상태 관리, 세션 복구를 담당하는 얇은 중계 레이어. 터미널 기본 코드에 에이전트 분기를 넣지 않고, purplemux 기본 로직(tmux 제어, 상태 감지)을 호출하는 독립 모듈로 설계한다.
+에이전트와 사용자 사이의 메시지 전달, 상태 관리, 세션 복구를 담당하는 얇은 중계 레이어. 터미널 기본 코드에 에이전트 분기를 넣지 않고, bluemux 기본 로직(tmux 제어, 상태 감지)을 호출하는 독립 모듈로 설계한다.
 
 ## 주요 기능
 
@@ -58,7 +58,7 @@ assignee: ''
 
 - 세션별 JSONL (append-only)
   ```
-  ~/.purplemux/agents/{agent}/chat/
+  ~/.bluemux/agents/{agent}/chat/
   ├── index.json          # 세션 목록 (메타데이터)
   └── {sessionId}.jsonl   # 메시지 한 줄씩 append
   ```
@@ -68,7 +68,7 @@ assignee: ''
 
 ### 에이전트 상태 관리
 
-- 에이전트 config 파일 (`~/.purplemux/agents/{agent}/config.md`) CRUD
+- 에이전트 config 파일 (`~/.bluemux/agents/{agent}/config.md`) CRUD
 - 상태 산출: idle(세션 존재 + 입력 대기) / working(실행 중) / blocked(사용자 응답 대기) / offline(세션 없음)
 - 상태 변경 시 WebSocket broadcast
 
@@ -76,7 +76,7 @@ assignee: ''
 
 - 상태 감지는 기존 로직 재사용 — 추가 폴링 없음
 - 메시지 큐잉은 인메모리 배열 + JSONL 동기화
-- WebSocket 연결은 기존 purplemux 인프라 활용
+- WebSocket 연결은 기존 bluemux 인프라 활용
 
 ## 하위 문서
 

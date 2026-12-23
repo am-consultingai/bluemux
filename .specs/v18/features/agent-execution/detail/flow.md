@@ -9,7 +9,7 @@
 3. 에이전트 Brain: 탭 생성 요청
    curl POST /api/agent/{id}/tab
    { workspaceId: "A-project-ws", taskTitle: "README 업데이트" }
-4. 서버: purplemux 워크스페이스에 탭 생성
+4. 서버: bluemux 워크스페이스에 탭 생성
    a. tmux createSession (pt-{wsId}-{paneId}-{tabId})
    b. 500ms 대기 → claude --dangerously-skip-permissions 실행
    c. 2000ms 대기 → Enter (trust 프롬프트 자동 승인)
@@ -103,7 +103,7 @@
 ```
 1. 서버 시작 → AgentManager.init()
 2. scanExistingAgents():
-   a. ~/.purplemux/agents/ 디렉토리 스캔
+   a. ~/.bluemux/agents/ 디렉토리 스캔
    b. 각 에이전트의 tabs.json 읽기
    c. tmux 세션 존재 여부 확인
 3. 복원:
