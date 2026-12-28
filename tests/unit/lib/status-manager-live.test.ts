@@ -14,6 +14,9 @@ const h = vi.hoisted(() => ({
   push: [] as string[],
   history: [] as { prompt: string }[],
   agentWrites: 0,
+  panePid: 5,
+  command: 'claude',
+  pasted: [] as string[],
 }));
 
 vi.mock('@/lib/logger', () => ({ createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: console.warn, error: console.error }) }));
@@ -34,15 +37,21 @@ vi.mock('@/lib/layout-store', () => ({
   updateTabCliStatus: async (_: string, cliState: string) => { h.tab.cliState = cliState; },
   updateTabAgentSummary: async () => { h.agentWrites++; },
   updateTabAgentState: async () => { h.agentWrites++; },
+  updateTabClaudeResume: async (_: string, next: { sessionId: string } | null, { onlyIfSet = false } = {}) => {
+    if (next && (h.tab.claudeResume || !onlyIfSet)) h.tab.claudeResume = next;
+    if (!next) delete h.tab.claudeResume;
+  },
   parseSessionName: () => null,
   setLayoutReconciler: () => {},
 }));
 vi.mock('@/lib/tmux', () => ({
-  getAllPanesInfo: async () => new Map([['pt-tab', { command: 'claude', path: '/w', pid: 5 }]]),
+  getAllPanesInfo: async () => new Map([['pt-tab', { command: h.command, path: '/w', pid: h.panePid }]]),
   getListeningPorts: async () => [3000],
+  getPaneCurrentCommand: async () => h.command,
+  pasteText: async (_: string, text: string) => { h.pasted.push(text); },
   getPaneTitle: async () => '✳ Fixing the login',
   getSessionCwd: async () => null,
-  getSessionPanePid: async () => null,
+  getSessionPanePid: async () => h.panePid,
   SAFE_SHELLS: new Set(['bash']),
 }));
 vi.mock('@/lib/process-utils', () => ({ getChildPids: async () => [], getProcessArgs: async () => null, getProcessCwd: async () => null, isProcessRunning: async () => false }));
@@ -62,7 +71,7 @@ let dir: string;
 let manager: Awaited<ReturnType<typeof start>>;
 let clock = 0;
 
-const start = async () => {
+const start = async (resuming: string[] = []) => {
   delete (globalThis as { __ptStatusManager?: unknown }).__ptStatusManager;
   vi.resetModules();
   const { registerProvider } = await import('@/lib/providers/registry');
@@ -70,7 +79,7 @@ const start = async () => {
   registerProvider(claudeProvider);
   const { getStatusManager } = await import('@/lib/status-manager');
   const instance = getStatusManager();
-  await instance.init();
+  await instance.init(resuming);
   return instance;
 };
 
@@ -91,7 +100,7 @@ const esc = { type: 'user', message: { content: [{ type: 'text', text: '[Request
 
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-status-'));
-  Object.assign(h, { live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
+  Object.assign(h, { pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
   h.tab = { id: 'tab', sessionName: 'pt-tab', name: 'tab', panelType: 'terminal' };
   fs.writeFileSync(h.transcript!, '');
   manager = await start();
@@ -261,18 +270,36 @@ describe('a Claude started by hand in a terminal tab', () => {
     expect(h.push).toEqual([]);
   });
 
-  it('leaves the state to hooks when Claude has them', async () => {
+  it('shows a session started by bluemux like any other: right prompt, answered question, one notification', async () => {
     see(session('idle'));
+    await settle();
+    const hook = (kind: string) => manager.handleProviderEvent('claude', 'pt-tab', { kind } as never);
+    hook('session-start');
+    append(prompt('fix the login'));
+    hook('prompt-submit');
+    see(session('busy'));
+    await vi.waitFor(() => expect(tab().lastUserMessage).toBe('fix the login'), 2000);
+    hook('notification');
+    see(session('waiting'));
+    await settle();
+    see(session('busy'));
+    await settle();
+    expect(state()).toBe('busy');
+    hook('pre-compact');
+    expect(tab().compactingSince).toBeTruthy();
+    append(reply());
+    hook('stop');
+    see(session('idle'));
+    await vi.waitFor(() => expect(state()).toBe('ready-for-review'), 2000);
+    await settle();
+    expect(h.push).toEqual(['Input Required: fix the login', 'Task Complete: fix the login']);
+  });
+
+  it('keeps using hooks while the session file has no status', async () => {
+    see(session(null as never));
     await settle();
     manager.handleProviderEvent('claude', 'pt-tab', { kind: 'prompt-submit' });
-    manager.handleProviderEvent('claude', 'pt-tab', { kind: 'stop' });
-    see(session('busy'));
-    see(session('idle'));
-    await settle();
-    expect(state()).toBe('ready-for-review');
-    expect(h.push).toHaveLength(1);
-    see(null);
-    expect(state()).toBe('inactive');
+    expect(state()).toBe('busy');
   });
 
   it('is ignored in a Claude tab', async () => {
@@ -317,4 +344,130 @@ describe('after a server restart', () => {
     manager = await start();
     expect(state()).toBe('idle');
   });
+});
+
+describe('the conversation to reopen', () => {
+  const started = () => manager.handleProviderEvent('claude', 'pt-tab', { kind: 'session-start' });
+  const restart = async (resuming: string[] = []) => {
+    manager.shutdown();
+    manager = await start(resuming);
+  };
+  const leaveClaude = async (after = 30_000) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    see(null);
+    h.command = 'bash';
+    await vi.advanceTimersByTimeAsync(after);
+    vi.useRealTimers();
+    await settle();
+  };
+
+  it('is kept for sessions started by bluemux and follows /clear, also after a restart', async () => {
+    see(session('idle'));
+    await settle();
+    expect(h.tab.claudeResume).toBeUndefined();
+    started();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'one', cwd: '/w' });
+    await restart();
+    see(session('idle', { sessionId: 'two' }));
+    await settle();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'two', cwd: '/w' });
+  });
+
+  it('is not kept for Claude typed by hand', async () => {
+    see(session('idle'));
+    see(session('idle', { sessionId: 'two' }));
+    await settle();
+    expect(h.tab.claudeResume).toBeUndefined();
+  });
+
+  it('is forgotten 30 seconds after the user left Claude', async () => {
+    see(session('idle'));
+    started();
+    await settle();
+    await leaveClaude(29_000);
+    expect(h.tab.claudeResume).toBeDefined();
+    see(session('idle'));
+    await settle();
+    await leaveClaude();
+    expect(h.tab.claudeResume).toBeUndefined();
+  });
+
+  it('is kept when tmux was restarted meanwhile', async () => {
+    see(session('idle'));
+    started();
+    await settle();
+    h.panePid = 6;
+    await leaveClaude();
+    expect(h.tab.claudeResume).toBeDefined();
+  });
+
+  it('is kept while a resumed Claude is slow to appear, or never does', async () => {
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w' };
+    h.command = 'bash';
+    await restart(['tab']);
+    expect(tab()).toMatchObject({ agentSessionId: 'one', agentProviderId: 'claude' });
+    await manager.poll();
+    expect(tab().agentSessionId).toBe('one');
+    expect(h.tab.claudeResume).toBeDefined();
+  });
+
+  it('is forgotten at a server start when the terminal is there without Claude', async () => {
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w' };
+    h.command = 'bash';
+    await restart();
+    expect(h.tab.claudeResume).toBeUndefined();
+  });
+});
+
+describe('text for Claude', () => {
+  it.each([['idle', true], ['busy', true], ['waiting', false]])('while it is %s → given: %s', async (status, expected) => {
+    see(session(status));
+    await settle();
+    expect(await manager.giveInput('tab', 'x')).toBe(expected);
+    expect(h.pasted).toEqual(expected ? ['x'] : []);
+  });
+
+  it('is refused without a session', async () => {
+    expect(await manager.giveInput('tab', 'x')).toBe(false);
+  });
+
+  it('waits for the session file, not only for the start hook, and is given once', async () => {
+    manager.giveInputWhenReady('tab', 'explain');
+    manager.handleProviderEvent('claude', 'pt-tab', { kind: 'session-start' });
+    await settle(500);
+    expect(h.pasted).toEqual([]);
+    see(session('idle'));
+    await vi.waitFor(() => expect(h.pasted).toEqual(['explain']));
+    see(session('idle'));
+    await settle(400);
+    expect(h.pasted).toHaveLength(1);
+  });
+
+  it('waits while Claude asks something at its start', async () => {
+    manager.giveInputWhenReady('tab', 'explain');
+    see(session('waiting'));
+    await settle(400);
+    expect(h.pasted).toEqual([]);
+  });
+
+  it('is given some time after the start hook when there is no session file', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    manager.giveInputWhenReady('tab', 'explain');
+    manager.handleProviderEvent('claude', 'pt-tab', { kind: 'session-start' });
+    await vi.advanceTimersByTimeAsync(5_000);
+    vi.useRealTimers();
+    expect(h.pasted).toEqual(['explain']);
+  });
+});
+
+it('sees Claude in the session list tab as soon as it becomes a terminal', async () => {
+  h.tab.panelType = 'agent-sessions';
+  manager.shutdown();
+  manager = await start();
+  see(session('busy'));
+  await settle();
+  expect(tab().liveAgent).toBeFalsy();
+  manager.markAsTerminal('tab');
+  await settle();
+  expect(tab()).toMatchObject({ liveAgent: true, cliState: 'busy' });
 });

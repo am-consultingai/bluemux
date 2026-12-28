@@ -5,6 +5,8 @@ import { collectPanes } from '@/lib/layout-tree';
 import { getWorkspaceById, getWorkspaces } from '@/lib/workspace-store';
 import { resolveFirstPaneId } from '@/lib/cli-utils';
 import { getProviderByPanelType } from '@/lib/providers';
+import { claudeProvider } from '@/lib/providers/claude';
+import { getStatusManager } from '@/lib/status-manager';
 import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { createLogger } from '@/lib/logger';
 import type { TPanelType } from '@/types/terminal';
@@ -39,14 +41,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       for (const pane of collectPanes(layout.root)) {
         for (const tab of pane.tabs) {
           const provider = getProviderByPanelType(tab.panelType);
+          const live = getStatusManager().getLiveAgent(tab.id);
           tabs.push({
             tabId: tab.id,
             workspaceId: id,
             name: tab.name,
             sessionName: tab.sessionName,
             panelType: tab.panelType,
-            agentProviderId: provider?.id ?? null,
-            agentSessionId: provider?.readSessionId(tab) ?? null,
+            agentProviderId: provider?.id ?? live?.providerId ?? null,
+            agentSessionId: provider ? provider.readSessionId(tab) : live?.sessionId ?? null,
           });
         }
       }
@@ -84,8 +87,23 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     try {
-      const tab = await addTabToPane(workspaceId, paneId, name, ws.directories[0], resolvedType);
+      const command = resolvedType === 'claude-code'
+        ? await claudeProvider.buildLaunchCommand({ workspaceId })
+        : undefined;
+      const tab = await addTabToPane(workspaceId, paneId, name, ws.directories[0], resolvedType, command);
       if (!tab) return res.status(500).json({ error: 'Failed to create tab' });
+      if (tab.panelType !== 'web-browser') {
+        // Before Claude reports its start, which would otherwise be from an unknown tab
+        getStatusManager().registerTab(tab.id, {
+          cliState: 'inactive',
+          workspaceId,
+          tabName: tab.name,
+          tmuxSession: tab.sessionName,
+          panelType: tab.panelType,
+          lastEvent: null,
+          eventSeq: 0,
+        });
+      }
       return res.status(201).json({
         tabId: tab.id,
         workspaceId,

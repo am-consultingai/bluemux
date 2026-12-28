@@ -125,7 +125,7 @@ const MobileTabHeader = ({
     && (tabEntry?.agentProcess === true || processMatchesAgent(runtimeAgentPanelType, tabEntry?.currentProcess));
   const visibleAgentPanelType = isAgentPanel(panelType)
     ? panelType
-    : hasDetectedAgent
+    : hasDetectedAgent && runtimeAgentPanelType === 'codex-cli'
       ? runtimeAgentPanelType
       : undefined;
   const modeButtons: TModeButton[] = [
@@ -169,7 +169,8 @@ const MobileTabHeader = ({
       setModeDrawerOpen(false);
       return;
     }
-    if (!tryAgentSwitch({
+    const opensNewTab = mode.type === 'claude-code';
+    if (!opensNewTab && !tryAgentSwitch({
       current: panelType,
       target: mode.type,
       cliState: tabEntry?.cliState,

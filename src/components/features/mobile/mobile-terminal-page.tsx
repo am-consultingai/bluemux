@@ -17,11 +17,11 @@ import { formatTabTitle } from '@/lib/tab-title';
 import { dismissTab } from '@/hooks/use-agent-status';
 import useTabStore from '@/hooks/use-tab-store';
 import type { TCliState } from '@/types/timeline';
-import useConfigStore, { type TGitAskProvider } from '@/hooks/use-config-store';
 import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import { useAutoDeleteEmptyWorkspace } from '@/hooks/use-auto-delete-empty-workspace';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
-import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
+import { buildClaudeCommand } from '@/lib/start-claude';
+import type { TGitAskProvider } from '@/hooks/use-config-store';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 
 const MobileTerminalPage = () => {
@@ -194,10 +194,7 @@ const MobileTerminalPage = () => {
     let cmd: string | undefined;
     if (options?.command === 'claude-new') {
       if (!await ensureAgentInstalled('claude')) return;
-      cmd = buildClaudeLaunchCommand({
-        workspaceId: activeWorkspaceId,
-        dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
-      });
+      cmd = buildClaudeCommand(activeWorkspaceId);
     } else if (options?.command === 'codex-new') {
       if (!await ensureAgentInstalled('codex')) return;
       try {

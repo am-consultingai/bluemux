@@ -19,7 +19,7 @@ GET /api/cli/tabs?workspaceId=WS
 POST /api/cli/tabs
   Body: { "workspaceId": "WS", "name"?: "...", "panelType"?: "terminal" | "claude-code" | "codex-cli" | "agent-sessions" | "web-browser" | "diff" }
   Invalid panelType returns HTTP 400 with validPanelTypes.
-  Creates a tab in the first pane of the workspace.
+  Creates a tab in the first pane of the workspace. "claude-code" creates a terminal tab and starts Claude in it.
   Response: { "tabId", "workspaceId", "paneId", "sessionName", "name", "panelType", "agentProviderId", "agentSessionId" }
 
 GET /api/cli/tabs/<tabId>?workspaceId=WS

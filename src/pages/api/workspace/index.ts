@@ -1,8 +1,10 @@
 import os from 'os';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getWorkspaces, createWorkspace } from '@/lib/workspace-store';
-import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabAgentSessionId } from '@/lib/layout-store';
+import { readLayoutFile, resolveLayoutFile, collectAllTabs } from '@/lib/layout-store';
 import { getProviderByPanelType } from '@/lib/providers';
+import { claudeProvider } from '@/lib/providers/claude';
+import { getResumeProvider, saveResumeTarget } from '@/lib/resume-target';
 import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { sendKeys } from '@/lib/tmux';
 import { getStatusManager } from '@/lib/status-manager';
@@ -20,7 +22,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (req.method === 'POST') {
     const { directory, name, resumeSessionId, panelType } = req.body ?? {};
-    const provider = resumeSessionId ? getProviderByPanelType(panelType ?? 'claude-code') : null;
+    const provider = resumeSessionId ? getResumeProvider(panelType) : null;
     if (resumeSessionId) {
       if (!provider) {
         return res.status(400).json({ error: 'Unknown panel type for resume' });
@@ -44,8 +46,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       const defaultTab = layout ? collectAllTabs(layout.root)[0] : null;
 
       if (resumeSessionId && provider && defaultTab) {
-        provider.writeSessionId(defaultTab, resumeSessionId);
-        await updateTabAgentSessionId(defaultTab.sessionName, provider, resumeSessionId);
+        await saveResumeTarget(defaultTab, provider, resumeSessionId);
       }
 
       if (defaultTab && defaultTab.panelType !== 'web-browser') {
@@ -56,8 +57,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           tabName: defaultTab.name,
           tmuxSession: defaultTab.sessionName,
           panelType: defaultTab.panelType,
-          agentProviderId: tabProvider?.id,
-          agentSessionId: tabProvider?.readSessionId(defaultTab) ?? null,
+          agentProviderId: tabProvider?.id ?? (defaultTab.claudeResume ? claudeProvider.id : undefined),
+          agentSessionId: tabProvider?.readSessionId(defaultTab) ?? defaultTab.claudeResume?.sessionId ?? null,
           lastEvent: null,
           eventSeq: 0,
         });
