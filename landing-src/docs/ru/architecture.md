@@ -106,14 +106,14 @@ bluemux не форкает и не оборачивает Claude — бинар
 `server.ts:start()` идёт по этим шагам по порядку:
 
 1. `acquireLock(port)` — защита единственного экземпляра через `~/.bluemux/pmux.lock`
-2. `initConfigStore()` + `initShellPath()` (резолв `PATH` логин-шелла пользователя)
+2. `initConfigStore()` + `initShellPath()` (резолв `PATH` логин-шелла пользователя) + `assertPortFree()`
 3. `initAuthCredentials()` — загрузка scrypt-хеша пароля и HMAC-секрета в env
 4. `scanSessions()` + `applyConfig()` — очистка мёртвых tmux-сессий, применение `tmux.conf`
 5. `initWorkspaceStore()` — загрузка `workspaces.json` и `layout.json` каждого рабочего пространства
 6. `autoResumeOnStartup()` — перезапуск шеллов в сохранённых каталогах, попытка resume Claude
 7. `getStatusManager().init()` — старт поллинга метаданных
 8. `app.prepare()` (Next.js dev) или `require('.next/standalone/server.js')` (prod)
-9. `listenWithFallback()` на `bindPlan.host:port` (`0.0.0.0` или `127.0.0.1` в зависимости от политики доступа)
+9. `listenOn()` на `bindPlan.host:port` (`0.0.0.0` или `127.0.0.1` в зависимости от политики доступа)
 10. `ensureHookSettings(result.port)` — запись или обновление скриптов хуков с реальным портом
 11. `getCliToken()` — чтение или генерация `~/.bluemux/cli-token`
 12. `writeAllClaudePromptFiles()` — обновление `claude-prompt.md` каждого рабочего пространства

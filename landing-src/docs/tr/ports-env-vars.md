@@ -12,7 +12,7 @@ bluemux tek satırlık bir kurulum olmak üzere tasarlandı, ama çalışma zama
 
 | Port | Varsayılan | Geçersiz kılma | Notlar |
 |---|---|---|---|
-| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | `28022` zaten kullanımdaysa sunucu uyarı loglar ve rastgele boş bir porta bağlanır. |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | `28022` zaten kullanımdaysa sunucu bir hatayla kapanır. |
 | Dahili Next.js (production) | rastgele | — | `pnpm start` / `bluemux start`'ta dış sunucu, `127.0.0.1:<random>`'a bağlı bir Next.js standalone'a proxy yapar. Açık değildir. |
 
 `28022`, `web` + `ssh` birlikte yapıştırılmıştır. Seçim mizahtır, protokol değil.
@@ -27,7 +27,7 @@ bluemux yalnızca erişim politikası gerçekten dış istemcilere izin veriyors
 
 | Değişken | Varsayılan | Etki |
 |---|---|---|
-| `PORT` | `28022` | HTTP/WS dinleme portu. `EADDRINUSE`'de rastgele porta düşer. |
+| `PORT` | `28022` | HTTP/WS dinleme portu. `EADDRINUSE` durumunda başlamaz. |
 | `HOST` | ayarlanmamış | İzin verilen istemciler için virgülle ayrılmış CIDR/anahtar kelime spesifikasyonu. Anahtar kelimeler: `localhost`, `tailscale`, `lan`, `all` (veya `*` / `0.0.0.0`). Örnekler: `HOST=localhost`, `HOST=localhost,tailscale`, `HOST=10.0.0.0/8,localhost`. Env üzerinden ayarlandığında, uygulama içi **Ayarlar → Ağ erişimi** kilitlenir. |
 | `NODE_ENV` | `production` (`bluemux start`'ta), `development` (`pnpm dev`'de) | Dev pipeline (`tsx watch`, Next dev) ve prod pipeline (Next standalone'a proxy yapan `tsup` paketi) arasında seçim yapar. |
 | `__PMUX_APP_DIR` | `process.cwd()` | `dist/server.js` ve `.next/standalone/`'i tutan dizini geçersiz kılar. `bin/bluemux.js` tarafından otomatik ayarlanır; genellikle dokunmamalısınız. |

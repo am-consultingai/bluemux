@@ -31,7 +31,7 @@ Jeder persistente Zustand, den bluemux behält — Einstellungen, Layouts, Sessi
 ├── push-subscriptions.json  # Web-Push-Endpunkt-Abonnements
 ├── cli-token                # CLI-Auth-Token (generiert)
 ├── port                     # aktueller Server-Port
-├── pmux.lock                # Single-Instance-Lock {pid, port, startedAt}
+├── pmux.lock                # Single-Instance-Lock {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll-Log-Dateien
 ├── uploads/                 # über die Chat-Eingabeleiste angehängte Bilder
 └── stats/                   # Claude-Nutzungsstatistik-Cache
@@ -55,10 +55,10 @@ Dateien mit Geheimnissen (Config, Tokens, Layouts, VAPID-Keys, Lock) werden mit 
 | `push-subscriptions.json` | Pro-Browser-Push-Endpunkte | Ja — auf jedem Gerät erneut abonnieren |
 | `cli-token` | 32-Byte-Hex-Token für `bluemux`-CLI und Hook-Skripte (`x-pmux-token`-Header) | Ja — wird beim nächsten Start regeneriert; bereits generierte Hook-Skripte behalten aber das alte Token, bis der Server überschreibt |
 | `port` | Plain-Text-Aktueller-Port, gelesen von Hook-Skripten und der CLI | Ja — wird beim nächsten Start regeneriert |
-| `pmux.lock` | Single-Instance-Guard `{ pid, port, startedAt }` | Nur, wenn kein bluemux-Prozess lebt |
+| `pmux.lock` | Single-Instance-Guard `{ pid, port, startedAt, procId }` | Nur, wenn kein bluemux-Prozess lebt |
 
 {% call callout('warning', 'Lock-File-Fallen') %}
-Wenn bluemux mit „already running" startet, aber kein Prozess lebt, ist `pmux.lock` veraltet. `rm ~/.bluemux/pmux.lock` und nochmal versuchen. Falls du bluemux jemals mit `sudo` gestartet hast, gehört das Lock-File evtl. root — `sudo rm` einmalig.
+Wenn bluemux mit „already running" startet, aber kein Prozess lebt, ist `pmux.lock` veraltet. `rm ~/.bluemux/pmux.lock*` und nochmal versuchen. Falls du bluemux jemals mit `sudo` gestartet hast, gehört das Lock-File evtl. root — `sudo rm` einmalig.
 {% endcall %}
 
 ## Pro-Workspace-Verzeichnis (`workspaces/{wsId}/`)

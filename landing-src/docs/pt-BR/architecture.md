@@ -106,14 +106,14 @@ Os scripts de hook leem `~/.bluemux/port` e `~/.bluemux/cli-token` e POSTam com 
 `server.ts:start()` percorre estes passos em ordem:
 
 1. `acquireLock(port)` — guarda de instância única via `~/.bluemux/pmux.lock`
-2. `initConfigStore()` + `initShellPath()` (resolve o `PATH` do shell de login do usuário)
+2. `initConfigStore()` + `initShellPath()` (resolve o `PATH` do shell de login do usuário) + `assertPortFree()`
 3. `initAuthCredentials()` — carrega senha hashada com scrypt e secret HMAC no env
 4. `scanSessions()` + `applyConfig()` — limpa sessões tmux mortas, aplica `tmux.conf`
 5. `initWorkspaceStore()` — carrega `workspaces.json` e `layout.json` por workspace
 6. `autoResumeOnStartup()` — relança shells nos diretórios salvos, tenta resume do Claude
 7. `getStatusManager().init()` — inicia o polling de metadata
 8. `app.prepare()` (Next.js dev) ou `require('.next/standalone/server.js')` (prod)
-9. `listenWithFallback()` em `bindPlan.host:port` (`0.0.0.0` ou `127.0.0.1` conforme política de acesso)
+9. `listenOn()` em `bindPlan.host:port` (`0.0.0.0` ou `127.0.0.1` conforme política de acesso)
 10. `ensureHookSettings(result.port)` — escreve ou atualiza scripts de hook com a porta real
 11. `getCliToken()` — lê ou gera `~/.bluemux/cli-token`
 12. `writeAllClaudePromptFiles()` — atualiza o `claude-prompt.md` de cada workspace

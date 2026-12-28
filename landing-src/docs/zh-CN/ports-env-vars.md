@@ -12,7 +12,7 @@ bluemux 旨在一行命令安装,但运行时仍可配置。本页列出它打�
 
 | 端口 | 默认 | 覆盖方式 | 备注 |
 |---|---|---|---|
-| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | `28022` 已被占用时,服务记录警告并改绑随机空闲端口。 |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | 如果 `28022` 已被占用,服务会报错退出。 |
 | 内部 Next.js(生产) | 随机 | — | `pnpm start` / `bluemux start` 中,外层服务代理到绑定 `127.0.0.1:<random>` 的 Next.js standalone。不对外暴露。 |
 
 `28022` 是 `web` + `ssh` 拼起来的。选这个就是好玩,跟协议无关。
@@ -27,7 +27,7 @@ bluemux 仅当访问策略实际允许外部客户端时才绑 `0.0.0.0`。仅�
 
 | 变量 | 默认 | 作用 |
 |---|---|---|
-| `PORT` | `28022` | HTTP/WS 监听端口。`EADDRINUSE` 时回退到随机端口。 |
+| `PORT` | `28022` | HTTP/WS 监听端口。`EADDRINUSE` 时不会启动。 |
 | `HOST` | 未设 | 控制哪些客户端被允许的逗号分隔 CIDR / 关键字规约。关键字:`localhost`、`tailscale`、`lan`、`all`(或 `*` / `0.0.0.0`)。例:`HOST=localhost`、`HOST=localhost,tailscale`、`HOST=10.0.0.0/8,localhost`。通过环境变量设置时,应用内 **设置 → 网络访问** 会被锁定。 |
 | `NODE_ENV` | `production`(`bluemux start`)、`development`(`pnpm dev`) | 在开发流水线(`tsx watch`、Next dev)和生产流水线(`tsup` 打包并代理到 Next standalone)之间选择。 |
 | `__PMUX_APP_DIR` | `process.cwd()` | 覆盖包含 `dist/server.js` 和 `.next/standalone/` 的目录。由 `bin/bluemux.js` 自动设置,通常不要动。 |

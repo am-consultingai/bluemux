@@ -106,14 +106,14 @@ Hook 脚本读 `~/.bluemux/port` 和 `~/.bluemux/cli-token`,带 `x-pmux-token` �
 `server.ts:start()` 按下面顺序运行:
 
 1. `acquireLock(port)` — 通过 `~/.bluemux/pmux.lock` 做单实例守卫
-2. `initConfigStore()` + `initShellPath()`(解析用户登录 shell 的 `PATH`)
+2. `initConfigStore()` + `initShellPath()`(解析用户登录 shell 的 `PATH`) + `assertPortFree()`
 3. `initAuthCredentials()` — 把 scrypt 哈希密码和 HMAC 密钥载入环境变量
 4. `scanSessions()` + `applyConfig()` — 清理无效 tmux 会话,应用 `tmux.conf`
 5. `initWorkspaceStore()` — 加载 `workspaces.json` 和每个工作区的 `layout.json`
 6. `autoResumeOnStartup()` — 在保存的目录中重启 shell,尝试 Claude resume
 7. `getStatusManager().init()` — 启动元数据轮询
 8. `app.prepare()`(Next.js 开发) 或 `require('.next/standalone/server.js')`(生产)
-9. `listenWithFallback()` 在 `bindPlan.host:port`(基于访问策略,`0.0.0.0` 或 `127.0.0.1`)
+9. `listenOn()` 在 `bindPlan.host:port`(基于访问策略,`0.0.0.0` 或 `127.0.0.1`)
 10. `ensureHookSettings(result.port)` — 用真实端口写入或刷新 hook 脚本
 11. `getCliToken()` — 读取或生成 `~/.bluemux/cli-token`
 12. `writeAllClaudePromptFiles()` — 刷新每个工作区的 `claude-prompt.md`

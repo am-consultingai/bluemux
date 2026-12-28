@@ -40,7 +40,7 @@ O servidor imprime as URLs em que está bindado, o modo e o status de auth:
   ➜  Auth:   configured
 ```
 
-Se `28022` está em uso, o servidor avisa e binda em uma porta livre aleatória.
+Se `28022` já estiver em uso, o servidor encerra com um erro.
 
 ## Subcomandos
 

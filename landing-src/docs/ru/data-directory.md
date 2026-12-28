@@ -31,7 +31,7 @@ permalink: /ru/docs/data-directory/index.html
 ├── push-subscriptions.json  # подписки Web Push на эндпоинты
 ├── cli-token                # CLI auth-токен (генерируется)
 ├── port                     # текущий порт сервера
-├── pmux.lock                # блокировка единственного экземпляра {pid, port, startedAt}
+├── pmux.lock                # блокировка единственного экземпляра {pid, port, startedAt, procId}
 ├── logs/                    # логи pino-roll
 ├── uploads/                 # изображения, прикреплённые через строку ввода
 └── stats/                   # кэш статистики использования Claude
@@ -55,10 +55,10 @@ permalink: /ru/docs/data-directory/index.html
 | `push-subscriptions.json` | Push-эндпоинты по браузерам | Да — переподписаться на каждом устройстве |
 | `cli-token` | 32-байтовый hex-токен для CLI `bluemux` и скриптов хуков (заголовок `x-pmux-token`) | Да — регенерируется при следующем старте, но уже сгенерированный скрипт хука сохраняет старый токен, пока сервер его не перезапишет |
 | `port` | Текущий порт plain-text, читается скриптами хуков и CLI | Да — регенерируется при следующем старте |
-| `pmux.lock` | Защита единственного экземпляра `{ pid, port, startedAt }` | Только если ни один процесс bluemux не жив |
+| `pmux.lock` | Защита единственного экземпляра `{ pid, port, startedAt, procId }` | Только если ни один процесс bluemux не жив |
 
 {% call callout('warning', 'Подводные камни lock-файла') %}
-Если bluemux отказывается стартовать с «already running», но процесс не жив — `pmux.lock` устарел. `rm ~/.bluemux/pmux.lock` и попробуйте снова. Если когда-то запускали bluemux под `sudo`, файл может принадлежать root — один раз удалите его через `sudo rm`.
+Если bluemux отказывается стартовать с «already running», но процесс не жив — `pmux.lock` устарел. `rm ~/.bluemux/pmux.lock*` и попробуйте снова. Если когда-то запускали bluemux под `sudo`, файл может принадлежать root — один раз удалите его через `sudo rm`.
 {% endcall %}
 
 ## Каталог рабочего пространства (`workspaces/{wsId}/`)

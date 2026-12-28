@@ -31,9 +31,9 @@ sudo dnf install tmux
 
 Node 20 LTS 이상을 설치하세요. `node -v`로 확인. macOS 네이티브 앱은 자체 Node를 번들하므로 이 항목은 `npx` / `npm install -g` 경로에만 해당됩니다.
 
-### "bluemux is already running (pid=…, port=…)"
+### "bluemux is already running (pid=…, http://localhost:…)"
 
-다른 bluemux 인스턴스가 살아 있고 `/api/health`에 응답합니다. 그것을 그대로 쓰거나(출력된 URL 열기), 먼저 종료하세요:
+다른 bluemux 프로세스가 살아 있습니다(너무 바빠서 응답하지 못할 수도 있습니다). 그것을 그대로 쓰거나(출력된 URL 열기), 먼저 종료하세요:
 
 ```bash
 # 찾기
@@ -48,14 +48,14 @@ kill $(jq -r .pid ~/.bluemux/pmux.lock)
 `~/.bluemux/pmux.lock`이 남았습니다. 제거:
 
 ```bash
-rm ~/.bluemux/pmux.lock
+rm ~/.bluemux/pmux.lock*
 ```
 
 과거에 `sudo`로 실행한 적이 있다면 root 소유일 수 있으니 `sudo rm`로 한 번 정리하세요.
 
-### `Port 28022 is in use, finding an available port...`
+### `Port 28022 is already in use.`
 
-다른 프로세스가 `28022`를 사용 중입니다. 서버는 임의의 빈 포트로 폴백하고 새 URL을 출력합니다. 직접 포트를 지정하려면:
+다른 프로세스가 `28022`를 사용 중입니다. 브라우저, 훅, CLI가 서로 다른 서버에 연결되지 않도록 서버는 시작하지 않습니다. 다른 포트를 지정하려면:
 
 ```bash
 PORT=9000 bluemux

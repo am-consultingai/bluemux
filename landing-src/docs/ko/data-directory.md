@@ -31,7 +31,7 @@ bluemux가 유지하는 모든 영구 상태 — 설정, 레이아웃, 세션 �
 ├── push-subscriptions.json  # Web Push 구독 정보
 ├── cli-token                # CLI 인증 토큰 (자동 생성)
 ├── port                     # 현재 서버 포트
-├── pmux.lock                # 단일 인스턴스 락 {pid, port, startedAt}
+├── pmux.lock                # 단일 인스턴스 락 {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll 로그 파일
 ├── uploads/                 # 채팅 입력바로 첨부된 이미지
 └── stats/                   # Claude 사용량 통계 캐시
@@ -55,10 +55,10 @@ bluemux가 유지하는 모든 영구 상태 — 설정, 레이아웃, 세션 �
 | `push-subscriptions.json` | 브라우저별 푸시 엔드포인트 | 가능 — 각 디바이스에서 다시 구독 필요 |
 | `cli-token` | `bluemux` CLI와 훅 스크립트가 사용하는 32바이트 hex 토큰 (`x-pmux-token` 헤더) | 가능 — 다음 시작 시 재생성. 이미 만들어진 훅 스크립트는 서버가 덮어쓸 때까지 옛 토큰 사용 |
 | `port` | 평문 현재 포트, 훅 스크립트와 CLI가 읽음 | 가능 — 다음 시작 시 재생성 |
-| `pmux.lock` | 단일 인스턴스 가드 `{ pid, port, startedAt }` | bluemux 프로세스가 살아있지 않을 때만 |
+| `pmux.lock` | 단일 인스턴스 가드 `{ pid, port, startedAt, procId }` | bluemux 프로세스가 살아있지 않을 때만 |
 
 {% call callout('warning', '락 파일 주의사항') %}
-bluemux가 "already running"이라며 시작을 거부하지만 실제 프로세스가 없다면 `pmux.lock`이 stale 상태입니다. `rm ~/.bluemux/pmux.lock` 후 다시 시도하세요. 과거에 `sudo`로 실행한 적이 있다면 락 파일 소유자가 root일 수 있으니 `sudo rm`로 한 번 정리합니다.
+bluemux가 "already running"이라며 시작을 거부하지만 실제 프로세스가 없다면 `pmux.lock`이 stale 상태입니다. `rm ~/.bluemux/pmux.lock*` 후 다시 시도하세요. 과거에 `sudo`로 실행한 적이 있다면 락 파일 소유자가 root일 수 있으니 `sudo rm`로 한 번 정리합니다.
 {% endcall %}
 
 ## 워크스페이스별 디렉토리 (`workspaces/{wsId}/`)
