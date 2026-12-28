@@ -45,7 +45,14 @@ const useFolderSearch = (initialText: string) => {
     lookUp(text);
   }, [text, lookUp]);
 
-  return { text, setText, lookUp, result: found?.result ?? null, resultText: found?.text ?? initialText };
+  return {
+    text,
+    setText,
+    lookUp,
+    result: found?.result ?? null,
+    resultText: found?.text ?? initialText,
+    isCurrent: found?.text === text,
+  };
 };
 
 export default useFolderSearch;
