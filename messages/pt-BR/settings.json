@@ -86,7 +86,7 @@
     "showTerminal": "Mostrar Terminal com o agente",
     "showTerminalDescription": "Exibe a area do terminal ao lado das abas de agente. Quando desativado, novas abas de agente abrem com o terminal recolhido.",
     "restoreSessions": "Conversas após reiniciar",
-    "restoreSessionsDescription": "O que acontece com as conversas do Claude que estavam abertas quando o computador ou o tmux parou.",
+    "restoreSessionsDescription": "O que acontece com as conversas do Claude que estavam abertas quando o computador foi desligado ou o tmux parou.",
     "restoreSessionsOptions": {
       "ask": "Perguntar",
       "all": "Reabrir todas",

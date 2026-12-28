@@ -110,7 +110,7 @@ bluemux は Claude を fork したりラップしたりしません — `claude`
 3. `initAuthCredentials()` — scrypt ハッシュ化されたパスワードと HMAC シークレットを env にロード
 4. `scanSessions()` + `applyConfig()` — 死んだ tmux セッションをクリーンアップ、`tmux.conf` を適用
 5. `initWorkspaceStore()` — `workspaces.json` とワークスペースごとの `layout.json` をロード
-6. `autoResumeOnStartup()` — 保存されたディレクトリでシェルを再起動、Claude resume を試みる
+6. `autoResumeOnStartup()` — Codex タブを再開。`findLostTerminals()` と `restoreAfterStart()` — 復元を提案する、または開き直す Claude の会話を検出
 7. `getStatusManager().init()` — メタデータポーリングを開始
 8. `app.prepare()` (Next.js dev) または `require('.next/standalone/server.js')` (prod)
 9. `listenWithFallback()` を `bindPlan.host:port` で実行 (アクセスポリシーに基づいて `0.0.0.0` または `127.0.0.1`)

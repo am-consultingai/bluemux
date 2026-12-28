@@ -37,10 +37,14 @@ Dasselbe gilt für dein Handy. Schließ die PWA, sperr das Gerät, komm morgen z
 Ein Reboot tötet die tmux-Prozesse — sie sind nur OS-Prozesse. bluemux behandelt das beim nächsten Start:
 
 1. **Layout lesen** — `workspaces.json` beschreibt jeden Workspace, jedes Panel und jeden Tab.
-2. **Sessions parallel neu erstellen** — für jeden Tab wird eine neue tmux-Session in seinem gespeicherten Arbeitsverzeichnis gestartet.
-3. **Claude wieder öffnen** — aus bluemux gestartete Konversationen gehen mit `claude --resume {sessionId}` weiter, jede in ihrem eigenen Ordner. Eine, die du vor dem Reboot verlassen hattest, bleibt geschlossen, und ein selbst eingetipptes `claude` wird nicht wieder geöffnet.
+2. **Nach Claude fragen** — wenn du bluemux öffnest, listet *Letzte Sitzung wiederherstellen?* die Claude-Konversationen auf, die offen waren, egal ob du sie über das Menü gestartet oder `claude` eingetippt hast. Stell alle oder nur einige wieder her; jede geht mit `claude --resume {sessionId}` in ihrem eigenen Ordner und Tab weiter.
+3. **Terminals neu erstellen** — ein normales Terminal startet wieder in seinem gespeicherten Arbeitsverzeichnis, sobald du seinen Tab öffnest.
 
-Das „parallel" ist wichtig: Wenn du zehn Tabs hattest, kommen alle zehn tmux-Sessions gleichzeitig hoch statt nacheinander. Wenn du den Browser öffnest, ist das Layout schon da.
+Mit **Nicht jetzt** geht nichts verloren: Jeder dieser Tabs bietet selbst **Gespräch wiederherstellen** an, und beim nächsten Start wird wieder gefragt. **Nicht wiederherstellen** verwirft sie; in der Session-Liste bleiben sie erhalten. Eine Konversation, die du vor dem Reboot verlassen hattest, wird nicht aufgelistet.
+
+Unter **Einstellungen → Agent → Gespräche nach einem Neustart** kannst du auch festlegen, dass alle ohne Nachfrage wieder geöffnet werden oder gar keine.
+
+Claude wird mit den Optionen von bluemux wiederhergestellt. Optionen, die du selbst eingetippt hast, etwa ein anderes Modell, merkt sich bluemux nicht.
 
 ## Was nicht zurückkommt
 

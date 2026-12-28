@@ -75,13 +75,13 @@ PORT=9000 bluemux
 
 1. 서버가 살아 있는지 확인 (`http://localhost:28022/api/health`).
 2. tmux 세션 존재 확인: `tmux -L bluemux ls`.
-3. `autoResumeOnStartup` 중 에러가 없었는지 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 확인.
+3. `restore` 관련 에러가 없었는지 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 확인.
 
 tmux가 "no server running"이라면 호스트가 재부팅됐거나 tmux가 죽은 것입니다. 세션은 사라지지만 레이아웃(워크스페이스, 탭, 작업 디렉토리)은 `~/.bluemux/workspaces/{wsId}/layout.json`에 보존되어 있어 다음 bluemux 시작 시 다시 launch됩니다.
 
 ### Claude 세션이 resume되지 않아요
 
-재부팅 후 bluemux는 자신이 시작한 대화를 다시 열지만, 직접 입력한 `claude`는 다시 열지 않습니다. 재부팅 전에 이미 종료한 대화도 다시 열지 않습니다. 대응되는 `~/.claude/projects/.../sessionId.jsonl`이 더 이상 없으면(삭제, 아카이브, 프로젝트 이동) resume이 실패하니 새 대화를 시작하세요.
+재부팅 후 bluemux는 열려 있던 대화의 복원을 제안하며, 재부팅 전에 이미 종료한 대화는 제안하지 않습니다. 대응되는 `~/.claude/projects/.../sessionId.jsonl`이 더 이상 없으면(삭제, 아카이브) 대화가 목록에 나오지 않으니 새 대화를 시작하세요. 회색으로 표시된 항목에는 복원할 수 없는 이유가 나옵니다. 폴더가 더 이상 없거나, 이미 다른 곳에서 실행 중인 경우입니다.
 
 ### 모든 탭이 "unknown" 상태입니다
 

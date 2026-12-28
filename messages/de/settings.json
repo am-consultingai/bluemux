@@ -86,10 +86,10 @@
     "showTerminal": "Terminal zusammen mit Agent anzeigen",
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
     "restoreSessions": "Gespräche nach einem Neustart",
-    "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die beim Ausschalten des Rechners oder Ende von tmux offen waren.",
+    "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die offen waren, als der Rechner oder tmux beendet wurde.",
     "restoreSessionsOptions": {
       "ask": "Nachfragen",
-      "all": "Alle öffnen",
+      "all": "Alle wieder öffnen",
       "off": "Nichts tun"
     },
     "gitAskProvider": "Git Help Agent",

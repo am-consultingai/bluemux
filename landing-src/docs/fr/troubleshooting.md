@@ -75,13 +75,13 @@ Trouvez ce qui tient `28022` avec `lsof -iTCP:28022 -sTCP:LISTEN -n -P`.
 
 1. Vérifiez que le serveur tourne toujours (`http://localhost:28022/api/health`).
 2. Vérifiez que les sessions tmux existent : `tmux -L bluemux ls`.
-3. Regardez `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` pour des erreurs pendant `autoResumeOnStartup`.
+3. Regardez `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` pour des erreurs provenant de `restore`.
 
 Si tmux dit « no server running », l'hôte a redémarré ou quelque chose a tué tmux. Les sessions sont parties, mais la mise en page (espaces, onglets, répertoires de travail) est préservée dans `~/.bluemux/workspaces/{wsId}/layout.json` et est relancée au prochain démarrage bluemux.
 
 ### Une session Claude ne reprend pas
 
-Après un redémarrage de la machine, bluemux rouvre les conversations qu'il a lancées, pas un `claude` que vous avez tapé vous-même. Il ne rouvre pas non plus une conversation que vous aviez quittée avant. Si le `~/.claude/projects/.../sessionId.jsonl` correspondant n'existe plus (supprimé, archivé ou projet déplacé), la reprise échoue ; démarrez une nouvelle conversation.
+Après un redémarrage de la machine, bluemux propose les conversations qui étaient ouvertes, pas celles que vous aviez quittées avant. Si le `~/.claude/projects/.../sessionId.jsonl` correspondant n'existe plus (supprimé ou archivé), la conversation n'est pas listée ; démarrez-en une nouvelle. Une entrée grisée indique pourquoi elle ne peut pas être restaurée : son dossier n'existe plus, ou elle est déjà en cours d'exécution ailleurs.
 
 ### Mes onglets affichent tous « unknown »
 

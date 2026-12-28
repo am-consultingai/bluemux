@@ -75,13 +75,13 @@ PORT=9000 bluemux
 
 1. 確認伺服器仍在執行（`http://localhost:28022/api/health`）。
 2. 確認 tmux 工作階段存在：`tmux -L bluemux ls`。
-3. 看 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 中 `autoResumeOnStartup` 期間的錯誤。
+3. 看 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 中來自 `restore` 的錯誤。
 
 如果 tmux 說「no server running」，主機重啟過或有東西殺掉了 tmux。工作階段不見了，但版面（工作區、分頁、工作目錄）保留在 `~/.bluemux/workspaces/{wsId}/layout.json`，下次 bluemux 啟動時會重新啟動。
 
 ### Claude 工作階段無法 resume
 
-重新開機後，bluemux 會重新開啟由它啟動的對話，但不會重新開啟你自己輸入的 `claude`。你先前已經離開的對話也不會重新開啟。若對應的 `~/.claude/projects/.../sessionId.jsonl` 已不存在（被刪、封存，或專案搬走），resume 會失敗；開始一個新對話即可。
+重新開機後，bluemux 會詢問是否還原當時開啟的對話，不包括你先前已經離開的對話。若對應的 `~/.claude/projects/.../sessionId.jsonl` 已不存在（被刪或封存），該對話不會列出；開始一個新對話即可。變灰的項目會說明無法還原的原因：資料夾已不存在，或對話已在別處執行。
 
 ### 我的分頁全部顯示「unknown」
 

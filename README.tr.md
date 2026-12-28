@@ -60,7 +60,7 @@ Ayrıca
 - **Codex sekmeleri** — Aynı terminalin üzerinde mesajları, araç çağrılarını ve izin isteklerini gösteren bir sohbet görünümü
 - **Oturum listesi** — Yakın tarihli Claude ve Codex oturumlarını tek birleşik görünümden inceleyin ve devam ettirin
 - **Tek tıkla Resume** — Duraklatılmış Claude veya Codex oturumunu doğrudan tarayıcıdan devam ettirin
-- **Otomatik Resume** — bluemux'tan başlatılan konuşmalar, makine yeniden başlatıldıktan sonra tekrar açılır
+- **Yeniden başlatma sonrası geri yükleme** — Açık olan Claude konuşmalarından hangilerinin geri yükleneceğini sorar: hepsi veya bazıları
 - **Codex için giriş çubuğu** — Hızlı prompt'lar, ekler ve mesaj geçmişi
 - **Kullanım istatistikleri** — Claude + Codex token'ları, maliyet, proje bazlı kırılım, günlük AI raporları
 - **Rate limit** — Desteklenen sağlayıcılar için 5 saat / 7 gün kalan kullanım ve sıfırlama geri sayımı
@@ -241,7 +241,7 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
 
 **tmux izolasyonu** — Mevcut tmux'unuzdan tamamen ayrı, özel bir `purple` soketi kullanır. Prefix tuşu yok, durum çubuğu yok.
 
-**Otomatik kurtarma** — Makine yeniden başlatıldıktan sonra, bluemux'tan başlatılan Claude konuşmaları `claude --resume {sessionId}` ile tekrar açılır. Codex oturumları oturum listesinden veya `codex resume {sessionId}` ile devam ettirilebilir.
+**Otomatik kurtarma** — Makine yeniden başlatıldıktan sonra, açık olan Claude konuşmalarından hangilerinin geri yükleneceğini sorar ve bunları `claude --resume {sessionId}` ile devam ettirir. Codex oturumları oturum listesinden veya `codex resume {sessionId}` ile devam ettirilebilir.
 
 ## License
 

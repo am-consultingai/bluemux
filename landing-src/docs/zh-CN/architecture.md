@@ -110,7 +110,7 @@ Hook 脚本读 `~/.bluemux/port` 和 `~/.bluemux/cli-token`,带 `x-pmux-token` �
 3. `initAuthCredentials()` — 把 scrypt 哈希密码和 HMAC 密钥载入环境变量
 4. `scanSessions()` + `applyConfig()` — 清理无效 tmux 会话,应用 `tmux.conf`
 5. `initWorkspaceStore()` — 加载 `workspaces.json` 和每个工作区的 `layout.json`
-6. `autoResumeOnStartup()` — 在保存的目录中重启 shell,尝试 Claude resume
+6. `autoResumeOnStartup()` — 恢复 Codex 标签;`findLostTerminals()` 和 `restoreAfterStart()` — 找出要询问是否恢复或直接重新打开的 Claude 对话
 7. `getStatusManager().init()` — 启动元数据轮询
 8. `app.prepare()`(Next.js 开发) 或 `require('.next/standalone/server.js')`(生产)
 9. `listenWithFallback()` 在 `bindPlan.host:port`(基于访问策略,`0.0.0.0` 或 `127.0.0.1`)

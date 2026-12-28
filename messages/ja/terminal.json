@@ -153,7 +153,7 @@
     "restore": "復元 ({count})",
     "later": "後で",
     "forget": "復元しない",
-    "forgetConfirm": "すべて破棄しますか？セッション一覧には残ります。",
+    "forgetConfirm": "すべて復元の対象から外しますか？セッション一覧には残ります。",
     "back": "戻る",
     "restoreOne": "会話を復元",
     "openTerminal": "通常のターミナルを開く",
@@ -161,7 +161,7 @@
     "noPrompt": "まだプロンプトがありません",
     "blocked": {
       "running": "すでに実行中です",
-      "folder-missing": "フォルダーが存在しません"
+      "folder-missing": "フォルダがもう存在しません"
     }
   },
   "restoreFailed": "会話を復元できませんでした"

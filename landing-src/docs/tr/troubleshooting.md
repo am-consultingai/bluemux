@@ -75,13 +75,13 @@ PORT=9000 bluemux
 
 1. Sunucunun hâlâ çalıştığını kontrol edin (`http://localhost:28022/api/health`).
 2. tmux oturumlarının var olduğunu kontrol edin: `tmux -L bluemux ls`.
-3. `autoResumeOnStartup` sırasındaki hatalar için `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log`'a bakın.
+3. `restore` kaynaklı hatalar için `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log`'a bakın.
 
 tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u öldürmüştür. Oturumlar gitti, ama düzen (çalışma alanları, sekmeler, çalışma dizinleri) `~/.bluemux/workspaces/{wsId}/layout.json`'da korunur ve bir sonraki bluemux başlangıcında yeniden başlatılır.
 
 ### Bir Claude oturumu sürdürülmüyor
 
-Makine yeniden başlatıldıktan sonra bluemux, kendisinden başlatılan konuşmaları tekrar açar; kendiniz yazıp başlattığınız `claude`'u açmaz. Daha önce çıktığınız bir konuşmayı da açmaz. Karşılık gelen `~/.claude/projects/.../sessionId.jsonl` artık yoksa (silindi, arşivlendi veya proje taşındı) sürdürme başarısız olur; yeni bir konuşma başlatın.
+Makine yeniden başlatıldıktan sonra bluemux, açık olan konuşmaları önerir; daha önce çıktığınız bir konuşmayı önermez. İlgili `~/.claude/projects/.../sessionId.jsonl` artık yoksa (silinmiş veya arşivlenmişse) konuşma listelenmez; yeni bir konuşma başlatın. Soluk görünen bir öğe neden geri yüklenemediğini belirtir: klasörü artık yoktur veya konuşma zaten başka bir yerde çalışıyordur.
 
 ### Sekmelerimin hepsi "unknown" gösteriyor
 
