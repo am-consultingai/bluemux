@@ -12,8 +12,10 @@ import type {
   IStatsCacheLongestSession,
   ITokenBreakdown,
 } from '@/types/stats';
+import { calculateBucketCost, modelOfPriceBucket, priceBucketFor } from '@/lib/claude-tokens';
+import { toLocalDate } from './local-date';
 
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 const CACHE_DIR = path.join(os.homedir(), '.bluemux', 'stats');
 const CACHE_PATH = path.join(CACHE_DIR, 'cache.json');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -34,19 +36,51 @@ const emptyModelTokens = (): IDailyModelTokens => ({
   input: 0, output: 0, cacheRead: 0, cacheCreation: 0, cacheCreation5m: 0, cacheCreation1h: 0,
 });
 
+const addTokens = (a: IDailyModelTokens, b: IDailyModelTokens): IDailyModelTokens => ({
+  input: a.input + b.input,
+  output: a.output + b.output,
+  cacheRead: a.cacheRead + b.cacheRead,
+  cacheCreation: a.cacheCreation + b.cacheCreation,
+  cacheCreation5m: a.cacheCreation5m + b.cacheCreation5m,
+  cacheCreation1h: a.cacheCreation1h + b.cacheCreation1h,
+});
+
 interface IStatsDailyData {
   messageCount: number;
   sessionCount: number;
   toolCallCount: number;
   hourCounts: Record<string, number>;
+  /** Keyed by price bucket, see priceBucketFor. */
   modelTokens: Record<string, IDailyModelTokens>;
   sessions: { id: string; start: string; end: string; messages: number }[];
 }
+
+const emptyDay = (): IStatsDailyData => ({
+  messageCount: 0, sessionCount: 0, toolCallCount: 0, hourCounts: {}, modelTokens: {}, sessions: [],
+});
 
 interface IStatsFileCache {
   version: number;
   lastComputedDate: string;
   days: Record<string, IStatsDailyData>;
+}
+
+interface IUsageRecord {
+  id: string | null;
+  timestamp: string;
+  date: string;
+  bucket: string;
+  tokens: IDailyModelTokens;
+}
+
+interface IParsedFile {
+  days: Map<string, IStatsDailyData>;
+  usage: IUsageRecord[];
+}
+
+interface IHistoryFile {
+  filePath: string;
+  isSubagent: boolean;
 }
 
 // --- JSONL parsing ---
@@ -73,10 +107,47 @@ export const collectJsonlFiles = async (): Promise<string[]> => {
   return result;
 };
 
+const SUBAGENT_FILE_RE = /(?:^|\/)agent-[^/]*\.jsonl$/;
+
+const collectSubagentFiles = async (): Promise<string[]> => {
+  const projectDirs = await fs.readdir(PROJECTS_DIR).catch(() => []);
+  const perProject = await Promise.all(projectDirs.map(async (dir) => {
+    const projectPath = path.join(PROJECTS_DIR, dir);
+    const files = await fs.readdir(projectPath, { recursive: true }).catch(() => [] as string[]);
+    return files.filter((file) => SUBAGENT_FILE_RE.test(file)).map((file) => path.join(projectPath, file));
+  }));
+  return perProject.flat();
+};
+
+const collectHistoryFiles = async (): Promise<IHistoryFile[]> => {
+  const [sessions, subagents] = await Promise.all([collectJsonlFiles(), collectSubagentFiles()]);
+  return [
+    ...sessions.map((filePath) => ({ filePath, isSubagent: false })),
+    ...subagents.map((filePath) => ({ filePath, isSubagent: true })),
+  ];
+};
+
+const readTokens = (usage: Record<string, unknown>): IDailyModelTokens => {
+  const cacheCreation = Number(usage.cache_creation_input_tokens ?? 0);
+  const split = usage.cache_creation as Record<string, unknown> | undefined;
+  const cacheCreation1h = Number(split?.ephemeral_1h_input_tokens ?? 0);
+  return {
+    input: Number(usage.input_tokens ?? 0),
+    output: Number(usage.output_tokens ?? 0),
+    cacheRead: Number(usage.cache_read_input_tokens ?? 0),
+    cacheCreation,
+    cacheCreation5m: split?.ephemeral_5m_input_tokens != null
+      ? Number(split.ephemeral_5m_input_tokens)
+      : Math.max(0, cacheCreation - cacheCreation1h),
+    cacheCreation1h,
+  };
+};
+
 const parseDaysFromFile = async (
-  filePath: string,
+  { filePath, isSubagent }: IHistoryFile,
   targetDates: Set<string>,
-): Promise<Map<string, IStatsDailyData>> => {
+): Promise<IParsedFile> => {
+  const usageRecords: IUsageRecord[] = [];
   const days = new Map<string, IStatsDailyData>();
   const sessionsByDay = new Map<string, Map<string, { start: string; end: string; messages: number }>>();
   const countedUsageIds = new Set<string>();
@@ -92,18 +163,36 @@ const parseDaysFromFile = async (
         const timestamp = String(entry.timestamp ?? '');
         if (!timestamp) continue;
 
-        const date = timestamp.slice(0, 10);
-        if (!targetDates.has(date)) continue;
-
+        const date = toLocalDate(timestamp);
         const type = String(entry.type ?? '');
-        if (type !== 'user' && type !== 'assistant') continue;
+        if (!date || (type !== 'user' && type !== 'assistant')) continue;
+
+        if (type === 'assistant') {
+          const message = entry.message as Record<string, unknown> | undefined;
+          const model = String(message?.model ?? '');
+          const usage = message?.usage as Record<string, unknown> | undefined;
+          const id = (typeof message?.id === 'string' && message.id) || String(entry.uuid ?? '') || null;
+          // One reply spans several lines that repeat its usage. Its first line decides the day, so ids
+          // are remembered before the date filter; otherwise a reply crossing midnight counts twice.
+          const isRepeat = id !== null && countedUsageIds.has(id);
+          if (model && !model.startsWith('<') && usage && !isRepeat) {
+            if (id) countedUsageIds.add(id);
+            if (targetDates.has(date)) {
+              const tokens = readTokens(usage);
+              const bucket = priceBucketFor(model, tokens, { speed: usage.speed, inferenceGeo: usage.inference_geo });
+              usageRecords.push({ id, timestamp, date, bucket, tokens });
+            }
+          }
+        }
+
+        if (isSubagent || !targetDates.has(date)) continue;
 
         const sessionId = String(entry.sessionId ?? '');
         const hour = String(new Date(timestamp).getHours());
 
         let day = days.get(date);
         if (!day) {
-          day = { messageCount: 0, sessionCount: 0, toolCallCount: 0, hourCounts: {}, modelTokens: {}, sessions: [] };
+          day = emptyDay();
           days.set(date, day);
           sessionsByDay.set(date, new Map());
         }
@@ -138,32 +227,6 @@ const parseDaysFromFile = async (
             day.toolCallCount += toolUseCount;
           }
 
-          const model = String(message.model ?? '');
-          const usage = message.usage as Record<string, unknown> | undefined;
-          if (model && !model.startsWith('<') && usage) {
-            const messageId = typeof message.id === 'string' ? message.id : '';
-            const usageId = messageId || String(entry.uuid ?? '');
-            if (!usageId || !countedUsageIds.has(usageId)) {
-              if (usageId) countedUsageIds.add(usageId);
-              if (!day.modelTokens[model]) {
-                day.modelTokens[model] = emptyModelTokens();
-              }
-              const mt = day.modelTokens[model];
-              const cc = Number(usage.cache_creation_input_tokens ?? 0);
-              const cacheCreation = usage.cache_creation as Record<string, unknown> | undefined;
-              const cc1h = Number(cacheCreation?.ephemeral_1h_input_tokens ?? 0);
-              const cc5m = cacheCreation?.ephemeral_5m_input_tokens != null
-                ? Number(cacheCreation.ephemeral_5m_input_tokens)
-                : Math.max(0, cc - cc1h);
-              mt.input += Number(usage.input_tokens ?? 0);
-              mt.output += Number(usage.output_tokens ?? 0);
-              mt.cacheRead += Number(usage.cache_read_input_tokens ?? 0);
-              mt.cacheCreation += cc;
-              mt.cacheCreation5m += cc5m;
-              mt.cacheCreation1h += cc1h;
-            }
-          }
-
           if (sessionId) {
             const sess = daySessions.get(sessionId);
             if (sess) {
@@ -194,7 +257,7 @@ const parseDaysFromFile = async (
     }));
   }
 
-  return days;
+  return { days, usage: usageRecords };
 };
 
 const runWithConcurrency = async <T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> => {
@@ -221,19 +284,6 @@ const mergeDailyData = (target: IStatsDailyData, source: IStatsDailyData): void 
     target.hourCounts[hour] = (target.hourCounts[hour] ?? 0) + count;
   }
 
-  for (const [model, tokens] of Object.entries(source.modelTokens)) {
-    if (!target.modelTokens[model]) {
-      target.modelTokens[model] = emptyModelTokens();
-    }
-    const t = target.modelTokens[model];
-    t.input += tokens.input;
-    t.output += tokens.output;
-    t.cacheRead += tokens.cacheRead;
-    t.cacheCreation += tokens.cacheCreation;
-    t.cacheCreation5m += tokens.cacheCreation5m;
-    t.cacheCreation1h += tokens.cacheCreation1h;
-  }
-
   const existingIds = new Set(target.sessions.map((s) => s.id));
   for (const sess of source.sessions) {
     if (existingIds.has(sess.id)) {
@@ -253,9 +303,7 @@ const mergeDailyData = (target: IStatsDailyData, source: IStatsDailyData): void 
 const readCache = async (): Promise<IStatsFileCache | null> => {
   try {
     const content = await fs.readFile(CACHE_PATH, 'utf-8');
-    const raw = JSON.parse(content) as IStatsFileCache;
-    if (raw.version !== CACHE_VERSION) return null;
-    return raw;
+    return JSON.parse(content) as IStatsFileCache;
   } catch {
     return null;
   }
@@ -282,8 +330,8 @@ const findFirstDateFromFile = async (filePath: string): Promise<string | null> =
       if (!line.trim()) continue;
       try {
         const entry = JSON.parse(line) as Record<string, unknown>;
-        const ts = String(entry.timestamp ?? '');
-        if (ts) return ts.slice(0, 10);
+        const date = toLocalDate(String(entry.timestamp ?? ''));
+        if (date) return date;
       } catch {
         // skip
       }
@@ -295,10 +343,10 @@ const findFirstDateFromFile = async (filePath: string): Promise<string | null> =
 };
 
 const findFirstDate = async (): Promise<string | null> => {
-  const files = await collectJsonlFiles();
+  const files = await collectHistoryFiles();
   if (files.length === 0) return null;
 
-  const tasks = files.map((f) => () => findFirstDateFromFile(f));
+  const tasks = files.map((f) => () => findFirstDateFromFile(f.filePath));
   const results = await runWithConcurrency(tasks, CONCURRENCY_LIMIT);
   const dates = results.filter((d): d is string => d !== null);
   if (dates.length === 0) return null;
@@ -306,16 +354,35 @@ const findFirstDate = async (): Promise<string | null> => {
   return dates[0];
 };
 
+/** Resumed and forked sessions copy earlier replies into a new file. Only the earliest copy counts. */
+const dedupeUsage = (usage: { record: IUsageRecord; filePath: string }[]): IUsageRecord[] => {
+  const byId = new Map<string, { record: IUsageRecord; filePath: string }>();
+  const withoutId: IUsageRecord[] = [];
+  for (const candidate of usage) {
+    const { id, timestamp } = candidate.record;
+    if (!id) {
+      withoutId.push(candidate.record);
+      continue;
+    }
+    const kept = byId.get(id);
+    const isEarlier = !kept
+      || timestamp < kept.record.timestamp
+      || (timestamp === kept.record.timestamp && candidate.filePath < kept.filePath);
+    if (isEarlier) byId.set(id, candidate);
+  }
+  return [...[...byId.values()].map(({ record }) => record), ...withoutId];
+};
+
 const computeMissingDays = async (targetDates: Set<string>): Promise<Map<string, IStatsDailyData>> => {
   if (targetDates.size === 0) return new Map();
 
-  const files = await collectJsonlFiles();
+  const files = await collectHistoryFiles();
   const tasks = files.map((f) => () => parseDaysFromFile(f, targetDates));
   const allResults = await runWithConcurrency(tasks, CONCURRENCY_LIMIT);
 
   const merged = new Map<string, IStatsDailyData>();
-  for (const fileResult of allResults) {
-    for (const [date, data] of fileResult) {
+  for (const { days } of allResults) {
+    for (const [date, data] of days) {
       const existing = merged.get(date);
       if (existing) {
         mergeDailyData(existing, data);
@@ -325,7 +392,32 @@ const computeMissingDays = async (targetDates: Set<string>): Promise<Map<string,
     }
   }
 
+  const usage = allResults.flatMap((result, i) =>
+    result.usage.map((record) => ({ record, filePath: files[i].filePath })));
+  for (const { date, bucket, tokens } of dedupeUsage(usage)) {
+    let day = merged.get(date);
+    if (!day) {
+      day = emptyDay();
+      merged.set(date, day);
+    }
+    day.modelTokens[bucket] = addTokens(day.modelTokens[bucket] ?? emptyModelTokens(), tokens);
+  }
+
   return merged;
+};
+
+/**
+ * A new cache format rebuilds every day from the history, but Claude Code deletes old history files. Days
+ * that lost at least one session's file keep their old figures, which would otherwise shrink or vanish.
+ */
+const restoreDaysWithDeletedFiles = async (
+  rebuilt: Map<string, IStatsDailyData>,
+  outdated: IStatsFileCache,
+): Promise<void> => {
+  const sessionIds = new Set((await collectJsonlFiles()).map((file) => path.basename(file, '.jsonl')));
+  for (const [date, day] of Object.entries(outdated.days)) {
+    if (day.sessions.some((session) => !sessionIds.has(session.id))) rebuilt.set(date, day);
+  }
 };
 
 export const getStatsCache = async (): Promise<IStatsCache> => {
@@ -336,7 +428,9 @@ export const getStatsCache = async (): Promise<IStatsCache> => {
   const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
   const today = dayjs().format('YYYY-MM-DD');
 
-  let cache = await readCache();
+  const stored = await readCache();
+  const outdated = stored && stored.version !== CACHE_VERSION ? stored : null;
+  let cache = outdated ? null : stored;
 
   const missingDates = new Set<string>();
   missingDates.add(today);
@@ -344,10 +438,10 @@ export const getStatsCache = async (): Promise<IStatsCache> => {
   if (!cache) {
     cache = { version: CACHE_VERSION, lastComputedDate: '', days: {} };
     const firstDate = await findFirstDate();
-    if (!firstDate) {
+    if (!firstDate && !outdated) {
       return buildStatsCache(cache, today);
     }
-    let d = dayjs(firstDate);
+    let d = dayjs(firstDate ?? today);
     const end = dayjs(yesterday);
     while (d.isBefore(end) || d.isSame(end)) {
       missingDates.add(d.format('YYYY-MM-DD'));
@@ -368,6 +462,7 @@ export const getStatsCache = async (): Promise<IStatsCache> => {
   }
 
   const newDays = await computeMissingDays(missingDates);
+  if (outdated) await restoreDaysWithDeletedFiles(newDays, outdated);
 
   for (const [date, data] of newDays) {
     if (date === today) continue;
@@ -418,14 +513,13 @@ const buildStatsCache = (
     });
 
     const tokensByModel: Record<string, ITokenBreakdown> = {};
-    for (const [model, tokens] of Object.entries(day.modelTokens)) {
+    for (const [bucket, tokens] of Object.entries(day.modelTokens)) {
+      const model = modelOfPriceBucket(bucket);
+      const cost = calculateBucketCost(bucket, tokens);
+      const previous = tokensByModel[model];
       tokensByModel[model] = {
-        input: tokens.input,
-        output: tokens.output,
-        cacheRead: tokens.cacheRead,
-        cacheCreation: tokens.cacheCreation,
-        cacheCreation5m: tokens.cacheCreation5m,
-        cacheCreation1h: tokens.cacheCreation1h,
+        ...addTokens(previous ?? emptyModelTokens(), tokens),
+        cost: (previous?.cost ?? 0) + cost,
       };
 
       if (!modelUsage[model]) {
@@ -449,11 +543,12 @@ const buildStatsCache = (
       mu.cacheCreationInputTokens += tokens.cacheCreation;
       mu.cacheCreation5mInputTokens += tokens.cacheCreation5m;
       mu.cacheCreation1hInputTokens += tokens.cacheCreation1h;
+      mu.costUSD += cost;
     }
 
     dailyModelTokens.push({ date, tokensByModel });
 
-    const dow = new Date(date).getDay();
+    const dow = dayjs(date).day();
     for (const [hour, count] of Object.entries(day.hourCounts)) {
       hourCounts[hour] = (hourCounts[hour] ?? 0) + count;
       const dhKey = `${dow}-${hour}`;

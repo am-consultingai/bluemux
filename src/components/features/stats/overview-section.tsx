@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import ApiCostLabel from '@/components/features/stats/api-cost-label';
 import type { IOverviewResponse } from '@/types/stats';
 import { formatNumberWithComma, formatCostWithComma, formatDate, formatAxisTick, getChangeRate } from '@/components/features/stats/stats-utils';
 
@@ -35,10 +36,10 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
   const costChange = getChangeRate(data.totalCost, data.previousCost);
 
   const cards = [
-    { label: t('totalSessions'), value: formatNumberWithComma(data.totalSessions), icon: Activity, change: sessionChange },
-    { label: t('totalCost'), value: formatCostWithComma(data.totalCost), icon: DollarSign, change: costChange },
-    { label: t('todayCost'), value: formatCostWithComma(data.todayCost), icon: CalendarDays, change: null },
-    { label: t('thisMonthCost'), value: formatCostWithComma(data.thisMonthCost), icon: TrendingUp, change: null },
+    { label: t('totalSessions'), value: formatNumberWithComma(data.totalSessions), icon: Activity, change: sessionChange, isCost: false },
+    { label: t('totalCost'), value: formatCostWithComma(data.totalCost), icon: DollarSign, change: costChange, isCost: true },
+    { label: t('todayCost'), value: formatCostWithComma(data.todayCost), icon: CalendarDays, change: null, isCost: true },
+    { label: t('thisMonthCost'), value: formatCostWithComma(data.thisMonthCost), icon: TrendingUp, change: null, isCost: true },
   ];
 
   return (
@@ -53,6 +54,7 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
               <div>
                 <p className="text-xs text-muted-foreground">{card.label}</p>
                 <p className="text-2xl font-semibold tabular-nums">{card.value}</p>
+                {card.isCost && <ApiCostLabel />}
                 {card.change && (
                   <p className={`text-xs tabular-nums ${card.change.startsWith('+') ? 'text-ui-teal' : 'text-ui-coral'}`}>
                     {card.change} {t('vsPreviousPeriod')}

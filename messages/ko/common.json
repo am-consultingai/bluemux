@@ -23,5 +23,7 @@
   "error": "오류가 발생했습니다",
   "next": "다음",
   "back": "이전",
-  "refresh": "새로고침"
+  "refresh": "새로고침",
+  "apiEquivalent": "API 환산",
+  "apiEquivalentHint": "이 사용량을 API 요금으로 계산한 금액입니다. 구독으로 실제 지불하는 금액이 아닙니다."
 }
