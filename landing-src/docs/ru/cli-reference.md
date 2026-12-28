@@ -57,7 +57,7 @@ HOST=all bluemux     # привязка везде
 | `bluemux tab close -w WS TAB_ID` | Закрыть вкладку |
 | `bluemux tab browser ...` | Управлять вкладкой `web-browser` (только в Electron) |
 | `bluemux api-guide` | Распечатать полный HTTP API |
-| `bluemux service install \| uninstall \| status` | [Запускать bluemux вместе с компьютером](/bluemux/ru/docs/installation/#avtozapusk-pri-zagruzke) (Linux с systemd, WSL) |
+| `bluemux service install \| uninstall \| status` | [Запускать bluemux вместе с компьютером](/bluemux/ru/docs/installation/#автозапуск-при-загрузке) (Linux с systemd, WSL) |
 | `bluemux help` | Показать использование |
 
 Вывод — JSON, если не указано иное. `--workspace` и `-w` взаимозаменяемы.

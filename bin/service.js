@@ -9,10 +9,12 @@ const path = require('path');
 
 const UNIT = 'bluemux.service';
 const MARKER = 'Managed by bluemux. "bluemux service uninstall" removes this file.';
-const LINGER_NOTE = 'Linger was turned on by bluemux.';
 const POWERSHELL = '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe';
 // Exit status of a server that finds another one running (src/lib/lock.ts)
 const ALREADY_RUNNING_STATUS = 75;
+
+// PATH, because systemd's own may lack tmux or Node
+const SAVED_VARIABLES = ['PATH', 'PORT', 'HOST'];
 
 class ServiceError extends Error {}
 
@@ -41,28 +43,29 @@ const readOrNull = (file) => {
 const unitFile = () =>
   path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'systemd', 'user', UNIT);
 
-/** systemd expands % and $ inside quotes too. */
-const quote = (value) =>
-  `"${value.replace(/[\\"]/g, '\\$&').replace(/%/g, '%%').replace(/\$/g, '$$$$')}"`;
+/** systemd expands % inside quotes too. It also expands $, but only in arguments of the program. */
+const quote = (value) => `"${value.replace(/[\\"]/g, '\\$&').replace(/%/g, '%%')}"`;
+const quoteArgument = (value) => quote(value).replace(/\$/g, '$$$$');
 
-const unquote = (value) =>
-  value.replace(/\$\$/g, '$').replace(/%%/g, '%').replace(/\\([\\"])/g, '$1');
+const unquote = (value) => value.replace(/%%/g, '%').replace(/\\([\\"])/g, '$1');
 
-const buildUnit = ({ node, script, env, hasTurnedOnLinger }) => {
-  const environment = ['PORT', 'HOST']
+const buildUnit = ({ node, script, env }) => {
+  const environment = SAVED_VARIABLES
     .filter((key) => env[key])
-    .map((key) => `Environment="${key}=${env[key].replace(/[\\"]/g, '\\$&').replace(/%/g, '%%')}"\n`)
+    .map((key) => `Environment=${quote(`${key}=${env[key]}`)}\n`)
     .join('');
   return `# ${MARKER}
-${hasTurnedOnLinger ? `# ${LINGER_NOTE}\n` : ''}[Unit]
+[Unit]
 Description=bluemux web server
 StartLimitIntervalSec=300
 StartLimitBurst=5
 
 [Service]
-${environment}ExecStart=${quote(node)} ${quote(script)}
+${environment}ExecStart=${quote(node)} ${quoteArgument(script)}
 # A stop or restart ends only the web server. tmux and the terminals in it keep running.
 KillMode=process
+# The terminals count as part of this service. A build killed for lack of memory shouldn't stop it.
+OOMPolicy=continue
 Restart=on-failure
 RestartSec=5
 RestartPreventExitStatus=${ALREADY_RUNNING_STATUS}
@@ -75,8 +78,15 @@ WantedBy=default.target
 /** The files the unit runs, so that `status` can tell when Node or bluemux moved. */
 const readUnitPaths = (unit) => {
   const line = unit.match(/^ExecStart=(.*)$/m)?.[1] ?? '';
-  return [...line.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => unquote(match[1]));
+  const [node, script] = [...line.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => unquote(match[1]));
+  return { node, script: script?.replace(/\$\$/g, '$') };
 };
+
+/** What an earlier install was told, so that installing again doesn't move the server to another address. */
+const readUnitAddress = (unit) =>
+  Object.fromEntries([...unit.matchAll(/^Environment="(PORT|HOST)=(.*)"$/gm)].map((match) => [match[1], unquote(match[2])]));
+
+const startupFileName = (distro) => `bluemux-${distro.replace(/[^\w.-]/g, '_')}.vbs`;
 
 /** WSL stops a distribution without an open session, also while its services run. */
 const buildStartupScript = ({ distro, user }) => [
@@ -86,8 +96,11 @@ const buildStartupScript = ({ distro, user }) => [
   '',
 ].join('\r\n');
 
-const findStartupFile = () => {
-  if (!process.env.WSL_DISTRO_NAME) return null;
+/** The terminals in bluemux don't have WSL_DISTRO_NAME. */
+const findDistro = () =>
+  process.env.WSL_DISTRO_NAME || tryRun('wslpath', ['-w', '/'])?.match(/^\\\\[^\\]+\\([^\\]+)\\?$/)?.[1] || null;
+
+const findStartupFile = (distro) => {
   // WSL can be set up without the Windows folders in PATH
   const isInPath = (process.env.PATH ?? '').split(':').some((dir) => dir && fs.existsSync(path.join(dir, 'powershell.exe')));
   const powershell = isInPath ? 'powershell.exe' : POWERSHELL;
@@ -97,7 +110,7 @@ const findStartupFile = () => {
     "[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Environment]::GetFolderPath('Startup')",
   ]);
   const mounted = folder && tryRun('wslpath', ['-u', folder]);
-  return mounted && fs.existsSync(mounted) ? path.join(mounted, 'bluemux.vbs') : null;
+  return mounted && fs.existsSync(mounted) ? path.join(mounted, startupFileName(distro)) : null;
 };
 
 const isOurs = (content) => content.includes(MARKER);
@@ -140,37 +153,37 @@ const requireInstalled = (script) => {
   }
 };
 
+const hasLinger = (user) => tryRun('loginctl', ['show-user', user, '--property=Linger']) === 'Linger=yes';
+
 const isActive = () => tryRun('systemctl', ['--user', 'is-active', UNIT]) !== null;
 
 const isRunningElsewhere = () => {
   try {
     const { pid } = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.bluemux', 'pmux.lock'), 'utf-8'));
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return err.code === 'EPERM';
+    // The pid of a crashed server may belong to another program by now
+    return /bluemux|server\.[jt]s/.test(fs.readFileSync(`/proc/${pid}/cmdline`, 'utf-8'));
+  } catch {
+    return false;
   }
 };
 
 const turnOnLinger = (user) => {
-  if (tryRun('loginctl', ['show-user', user, '--property=Linger']) === 'Linger=yes') return false;
-  if (tryRun('loginctl', ['--no-ask-password', 'enable-linger', user]) !== null) return true;
+  if (hasLinger(user) || tryRun('loginctl', ['--no-ask-password', 'enable-linger', user]) !== null) return;
   print('bluemux will start when you log in, and stop when you log out. To start it with the computer, run:');
   print(`  sudo loginctl enable-linger ${user}`);
-  return false;
 };
 
 const installStartupFile = (user) => {
-  const distro = process.env.WSL_DISTRO_NAME;
+  const distro = findDistro();
   if (!distro) return;
   const content = buildStartupScript({ distro, user });
-  const file = findStartupFile();
+  const file = findStartupFile(distro);
   try {
     if (!file) throw new ServiceError('The Windows Startup folder was not found.');
     writeOwnFile(file, content);
     print(`Windows opens WSL at your next logon: ${file}`);
   } catch (err) {
-    print(`${err.message} To start WSL with Windows, press Win+R, enter shell:startup, and save this there as bluemux.vbs:`);
+    print(`${err.message} To start WSL with Windows, press Win+R, enter shell:startup, and save this there as ${startupFileName(distro)}:`);
     print();
     print(content);
   }
@@ -189,8 +202,9 @@ const install = () => {
     throw new ServiceError(`${file} exists and was not written by bluemux. Move it away first.`);
   }
 
-  const hasTurnedOnLinger = turnOnLinger(user) || !!existing?.includes(LINGER_NOTE);
-  writeOwnFile(file, buildUnit({ node: process.execPath, script, env: process.env, hasTurnedOnLinger }));
+  const env = { ...(existing && readUnitAddress(existing)), PATH: process.env.PATH };
+  for (const key of ['PORT', 'HOST']) if (process.env[key]) env[key] = process.env[key];
+  writeOwnFile(file, buildUnit({ node: process.execPath, script, env }));
   run('systemctl', ['--user', 'daemon-reload']);
   run('systemctl', ['--user', 'enable', UNIT]);
   print(`Installed ${file}`);
@@ -202,6 +216,7 @@ const install = () => {
     run('systemctl', ['--user', 'restart', UNIT]);
     print('bluemux is starting.');
   }
+  turnOnLinger(user);
   installStartupFile(user);
 };
 
@@ -214,11 +229,19 @@ const uninstall = () => {
   removeOwnFile(file);
   if (isOwn) {
     run('systemctl', ['--user', 'daemon-reload']);
-    if (existing.includes(LINGER_NOTE)) tryRun('loginctl', ['--no-ask-password', 'disable-linger', os.userInfo().username]);
     print('bluemux was stopped. Your terminals keep running, and your data is untouched.');
+    const user = os.userInfo().username;
+    if (hasLinger(user)) {
+      print();
+      print('Your programs may still run while you are logged out. If nothing else needs that, turn it off with');
+      print(`  sudo loginctl disable-linger ${user}`);
+      print('This can end all your running programs, also the terminals of bluemux, at once or when you log out.');
+    }
   }
-  const startupFile = findStartupFile();
+  const distro = findDistro();
+  const startupFile = distro && findStartupFile(distro);
   if (startupFile) removeOwnFile(startupFile);
+  if (distro && !startupFile) print(`The Windows Startup folder was not found. Remove ${startupFileName(distro)} there: Win+R, shell:startup`);
 };
 
 const status = () => {
@@ -231,13 +254,19 @@ const status = () => {
   const yesNo = (value) => (value ? 'yes' : 'no');
   print(`Starts with the computer: ${yesNo(tryRun('systemctl', ['--user', 'is-enabled', UNIT]) === 'enabled')}`);
   print(`Running:                  ${yesNo(isActive())}`);
-  const missing = readUnitPaths(unit).filter((target) => !fs.existsSync(target));
-  for (const target of missing) print(`Missing: ${target}`);
-  if (missing.length > 0) print('Run "bluemux service install" again.');
-  if (process.env.WSL_DISTRO_NAME) {
-    const startupFile = findStartupFile();
-    print(`Windows opens WSL:        ${yesNo(!!startupFile && fs.existsSync(startupFile))}`);
+  const distro = findDistro();
+  if (distro) {
+    const startupFile = findStartupFile(distro);
+    print(`Windows opens WSL:        ${yesNo(!!startupFile && isOurs(readOrNull(startupFile) ?? ''))}`);
   }
+
+  const { node, script } = readUnitPaths(unit);
+  const current = fs.realpathSync(path.join(__dirname, 'bluemux.js'));
+  const missing = [node, script].filter((target) => !target || !fs.existsSync(target));
+  for (const target of missing) print(`Missing: ${target}`);
+  // pnpm keeps the old version in its own folder after an upgrade
+  if (missing.length === 0 && script !== current) print(`It runs another installation: ${script}`);
+  if (missing.length > 0 || script !== current) print('Run "bluemux service install" again.');
 };
 
 const COMMANDS = { install, uninstall, status };
@@ -257,4 +286,4 @@ const main = (name) => {
   }
 };
 
-module.exports = { MARKER, buildStartupScript, buildUnit, main, readUnitPaths };
+module.exports = { buildStartupScript, buildUnit, main, readUnitPaths };

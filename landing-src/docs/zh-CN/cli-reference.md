@@ -57,7 +57,7 @@ HOST=all bluemux     # 全部绑定
 | `bluemux tab close -w WS TAB_ID` | 关闭标签 |
 | `bluemux tab browser ...` | 驱动 `web-browser` 标签(仅 Electron) |
 | `bluemux api-guide` | 打印完整 HTTP API 参考 |
-| `bluemux service install \| uninstall \| status` | [让 bluemux 开机自启动](/bluemux/zh-CN/docs/installation/#start-on-boot)(使用 systemd 的 Linux、WSL) |
+| `bluemux service install \| uninstall \| status` | [让 bluemux 开机自启动](/bluemux/zh-CN/docs/installation/#开机自启动)(使用 systemd 的 Linux、WSL) |
 | `bluemux help` | 显示用法 |
 
 输出默认为 JSON。`--workspace` 和 `-w` 可互换。
