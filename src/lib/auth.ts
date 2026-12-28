@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 
-export const SESSION_COOKIE = 'session-token';
+/** Named after the app: browsers share cookies between ports, so a generic name clashes with other apps on localhost. */
+export const SESSION_COOKIE = 'bluemux-session-token';
 export const MAX_AGE = 7 * 86400;
 
 /** An empty one would let anybody make a session. */
