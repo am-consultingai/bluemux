@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy daha basit — `reverse_proxy 127.0.0.1:28022` upgrade başlıklarını otomatik halleder.
 
-`Upgrade` / `Connection` yönlendirme olmadan panel çizilir ama terminaller asla bağlanmaz ve durum takılı kalır. Bir şey yarım çalışıyor gibi geliyorsa, ilk önce o başlıklardan şüphelenin.
+`Upgrade` / `Connection` yönlendirme olmadan panel çizilir ama terminaller asla bağlanmaz ve durum takılı kalır. Bir şey yarım çalışıyor gibi geliyorsa, ilk önce o başlıklardan şüphelenin. `Host $http_host` da önemlidir: bluemux, kaynağı açtığınız adres olmayan istekleri reddeder.
 
 ## Sorun giderme
 

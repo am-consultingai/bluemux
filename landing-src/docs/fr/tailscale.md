@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy est plus simple — `reverse_proxy 127.0.0.1:28022` gère les en-têtes upgrade automatiquement.
 
-Sans transmission de `Upgrade` / `Connection`, le tableau de bord s'affiche, mais les terminaux ne se connectent jamais et le statut reste figé. Si quelque chose semble fonctionner à moitié, soupçonnez d'abord ces en-têtes.
+Sans transmission de `Upgrade` / `Connection`, le tableau de bord s'affiche, mais les terminaux ne se connectent jamais et le statut reste figé. Si quelque chose semble fonctionner à moitié, soupçonnez d'abord ces en-têtes. `Host $http_host` compte aussi : bluemux refuse les requêtes dont l'origine n'est pas l'adresse que vous avez ouverte.
 
 ## Dépannage
 
