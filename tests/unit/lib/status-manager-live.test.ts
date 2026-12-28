@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   panePid: 5,
   command: 'claude',
   pasted: [] as string[],
+  folders: [] as Record<string, string>[],
+  shellFolder: '/w',
 }));
 
 vi.mock('@/lib/logger', () => ({ createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: console.warn, error: console.error }) }));
@@ -37,10 +39,12 @@ vi.mock('@/lib/layout-store', () => ({
   updateTabCliStatus: async (_: string, cliState: string) => { h.tab.cliState = cliState; },
   updateTabAgentSummary: async () => { h.agentWrites++; },
   updateTabAgentState: async () => { h.agentWrites++; },
-  updateTabClaudeResume: async (_: string, next: { sessionId: string } | null, { onlyIfSet = false } = {}) => {
-    if (next && (h.tab.claudeResume || !onlyIfSet)) h.tab.claudeResume = next;
-    if (!next) delete h.tab.claudeResume;
+  updateTabClaudeResume: async (_: string, next: { sessionId: string; cwd: string; isAutomatic?: boolean } | null) => {
+    const current = h.tab.claudeResume as { isAutomatic?: boolean } | undefined;
+    if (next) h.tab.claudeResume = { ...next, isAutomatic: next.isAutomatic ?? (!!current && current.isAutomatic !== false) };
+    else delete h.tab.claudeResume;
   },
+  saveTabFolders: async (_: string, folders: Map<string, string>) => { h.folders.push(Object.fromEntries(folders)); },
   parseSessionName: () => null,
   setLayoutReconciler: () => {},
 }));
@@ -54,7 +58,7 @@ vi.mock('@/lib/tmux', () => ({
   getSessionPanePid: async () => h.panePid,
   SAFE_SHELLS: new Set(['bash']),
 }));
-vi.mock('@/lib/process-utils', () => ({ getChildPids: async () => [], getProcessArgs: async () => null, getProcessCwd: async () => null, isProcessRunning: async () => false }));
+vi.mock('@/lib/process-utils', () => ({ getProcessCwds: async (pids: number[]) => new Map(pids.map((pid) => [pid, h.shellFolder])), getChildPids: async () => [], getProcessArgs: async () => null, getProcessCwd: async () => null, isProcessRunning: async () => false }));
 vi.mock('@/lib/rate-limits-watcher', () => ({ createRateLimitsWatcher: () => ({ start: () => {}, stop: () => {} }) }));
 vi.mock('@/lib/session-history', () => ({
   addSessionHistoryEntry: async (entry: { prompt: string }) => { h.history.push(entry); },
@@ -100,7 +104,7 @@ const esc = { type: 'user', message: { content: [{ type: 'text', text: '[Request
 
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-status-'));
-  Object.assign(h, { pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
+  Object.assign(h, { folders: [], shellFolder: '/w', pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
   h.tab = { id: 'tab', sessionName: 'pt-tab', name: 'tab', panelType: 'terminal' };
   fs.writeFileSync(h.transcript!, '');
   manager = await start();
@@ -361,23 +365,87 @@ describe('the conversation to reopen', () => {
     await settle();
   };
 
-  it('is kept for sessions started by bluemux and follows /clear, also after a restart', async () => {
-    see(session('idle'));
+  // Sessions in these tests start at 1000, long before the server; this one starts now
+  const startingNow = (status = 'idle', extra: object = {}) => session(status, { startedAt: Date.now() + 1, pid: ++pid, ...extra });
+  let pid = 100;
+
+  it('reopens by itself if bluemux started it, also when its hook comes late', async () => {
+    see(startingNow());
     await settle();
-    expect(h.tab.claudeResume).toBeUndefined();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'one', cwd: '/w', isAutomatic: false });
+    await settle(5);
     started();
-    expect(h.tab.claudeResume).toEqual({ sessionId: 'one', cwd: '/w' });
-    await restart();
-    see(session('idle', { sessionId: 'two' }));
-    await settle();
-    expect(h.tab.claudeResume).toEqual({ sessionId: 'two', cwd: '/w' });
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic: true });
   });
 
-  it('is not kept for Claude typed by hand', async () => {
-    see(session('idle'));
+  it('is only offered if it was typed by hand, and follows /clear', async () => {
+    const typed = startingNow();
+    see(typed);
+    see({ ...typed!, sessionId: 'two' });
+    await settle();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'two', isAutomatic: false });
+  });
+
+  it.each([
+    ['started by bluemux', { sessionId: 'one', cwd: '/w', isAutomatic: true }, true],
+    ['saved before the flag existed', { sessionId: 'one', cwd: '/w' }, true],
+    ['typed by hand', { sessionId: 'one', cwd: '/w', isAutomatic: false }, false],
+    ['never saved', undefined, false],
+  ])('keeps what is known about a Claude that runs through a server restart: %s', async (_, saved, isAutomatic) => {
+    h.tab.claudeResume = saved;
+    h.live = session('idle');
+    await restart();
+    await settle();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic });
     see(session('idle', { sessionId: 'two' }));
     await settle();
-    expect(h.tab.claudeResume).toBeUndefined();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'two', isAutomatic });
+  });
+
+  it('counts a Claude that bluemux resumes as started by bluemux, even without hooks', async () => {
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
+    h.command = 'bash';
+    await restart(['tab']);
+    see(startingNow());
+    await settle();
+    expect(h.tab.claudeResume).toMatchObject({ isAutomatic: true });
+  });
+
+  it('survives a tmux reset while the old Claude is still ending', async () => {
+    see(startingNow());
+    await settle(5);
+    started();
+    await settle();
+    h.tab.claudeResume = { ...(h.tab.claudeResume as object), isWaiting: true };
+    h.command = 'bash';
+    await manager.rescan(['tab']);
+    expect(h.tab.claudeResume).toMatchObject({ isAutomatic: true, isWaiting: true });
+    see(null);
+    see(startingNow());
+    await settle();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic: true });
+    expect(tab().liveAgent).toBe(true);
+  });
+
+  it('does not reopen a Claude typed after a resumed one by itself', async () => {
+    h.command = 'bash';
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
+    await restart(['tab']);
+    see(startingNow());
+    see(startingNow('idle', { sessionId: 'typed' }));
+    await settle();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'typed', isAutomatic: false });
+  });
+
+  it('is not forgotten while it waits to be reopened, also not in a tab with a plain shell', async () => {
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isAutomatic: false, isWaiting: true };
+    h.command = 'bash';
+    await restart();
+    await restart();
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isWaiting: true });
+    see(startingNow('idle', { sessionId: 'new' }));
+    await settle();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'new', cwd: '/w', isAutomatic: false });
   });
 
   it('is forgotten 30 seconds after the user left Claude', async () => {
@@ -470,4 +538,16 @@ it('sees Claude in the session list tab as soon as it becomes a terminal', async
   manager.markAsTerminal('tab');
   await settle();
   expect(tab()).toMatchObject({ liveAgent: true, cliState: 'busy' });
+});
+
+describe('the folder of a tab', () => {
+  it('is saved by the poll when the shell moved, whatever runs in front', async () => {
+    h.tab.cwd = '/w';
+    h.command = 'vim';
+    await manager.poll();
+    expect(h.folders).toEqual([]);
+    h.shellFolder = '/w/sub';
+    await manager.poll();
+    expect(h.folders).toEqual([{ tab: '/w/sub' }]);
+  });
 });

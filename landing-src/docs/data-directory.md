@@ -19,6 +19,7 @@ Every persistent piece of state bluemux keeps — settings, layouts, session his
 │       ├── layout.json           # pane/tab tree
 │       ├── message-history.json  # input history per workspace
 │       └── claude-prompt.md      # --append-system-prompt-file content
+├── snapshots/               # earlier states of workspaces and tabs
 ├── hooks.json               # Claude Code hook + statusline config (generated)
 ├── status-hook.sh           # hook script (generated, 0755)
 ├── statusline.sh            # statusline script (generated, 0755)
@@ -44,6 +45,7 @@ Files containing secrets (config, tokens, layouts, VAPID keys, lock) are written
 |---|---|---|
 | `config.json` | scrypt-hashed login password, HMAC session secret, theme, locale, font size, notification toggle, editor URL, network access, custom CSS | Yes — re-runs onboarding |
 | `workspaces.json` | Workspace index, sidebar width / collapsed state, active workspace ID | Yes — wipes all workspaces and tabs |
+| `snapshots/` | The last 10 states of all workspaces and tabs, copied at each start before anything changes | Yes — older states can't be restored any more |
 | `hooks.json` | Claude Code `--settings` mapping (event → script) + `statusLine.command` | Yes — regenerated on next start |
 | `status-hook.sh`, `statusline.sh` | POST to `/api/status/hook` and `/api/status/statusline` with `x-pmux-token` | Yes — regenerated on next start |
 | `rate-limits.json` | Latest Claude statusline JSON: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | Yes — repopulates as Claude runs |

@@ -4,6 +4,7 @@ import { promisify } from 'util';
 import { isLinux } from '@/lib/platform';
 
 const execFile = promisify(execFileCb);
+const LSOF_TIMEOUT_MS = 5_000;
 
 export const isProcessRunning = (pid: number): Promise<boolean> =>
   new Promise((resolve) => {
@@ -57,6 +58,36 @@ export const getParentPid = async (pid: number): Promise<number | null> => {
     : await execFile('ps', ['-p', String(pid), '-o', 'ppid=']).then(({ stdout }) => stdout.trim(), () => null);
   const parsed = raw ? parseInt(raw, 10) : NaN;
   return Number.isNaN(parsed) ? null : parsed;
+};
+
+/** The folders of many processes at once: on macOS each lookup would start a program. */
+export const getProcessCwds = async (pids: number[]): Promise<Map<number, string>> => {
+  const known = pids.filter((pid) => pid > 0);
+  const cwds = new Map<number, string>();
+  if (known.length === 0) return cwds;
+
+  if (isLinux) {
+    await Promise.all(known.map(async (pid) => {
+      const cwd = await getProcessCwd(pid);
+      // Its folder was removed; the path saved before is still the better one
+      if (cwd && !cwd.endsWith(' (deleted)')) cwds.set(pid, cwd);
+    }));
+    return cwds;
+  }
+
+  // lsof exits with an error if one of the processes is gone, but still prints the others
+  const stdout = await execFile('lsof', ['-a', '-p', known.join(','), '-d', 'cwd', '-Fpn'], {
+    timeout: LSOF_TIMEOUT_MS,
+    // Without a UTF-8 locale it prints other letters as escapes
+    env: { ...process.env, LC_ALL: 'en_US.UTF-8' },
+  })
+    .then((result) => result.stdout, (err: { stdout?: string }) => err.stdout ?? '');
+  let pid = 0;
+  for (const line of stdout.split('\n')) {
+    if (line.startsWith('p')) pid = parseInt(line.slice(1), 10);
+    else if (line.startsWith('n/')) cwds.set(pid, line.slice(1));
+  }
+  return cwds;
 };
 
 export const parseSemanticVersion = (stdout: string): string | null =>

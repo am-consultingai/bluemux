@@ -19,6 +19,7 @@ bluemux'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, oturum
 │       ├── layout.json           # panel/sekme ağacı
 │       ├── message-history.json  # çalışma alanı başına girdi geçmişi
 │       └── claude-prompt.md      # --append-system-prompt-file içeriği
+├── snapshots/               # çalışma alanlarının ve sekmelerin önceki durumları
 ├── hooks.json               # Claude Code hook + statusline yapılandırması (üretilir)
 ├── status-hook.sh           # hook betiği (üretilir, 0755)
 ├── statusline.sh            # statusline betiği (üretilir, 0755)
@@ -44,6 +45,7 @@ Sırlar içeren dosyalar (config, tokenler, düzenler, VAPID anahtarları, kilit
 |---|---|---|
 | `config.json` | scrypt-hashlı login parolası, HMAC oturum gizliliği, tema, yerel, font boyutu, bildirim anahtarı, editör URL'si, ağ erişimi, özel CSS | Evet — onboarding'i yeniden çalıştırır |
 | `workspaces.json` | Çalışma alanı dizini, kenar çubuğu genişliği / daraltılmış durumu, aktif çalışma alanı kimliği | Evet — tüm çalışma alanlarını ve sekmeleri siler |
+| `snapshots/` | Tüm çalışma alanlarının ve sekmelerin son 10 durumu; her başlangıçta, hiçbir şey değişmeden önce kopyalanır | Evet — eski durumlar artık geri yüklenemez |
 | `hooks.json` | Claude Code `--settings` eşlemesi (event → script) + `statusLine.command` | Evet — sonraki başlangıçta yeniden üretilir |
 | `status-hook.sh`, `statusline.sh` | `x-pmux-token` ile `/api/status/hook` ve `/api/status/statusline`'a POST | Evet — sonraki başlangıçta yeniden üretilir |
 | `rate-limits.json` | Son Claude statusline JSON: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | Evet — Claude çalıştıkça yeniden doldurulur |

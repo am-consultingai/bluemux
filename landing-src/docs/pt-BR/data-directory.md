@@ -19,6 +19,7 @@ Cada peça de estado persistente que o bluemux mantém — configurações, layo
 │       ├── layout.json           # árvore de painéis/abas
 │       ├── message-history.json  # histórico de input por workspace
 │       └── claude-prompt.md      # conteúdo do --append-system-prompt-file
+├── snapshots/               # estados anteriores de workspaces e abas
 ├── hooks.json               # hook do Claude Code + config de statusline (gerado)
 ├── status-hook.sh           # script de hook (gerado, 0755)
 ├── statusline.sh            # script de statusline (gerado, 0755)
@@ -44,6 +45,7 @@ Arquivos com segredos (config, tokens, layouts, chaves VAPID, lock) são gravado
 |---|---|---|
 | `config.json` | senha hash com scrypt, secret HMAC de sessão, tema, locale, tamanho de fonte, toggle de notificações, URL do editor, acesso de rede, custom CSS | Sim — refaz o onboarding |
 | `workspaces.json` | índice de workspaces, largura/estado recolhido da barra lateral, ID do workspace ativo | Sim — apaga todos os workspaces e abas |
+| `snapshots/` | os últimos 10 estados de todos os workspaces e abas, copiados a cada início antes de qualquer mudança | Sim — os estados anteriores não poderão mais ser recuperados |
 | `hooks.json` | mapeamento `--settings` do Claude Code (evento → script) + `statusLine.command` | Sim — regenerado no próximo start |
 | `status-hook.sh`, `statusline.sh` | POST para `/api/status/hook` e `/api/status/statusline` com `x-pmux-token` | Sim — regenerados no próximo start |
 | `rate-limits.json` | último JSON de statusline do Claude: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | Sim — repopula conforme o Claude roda |
