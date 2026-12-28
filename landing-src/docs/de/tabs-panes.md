@@ -70,6 +70,10 @@ Ausgleichen ist der schnellste Weg, ein Layout zurückzusetzen, das in unbrauchb
 |---|---|---|
 | Bildschirm leeren | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Einfügen
+
+<kbd>Ctrl+V</kbd> fügt unter Linux und Windows Text ein. Enthält die Zwischenablage keinen Text, etwa nur ein Bild, geht die Taste stattdessen an das Programm, sodass Claude Code das Bild selbst übernehmen kann. In vim startet <kbd>Ctrl+Q</kbd> eine Blockauswahl.
+
 ## Tabs überleben alles
 
 Einen Tab zu schließen tötet seine tmux-Session. Den *Browser* zu schließen, neu zu laden oder das Netzwerk zu verlieren tut das nicht — jeder Tab läuft auf dem Server weiter. Wieder öffnen, und dieselben Panels, Splits und Tabs sind zurück.
