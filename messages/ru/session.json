@@ -32,5 +32,10 @@
     "session": "Сессия",
     "contextHintAmber": "Контекст заполнен более чем наполовину",
     "contextHintRed": "Близко к пределу — используйте /compact или начните новую сессию"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent} %)",
+    "compactsAt": "сжатие при {limit}",
+    "used": "ввод {input} · вывод {output} · кэш {cache}"
   }
 }

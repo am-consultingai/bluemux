@@ -30,6 +30,7 @@ import useTabStore, { selectWorkspacePortsLabel } from '@/hooks/use-tab-store';
 import { isAgentTab } from '@/lib/is-agent-tab';
 import { formatTabTitle } from '@/lib/tab-title';
 import ProcessIcon from '@/components/icons/process-icon';
+import { TabContextSize } from '@/components/features/workspace/context-size';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import WorkspaceStatusIndicator from '@/components/features/workspace/workspace-status-indicator';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
@@ -233,6 +234,7 @@ const MobileNavigationSheet = ({
               </span>
             )}
           </div>
+          <TabContextSize tabId={tab.id} />
         </button>
       </div>
     );

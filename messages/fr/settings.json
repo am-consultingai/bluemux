@@ -85,6 +85,8 @@
     "skipPermissionsDescription": "Ignore les demandes de permissions lors de l'exécution des agents Claude et Codex.",
     "showTerminal": "Afficher le terminal avec l'agent",
     "showTerminalDescription": "Affiche la zone du terminal à côté des onglets d'agent. Désactivé, les nouveaux onglets d'agent s'ouvrent avec le terminal réduit.",
+    "showContextSize": "Afficher la taille du contexte",
+    "showContextSizeDescription": "Afficher sur les onglets et les espaces de travail le remplissage du contexte de Claude.",
     "restoreSessions": "Conversations après un redémarrage",
     "restoreSessionsDescription": "Ce que deviennent les conversations Claude qui étaient ouvertes quand l'ordinateur ou tmux s'est arrêté.",
     "restoreSessionsOptions": {

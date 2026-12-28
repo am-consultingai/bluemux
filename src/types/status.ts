@@ -1,3 +1,4 @@
+import type { IContextUsage } from '@/types/context-usage';
 import type { TCliState, TToolName } from '@/types/timeline';
 import type { TPanelType } from '@/types/terminal';
 import type { ISessionHistoryEntry } from '@/types/session-history';
@@ -32,6 +33,8 @@ export interface ITabStatusEntry {
   agentSessionId?: string | null;
   /** An agent started by hand runs in this terminal tab. */
   liveAgent?: boolean;
+  /** How full its context is, when known. */
+  context?: IContextUsage | null;
   agentSummary?: string | null;
   lastUserMessage?: string | null;
   lastAssistantMessage?: string | null;
@@ -79,6 +82,8 @@ export interface IStatusUpdateMessage {
   agentSessionId?: string | null;
   /** An agent started by hand runs in this terminal tab. */
   liveAgent?: boolean;
+  /** How full its context is, when known. */
+  context?: IContextUsage | null;
   agentSummary?: string | null;
   lastUserMessage?: string | null;
   lastAssistantMessage?: string | null;
