@@ -32,5 +32,10 @@
     "session": "セッション",
     "contextHintAmber": "コンテキストが半分を超えました",
     "contextHintRed": "上限に近づいています — /compact または新しいセッションを検討してください"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent}%)",
+    "compactsAt": "{limit} で圧縮",
+    "used": "入力 {input} · 出力 {output} · キャッシュ {cache}"
   }
 }

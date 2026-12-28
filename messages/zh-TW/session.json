@@ -32,5 +32,10 @@
     "session": "工作階段",
     "contextHintAmber": "上下文已超過一半",
     "contextHintRed": "接近上限 — 建議 /compact 或開啟新工作階段"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent}%)",
+    "compactsAt": "達到 {limit} 時壓縮",
+    "used": "輸入 {input} · 輸出 {output} · 快取 {cache}"
   }
 }
