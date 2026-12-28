@@ -33,7 +33,7 @@ npx bluemux@latest
 http://localhost:28022
 ```
 
-首次启动时会引导你设置密码并创建第一个工作区。
+首次启动时会引导你完成初始设置(可以设密码,也可以[不使用密码](/bluemux/zh-CN/docs/security-auth/#在这台电脑上不使用密码)),并创建第一个工作区。
 
 {% call callout('tip') %}
 想要永久安装?用 `pnpm add -g bluemux && bluemux` 也可以。升级一句 `pnpm up -g bluemux` 即可。

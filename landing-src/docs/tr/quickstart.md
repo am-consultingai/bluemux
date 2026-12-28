@@ -33,7 +33,7 @@ bluemux'ın `28022` portunda başladığını göreceksiniz. Tarayıcıyı açı
 http://localhost:28022
 ```
 
-İlk açılış, parola oluşturma ve ilk çalışma alanı kurma adımlarını size yönlendirir.
+İlk açılışta, parolalı veya [parolasız](/bluemux/tr/docs/security-auth/#bu-bilgisayarda-parolasız-kullanım) kurulum adım adım gösterilir ve ilk çalışma alanınız oluşturulur.
 
 {% call callout('tip') %}
 Kalıcı kurulum mu istiyorsunuz? `pnpm add -g bluemux && bluemux` aynı şekilde çalışır. Güncellemek için tek komut yeter: `pnpm up -g bluemux`.

@@ -10,7 +10,7 @@ bluemux kendi-host'lanır ve makinenizde kalır. Dış sunucu yok, telemetri yok
 
 ## Parola kurulumu
 
-bluemux'ı ilk kez açtığınızda, onboarding ekranı bir parola seçmenizi ister. Gönderdikten sonra:
+bluemux'ı `localhost` üzerinden ilk kez açtığınızda, onboarding ekranı parola ile [bu bilgisayarda parolasız kullanım](#bu-bilgisayarda-parolasız-kullanım) arasında seçim yapmanızı sağlar. Diğer adreslerde her zaman parola ister. Bir parola seçtikten sonra:
 
 - Parola **scrypt** ile hashlenir (rastgele 16-baytlık tuz, 64-baytlık türetilmiş anahtar).
 - Hash, `~/.bluemux/config.json`'a `scrypt:{salt}:{hash}` olarak yazılır — düz metin asla saklanmaz.
@@ -21,6 +21,19 @@ Sonraki ziyaretler bir oturum açma ekranı gösterir; saklanan hash'e karşı p
 {% call callout('note', 'Parola uzunluğu') %}
 Asgari kısadır (4 karakter), böylece yalnızca-localhost kurulumları rahatsız edici olmasın. bluemux'ı bir tailnet'e — ya da başka bir yere — açıyorsanız daha güçlü bir şey seçin. Başarısız oturum açmalar süreç başına 15 dakikada 16 deneme ile sınırlandırılır.
 {% endcall %}
+
+## Bu bilgisayarda parolasız kullanım
+
+bluemux'ı yalnızca çalıştığı bilgisayarda kullanıyorsanız parola olmadan da kullanabilirsiniz: ilk açılışta **Yalnızca bu bilgisayarda, şifresiz** seçeneğini seçin veya daha sonra **Ayarlar → Kimlik Doğrulama → Bu Bilgisayarda Şifre Yok** ayarını açın. Bundan sonra `localhost` veya `127.0.0.1` üzerinden açılan sayfalarda oturum kendiliğinden açılır.
+
+- **Bu bilgisayarı kullanabilen herkes**, bilgisayarda oturum açmış diğer kullanıcılar dahil, bluemux'ı ve terminallerini açabilir.
+- **Diğer cihazlar** için parola yine gerekir. Parola belirlemediyseniz bu cihazlar giremez ve siz belirleyene kadar bluemux ağa açılamaz. Zaten bir parolanız varsa korunur ve yalnızca diğer adreslerde sorulur.
+
+{% call callout('warning', 'Tünel veya ters proxy ile kullanmayın') %}
+Aynı bilgisayardaki bir tünel veya proxy üzerinden gelen istekler sizin istekleriniz gibi görünür. bluemux bunların çoğunu eklenen başlıklardan tanır ve parolayı sorar; ancak hiç başlık eklemeyen ve adres olarak `localhost` ileten bir tünel veya proxy herkesi içeri alır.
+{% endcall %}
+
+Örneğin `localhost`'a erişemediğiniz için dışarıda mı kaldınız? bluemux'ı bir kez, ortam değişkeni olarak `INIT_PASSWORD=<bir parola>` ile başlatın. Bir sonraki başlatmaya kadar bu parolayı kabul eder; böylece ayarlardan bir parola belirleyebilirsiniz.
 
 ## Parolayı sıfırlama
 
@@ -42,7 +55,7 @@ Diğer siteler bluemux'u kendi sayfalarının içinde (çerçevede) de gösterem
 
 Ters proxy, nginx'teki `$host` gibi, host'u portu olmadan iletirse yalnızca adlar karşılaştırılır ve aynı ad altındaki başka servisler bu denetimden geçebilir. `$http_host` kullanın.
 
-İlk parola belirlenene kadar kurulum yalnızca bluemux'ı `localhost`, bir IP adresi veya bir `.ts.net` adı üzerinden açtığınızda çalışır. `INIT_PASSWORD` ile başlatılmış bir sunucuda ise o parolayla oturum açtıktan sonra her adreste çalışır.
+Kurulum, tamamlanana kadar yalnızca bluemux'ı `localhost`, bir IP adresi veya bir `.ts.net` adı üzerinden açtığınızda çalışır. `INIT_PASSWORD` ile başlatılmış bir sunucuda ise o parolayla oturum açtıktan sonra her adreste çalışır.
 
 ## Terminalden açılan dosyalar
 

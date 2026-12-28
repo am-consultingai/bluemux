@@ -56,10 +56,15 @@
     "skipPermissions": "跳過權限",
     "enabled": "已啟用",
     "disabled": "已停用",
-    "networkAccess": "網路存取"
+    "networkAccess": "網路存取",
+    "noPassword": "在這台電腦上不使用"
   },
   "submitting": "儲存中...",
   "completeButton": "完成設定",
   "setupFailed": "設定失敗。",
-  "connectionError": "無法連線至伺服器。"
+  "connectionError": "無法連線至伺服器。",
+  "withoutPassword": "僅在這台電腦上使用，不設密碼",
+  "withoutPasswordHint": "如此一來，任何能使用這台電腦的人都可以開啟 bluemux 及其終端機。如果有通道或反向代理通往 bluemux，請勿使用此選項。",
+  "withPassword": "使用密碼",
+  "withPasswordHint": "也可以從手機和其他裝置存取。"
 }

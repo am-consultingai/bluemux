@@ -173,6 +173,10 @@ Caddy:WebSocket 转发是默认行为;直接 `reverse_proxy 127.0.0.1:28022` 即
 
 删除 `~/.bluemux/config.json` 并重启。引导从头来。工作区、布局和历史保留(它们是单独的文件)。
 
+### bluemux 无法启动:`config.json is damaged`
+
+bluemux 不会自行猜测,因为一旦缺少密码,任何人都能进行初始设置。请修复 `~/.bluemux/config.json`,或者把它移到别处,重新进行初始设置。
+
 ### 标签指示器永久卡在 "busy"
 
 如果 Claude 被杀掉,bluemux 会在大约一分钟内发现并清除状态。在 Codex 标签里,偶尔可能需要长达十分钟;如果不想等,关闭该标签并打开一个新的。要做根因排查,跑 `LOG_LEVELS=hooks=debug,status=debug`。

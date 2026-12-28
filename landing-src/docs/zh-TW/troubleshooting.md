@@ -173,6 +173,10 @@ Caddy：WebSocket 轉送是預設的；只要 `reverse_proxy 127.0.0.1:28022` �
 
 刪掉 `~/.bluemux/config.json` 並重啟。引導會重新開始。工作區、版面與歷史會保留（它們是分開的檔案）。
 
+### bluemux 無法啟動：`config.json is damaged`
+
+bluemux 不會自行猜測，因為一旦缺少密碼，任何人都能進行初始設定。請修復 `~/.bluemux/config.json`，或把它移到別處，重新進行初始設定。
+
 ### 分頁指示燈永遠卡在「busy」
 
 如果 Claude 被強制終止，bluemux 會在大約一分鐘內發現並清除狀態。在 Codex 分頁中，偶爾可能需要長達十分鐘；如果你不想等，請關閉分頁再開一個新的。要進行根因調查，請以 `LOG_LEVELS=hooks=debug,status=debug` 執行。

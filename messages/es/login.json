@@ -12,5 +12,8 @@
   "resetPassword": "Restablecer contraseña",
   "resetPasswordHelp": "Elimina el archivo de abajo y {action} para establecer una nueva contraseña en la pantalla de configuración.",
   "restartServer": "reinicia el servidor",
-  "restartApp": "cierra y reinicia la aplicación"
+  "restartApp": "cierra y reinicia la aplicación",
+  "noCookies": "bluemux no pudo iniciar tu sesión porque el navegador no guarda cookies para esta dirección. Permítelas y vuelve a intentarlo.",
+  "onlyHere": "bluemux está configurado sin contraseña, así que solo se puede abrir en el equipo donde se ejecuta: en localhost, con el puerto de esta dirección.",
+  "tryAgain": "Reintentar"
 }

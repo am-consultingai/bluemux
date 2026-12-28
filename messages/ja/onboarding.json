@@ -56,10 +56,15 @@
     "skipPermissions": "権限スキップ",
     "enabled": "有効",
     "disabled": "無効",
-    "networkAccess": "ネットワークアクセス"
+    "networkAccess": "ネットワークアクセス",
+    "noPassword": "このコンピュータではなし"
   },
   "submitting": "保存中...",
   "completeButton": "セットアップを完了",
   "setupFailed": "セットアップに失敗しました。",
-  "connectionError": "サーバーに接続できません。"
+  "connectionError": "サーバーに接続できません。",
+  "withoutPassword": "このコンピュータだけで、パスワードなしで使う",
+  "withoutPasswordHint": "このコンピュータを使える人なら誰でも、bluemux とそのターミナルを開けるようになります。トンネルやリバースプロキシが bluemux につながっている場合は使わないでください。",
+  "withPassword": "パスワードを使う",
+  "withPasswordHint": "スマートフォンや他のデバイスからも使えます。"
 }

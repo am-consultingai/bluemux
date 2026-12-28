@@ -173,6 +173,10 @@ Tout est local sous `~/.bluemux/`. Rien ne quitte votre machine. Le mot de passe
 
 Supprimez `~/.bluemux/config.json` et redémarrez. L'onboarding repart. Espaces, mises en page et historique sont conservés (ce sont des fichiers séparés).
 
+### bluemux ne démarre pas : `config.json is damaged`
+
+bluemux ne cherche pas à deviner, car un mot de passe manquant ouvrirait la configuration initiale à tout le monde. Réparez `~/.bluemux/config.json`, ou déplacez-le ailleurs pour refaire la configuration.
+
 ### Indicateur d'onglet coincé sur « busy » à jamais
 
 Si Claude a été tué, bluemux le remarque en une minute environ et efface le statut. Dans un onglet Codex, cela peut parfois prendre jusqu'à dix minutes ; si vous préférez ne pas attendre, fermez l'onglet et ouvrez-en un nouveau. Pour investigation, lancez avec `LOG_LEVELS=hooks=debug,status=debug`.

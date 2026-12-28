@@ -173,6 +173,10 @@ Tudo é local em `~/.bluemux/`. Nada sai da sua máquina. A senha de login é um
 
 Apague `~/.bluemux/config.json` e reinicie. O onboarding recomeça. Workspaces, layouts e histórico ficam preservados (são arquivos separados).
 
+### O bluemux não inicia: `config.json is damaged`
+
+O bluemux não tenta adivinhar, porque a falta de uma senha abriria a configuração inicial para qualquer um. Conserte `~/.bluemux/config.json` ou mova o arquivo para outro lugar para passar pela configuração de novo.
+
 ### Indicador da aba travado em "busy" para sempre
 
 Se o processo do Claude foi morto, o bluemux percebe em cerca de um minuto e limpa o status. Em uma aba Codex isso às vezes pode levar até dez minutos; se você não quer esperar, feche a aba e abra uma nova. Para investigação de causa raiz, rode com `LOG_LEVELS=hooks=debug,status=debug`.

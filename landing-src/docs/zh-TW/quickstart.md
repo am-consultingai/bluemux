@@ -33,7 +33,7 @@ bluemux 會在 `28022` 連接埠上啟動。打開瀏覽器：
 http://localhost:28022
 ```
 
-第一次啟動時會引導你建立密碼以及第一個工作區。
+第一次啟動時會引導你完成初始設定（可以設定密碼，也可以[不使用密碼](/bluemux/zh-TW/docs/security-auth/#在這台電腦上不使用密碼)），並建立第一個工作區。
 
 {% call callout('tip') %}
 想要永久安裝？`pnpm add -g bluemux && bluemux` 一樣可用。升級也只需要 `pnpm up -g bluemux` 一次。

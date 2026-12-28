@@ -56,10 +56,15 @@
     "skipPermissions": "İzin Atlama",
     "enabled": "Etkin",
     "disabled": "Devre Dışı",
-    "networkAccess": "Ağ Erişimi"
+    "networkAccess": "Ağ Erişimi",
+    "noPassword": "Bu bilgisayarda yok"
   },
   "submitting": "Kaydediliyor...",
   "completeButton": "Kurulumu Tamamla",
   "setupFailed": "Kurulum başarısız.",
-  "connectionError": "Sunucuya bağlanılamıyor."
+  "connectionError": "Sunucuya bağlanılamıyor.",
+  "withoutPassword": "Yalnızca bu bilgisayarda, şifresiz",
+  "withoutPasswordHint": "Bu durumda bu bilgisayarı kullanabilen herkes bluemux'ı ve terminallerini açabilir. bluemux'a bir tünel veya ters proxy üzerinden ulaşılıyorsa bunu kullanmayın.",
+  "withPassword": "Şifreyle",
+  "withPasswordHint": "Telefonunuzdan ve diğer cihazlardan da."
 }

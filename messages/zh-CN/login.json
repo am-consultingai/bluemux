@@ -12,5 +12,8 @@
   "resetPassword": "重置密码",
   "resetPasswordHelp": "删除以下文件并{action}，即可在引导页面设置新密码。",
   "restartServer": "重启服务器",
-  "restartApp": "退出并重启应用"
+  "restartApp": "退出并重启应用",
+  "noCookies": "浏览器没有保存此地址的 Cookie，因此无法登录 bluemux。请允许 Cookie，然后重试。",
+  "onlyHere": "bluemux 设置为不使用密码，因此只能在运行它的电脑上打开：请使用 localhost，并加上此地址中的端口。",
+  "tryAgain": "重试"
 }

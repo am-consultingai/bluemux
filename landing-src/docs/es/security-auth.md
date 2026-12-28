@@ -10,7 +10,7 @@ bluemux es self-hosted y se queda en tu máquina. No hay servidores externos, ni
 
 ## Configurar la contraseña
 
-La primera vez que abres bluemux, la pantalla de onboarding te pide elegir una contraseña. Tras enviarla:
+La primera vez que abres bluemux en `localhost`, la pantalla de onboarding te deja elegir entre una contraseña y [ninguna contraseña en este equipo](#sin-contraseña-en-este-equipo). En otras direcciones siempre pide una contraseña. Cuando la hayas elegido:
 
 - La contraseña se hashea con **scrypt** (sal aleatoria de 16 bytes, clave derivada de 64 bytes).
 - El hash se escribe en `~/.bluemux/config.json` como `scrypt:{salt}:{hash}` — el texto plano nunca se guarda.
@@ -21,6 +21,19 @@ Las visitas siguientes muestran una pantalla de login que verifica la contraseñ
 {% call callout('note', 'Longitud de contraseña') %}
 El mínimo es corto (4 caracteres) para que las configuraciones solo-localhost no sean molestas. Si expones bluemux a un tailnet — o a cualquier otro lugar — elige algo más fuerte. Los logins fallidos están limitados a 16 intentos por 15 minutos por proceso.
 {% endcall %}
+
+## Sin contraseña en este equipo
+
+Si solo usas bluemux en el equipo donde se ejecuta, puedes prescindir de la contraseña: elige **Solo en este equipo, sin contraseña** en el primer arranque, o activa más tarde **Configuración → Autenticación → Sin contraseña en este equipo**. Las páginas abiertas en `localhost` o `127.0.0.1` inician sesión solas a partir de entonces.
+
+- **Cualquiera que pueda usar este equipo** puede abrir bluemux y sus terminales, incluidos otros usuarios que tengan una sesión abierta en él.
+- **Los demás dispositivos** siguen necesitando una contraseña. Si no has definido ninguna, no pueden entrar, y bluemux no se puede abrir a la red hasta que lo hagas. Si ya tienes una contraseña, se conserva y solo se pide en otras direcciones.
+
+{% call callout('warning', 'No con un túnel ni un reverse proxy') %}
+Las peticiones que llegan por un túnel o un proxy en el mismo equipo parecen tuyas. bluemux reconoce la mayoría por las cabeceras que añaden y pide la contraseña, pero un túnel o proxy que no añada ninguna y pase `localhost` como dirección dejaría entrar a cualquiera.
+{% endcall %}
+
+¿Te has quedado fuera, por ejemplo porque no tienes acceso a `localhost`? Inicia bluemux una vez con `INIT_PASSWORD=<una contraseña>` en el entorno. Acepta esa contraseña hasta el siguiente arranque, así que puedes definir una en la configuración.
 
 ## Resetear la contraseña
 
@@ -42,7 +55,7 @@ Otros sitios tampoco pueden mostrar bluemux dentro de sus propias páginas (en u
 
 Si un reverse proxy pasa el host sin el puerto, como hace `$host` en nginx, solo se comparan los nombres, y otros servicios con el mismo nombre pueden colarse. Usa `$http_host`.
 
-Hasta que se defina la primera contraseña, la configuración inicial solo funciona si abres bluemux en `localhost`, una dirección IP o un nombre `.ts.net`. En un servidor iniciado con `INIT_PASSWORD`, funciona en cualquier dirección, después de iniciar sesión con esa contraseña.
+Hasta que se complete la configuración inicial, esta solo funciona si abres bluemux en `localhost`, una dirección IP o un nombre `.ts.net`. En un servidor iniciado con `INIT_PASSWORD`, funciona en cualquier dirección, después de iniciar sesión con esa contraseña.
 
 ## Archivos abiertos desde la terminal
 

@@ -173,6 +173,10 @@ Her şey yerel olarak `~/.bluemux/` altında. Hiçbir şey makinenizden çıkmaz
 
 `~/.bluemux/config.json`'u silin ve yeniden başlatın. Onboarding baştan başlar. Çalışma alanları, düzenler ve geçmiş tutulur (ayrı dosyalardır).
 
+### bluemux başlamıyor: `config.json is damaged`
+
+bluemux tahmin yürütmez, çünkü eksik bir parola kurulumu herkese açardı. `~/.bluemux/config.json` dosyasını onarın veya kurulumu yeniden yapmak için başka bir yere taşıyın.
+
 ### Sekme göstergesi sürekli "busy"de takılı
 
 Claude süreci sonlandırıldıysa bluemux bunu yaklaşık bir dakika içinde fark eder ve durumu temizler. Codex sekmesinde bu bazen on dakikayı bulabilir; beklemek istemezseniz sekmeyi kapatıp yeni bir sekme açın. Kök neden incelemesi için `LOG_LEVELS=hooks=debug,status=debug` ile çalıştırın.

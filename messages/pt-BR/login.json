@@ -12,5 +12,8 @@
   "resetPassword": "Redefinir senha",
   "resetPasswordHelp": "Exclua o arquivo abaixo e {action} para definir uma nova senha na tela de configuracao inicial.",
   "restartServer": "reinicie o servidor",
-  "restartApp": "feche e reinicie o aplicativo"
+  "restartApp": "feche e reinicie o aplicativo",
+  "noCookies": "O bluemux não conseguiu fazer seu login porque o navegador não guarda cookies para este endereço. Permita os cookies e tente novamente.",
+  "onlyHere": "O bluemux está configurado sem senha, por isso só pode ser aberto no computador em que está em execução: em localhost, com a porta deste endereço.",
+  "tryAgain": "Tentar novamente"
 }

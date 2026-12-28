@@ -12,5 +12,8 @@
   "resetPassword": "Şifre sıfırla",
   "resetPasswordHelp": "Aşağıdaki dosyayı silin ve kurulum ekranında yeni şifre belirlemek için {action}.",
   "restartServer": "sunucuyu yeniden başlatın",
-  "restartApp": "uygulamadan çıkıp yeniden başlatın"
+  "restartApp": "uygulamadan çıkıp yeniden başlatın",
+  "noCookies": "Tarayıcı bu adres için çerez saklamadığından bluemux oturumunuzu açamadı. Çerezlere izin verin, ardından tekrar deneyin.",
+  "onlyHere": "bluemux şifresiz kurulmuş, bu yüzden yalnızca çalıştığı bilgisayarda açılabilir: localhost üzerinden, bu adresteki port ile.",
+  "tryAgain": "Tekrar Dene"
 }

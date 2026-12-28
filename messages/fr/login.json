@@ -12,5 +12,8 @@
   "resetPassword": "Réinitialiser le mot de passe",
   "resetPasswordHelp": "Supprimez le fichier ci-dessous et {action} pour définir un nouveau mot de passe sur l'écran d'accueil.",
   "restartServer": "redémarrez le serveur",
-  "restartApp": "quittez et redémarrez l'application"
+  "restartApp": "quittez et redémarrez l'application",
+  "noCookies": "bluemux n'a pas pu vous connecter, car le navigateur ne conserve pas de cookies pour cette adresse. Autorisez-les, puis réessayez.",
+  "onlyHere": "bluemux est configuré sans mot de passe et ne peut donc être ouvert que sur l'ordinateur où il s'exécute : via localhost, avec le port de cette adresse.",
+  "tryAgain": "Réessayer"
 }

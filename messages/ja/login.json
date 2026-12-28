@@ -12,5 +12,8 @@
   "resetPassword": "パスワードをリセット",
   "resetPasswordHelp": "以下のファイルを削除し、{action}すると、オンボーディング画面で新しいパスワードを設定できます。",
   "restartServer": "サーバーを再起動",
-  "restartApp": "アプリを終了して再起動"
+  "restartApp": "アプリを終了して再起動",
+  "noCookies": "ブラウザがこのアドレスの Cookie を保存しないため、bluemux にログインできませんでした。Cookie を許可してから、もう一度お試しください。",
+  "onlyHere": "bluemux はパスワードなしで設定されているため、bluemux が動作しているコンピュータでしか開けません。そのコンピュータで、localhost にこのアドレスのポートを付けて開いてください。",
+  "tryAgain": "もう一度試す"
 }

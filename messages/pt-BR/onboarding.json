@@ -56,10 +56,15 @@
     "skipPermissions": "Pular Permissoes",
     "enabled": "Ativado",
     "disabled": "Desativado",
-    "networkAccess": "Acesso a Rede"
+    "networkAccess": "Acesso a Rede",
+    "noPassword": "Nenhuma neste computador"
   },
   "submitting": "Salvando...",
   "completeButton": "Concluir Configuracao",
   "setupFailed": "Falha na configuracao.",
-  "connectionError": "Nao foi possivel conectar ao servidor."
+  "connectionError": "Nao foi possivel conectar ao servidor.",
+  "withoutPassword": "Somente neste computador, sem senha",
+  "withoutPasswordHint": "Qualquer pessoa que possa usar este computador poderá então abrir o bluemux e seus terminais. Não use esta opção se um túnel ou um proxy reverso levar ao bluemux.",
+  "withPassword": "Com senha",
+  "withPasswordHint": "Também pelo celular e por outros dispositivos."
 }
