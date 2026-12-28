@@ -80,7 +80,7 @@
     "errorHttpRequired": "URL은 http:// 또는 https:// 로 시작해야 합니다.",
     "errorCustomTemplate": "템플릿에는 {folder} 또는 {folderEncoded}가 포함되어야 합니다.",
     "fileLinks": "Ctrl+클릭으로 파일 열기",
-    "fileLinksDescription": "터미널의 경로를 Ctrl+클릭(Mac에서는 ⌘+클릭)하면 파일이 열립니다. bluemux가 실행 중인 컴퓨터의 브라우저에서만 됩니다."
+    "fileLinksDescription": "터미널의 경로를 Ctrl+클릭(Mac에서는 ⌘+클릭)하면 파일이 열립니다. bluemux가 실행 중인 컴퓨터의 브라우저에서만 작동합니다."
   },
   "claude": {
     "skipPermissions": "권한 확인 건너뛰기",

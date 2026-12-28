@@ -44,6 +44,10 @@ Ters proxy, nginx'teki `$host` gibi, host'u portu olmadan iletirse yalnızca adl
 
 İlk parola belirlenene kadar kurulum yalnızca bluemux'ı `localhost`, bir IP adresi veya bir `.ts.net` adı üzerinden açtığınızda çalışır. `INIT_PASSWORD` ile başlatılmış bir sunucuda ise o parolayla oturum açtıktan sonra her adreste çalışır.
 
+## Terminalden açılan dosyalar
+
+Terminalde yazanlara güvenilemez; bu yüzden <kbd>Ctrl</kbd> + tık yalnızca belirli bir listedeki dosya türlerini açar, çalıştırılabilecek her şey ise yalnızca klasöründe gösterilir. Web sayfaları (`html`) bu listededir ve betikleri, indirdiğiniz herhangi bir sayfanınkiler gibi tarayıcınızda çalışır. [Editör entegrasyonu](/bluemux/tr/docs/editor-integration/) sayfasına bakın.
+
 ## Dış erişim için HTTPS
 
 Varsayılan bağlama `localhost`'tur ve düz HTTP üzerinden sunulur. Aynı makinede iyidir — ama bluemux'a başka bir cihazdan ulaştığınız anda HTTPS'te olmalısınız.

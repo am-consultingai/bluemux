@@ -75,6 +75,18 @@ bluemux valide le template à la sauvegarde et refuse celui qui n'a pas de place
 
 Choisissez **Désactivé**. Le bouton disparaît de l'en-tête de l'espace de travail.
 
+## Ouvrir des fichiers depuis le terminal
+
+Maintenez <kbd>Ctrl</kbd> (<kbd>⌘</kbd> sur Mac) et cliquez sur un chemin affiché par un programme, comme `src/app.ts:12` ou `~/report.pdf`. Quand vous le survolez, une indication en bas précise ce que fera le clic :
+
+- **Le code et le texte** s'ouvrent dans votre éditeur, à la bonne ligne, s'il s'agit de VS Code, VS Code Insiders, Cursor, Windsurf ou Zed.
+- **Les documents, images et pages web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) s'ouvrent dans leur application par défaut.
+- **Tout le reste** est seulement affiché dans son dossier, car ouvrir un script ou un programme le lancerait.
+
+Seuls les chemins qui existent deviennent des liens. Ils fonctionnent dans un navigateur sur l'ordinateur où bluemux s'exécute, pas sur d'autres appareils. Dans WSL, les fichiers s'ouvrent dans Windows ; si un chemin contient des virgules ou d'autres caractères spéciaux, bluemux ne l'y ouvre pas.
+
+Pour désactiver cette fonction, allez dans **Paramètres → Éditeur → Ouvrir les fichiers avec Ctrl+clic**.
+
 ## Pour aller plus loin
 
 - **[Barre latérale & options Claude](/bluemux/fr/docs/sidebar-options/)** — réordonner les éléments de la barre latérale, basculer les flags Claude.

@@ -44,6 +44,10 @@ rm ~/.bluemux/config.json
 
 設定第一組密碼之前，只有透過 `localhost`、IP 位址或 `.ts.net` 名稱開啟 bluemux 才能完成初始設定。如果伺服器啟動時帶有 `INIT_PASSWORD`，用該密碼登入後，在任何位址都可以完成設定。
 
+## 從終端機開啟的檔案
+
+終端機輸出的內容不可信任，所以 <kbd>Ctrl</kbd> + 點擊只會開啟固定幾種類型的檔案；任何可能執行的檔案都只會在所在資料夾中顯示。網頁（`html`）也在可開啟之列，其中的指令碼會在你的瀏覽器中執行，就像你下載的任何網頁一樣。請見 [編輯器整合](/bluemux/zh-TW/docs/editor-integration/)。
+
 ## 外部存取的 HTTPS
 
 預設綁定為 `localhost`，以純 HTTP 提供。同機使用沒問題 — 但只要你從另一台裝置存取 bluemux，就應該走 HTTPS。

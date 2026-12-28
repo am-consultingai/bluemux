@@ -1,4 +1,4 @@
-import { execFile as execFileCb } from 'child_process';
+import { execFile as execFileCb, spawn } from 'child_process';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
@@ -14,6 +14,7 @@ const readGuarded = createReadGate('files');
 // WSL can be set up without the Windows folders in PATH
 const EXPLORER = 'explorer.exe';
 const EXPLORER_FALLBACK = '/mnt/c/Windows/explorer.exe';
+const XDG_OPEN = 'xdg-open';
 const COMMAND_TIMEOUT_MS = 10_000;
 
 /**
@@ -27,7 +28,7 @@ const DOCUMENT_TYPES = new Set([
 
 /** An editor shows these as text. */
 const TEXT_TYPES = new Set([
-  'txt', 'md', 'mdx', 'log', 'csv', 'tsv', 'json', 'jsonl', 'yaml', 'yml', 'toml', 'ini', 'cfg', 'conf', 'env', 'xml', 'svg',
+  'txt', 'md', 'mdx', 'log', 'json', 'jsonl', 'yaml', 'yml', 'toml', 'ini', 'cfg', 'conf', 'env', 'xml', 'svg',
   'js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts', 'vue', 'svelte', 'astro', 'css', 'scss', 'sass', 'less',
   'py', 'rb', 'php', 'go', 'rs', 'java', 'kt', 'kts', 'scala', 'c', 'h', 'cc', 'cpp', 'hpp', 'cs', 'swift', 'm', 'mm',
   'lua', 'pl', 'r', 'jl', 'ex', 'exs', 'erl', 'hs', 'clj', 'dart', 'zig', 'sql', 'graphql', 'proto', 'tf',
@@ -66,7 +67,7 @@ const decide = (realFile: string, isFolder: boolean, editor: TEditorPreset | und
   const type = getType(realFile);
   const isText = !isFolder && (TEXT_TYPES.has(type) || TEXT_NAMES.has(path.basename(realFile)));
   // An editor address goes through the browser, not through Explorer
-  if (isText && canOpenFiles(editor)) return 'editor';
+  if (isText && canOpenFiles(editor, isWsl)) return 'editor';
   if (isWsl && !isSafeForWindows(realFile)) return 'blocked';
   return !isFolder && DOCUMENT_TYPES.has(type) ? 'open' : 'show';
 };
@@ -107,14 +108,37 @@ const findExplorer = async (): Promise<string> => {
   return EXPLORER_FALLBACK;
 };
 
+/**
+ * Folders are only ever shown, too: on a Mac, programs are folders, and Windows prefers `build.exe` when it is told
+ * to open the folder `build` next to it.
+ */
 const buildCommand = async (file: string, isShownOnly: boolean, isFolder: boolean): Promise<[string, string[]]> => {
-  if (process.platform === 'darwin') return ['open', isShownOnly && !isFolder ? ['-R', '--', file] : ['--', file]];
+  if (process.platform === 'darwin') return ['open', isShownOnly ? ['-R', '--', file] : ['--', file]];
   if (isWsl) {
     const { stdout } = await execFile('wslpath', ['-w', file], { timeout: COMMAND_TIMEOUT_MS });
     const windowsPath = stdout.trim();
-    return [await findExplorer(), [isShownOnly && !isFolder ? `/select,${windowsPath}` : windowsPath]];
+    return [await findExplorer(), [isShownOnly ? `/select,${windowsPath}` : windowsPath]];
   }
-  return ['xdg-open', [isShownOnly && !isFolder ? path.dirname(file) : file]];
+  return [XDG_OPEN, [isShownOnly && !isFolder ? path.dirname(file) : file]];
+};
+
+/** xdg-open can stay until the app is closed. */
+const startDetached = (command: string, args: string[]): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+    child.once('error', reject);
+    child.once('spawn', () => {
+      child.unref();
+      resolve();
+    });
+  });
+
+const runCommand = async (command: string, args: string[]): Promise<void> => {
+  if (command === XDG_OPEN) return startDetached(command, args);
+  await execFile(command, args, { timeout: COMMAND_TIMEOUT_MS }).catch((err) => {
+    // Explorer ends with 1 also when all went well
+    if (path.basename(command) !== EXPLORER || typeof err.code !== 'number') throw err;
+  });
 };
 
 /** Decides again what to do, whatever the page believed. Returns the file for the editor, or null when it is gone. */
@@ -127,11 +151,7 @@ export const openFile = async (
   if (!checked) return null;
   const { realFile, isFolder, action } = checked;
   if (action === 'open' || action === 'show') {
-    const [command, args] = await buildCommand(realFile, action === 'show', isFolder);
-    // Explorer ends with 1 also when all went well
-    await execFile(command, args, { timeout: COMMAND_TIMEOUT_MS }).catch((err) => {
-      if (path.basename(command) !== EXPLORER || typeof err.code !== 'number') throw err;
-    });
+    await runCommand(...await buildCommand(realFile, action === 'show', isFolder));
   }
   return { action, file: realFile };
 };

@@ -75,6 +75,18 @@ bluemux 會在儲存時驗證模板，沒有佔位符的會被拒絕。
 
 選擇 **Disabled**，按鈕就會從工作區標頭消失。
 
+## 從終端機開啟檔案
+
+按住 <kbd>Ctrl</kbd>（Mac 上為 <kbd>⌘</kbd>），點擊程式輸出的路徑，例如 `src/app.ts:12` 或 `~/report.pdf`。指向路徑時，底部的提示會說明點擊後會發生什麼：
+
+- **程式碼與文字**會在你的編輯器中開啟並跳到對應的行，前提是編輯器為 VS Code、VS Code Insiders、Cursor、Windsurf 或 Zed。
+- **文件、圖片與網頁**（`pdf`、`docx`、`xlsx`、`pptx`、`odt`、`ods`、`odp`、`csv`、`tsv`、`txt`、`md`、`log`、`png`、`jpg`、`gif`、`webp`、`bmp`、`html`）會用預設應用程式開啟。
+- **其他檔案**只會在所在資料夾中顯示，因為開啟指令碼或程式就等於執行它。
+
+只有實際存在的路徑才會變成連結。連結只能在執行 bluemux 的電腦上的瀏覽器中使用，在其他裝置上無法使用。在 WSL 中，檔案會在 Windows 中開啟；如果路徑含有逗號或其他特殊字元，bluemux 不會在 Windows 中開啟它。
+
+要關閉此功能，請前往**設定 → 編輯器 → 用 Ctrl+點擊開啟檔案**。
+
 ## 下一步
 
 - **[側邊欄與 Claude 選項](/bluemux/zh-TW/docs/sidebar-options/)** — 重新排序側邊欄項目、切換 Claude 旗標。

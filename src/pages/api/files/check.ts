@@ -7,7 +7,7 @@ import { getSessionCwd } from '@/lib/tmux';
 
 const bodySchema = z.object({
   tabId: z.string(),
-  paths: z.array(z.string().max(1_000)).max(20),
+  paths: z.array(z.string().max(1_000)).max(50),
 });
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {

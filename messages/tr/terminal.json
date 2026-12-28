@@ -167,7 +167,7 @@
   "restoreFailed": "Konuşmalar geri yüklenemedi",
   "fileLink": {
     "open": "{key}+tık: aç",
-    "editor": "{key}+tık: düzenleyicide aç",
+    "editor": "{key}+tık: editörde aç",
     "show": "{key}+tık: klasöründe göster",
     "blocked": "Bu yol buradan açılamaz"
   },
