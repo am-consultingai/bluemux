@@ -4,6 +4,8 @@
   "noWorkspaces": "Çalışma alanı yok",
   "deleteWorkspace": "Çalışma alanını sil",
   "deleteWorkspaceConfirm": "''{name}'' çalışma alanı kapatılsın mı?",
+  "closeWorkspace": "{name} çalışma alanını kapat",
+  "stillRunning": "Hâlâ çalışıyor: {names}",
   "notes": "Notlar",
   "stats": "Kullanım istatistikleri",
   "collapseSidebar": "Kenar çubuğunu daralt",

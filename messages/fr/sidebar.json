@@ -4,6 +4,8 @@
   "noWorkspaces": "Aucun espace de travail",
   "deleteWorkspace": "Supprimer l'espace de travail",
   "deleteWorkspaceConfirm": "Fermer l''espace de travail ''{name}'' ?",
+  "closeWorkspace": "Fermer l''espace de travail {name}",
+  "stillRunning": "Encore en cours : {names}",
   "notes": "Notes",
   "stats": "Statistiques d'utilisation",
   "collapseSidebar": "Réduire la barre latérale",
