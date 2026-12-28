@@ -1,3 +1,5 @@
+import useMissingTerminal from '@/hooks/use-missing-terminal';
+import PaneRestoreOverlay from '@/components/features/workspace/pane-restore-overlay';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Plus, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -676,22 +678,14 @@ const MobileSurfaceView = ({
   const isFirstConnectionForTab =
     activeTabId !== null && attemptedTabId !== activeTabId;
 
-  const autoRestartedTabsRef = useRef<Set<string>>(new Set());
+  const handleRestartTab = useCallback(async (tabId: string) => {
+    const ok = await useLayoutStore.getState().restartTabInPane(paneId, tabId);
+    if (ok) reconnect();
+  }, [paneId, reconnect]);
 
-  useEffect(() => {
-    if (status !== 'disconnected' || disconnectReason !== 'session-not-found') return;
-    if (isFirstConnectionForTab) return;
-    if (!activeTabId || !activeTab) return;
-    const effectivePanelType = activeTab.panelType ?? 'terminal';
-    if (effectivePanelType !== 'terminal') return;
-    if (activeTab.lastCommand) return;
-    if (autoRestartedTabsRef.current.has(activeTabId)) return;
-    autoRestartedTabsRef.current.add(activeTabId);
-    (async () => {
-      const ok = await useLayoutStore.getState().restartTabInPane(paneId, activeTabId);
-      if (ok) reconnect();
-    })();
-  }, [status, disconnectReason, activeTabId, activeTab, isFirstConnectionForTab, paneId, reconnect]);
+  const isTerminalMissing = status === 'disconnected' && disconnectReason === 'session-not-found'
+    && !isFirstConnectionForTab && (activeTab?.panelType ?? 'terminal') === 'terminal';
+  const restorable = useMissingTerminal(isTerminalMissing ? activeTab : undefined, handleRestartTab);
 
   return (
     <div
@@ -790,7 +784,11 @@ const MobileSurfaceView = ({
       )}
 
 
-      {!noTabs && !isWebBrowser && status === 'disconnected' && !isFirstConnectionForTab && (
+      {restorable && activeTabId && (
+        <PaneRestoreOverlay item={restorable} onOpenTerminal={() => handleRestartTab(activeTabId)} />
+      )}
+
+      {!noTabs && !isWebBrowser && status === 'disconnected' && !isFirstConnectionForTab && !restorable && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">
           <WifiOff className="h-5 w-5 text-muted-foreground" />
           <span className="text-sm text-muted-foreground">
@@ -807,10 +805,7 @@ const MobileSurfaceView = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={async () => {
-                  const ok = await useLayoutStore.getState().restartTabInPane(paneId, activeTabId);
-                  if (ok) reconnect();
-                }}
+                onClick={() => handleRestartTab(activeTabId)}
               >
                 {t('restart')}
               </Button>

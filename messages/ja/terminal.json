@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "前回のセッションを復元しますか？",
+    "description": "前回 bluemux の実行中に開いていた Claude の会話です。",
+    "restore": "復元 ({count})",
+    "later": "後で",
+    "forget": "復元しない",
+    "forgetConfirm": "すべて破棄しますか？セッション一覧には残ります。",
+    "back": "戻る",
+    "restoreOne": "会話を復元",
+    "openTerminal": "通常のターミナルを開く",
+    "restoring": "会話を復元しています…",
+    "noPrompt": "まだプロンプトがありません",
+    "blocked": {
+      "running": "すでに実行中です",
+      "folder-missing": "フォルダーが存在しません"
+    }
+  },
+  "restoreFailed": "会話を復元できませんでした"
 }

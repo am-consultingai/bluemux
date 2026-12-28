@@ -71,7 +71,9 @@ const attachToSession = (sessionName: string, cols: number, rows: number): pty.I
     env: buildShellEnv(),
   });
 
-const cleanup = (conn: IActiveConnection, sessionExited = false) => {
+type TSessionEnd = 'closed' | 'tmux-ended';
+
+const cleanup = (conn: IActiveConnection, sessionEnd?: TSessionEnd) => {
   if (conn.cleaned) return;
   conn.cleaned = true;
   terminalOutputTimestamps.delete(conn.sessionName);
@@ -88,8 +90,10 @@ const cleanup = (conn: IActiveConnection, sessionExited = false) => {
   }
   conn.disposables = [];
 
-  if (sessionExited && conn.ws.readyState === WebSocket.OPEN) {
-    conn.ws.close(1000, 'Session exited');
+  if (sessionEnd && conn.ws.readyState === WebSocket.OPEN) {
+    // The page closes the tab on 1000, and connects again on 1012
+    if (sessionEnd === 'closed') conn.ws.close(1000, 'Session exited');
+    else conn.ws.close(1012, 'tmux ended');
   }
 
   try {
@@ -472,7 +476,9 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       log.debug(
         `pty exited (pid: ${ptyProcess!.pid}, code: ${exitCode}, signal: ${signal}, detaching: ${conn.detaching})`,
       );
-      cleanup(conn, !conn.detaching);
+      // `tmux attach` ends with 0 only when the session was closed, not when the tmux server is gone
+      const sessionEnd = exitCode === 0 ? 'closed' : 'tmux-ended';
+      cleanup(conn, conn.detaching ? undefined : sessionEnd);
     }),
   );
 };

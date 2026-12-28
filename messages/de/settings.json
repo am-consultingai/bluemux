@@ -85,6 +85,13 @@
     "skipPermissionsDescription": "Überspringt Berechtigungsabfragen beim Ausführen von Claude- und Codex-Agenten.",
     "showTerminal": "Terminal zusammen mit Agent anzeigen",
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
+    "restoreSessions": "Gespräche nach einem Neustart",
+    "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die beim Ausschalten des Rechners oder Ende von tmux offen waren.",
+    "restoreSessionsOptions": {
+      "ask": "Nachfragen",
+      "all": "Alle öffnen",
+      "off": "Nichts tun"
+    },
     "gitAskProvider": "Git Help Agent",
     "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
     "gitAskProviderOptions": {

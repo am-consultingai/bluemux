@@ -32,8 +32,6 @@ export interface IClaudeResume {
   sessionId: string;
   /** The folder the conversation belongs to; `claude --resume` only finds it from there. */
   cwd: string | null;
-  /** Started by bluemux, so it reopens by itself. Missing in values saved before this was recorded: true. */
-  isAutomatic?: boolean;
   /** Its terminal was gone at a server start. Not forgotten until it is reopened or replaced. */
   isWaiting?: boolean;
 }

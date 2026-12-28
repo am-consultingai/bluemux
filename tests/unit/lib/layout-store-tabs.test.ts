@@ -55,32 +55,41 @@ describe('updateTabClaudeResume', () => {
     expect(await update({ sessionId: 's', cwd: '/first' }, { sessionId: 't', cwd: '/later' })).toMatchObject({ cwd: '/later' });
   });
 
-  it.each([
-    [undefined, undefined, false],
-    [{}, undefined, true],
-    [{ isAutomatic: false }, undefined, false],
-    [{ isAutomatic: false }, true, true],
-    [{ isAutomatic: true }, false, false],
-  ])('saved %o, told %s → automatic: %s', async (saved, isAutomatic, expected) => {
-    const current = saved && { sessionId: 's', cwd: '/w', ...saved };
-    expect(await update(current, { sessionId: 's', cwd: '/w', isAutomatic })).toSatisfy((resume: { isAutomatic?: boolean }) => (resume.isAutomatic !== false) === expected);
-  });
-
   it('ends the waiting when the conversation runs again', async () => {
-    save(tab({ sessionId: 's', cwd: '/w', isAutomatic: true }));
+    save(tab({ sessionId: 's', cwd: '/w' }));
     await store.markClaudeResumeWaiting(NAME);
     expect(tabs()[0].claudeResume.isWaiting).toBe(true);
     await store.updateTabClaudeResume(NAME, { sessionId: 's', cwd: '/w' });
-    expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: '/w', isAutomatic: true });
+    expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: '/w' });
   });
 });
 
-it('reopens a conversation resumed from bluemux by itself, from the moment it is asked for', async () => {
+it('forgets a waiting conversation only while it is that one and waits', async () => {
+  const kept = [{ sessionId: 's', cwd: '/w' }, { sessionId: 'other', cwd: '/w', isWaiting: true }];
+  for (const claudeResume of kept) {
+    save({ id: 'tab-1', sessionName: NAME, claudeResume });
+    await store.forgetWaitingClaude(NAME, 's');
+    expect(tabs()[0].claudeResume).toEqual(claudeResume);
+  }
+  save({ id: 'tab-1', sessionName: NAME, claudeResume: { sessionId: 's', cwd: '/w', isWaiting: true } });
+  await store.forgetWaitingClaude(NAME, 's');
+  expect(tabs()[0].claudeResume).toBeUndefined();
+});
+
+it('keeps a conversation waiting when its terminal has to be created again', async () => {
+  vi.spyOn(await import('@/lib/tmux'), 'hasSession').mockResolvedValue(false);
+  vi.spyOn(await import('@/lib/tmux'), 'createSession').mockResolvedValue();
+  save({ id: 'tab-1', sessionName: NAME, cwd: home, claudeResume: { sessionId: 's', cwd: home } });
+  expect(await store.restartTabSession('ws-1', 'pane-1', 'tab-1')).toBe(true);
+  expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: home, isWaiting: true });
+});
+
+it('saves a conversation resumed from the session list from the moment it is asked for', async () => {
   vi.doMock('@/lib/status-manager', () => ({ getStatusManager: () => ({ expectResume: () => {} }) }));
   const { saveResumeTarget } = await import('@/lib/resume-target');
   const { claudeProvider } = await import('@/lib/providers/claude');
   const tab = { id: 'tab-1', sessionName: NAME, name: '', order: 0, cwd: '/w' };
   save(tab);
   await saveResumeTarget(tab, claudeProvider, 's');
-  expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: '/w', isAutomatic: true });
+  expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: '/w' });
 });

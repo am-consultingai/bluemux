@@ -11,6 +11,7 @@ import type { TToastPosition } from '@/lib/toast-position';
 export type TAgentProvider = 'claude' | 'codex';
 export type TGitAskProvider = TAgentProvider;
 export type TNoteSummaryProvider = TAgentProvider;
+export type TRestoreSessions = 'ask' | 'all' | 'off';
 
 const log = createLogger('config');
 
@@ -24,6 +25,7 @@ export interface IConfigData {
   claudeShowTerminal?: boolean;
   gitAskProvider?: TGitAskProvider;
   noteSummaryProvider?: TNoteSummaryProvider;
+  restoreSessions?: TRestoreSessions;
   editorUrl?: string;
   editorPreset?: TEditorPreset;
   notificationsEnabled?: boolean;

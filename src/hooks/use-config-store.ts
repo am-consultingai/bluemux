@@ -1,11 +1,11 @@
 import { create } from 'zustand';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
-import type { TGitAskProvider, TNoteSummaryProvider } from '@/lib/config-store';
+import type { TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/lib/config-store';
 import { DEFAULT_LINE_HEIGHT } from '@/lib/terminal-line-height';
 
 export type { TToastPosition } from '@/lib/toast-position';
-export type { TGitAskProvider, TNoteSummaryProvider } from '@/lib/config-store';
+export type { TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/lib/config-store';
 
 export type TNetworkAccess = 'localhost' | 'tailscale' | 'all';
 export type TTerminalKeyBar = 'auto' | 'always' | 'never';
@@ -21,6 +21,7 @@ export interface IConfigInitialData {
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
   gitAskProvider?: TGitAskProvider;
+  restoreSessions?: TRestoreSessions;
   noteSummaryProvider?: TNoteSummaryProvider;
   editorUrl?: string;
   editorPreset?: TEditorPreset;
@@ -45,6 +46,7 @@ interface IConfigState {
   dangerouslySkipPermissions: boolean;
   claudeShowTerminal: boolean;
   gitAskProvider: TGitAskProvider;
+  restoreSessions: TRestoreSessions;
   noteSummaryProvider: TNoteSummaryProvider;
   editorUrl: string;
   editorPreset: TEditorPreset;
@@ -69,6 +71,7 @@ interface IConfigState {
   setDangerouslySkipPermissions: (enabled: boolean) => void;
   setClaudeShowTerminal: (enabled: boolean) => void;
   setGitAskProvider: (provider: TGitAskProvider) => void;
+  setRestoreSessions: (mode: TRestoreSessions) => void;
   setNoteSummaryProvider: (provider: TNoteSummaryProvider) => void;
   setEditorUrl: (url: string) => void;
   setEditorPreset: (preset: TEditorPreset) => void;
@@ -99,6 +102,7 @@ const initialConfig = {
   dangerouslySkipPermissions: false,
   claudeShowTerminal: true,
   gitAskProvider: 'claude' as TGitAskProvider,
+  restoreSessions: 'ask' as TRestoreSessions,
   noteSummaryProvider: 'claude' as TNoteSummaryProvider,
   hasAuthPassword: false,
   locale: 'en',
@@ -127,6 +131,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   dangerouslySkipPermissions: initialConfig.dangerouslySkipPermissions,
   claudeShowTerminal: initialConfig.claudeShowTerminal,
   gitAskProvider: initialConfig.gitAskProvider,
+  restoreSessions: initialConfig.restoreSessions,
   noteSummaryProvider: initialConfig.noteSummaryProvider,
   editorUrl: initialConfig.editorUrl,
   editorPreset: initialConfig.editorPreset,
@@ -152,6 +157,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       dangerouslySkipPermissions: data.dangerouslySkipPermissions ?? false,
       claudeShowTerminal: data.claudeShowTerminal ?? true,
       gitAskProvider: data.gitAskProvider === 'codex' ? 'codex' : 'claude',
+      restoreSessions: data.restoreSessions ?? 'ask',
       noteSummaryProvider: data.noteSummaryProvider === 'codex' ? 'codex' : 'claude',
       editorUrl: data.editorUrl ?? '',
       editorPreset: data.editorPreset ?? 'code-server',
@@ -187,6 +193,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setGitAskProvider: (provider) => {
     set({ gitAskProvider: provider });
     saveConfig({ gitAskProvider: provider });
+  },
+
+  setRestoreSessions: (mode) => {
+    set({ restoreSessions: mode });
+    saveConfig({ restoreSessions: mode });
   },
 
   setNoteSummaryProvider: (provider) => {

@@ -25,6 +25,7 @@ type TSyncEvent =
   | { type: 'workspace' }
   | { type: 'layout'; workspaceId: string }
   | { type: 'config' }
+  | { type: 'restore' }
   | ISystemToastEvent;
 
 const g = globalThis as unknown as {
