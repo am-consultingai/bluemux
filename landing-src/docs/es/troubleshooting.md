@@ -75,13 +75,13 @@ No debería — tmux mantiene cada shell abierto en el servidor. Si refrescar no
 
 1. Comprueba que el servidor sigue corriendo (`http://localhost:28022/api/health`).
 2. Comprueba que las sesiones tmux existen: `tmux -L bluemux ls`.
-3. Mira `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` por errores durante `autoResumeOnStartup`.
+3. Mira `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` por errores de `restore`.
 
 Si tmux dice "no server running", la máquina se reinició o algo mató tmux. Las sesiones se perdieron, pero la disposición (espacios, pestañas, directorios de trabajo) se preserva en `~/.bluemux/workspaces/{wsId}/layout.json` y se relanza al siguiente arranque de bluemux.
 
 ### Una sesión de Claude no reanuda
 
-Tras un reinicio del equipo, bluemux vuelve a abrir las conversaciones que inició él, no un `claude` que hayas escrito tú. Tampoco vuelve a abrir una de la que ya habías salido. Si el correspondiente `~/.claude/projects/.../sessionId.jsonl` ya no existe (borrado, archivado, o el proyecto se movió), la reanudación falla; inicia una conversación nueva.
+Tras un reinicio del equipo, bluemux ofrece las conversaciones que estaban abiertas, no una de la que ya habías salido. Si el correspondiente `~/.claude/projects/.../sessionId.jsonl` ya no existe (borrado o archivado), la conversación no aparece en la lista; inicia una nueva. Una entrada en gris indica por qué no se puede restaurar: su carpeta ya no existe, o ya se está ejecutando en otro sitio.
 
 ### Mis pestañas todas muestran "unknown"
 

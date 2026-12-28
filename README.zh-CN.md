@@ -60,7 +60,7 @@ npx bluemux@latest
 - **Codex 标签** — 聊天视图,包含消息、工具调用与权限请求,底层仍是同一个终端
 - **会话列表** — 在统一视图中浏览并恢复最近的 Claude 与 Codex 会话
 - **一键 Resume** — 直接从浏览器恢复已中断的 Claude 或 Codex 会话
-- **自动 Resume** — 系统重启后重新打开从 bluemux 启动的对话
+- **重启后恢复** — 询问要恢复哪些之前打开的 Claude 对话,可全部恢复,也可只恢复一部分
 - **Codex 输入栏** — 快捷提示、附件与消息历史
 - **用量统计** — Claude + Codex Token、成本、按项目拆分、每日 AI 报告
 - **速率限制** — 支持的提供方的 5 小时 / 7 天剩余额度,重置倒计时
@@ -241,7 +241,7 @@ tailscale serve --bg off 28022
 
 **tmux 隔离** — 使用专用的 `purple` socket,与现有 tmux 完全隔离。无前缀键,无状态栏。
 
-**自动恢复** — 系统重启后通过 `claude --resume {sessionId}` 重新打开从 bluemux 启动的 Claude 对话。Codex 会话可从会话列表恢复,也可使用 `codex resume {sessionId}`。
+**自动恢复** — 系统重启后询问要恢复哪些之前打开的 Claude 对话,并通过 `claude --resume {sessionId}` 继续。Codex 会话可从会话列表恢复,也可使用 `codex resume {sessionId}`。
 
 ## License
 

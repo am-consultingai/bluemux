@@ -37,10 +37,14 @@ Idem sur le téléphone. Fermez la PWA, verrouillez l'appareil, revenez le lende
 Un redémarrage tue bien les processus tmux — ce sont juste des processus OS. bluemux gère ça au démarrage suivant :
 
 1. **Lecture de la mise en page** — `workspaces.json` décrit chaque espace, volet et onglet.
-2. **Recréation des sessions en parallèle** — pour chaque onglet, une nouvelle session tmux est créée dans son répertoire de travail sauvegardé.
-3. **Réouverture de Claude** — les conversations lancées depuis bluemux reprennent avec `claude --resume {sessionId}`, chacune dans son propre dossier. Une conversation que vous aviez quittée avant le redémarrage reste fermée, et un `claude` que vous avez tapé vous-même n'est pas rouvert.
+2. **Question sur Claude** — quand vous ouvrez bluemux, *Restaurer la session précédente ?* liste les conversations Claude qui étaient ouvertes, que vous les ayez lancées depuis le menu ou en tapant `claude`. Restaurez-les toutes ou seulement certaines ; chacune reprend avec `claude --resume {sessionId}` dans son propre dossier et son propre onglet.
+3. **Recréation des terminaux** — un terminal classique redémarre dans son répertoire de travail sauvegardé quand vous ouvrez son onglet.
 
-Le « parallèle » a son importance : si vous aviez dix onglets, les dix sessions tmux remontent en même temps au lieu de l'une après l'autre. Quand vous ouvrez le navigateur, la mise en page est déjà là.
+Si vous choisissez **Pas maintenant**, rien n'est perdu : chacun de ces onglets propose lui-même **Restaurer la conversation**, et la question revient au prochain démarrage. **Ne pas restaurer** les oublie ; elles restent dans la liste des sessions. Une conversation que vous aviez quittée avant le redémarrage n'est pas listée.
+
+Dans **Paramètres → Agent → Conversations après un redémarrage**, vous pouvez aussi choisir de les rouvrir toutes sans question, ou de n'en rouvrir aucune.
+
+Claude est restauré avec les options de bluemux. Celles que vous avez tapées vous-même, comme un autre modèle, ne sont pas conservées.
 
 ## Ce qui ne revient pas
 

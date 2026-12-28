@@ -621,7 +621,7 @@ isRoot: false
           <li><strong>侧边栏会话模式</strong><span class="sub">Workspace ↔ Sessions 切换,按状态分组视图</span></li>
           <li><strong>任意终端里的 Claude</strong><span class="sub">无论怎样启动,都有状态和通知</span></li>
           <li><strong>一键恢复</strong><span class="sub">直接在浏览器中续上被中断的会话</span></li>
-          <li><strong>自动恢复</strong><span class="sub">系统重启后重新打开从 bluemux 启动的对话</span></li>
+          <li><strong>自动恢复</strong><span class="sub">系统重启后可恢复之前打开的 Claude 对话</span></li>
           <li><strong>Codex 标签</strong><span class="sub">聊天视图 · 快捷提示 · 附件 · 消息历史</span></li>
           <li><strong>使用量分析</strong><span class="sub">token · 费用 · 按项目 · 每日报告</span></li>
           <li><strong>速率限制倒计时</strong><span class="sub">5 小时 / 7 天剩余 · 距离重置时间</span></li>
@@ -897,8 +897,7 @@ isRoot: false
         <details>
           <summary>系统崩溃会丢失会话吗?</summary>
           <p>关闭浏览器或断网都没事 — tmux 会保留会话。
-            整机重启后,bluemux 会恢复你的布局,并<strong>重新打开从 bluemux 启动的 Claude 对话</strong>。
-            你自己输入的 <code>claude</code> 不会重新打开。</p>
+            整机重启后,bluemux 会恢复你的布局,并<strong>询问要恢复哪些 Claude 对话</strong>:可以全部恢复,也可以只恢复一部分。</p>
         </details>
 
         <details>

@@ -37,10 +37,14 @@ Aynı şey telefonunuzda da geçerli. PWA'yı kapatın, cihazı kilitleyin, yar�
 Yeniden başlatma tmux süreçlerini sonlandırır — sonuçta sıradan OS süreçleri. bluemux bunu bir sonraki başlangıçta halleder:
 
 1. **Düzeni oku** — `workspaces.json` her çalışma alanını, paneli ve sekmeyi tanımlar.
-2. **Oturumları paralel olarak yeniden oluştur** — her sekme için, kayıtlı çalışma dizininde yeni bir tmux oturumu açılır.
-3. **Claude'u yeniden aç** — bluemux'tan başlatılan konuşmalar, kendi klasörlerinde `claude --resume {sessionId}` ile devam eder. Yeniden başlatmadan önce çıktığınız bir konuşma kapalı kalır; kendiniz yazıp başlattığınız `claude` da tekrar açılmaz.
+2. **Claude konuşmalarını sor** — bluemux'u açtığınızda *Önceki oturum geri yüklensin mi?* penceresi, ister menüden ister `claude` yazarak başlatmış olun, açık olan Claude konuşmalarını listeler. Hepsini veya bazılarını geri yükleyin; her biri kendi klasöründe ve sekmesinde `claude --resume {sessionId}` ile devam eder.
+3. **Terminalleri yeniden oluştur** — sade bir terminal, sekmesini açtığınızda kayıtlı çalışma dizininde yeniden başlar.
 
-"Paralel" kısmı önemlidir: on sekmeniz varsa, onu ardı ardına değil hepsi birden başlar. Tarayıcıyı açtığınızda düzen zaten orada olur.
+**Şimdi değil** seçeneğini seçerseniz hiçbir şey kaybolmaz: bu sekmelerin her biri **Konuşmayı geri yükle** seçeneğini kendisi sunar ve soru bir sonraki başlangıçta tekrar gelir. **Bunları geri yükleme** seçeneği bu konuşmaları unutur; oturum listesinde kalmaya devam ederler. Yeniden başlatmadan önce çıktığınız bir konuşma listelenmez.
+
+**Ayarlar → Ajan → Yeniden başlatma sonrası konuşmalar** bölümünde, hepsinin sorulmadan yeniden açılmasını veya hiçbirinin açılmamasını da seçebilirsiniz.
+
+Claude, bluemux'un kendi seçenekleriyle geri yüklenir. Başka bir model gibi kendi yazdığınız seçenekler hatırlanmaz.
 
 ## Geri gelmeyen şeyler
 

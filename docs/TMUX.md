@@ -228,10 +228,12 @@ All WebSocket connections are authenticated via NextAuth JWT in `server.ts` befo
 2. scanSessions()               Scan/clean existing tmux sessions
 3. applyConfig()                Apply tmux.conf
 4. initWorkspaceStore()         Load workspace store
-5. autoResumeOnStartup()        Auto-resume processing
-6. getStatusManager().init()    Start status polling
-7. app.prepare()                Prepare Next.js
-8. server.listen()              Start HTTP + WebSocket server
+5. autoResumeOnStartup()        Resume Codex tabs
+6. findLostTerminals()          Mark Claude conversations whose terminal is gone
+7. getStatusManager().init()    Start status polling
+8. restoreAfterStart()          Reopen them, or wait for the user's answer
+9. app.prepare()                Prepare Next.js
+10. server.listen()             Start HTTP + WebSocket server
 ```
 
 ### As a service

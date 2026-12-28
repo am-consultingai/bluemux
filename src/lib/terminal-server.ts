@@ -477,7 +477,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
         `pty exited (pid: ${ptyProcess!.pid}, code: ${exitCode}, signal: ${signal}, detaching: ${conn.detaching})`,
       );
       // `tmux attach` ends with 0 only when the session was closed, not when the tmux server is gone
-      const sessionEnd = exitCode === 0 ? 'closed' : 'tmux-ended';
+      const sessionEnd = exitCode === 0 && !signal ? 'closed' : 'tmux-ended';
       cleanup(conn, conn.detaching ? undefined : sessionEnd);
     }),
   );

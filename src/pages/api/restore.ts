@@ -24,11 +24,13 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (action === 'restore') {
     const availability = await checkAgentAvailability(claudeProvider);
     if (!availability.ok) return res.status(availability.status).json(toAgentAvailabilityError(availability));
+    // Before the tabs change, or other pages would show the question again for a moment
+    setAnswered(true);
     restoreTabs(tabIds);
-  } else if (action === 'forget') {
-    await forgetTabs(tabIds);
+  } else {
+    if (action === 'forget') await forgetTabs(tabIds);
+    setAnswered(true);
   }
-  setAnswered(true);
   return res.status(200).json({ ok: true });
 };
 

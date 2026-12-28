@@ -75,7 +75,7 @@ bluemux 已經在執行（如果還沒，請參考 [快速開始](/bluemux/zh-TW
 
 關閉瀏覽器，分頁不會消失 — tmux 在伺服器上保留它們。一小時後（或一週後）重新整理，bluemux 會還原完整版面，包含分割比例與工作目錄。
 
-即使伺服器重啟也能還原：重啟時，bluemux 會從 `~/.bluemux/workspaces.json` 讀取儲存的版面、在正確目錄重新啟動 shell，並重新開啟由它啟動的 Claude 對話。你自己輸入的 `claude` 不會重新開啟。
+即使伺服器重啟也能還原：重啟時，bluemux 會從 `~/.bluemux/workspaces.json` 讀取儲存的版面、在正確目錄重新啟動 shell，並詢問要還原哪些先前開啟的 Claude 對話。
 
 ## 從手機連線
 

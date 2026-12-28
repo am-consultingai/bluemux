@@ -60,7 +60,7 @@ npx bluemux@latest
 - **Codex 탭** — 같은 터미널 위에 메시지, 도구 호출, 권한 요청을 보여주는 채팅 뷰
 - **세션 목록** — 최근 Claude와 Codex 세션을 하나의 통합 뷰에서 탐색하고 재개
 - **원클릭 Resume** — 중단된 Claude 또는 Codex 세션을 브라우저에서 바로 재개
-- **자동 Resume** — bluemux에서 시작한 대화를 재부팅 후 다시 열기
+- **재부팅 후 복원** — 열려 있던 Claude 대화 중 무엇을 복원할지 물어보고, 전부 또는 일부를 복원
 - **Codex 입력 바** — 빠른 프롬프트, 첨부, 메시지 히스토리
 - **사용량 통계** — Claude + Codex 토큰, 비용, 프로젝트별 분석, 일별 AI 리포트
 - **Rate Limit** — 지원되는 에이전트의 5시간/7일 잔여량, 리셋 카운트다운
@@ -241,7 +241,7 @@ tailscale serve --bg off 28022
 
 **tmux 격리** — 전용 `purple` 소켓을 사용하여 기존 tmux와 완전히 분리됩니다. prefix 키 없음, status bar 없음.
 
-**자동 복구** — 재부팅 후 bluemux에서 시작한 Claude 대화를 `claude --resume {sessionId}`로 다시 엽니다. Codex 세션은 세션 목록 또는 `codex resume {sessionId}`로 재개할 수 있습니다.
+**자동 복구** — 재부팅 후 열려 있던 Claude 대화 중 무엇을 복원할지 물어보고 `claude --resume {sessionId}`로 이어갑니다. Codex 세션은 세션 목록 또는 `codex resume {sessionId}`로 재개할 수 있습니다.
 
 ## License
 

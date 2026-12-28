@@ -75,7 +75,7 @@ Vollständige Liste auf der Seite [Tastenkürzel](/bluemux/de/docs/keyboard-shor
 
 Schließ den Browser. Deine Tabs verschwinden nicht — tmux hält sie auf dem Server offen. Aktualisiere in einer Stunde (oder einer Woche), und bluemux stellt das exakte Layout wieder her, inklusive Split-Verhältnissen und Arbeitsverzeichnissen.
 
-Sogar ein Server-Reboot ist erholbar: Beim Neustart liest bluemux das gespeicherte Layout aus `~/.bluemux/workspaces.json`, startet Shells in den richtigen Verzeichnissen und öffnet die Claude-Konversationen wieder, die es gestartet hat. Ein `claude`, das du selbst eingetippt hast, wird nicht wieder geöffnet.
+Sogar ein Server-Reboot ist erholbar: Beim Neustart liest bluemux das gespeicherte Layout aus `~/.bluemux/workspaces.json`, startet Shells in den richtigen Verzeichnissen und fragt, welche der offenen Claude-Konversationen wiederhergestellt werden sollen.
 
 ## Vom Handy aus erreichen
 

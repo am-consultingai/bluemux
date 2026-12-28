@@ -175,6 +175,18 @@ describe('restoring', () => {
     expect(h.sent).toEqual([]);
   });
 
+  it('starts a conversation once that two tabs hold', async () => {
+    add('a');
+    add('b', { sessionId: 's-a' });
+    h.stuck.add('pt-a');
+    restore.restoreTabs(['a']);
+    await soon(() => expect(h.sent).toHaveLength(1));
+    expect(await items()).toEqual([]);
+    restore.restoreTabs(['b']);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(h.sent).toEqual([['pt-a', 's-a']]);
+  });
+
   it('does not stop at a failure', async () => {
     add('a');
     add('b');
@@ -239,6 +251,13 @@ describe('after a start', () => {
     expect((await restore.getRestoreState()).isAnswered).toBe(true);
     await restore.restoreAfterStart();
     expect((await restore.getRestoreState()).isAnswered).toBe(false);
+  });
+
+  it('forgets a conversation in every tab that waits for it', async () => {
+    add('a');
+    add('b', { sessionId: 's-a' });
+    await restore.forgetTabs(['a']);
+    expect([resumeOf('a'), resumeOf('b')]).toEqual([undefined, undefined]);
   });
 
   it('forgets only what waits', async () => {
