@@ -85,6 +85,13 @@
     "skipPermissionsDescription": "Ignore les demandes de permissions lors de l'exécution des agents Claude et Codex.",
     "showTerminal": "Afficher le terminal avec l'agent",
     "showTerminalDescription": "Affiche la zone du terminal à côté des onglets d'agent. Désactivé, les nouveaux onglets d'agent s'ouvrent avec le terminal réduit.",
+    "restoreSessions": "Conversations après un redémarrage",
+    "restoreSessionsDescription": "Ce que deviennent les conversations Claude ouvertes quand l'ordinateur ou tmux s'est arrêté.",
+    "restoreSessionsOptions": {
+      "ask": "Demander",
+      "all": "Tout rouvrir",
+      "off": "Ne rien faire"
+    },
     "gitAskProvider": "Git Help Agent",
     "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
     "gitAskProviderOptions": {

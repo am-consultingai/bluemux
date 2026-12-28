@@ -414,11 +414,16 @@ export const restartTabSession = async (wsId: string, paneId: string, tabId: str
     if (command && !cwdLost) {
       await sendKeys(tab.sessionName, command);
     }
+    // tmux ended while the server was running, so nothing has marked it yet
+    const isNowWaiting = !!tab.claudeResume && !tab.claudeResume.isWaiting;
+    if (tab.claudeResume) tab.claudeResume.isWaiting = true;
 
     if (cwdLost) {
       log.warn(`tab cwd missing, falling back to ${effectiveCwd}: ${tab.sessionName} (was ${tab.cwd})`);
       tab.cwd = effectiveCwd;
       delete tab.lastCommand;
+    }
+    if (cwdLost || isNowWaiting) {
       layout.updatedAt = new Date().toISOString();
       await writeLayoutFile(layout, filePath);
     }
@@ -551,11 +556,7 @@ export const updateTabClaudeSummary = (
   claudeSummary: string | null,
 ): Promise<void> => updateTabAgentSummary(sessionName, claudeProvider, claudeSummary);
 
-/** Without `isAutomatic` the saved value is kept, for sessions whose start nobody saw. */
-export const updateTabClaudeResume = (
-  sessionName: string,
-  next: Omit<IClaudeResume, 'isWaiting'> | null,
-): Promise<void> =>
+export const updateTabClaudeResume = (sessionName: string, next: IClaudeResume | null): Promise<void> =>
   mutateTab(sessionName, (tab) => {
     const current = tab.claudeResume;
     if (!next) {
@@ -565,15 +566,18 @@ export const updateTabClaudeResume = (
     }
 
     const isSameSession = current?.sessionId === next.sessionId;
-    const wasAutomatic = !!current && current.isAutomatic !== false;
-    const updated: IClaudeResume = {
-      sessionId: next.sessionId,
-      // The folder is the one the conversation started in; Claude may have moved on since
-      cwd: (isSameSession ? current.cwd : null) ?? next.cwd,
-      isAutomatic: next.isAutomatic ?? wasAutomatic,
-    };
-    if (isSameSession && !current.isWaiting && current.cwd === updated.cwd && wasAutomatic === updated.isAutomatic) return false;
-    tab.claudeResume = updated;
+    // The folder is the one the conversation started in; Claude may have moved on since
+    const cwd = (isSameSession ? current.cwd : null) ?? next.cwd;
+    if (isSameSession && !!current.isWaiting === !!next.isWaiting && current.cwd === cwd) return false;
+    tab.claudeResume = { sessionId: next.sessionId, cwd, ...(next.isWaiting ? { isWaiting: true } : {}) };
+    return true;
+  });
+
+/** Leaves a tab alone that got another conversation, or in which this one runs again. */
+export const forgetWaitingClaude = (sessionName: string, sessionId: string): Promise<void> =>
+  mutateTab(sessionName, (tab) => {
+    if (!tab.claudeResume?.isWaiting || tab.claudeResume.sessionId !== sessionId) return false;
+    delete tab.claudeResume;
     return true;
   });
 

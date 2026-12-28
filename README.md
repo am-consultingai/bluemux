@@ -62,7 +62,7 @@ Plus
 - **Codex tabs** — A chat view with messages, tool calls, and permission prompts, on top of the same terminal
 - **Session list** — Browse and resume recent Claude and Codex sessions from one combined view
 - **One-click resume** — Restart a paused Claude or Codex session directly from the browser
-- **Auto resume** — Conversations started from bluemux reopen after a reboot
+- **Restore after a reboot** — Asks which of the open Claude conversations to restore, all or some
 - **Input bar for Codex** — Quick prompts, attachments, and message history
 - **Usage analytics** — Claude + Codex tokens, cost, per-project breakdowns, and daily AI reports
 - **Rate limits** — 5-hour / 7-day remaining usage with reset countdown for supported providers
@@ -269,7 +269,7 @@ The default is HTTP. Always use HTTPS when exposing the app externally:
 
 **tmux isolation** — Uses a dedicated `purple` socket, completely separate from your existing tmux. No prefix key, no status bar.
 
-**Auto recovery** — After a reboot, reopens the Claude conversations started from bluemux via `claude --resume {sessionId}`. Codex sessions can be resumed from the session list or with `codex resume {sessionId}`.
+**Auto recovery** — After a reboot, asks which of the open Claude conversations to restore, and continues them via `claude --resume {sessionId}`. Codex sessions can be resumed from the session list or with `codex resume {sessionId}`.
 
 ## License
 

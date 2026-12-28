@@ -75,7 +75,7 @@ Full list on the [Keyboard shortcuts](/bluemux/docs/keyboard-shortcuts/) page.
 
 Close the browser. Your tabs don't go anywhere — tmux holds them open on the server. Refresh in an hour (or a week) and bluemux restores the exact layout, including split ratios and working directories.
 
-Even a server reboot is recoverable: on restart, bluemux reads the saved layout from `~/.bluemux/workspaces.json`, relaunches shells in the right directories, and reopens the Claude conversations it started. A `claude` you typed yourself isn't reopened.
+Even a server reboot is recoverable: on restart, bluemux reads the saved layout from `~/.bluemux/workspaces.json`, relaunches shells in the right directories, and asks which of the open Claude conversations to restore.
 
 ## Reach it from your phone
 

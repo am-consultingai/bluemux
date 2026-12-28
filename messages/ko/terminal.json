@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Codex 업데이트 중...",
   "codexUpdateRunningHint": "잠시 걸릴 수 있습니다. 업데이트가 끝나면 Codex를 다시 시작합니다.",
   "codexUpdateSuccess": "업데이트가 완료되었습니다. Codex를 다시 시작합니다...",
-  "codexUpdateRestarting": "Codex 다시 시작 중"
+  "codexUpdateRestarting": "Codex 다시 시작 중",
+  "restore": {
+    "title": "이전 세션을 복원할까요?",
+    "description": "bluemux가 마지막으로 실행될 때 열려 있던 Claude 대화입니다.",
+    "restore": "복원 ({count})",
+    "later": "나중에",
+    "forget": "복원 안 함",
+    "forgetConfirm": "모두 잊을까요? 세션 목록에는 남아 있습니다.",
+    "back": "뒤로",
+    "restoreOne": "대화 복원",
+    "openTerminal": "일반 터미널 열기",
+    "restoring": "대화를 복원하는 중…",
+    "noPrompt": "아직 프롬프트 없음",
+    "blocked": {
+      "running": "이미 실행 중",
+      "folder-missing": "폴더가 더 이상 없습니다"
+    }
+  },
+  "restoreFailed": "대화를 복원하지 못했습니다"
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import useRestoreStore from '@/hooks/use-restore-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
 import useTabStore from '@/hooks/use-tab-store';
@@ -85,12 +86,20 @@ const useSync = () => {
       const ws = new WebSocket(`${protocol}//${location.host}/api/sync`);
       wsRef.current = ws;
 
+      ws.onopen = () => {
+        useRestoreStore.getState().fetch();
+      };
+
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
 
           if (data.type === 'workspace') {
             useWorkspaceStore.getState().syncWorkspaces();
+          }
+
+          if (data.type === 'restore') {
+            useRestoreStore.getState().fetch();
           }
 
           if (data.type === 'system-toast' && typeof data.key === 'string' && typeof data.message === 'string') {

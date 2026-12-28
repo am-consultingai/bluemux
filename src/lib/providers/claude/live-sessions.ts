@@ -193,3 +193,17 @@ export class LiveClaudeSessions {
     }
   }
 }
+
+/** All conversations open anywhere on this computer, also outside bluemux. */
+export const findRunningSessionIds = async (): Promise<Set<string>> => {
+  const names = (await fs.readdir(SESSIONS_DIR).catch(() => [] as string[])).filter((name) => name.endsWith('.json'));
+  const ids = await Promise.all(names.map(async (name) => {
+    try {
+      const file = JSON.parse(await fs.readFile(path.join(SESSIONS_DIR, name), 'utf-8')) as ISessionFile;
+      return file.pid && await isAlive(file) ? file.sessionId : null;
+    } catch {
+      return null;
+    }
+  }));
+  return new Set(ids.filter((id): id is string => !!id));
+};

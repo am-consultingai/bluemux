@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "Restaurar a sessão anterior?",
+    "description": "Estas conversas do Claude estavam abertas na última execução do bluemux.",
+    "restore": "Restaurar ({count})",
+    "later": "Agora não",
+    "forget": "Não restaurar",
+    "forgetConfirm": "Esquecer todas? Elas continuam na lista de sessões.",
+    "back": "Voltar",
+    "restoreOne": "Restaurar conversa",
+    "openTerminal": "Abrir um terminal comum",
+    "restoring": "Restaurando a conversa…",
+    "noPrompt": "Nenhum prompt ainda",
+    "blocked": {
+      "running": "Já está em execução",
+      "folder-missing": "A pasta não existe mais"
+    }
+  },
+  "restoreFailed": "Não foi possível restaurar as conversas"
 }

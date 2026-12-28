@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "要還原上次的工作階段嗎？",
+    "description": "這些 Claude 對話在 bluemux 上次執行時處於開啟狀態。",
+    "restore": "還原 ({count})",
+    "later": "暫時不要",
+    "forget": "不還原",
+    "forgetConfirm": "要全部放棄嗎？它們仍會保留在工作階段清單中。",
+    "back": "返回",
+    "restoreOne": "還原對話",
+    "openTerminal": "開啟一般終端機",
+    "restoring": "正在還原對話…",
+    "noPrompt": "尚無提示",
+    "blocked": {
+      "running": "已在執行中",
+      "folder-missing": "其資料夾已不存在"
+    }
+  },
+  "restoreFailed": "無法還原這些對話"
 }

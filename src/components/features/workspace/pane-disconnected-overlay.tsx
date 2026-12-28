@@ -1,8 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import PaneRestoreOverlay from '@/components/features/workspace/pane-restore-overlay';
+import type { IRestorableConversation } from '@/types/restore';
 
 interface IPaneDisconnectedOverlayProps {
+  restorable?: IRestorableConversation;
   cwd?: string;
   lastCommand?: string | null;
   onRestartWithCommand: (command: string) => void;
@@ -10,12 +13,15 @@ interface IPaneDisconnectedOverlayProps {
 }
 
 const PaneDisconnectedOverlay = ({
+  restorable,
   cwd,
   lastCommand,
   onRestartWithCommand,
   onRestartNew,
 }: IPaneDisconnectedOverlayProps) => {
   const t = useTranslations('terminal');
+
+  if (restorable) return <PaneRestoreOverlay item={restorable} onOpenTerminal={onRestartNew} />;
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">

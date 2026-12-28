@@ -35,7 +35,7 @@ import {
 import { cn } from '@/lib/utils';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
 import useConfigStore from '@/hooks/use-config-store';
-import type { TGitAskProvider, TNoteSummaryProvider } from '@/hooks/use-config-store';
+import type { TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/hooks/use-config-store';
 import {
   LINE_HEIGHT_CUSTOM_MAX,
   LINE_HEIGHT_CUSTOM_MIN,
@@ -663,6 +663,8 @@ const AgentTab = () => {
   const setClaudeShowTerminal = useConfigStore((state) => state.setClaudeShowTerminal);
   const gitAskProvider = useConfigStore((state) => state.gitAskProvider);
   const setGitAskProvider = useConfigStore((state) => state.setGitAskProvider);
+  const restoreSessions = useConfigStore((state) => state.restoreSessions);
+  const setRestoreSessions = useConfigStore((state) => state.setRestoreSessions);
   const noteSummaryProvider = useConfigStore((state) => state.noteSummaryProvider);
   const setNoteSummaryProvider = useConfigStore((state) => state.setNoteSummaryProvider);
 
@@ -705,6 +707,31 @@ const AgentTab = () => {
           checked={claudeShowTerminal}
           onCheckedChange={setClaudeShowTerminal}
         />
+      </div>
+      <div className="space-y-3">
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium">{t('restoreSessions')}</p>
+          <p className="text-sm text-muted-foreground">{t('restoreSessionsDescription')}</p>
+        </div>
+        <RadioGroup
+          value={restoreSessions}
+          onValueChange={(value) => setRestoreSessions(value as TRestoreSessions)}
+          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+        >
+          {(['ask', 'all', 'off'] as const).map((mode) => (
+            <Label
+              key={mode}
+              htmlFor={`restore-sessions-${mode}`}
+              className={cn(
+                'flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-normal',
+                restoreSessions === mode && 'border-foreground/30 bg-accent',
+              )}
+            >
+              <RadioGroupItem id={`restore-sessions-${mode}`} value={mode} />
+              {t(`restoreSessionsOptions.${mode}`)}
+            </Label>
+          ))}
+        </RadioGroup>
       </div>
       <div className="space-y-3">
         <div className="space-y-0.5">
