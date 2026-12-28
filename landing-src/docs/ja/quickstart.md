@@ -33,7 +33,7 @@ npx bluemux@latest
 http://localhost:28022
 ```
 
-初回起動では、パスワードの設定と最初のワークスペース作成までが案内されます。
+初回起動では、セットアップと最初のワークスペース作成までが案内されます。パスワードは設定することも、[なしで使う](/bluemux/ja/docs/security-auth/#このコンピュータではパスワードなし)こともできます。
 
 {% call callout('tip') %}
 永続的にインストールしたい場合は `pnpm add -g bluemux && bluemux` でも同じように動きます。アップデートは `pnpm up -g bluemux` 1 回で済みます。

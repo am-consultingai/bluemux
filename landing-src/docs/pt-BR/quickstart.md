@@ -33,7 +33,7 @@ O bluemux vai subir na porta `28022`. Abra no navegador:
 http://localhost:28022
 ```
 
-Na primeira execução, um guia leva você pela criação de uma senha e do seu primeiro workspace.
+Na primeira execução, um guia leva você pela configuração, com ou [sem senha](/bluemux/pt-BR/docs/security-auth/#sem-senha-neste-computador), e cria o seu primeiro workspace.
 
 {% call callout('tip') %}
 Prefere uma instalação persistente? `pnpm add -g bluemux && bluemux` funciona da mesma forma. Atualizar é só rodar `pnpm up -g bluemux`.

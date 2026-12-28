@@ -119,7 +119,10 @@
     "restartApp": "アプリを終了して再起動",
     "savedRestart": "保存しました。{action}後に適用されます。",
     "restartServerAction": "サーバー再起動",
-    "restartAppAction": "アプリ再起動"
+    "restartAppAction": "アプリ再起動",
+    "noPasswordHere": "このコンピュータではパスワードなし",
+    "noPasswordHereDescription": "localhost で開いたページは自動的にログインします。このコンピュータを使える人なら誰でも、bluemux とそのターミナルを開けるようになります。トンネルやリバースプロキシが bluemux につながっている場合は使わないでください。",
+    "noPasswordHereNeedsPassword": "オフにするには、先にパスワードを設定してください。"
   },
   "notification": {
     "enable": "通知を有効化",
@@ -192,7 +195,8 @@
     "tmuxResetDescription": "すべてのtmuxセッションを終了し、{action}します。設定変更の適用が必要な場合に使用します。",
     "tmuxResetConfirm": "実行中のすべてのターミナルプロセスが終了されます。続行しますか？",
     "restartServer": "サーバーを再起動",
-    "restartApp": "アプリを再起動"
+    "restartApp": "アプリを再起動",
+    "networkAccessNeedsPassword": "他のデバイスからのアクセスを許可するには、先にパスワードを設定してください。"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLIがインストールされていません",

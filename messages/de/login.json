@@ -12,5 +12,8 @@
   "resetPassword": "Passwort zurücksetzen",
   "resetPasswordHelp": "Lösche die unten angegebene Datei und {action}, um ein neues Passwort im Einrichtungsbildschirm festzulegen.",
   "restartServer": "starte den Server neu",
-  "restartApp": "beende und starte die App neu"
+  "restartApp": "beende und starte die App neu",
+  "noCookies": "bluemux konnte dich nicht anmelden, weil der Browser für diese Adresse keine Cookies speichert. Erlaube sie und versuche es dann erneut.",
+  "onlyHere": "bluemux ist ohne Passwort eingerichtet und lässt sich deshalb nur auf dem Rechner öffnen, auf dem es läuft: über localhost, mit dem Port aus dieser Adresse.",
+  "tryAgain": "Erneut versuchen"
 }

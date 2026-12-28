@@ -173,6 +173,10 @@ Caddy는 WebSocket 포워딩이 기본이므로 `reverse_proxy 127.0.0.1:28022`�
 
 `~/.bluemux/config.json`을 지우고 재시작하세요. 온보딩이 처음부터 다시 시작됩니다. 워크스페이스, 레이아웃, 히스토리는 별도 파일이라 유지됩니다.
 
+### bluemux가 시작되지 않아요: `config.json is damaged`
+
+비밀번호가 없는 것으로 처리하면 누구나 초기 설정을 할 수 있게 되므로, bluemux는 추측해서 진행하지 않습니다. `~/.bluemux/config.json`을 복구하거나, 다른 곳으로 옮긴 뒤 초기 설정을 다시 진행하세요.
+
 ### 탭 인디케이터가 영원히 "busy"에서 멈춰요
 
 Claude가 강제 종료되면 bluemux가 1분 정도 안에 알아채고 상태를 지웁니다. Codex 탭에서는 드물게 최대 10분까지 걸릴 수 있습니다. 기다리기 싫다면 탭을 닫고 새 탭을 여세요. 근본 원인 추적은 `LOG_LEVELS=hooks=debug,status=debug`로 실행하세요.

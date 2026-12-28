@@ -56,10 +56,15 @@
     "skipPermissions": "跳过权限",
     "enabled": "已启用",
     "disabled": "已禁用",
-    "networkAccess": "网络访问"
+    "networkAccess": "网络访问",
+    "noPassword": "在这台电脑上不使用"
   },
   "submitting": "保存中...",
   "completeButton": "完成设置",
   "setupFailed": "设置失败。",
-  "connectionError": "无法连接到服务器。"
+  "connectionError": "无法连接到服务器。",
+  "withoutPassword": "仅在这台电脑上使用，不设密码",
+  "withoutPasswordHint": "这样一来，任何能使用这台电脑的人都可以打开 bluemux 及其终端。如果有隧道或反向代理通向 bluemux，请勿使用此选项。",
+  "withPassword": "使用密码",
+  "withPasswordHint": "也可以从手机和其他设备访问。"
 }

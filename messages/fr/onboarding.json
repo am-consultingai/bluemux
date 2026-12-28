@@ -56,10 +56,15 @@
     "skipPermissions": "Ignorer les permissions",
     "enabled": "Activé",
     "disabled": "Désactivé",
-    "networkAccess": "Accès réseau"
+    "networkAccess": "Accès réseau",
+    "noPassword": "Aucun sur cet ordinateur"
   },
   "submitting": "Enregistrement...",
   "completeButton": "Terminer la configuration",
   "setupFailed": "Échec de la configuration.",
-  "connectionError": "Impossible de se connecter au serveur."
+  "connectionError": "Impossible de se connecter au serveur.",
+  "withoutPassword": "Uniquement sur cet ordinateur, sans mot de passe",
+  "withoutPasswordHint": "Toute personne pouvant utiliser cet ordinateur peut alors ouvrir bluemux et ses terminaux. N'utilisez pas cette option si un tunnel ou un proxy inverse mène à bluemux.",
+  "withPassword": "Avec un mot de passe",
+  "withPasswordHint": "Aussi depuis votre téléphone et d'autres appareils."
 }

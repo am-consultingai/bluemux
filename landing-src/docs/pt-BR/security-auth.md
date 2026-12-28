@@ -10,7 +10,7 @@ O bluemux é self-hosted e fica na sua máquina. Não há servidores externos, t
 
 ## Configurando a senha
 
-Na primeira vez que você abre o bluemux, a tela de onboarding pede para você escolher uma senha. Depois que envia:
+Na primeira vez que você abre o bluemux em `localhost`, a tela de onboarding deixa você escolher entre uma senha e [nenhuma senha neste computador](#sem-senha-neste-computador). Em outros endereços, ela sempre pede uma senha. Depois que você escolhe uma:
 
 - A senha é hashada com **scrypt** (salt aleatório de 16 bytes, chave derivada de 64 bytes).
 - O hash é gravado em `~/.bluemux/config.json` como `scrypt:{salt}:{hash}` — o texto plano nunca é armazenado.
@@ -21,6 +21,19 @@ Visitas seguintes mostram uma tela de login que verifica sua senha com `crypto.t
 {% call callout('note', 'Tamanho da senha') %}
 O mínimo é curto (4 caracteres) para que setups apenas-localhost não fiquem chatos. Se você expõe o bluemux a um tailnet — ou a qualquer outro lugar — escolha algo mais forte. Logins falhos são limitados a 16 tentativas por 15 minutos por processo.
 {% endcall %}
+
+## Sem senha neste computador
+
+Se você só usa o bluemux no computador em que ele está em execução, pode dispensar a senha: escolha **Somente neste computador, sem senha** na primeira execução ou ative depois **Configurações → Autenticação → Sem senha neste computador**. As páginas abertas em `localhost` ou `127.0.0.1` passam a entrar sozinhas, sem pedir senha.
+
+- **Qualquer pessoa que possa usar este computador** pode abrir o bluemux e seus terminais, inclusive outros usuários com sessão aberta nele.
+- **Outros dispositivos** continuam precisando de uma senha. Se você não definiu nenhuma, eles não conseguem entrar, e o bluemux não pode ser aberto para a rede até você definir. Uma senha que você já tem é mantida e só é pedida em outros endereços.
+
+{% call callout('warning', 'Não use com túnel ou reverse proxy') %}
+Requisições que chegam por um túnel ou proxy no mesmo computador parecem ser suas. O bluemux reconhece a maioria delas pelos headers que eles adicionam e pede a senha, mas um túnel ou proxy que não adicione nenhum e repasse `localhost` como endereço deixaria qualquer um entrar.
+{% endcall %}
+
+Ficou trancado para fora, por exemplo porque você não tem acesso a `localhost`? Inicie o bluemux uma vez com `INIT_PASSWORD=<uma senha>` no ambiente. Ele aceita essa senha até a próxima inicialização, então você pode definir uma nas configurações.
 
 ## Resetando a senha
 
@@ -42,7 +55,7 @@ Outros sites também não podem exibir o bluemux dentro das próprias páginas (
 
 Se um reverse proxy repassa o host sem a porta, como faz o `$host` do nginx, só os nomes são comparados, e outros serviços no mesmo nome podem passar. Use `$http_host`.
 
-Até a primeira senha ser definida, a configuração inicial só funciona quando você abre o bluemux em `localhost`, em um endereço IP ou em um nome `.ts.net`. Em um servidor iniciado com `INIT_PASSWORD`, ela funciona em qualquer endereço, depois que você entra com essa senha.
+Até ser concluída, a configuração inicial só funciona quando você abre o bluemux em `localhost`, em um endereço IP ou em um nome `.ts.net`. Em um servidor iniciado com `INIT_PASSWORD`, ela funciona em qualquer endereço, depois que você entra com essa senha.
 
 ## Arquivos abertos pelo terminal
 
