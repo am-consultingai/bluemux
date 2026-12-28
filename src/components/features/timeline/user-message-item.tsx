@@ -4,6 +4,9 @@ import type { ITimelineUserMessage } from '@/types/timeline';
 
 const PENDING_FADE_DELAY_MS = 3000;
 
+// Others, such as SVG, could run scripts in our own origin
+const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+
 const openImageInNewTab = (src: string) => {
   const match = src.match(/^data:([^;]+);base64,(.+)$/);
   if (!match) {
@@ -11,6 +14,7 @@ const openImageInNewTab = (src: string) => {
     return;
   }
   const [, mime, b64] = match;
+  if (!IMAGE_TYPES.has(mime)) return;
   const bytes = atob(b64);
   const buf = new Uint8Array(bytes.length);
   for (let i = 0; i < bytes.length; i++) buf[i] = bytes.charCodeAt(i);

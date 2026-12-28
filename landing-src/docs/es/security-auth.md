@@ -34,12 +34,22 @@ Reinicia bluemux (`pnpm start`, `npx bluemux@latest`, o como lo hayas lanzado) y
 
 Esto borra otros ajustes guardados en el mismo archivo (tema, locale, tamaño de fuente, interruptor de notificaciones, etc.). Tus espacios de trabajo y pestañas viven en `workspaces.json` y el directorio `workspaces/`, así que las disposiciones no se ven afectadas.
 
+## Peticiones desde otros sitios
+
+Tu navegador también envía la cookie de sesión cuando una página en otro puerto del mismo ordenador llama a bluemux. Por eso bluemux comprueba de dónde viene cada petición: los WebSockets y todo lo que cambia algo solo se aceptan desde las propias páginas de bluemux. El CLI y los hooks usan un token en su lugar.
+
+Otros sitios tampoco pueden mostrar bluemux dentro de sus propias páginas (en un frame).
+
+Si un reverse proxy pasa el host sin el puerto, como hace `$host` en nginx, solo se comparan los nombres, y otros servicios con el mismo nombre pueden colarse. Usa `$http_host`.
+
+Hasta que se defina la primera contraseña, la configuración inicial solo funciona si abres bluemux en `localhost`, una dirección IP o un nombre `.ts.net`. En un servidor iniciado con `INIT_PASSWORD`, funciona en cualquier dirección, después de iniciar sesión con esa contraseña.
+
 ## HTTPS para acceso externo
 
 El bind por defecto es `localhost`, sirviendo HTTP plano. Está bien en la misma máquina — pero en el momento que llegas a bluemux desde otro dispositivo, deberías estar sobre HTTPS.
 
 - **Tailscale Serve** es la ruta recomendada: cifrado WireGuard más certificados Let's Encrypt automáticos. Consulta [Acceso por Tailscale](/bluemux/es/docs/tailscale/).
-- **Reverse proxy** (Nginx, Caddy, etc.) también funciona, mientras reenvíes las cabeceras WebSocket `Upgrade` y `Connection`.
+- **Reverse proxy** (Nginx, Caddy, etc.) también funciona, mientras reenvíes las cabeceras WebSocket `Upgrade` y `Connection` y el `Host` original.
 
 iOS Safari requiere además HTTPS para la instalación de PWA y el registro de Web Push. Consulta [Configuración de PWA](/bluemux/es/docs/pwa-setup/) y [Web Push](/bluemux/es/docs/web-push/).
 

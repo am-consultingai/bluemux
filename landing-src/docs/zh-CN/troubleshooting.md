@@ -154,9 +154,11 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
 }
 ```
+
+如果页面能加载,但保存、登录或终端报 **403** 失败,说明代理没有把浏览器中的地址传过来。bluemux 会拒绝来自其他网站的请求,并把两个地址都写入日志(`refused a request from another site`)。按上面的写法使用 `Host $http_host` 即可解决。
 
 Caddy:WebSocket 转发是默认行为;直接 `reverse_proxy 127.0.0.1:28022` 即可。
 

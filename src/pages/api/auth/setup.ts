@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { needsSetup, updateConfig, generateSecret, hashPassword } from '@/lib/config-store';
 import { updateAccessFromConfig } from '@/lib/access-filter';
 import { verifyRequestSession } from '@/lib/auth';
+import { isOwnAddress } from '@/lib/request-origin';
 
 let setupLock: Promise<void> = Promise.resolve();
 
@@ -41,6 +42,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
       if (isInitMode() && !(await verifyRequestSession(req.headers.cookie))) {
         return res.status(401).json({ error: 'Authentication required.' });
+      }
+      if (!isInitMode() && !isOwnAddress(req.headers.host)) {
+        return res.status(403).json({ error: 'Open bluemux by its IP address or localhost to set the first password.' });
       }
 
       const hashedPassword = await hashPassword(authPassword);

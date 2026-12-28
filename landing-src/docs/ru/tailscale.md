@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy проще — `reverse_proxy 127.0.0.1:28022` сам обрабатывает upgrade-заголовки.
 
-Без проброса `Upgrade` / `Connection` панель отрендерится, но терминалы не подключатся, а статус застрянет. Если что-то «работает наполовину», подозревайте сначала эти заголовки.
+Без проброса `Upgrade` / `Connection` панель отрендерится, но терминалы не подключатся, а статус застрянет. Если что-то «работает наполовину», подозревайте сначала эти заголовки. `Host $http_host` тоже важен: bluemux отклоняет запросы, источник которых не совпадает с открытым вами адресом.
 
 ## Поиск проблем
 
