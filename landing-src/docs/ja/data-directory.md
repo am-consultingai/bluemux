@@ -19,6 +19,7 @@ bluemux が保持する永続状態 — 設定、レイアウト、セッショ�
 │       ├── layout.json           # ペイン / タブツリー
 │       ├── message-history.json  # ワークスペース別の入力履歴
 │       └── claude-prompt.md      # --append-system-prompt-file の内容
+├── snapshots/               # ワークスペースとタブの過去の状態
 ├── hooks.json               # Claude Code フック + statusline 設定 (生成)
 ├── status-hook.sh           # フックスクリプト (生成、0755)
 ├── statusline.sh            # statusline スクリプト (生成、0755)
@@ -44,6 +45,7 @@ bluemux が保持する永続状態 — 設定、レイアウト、セッショ�
 |---|---|---|
 | `config.json` | scrypt ハッシュ化されたログインパスワード、HMAC セッションシークレット、テーマ、ロケール、フォントサイズ、通知トグル、エディタ URL、ネットワークアクセス、カスタム CSS | はい — オンボーディング再実行 |
 | `workspaces.json` | ワークスペースインデックス、サイドバー幅 / 折り畳み状態、アクティブワークスペース ID | はい — 全ワークスペースとタブを消去 |
+| `snapshots/` | 全ワークスペースとタブの直近 10 件の状態。起動のたびに、変更が加わる前にコピーされます | はい — 以前の状態には戻せなくなります |
 | `hooks.json` | Claude Code `--settings` マッピング (イベント → スクリプト) + `statusLine.command` | はい — 次回起動時に再生成 |
 | `status-hook.sh`、`statusline.sh` | `/api/status/hook` と `/api/status/statusline` に `x-pmux-token` 付きで POST | はい — 次回起動時に再生成 |
 | `rate-limits.json` | 最新の Claude statusline JSON: `ts`、`model`、`five_hour`、`seven_day`、`context`、`cost` | はい — Claude 実行に伴い再構築 |

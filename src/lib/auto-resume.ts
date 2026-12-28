@@ -1,4 +1,4 @@
-import { readLayoutFile, resolveLayoutFile, collectAllTabs } from '@/lib/layout-store';
+import { readLayoutFile, resolveLayoutFile, collectAllTabs, markClaudeResumeWaiting } from '@/lib/layout-store';
 import { claudeProvider } from '@/lib/providers/claude';
 import { hasSession, createSession, resolveExistingDir, getPaneCurrentCommand, getSessionPanePid, sendKeysSeparated } from '@/lib/tmux';
 import { getWorkspaces } from '@/lib/workspace-store';
@@ -51,6 +51,9 @@ const findAutoResumeTargets = async (): Promise<IAutoResumeTarget[]> => {
       if (isTerminal) {
         // Whoever closed Claude in a terminal that still exists doesn't want it typed in there again
         if (!claudeResume || await hasSession(tab.sessionName)) continue;
+        await markClaudeResumeWaiting(tab.sessionName)
+          .catch((err) => log.error(`Saving failed: ${tab.sessionName} — ${err instanceof Error ? err.message : err}`));
+        if (claudeResume.isAutomatic === false) continue;
         const cwd = claudeResume.cwd ?? ws.directories[0];
         if (!cwd || await resolveExistingDir(cwd) !== cwd) continue;
       }
