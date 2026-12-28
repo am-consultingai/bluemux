@@ -70,6 +70,10 @@ Equalizar é o jeito mais rápido de resetar um layout que tomou proporções ex
 |---|---|---|
 | Limpar tela | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Colar
+
+<kbd>Ctrl+V</kbd> cola texto no Linux e no Windows. Se a área de transferência não tiver texto, por exemplo só uma imagem, a tecla vai para o programa, e o Claude Code pode ler a imagem por conta própria. No vim, use <kbd>Ctrl+Q</kbd> para iniciar uma seleção em bloco.
+
 ## Abas sobrevivem a tudo
 
 Fechar uma aba mata a sua sessão tmux. Fechar o *navegador*, atualizar a página ou perder a rede não — toda aba continua rodando no servidor. Volte e os mesmos painéis, divisões e abas ressurgem.
