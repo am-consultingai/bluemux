@@ -1,8 +1,8 @@
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 
 const { buildStartupScript, buildUnit, readUnitPaths } = await import('../../../bin/service.js');
 
@@ -48,7 +48,7 @@ beforeEach(() => {
   standIn('systemctl', `case "$2" in is-active) [ -e '${flag('active')}' ];; is-enabled) echo enabled;; show-environment) [ ! -e '${flag('no-systemd')}' ];; esac`);
   standIn('loginctl', `case "$*" in show-user*) [ -e '${flag('linger')}' ] && echo Linger=yes || echo Linger=no;; *enable-linger*) [ ! -e '${flag('refuse')}' ] && : > '${flag('linger')}';; esac`);
   standIn('powershell.exe', `[ ! -e '${flag('no-powershell')}' ] && echo 'C:\\Startup'`);
-  standIn('wslpath', `echo '${startup}'`);
+  standIn('wslpath', `if [ "$1" = -u ]; then echo '${startup}'; else [ -e '${flag('wsl')}' ] && printf '%s\\n' '\\\\wsl.localhost\\Debian 12\\'; fi`);
   fs.symlinkSync('/bin/sh', path.join(root, 'bin/sh'));
 });
 
@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe('the unit', () => {
-  const unit = (over: object = {}) => buildUnit({ node: '/n/node', script: '/a/bluemux.js', env: {}, hasTurnedOnLinger: false, ...over });
+  const unit = (over: object = {}) => buildUnit({ node: '/n/node', script: '/a/bluemux.js', env: {}, ...over });
 
   it('leaves the terminals running, gives up on a broken install, and does not fight a running server', () => {
     expect(unit()).toMatch(/KillMode=process/);
@@ -67,13 +67,13 @@ describe('the unit', () => {
   });
 
   it('survives any path', () => {
-    const paths = ['/my node/100%/no$de', '/a "b"\\c/bluemux.js'];
-    const text = unit({ node: paths[0], script: paths[1] });
-    expect(text).toContain('"/my node/100%%/no$$de"');
+    const paths = { node: '/my node/100%/no$de', script: '/a "b"\\c$d/bluemux.js' };
+    const text = unit(paths);
+    expect(text).toContain('ExecStart="/my node/100%%/no$de" "/a \\"b\\"\\\\c$$d/bluemux.js"');
     expect(readUnitPaths(text)).toEqual(paths);
   });
 
-  it('takes over PORT and HOST only', () => {
+  it('takes over PATH, PORT and HOST only', () => {
     expect(unit({ env: { PORT: '9000', HOST: 'localhost', AUTH_PASSWORD: 'x' } }).match(/^Environment=.*/gm)).toEqual(['Environment="PORT=9000"', 'Environment="HOST=localhost"']);
     expect(unit()).not.toContain('Environment=');
   });
@@ -86,23 +86,38 @@ describe('the unit', () => {
 describe('install', () => {
   it('starts it, also with Windows, and uninstall undoes all of it', () => {
     expect(service('install', wsl)).toMatchObject({ code: 0 });
-    expect(readUnitPaths(fs.readFileSync(unitFile(), 'utf-8'))).toEqual([process.execPath, path.join(root, 'app/bin/bluemux.js')]);
+    expect(readUnitPaths(fs.readFileSync(unitFile(), 'utf-8'))).toEqual({ node: process.execPath, script: path.join(root, 'app/bin/bluemux.js') });
     expect(calls()).toEqual(expect.arrayContaining(['systemctl --user enable bluemux.service', 'systemctl --user restart bluemux.service']));
-    expect(fs.readdirSync(startup)).toEqual(['bluemux.vbs']);
+    expect(fs.readdirSync(startup)).toEqual(['bluemux-Ubuntu.vbs']);
     expect(service('status', wsl).out).toMatch(/computer: yes[^]*opens WSL: +yes/);
 
     expect(service('install', wsl)).toMatchObject({ code: 0 });
     expect(service('uninstall', wsl)).toMatchObject({ code: 0 });
     expect(fs.existsSync(unitFile())).toBe(false);
     expect(fs.readdirSync(startup)).toEqual([]);
-    expect(calls().filter((call) => call.includes('disable-linger'))).toHaveLength(1);
   });
 
-  it('leaves linger on if it was on before', () => {
-    flag('linger', true);
+  it('never turns linger off, because that could end the terminals', () => {
     service('install');
+    expect(service('uninstall').out).toMatch(/keep running[^]*sudo loginctl disable-linger/);
+    expect(calls().join()).not.toContain('disable-linger');
+  });
+
+  it('keeps the address when installed again', () => {
+    service('install', { env: { PORT: '9000', HOST: 'localhost' } });
+    service('install');
+    expect(fs.readFileSync(unitFile(), 'utf-8')).toMatch(/"PORT=9000"[^]*"HOST=localhost"/);
+    service('install', { env: { PORT: '9001' } });
+    expect(fs.readFileSync(unitFile(), 'utf-8')).toMatch(/"PORT=9001"[^]*"HOST=localhost"/);
+  });
+
+  it('knows WSL and its name from a terminal in bluemux, too', () => {
+    flag('wsl', true);
+    service('install');
+    expect(fs.readdirSync(startup)).toEqual(['bluemux-Debian_12.vbs']);
+    expect(service('status').out).toMatch(/opens WSL: +yes/);
     service('uninstall');
-    expect(calls().join()).not.toMatch(/(en|dis)able-linger/);
+    expect(fs.readdirSync(startup)).toEqual([]);
   });
 
   it('says what to do when linger is refused', () => {
@@ -110,14 +125,23 @@ describe('install', () => {
     expect(service('install')).toMatchObject({ code: 0, out: expect.stringContaining('sudo loginctl enable-linger') });
   });
 
-  it('does not start a second server next to one from a terminal', () => {
+  it('does not start a second server next to one from a terminal', async () => {
     fs.mkdirSync(path.join(home, '.bluemux'));
-    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: process.pid }));
+    const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', 'bluemux'], { stdio: 'ignore' });
+    onTestFinished(() => { other.kill(); });
+    await new Promise((resolve) => other.once('spawn', resolve));
+    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: other.pid }));
     expect(service('install').out).toContain('already running');
     expect(calls().join()).not.toContain('restart');
     flag('active', true);
     service('install');
     expect(calls()).toContain('systemctl --user restart bluemux.service');
+  });
+
+  it('is not misled by the lock of a crashed server', () => {
+    fs.mkdirSync(path.join(home, '.bluemux'));
+    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: 1 }));
+    expect(service('install').out).toContain('is starting');
   });
 
   it('prints the Windows file when it cannot be written', () => {
@@ -144,10 +168,10 @@ describe('install', () => {
 
 it('never changes files of others', () => {
   fs.mkdirSync(path.dirname(unitFile()), { recursive: true });
-  for (const file of [unitFile(), path.join(startup, 'bluemux.vbs')]) fs.writeFileSync(file, 'mine');
+  for (const file of [unitFile(), path.join(startup, 'bluemux-Ubuntu.vbs')]) fs.writeFileSync(file, 'mine');
   expect(service('install', wsl).code).toBe(1);
   expect(service('uninstall', wsl).code).toBe(0);
-  expect([unitFile(), path.join(startup, 'bluemux.vbs')].map((file) => fs.readFileSync(file, 'utf-8'))).toEqual(['mine', 'mine']);
+  expect([unitFile(), path.join(startup, 'bluemux-Ubuntu.vbs')].map((file) => fs.readFileSync(file, 'utf-8'))).toEqual(['mine', 'mine']);
   expect(calls().join()).not.toMatch(/disable|restart/);
 });
 
@@ -155,4 +179,8 @@ it('says when Node or bluemux moved', () => {
   service('install');
   fs.writeFileSync(unitFile(), fs.readFileSync(unitFile(), 'utf-8').replace(process.execPath, '/gone/node'));
   expect(service('status').out).toMatch(/Missing: \/gone\/node[^]*install" again/);
+
+  service('install');
+  makeApp('newer');
+  expect(service('status', { app: 'newer' }).out).toMatch(/another installation: .*app\/bin[^]*install" again/);
 });

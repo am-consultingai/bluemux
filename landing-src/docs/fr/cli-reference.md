@@ -57,7 +57,7 @@ Toutes les sous-commandes sauf `service` demandent un serveur en cours. Elles li
 | `bluemux tab close -w WS TAB_ID` | Ferme un onglet |
 | `bluemux tab browser ...` | Pilote un onglet `web-browser` (Electron uniquement) |
 | `bluemux api-guide` | Affiche la référence complète de l'API HTTP |
-| `bluemux service install \| uninstall \| status` | [Démarre bluemux avec l'ordinateur](/bluemux/fr/docs/installation/#dmarrage-automatique) (Linux avec systemd, WSL) |
+| `bluemux service install \| uninstall \| status` | [Démarre bluemux avec l'ordinateur](/bluemux/fr/docs/installation/#démarrage-automatique) (Linux avec systemd, WSL) |
 | `bluemux help` | Affiche l'usage |
 
 La sortie est en JSON sauf indication. `--workspace` et `-w` sont interchangeables.

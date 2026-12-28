@@ -57,7 +57,7 @@ Sunucu bağlandığı URL'leri, modu ve auth durumunu yazdırır:
 | `bluemux tab close -w WS TAB_ID` | Sekmeyi kapat |
 | `bluemux tab browser ...` | Bir `web-browser` sekmesini sür (yalnızca Electron) |
 | `bluemux api-guide` | Tam HTTP API referansını yazdır |
-| `bluemux service install \| uninstall \| status` | [bluemux'u bilgisayarla birlikte başlat](/bluemux/tr/docs/installation/#alta-balatma) (systemd kullanan Linux, WSL) |
+| `bluemux service install \| uninstall \| status` | [bluemux'u bilgisayarla birlikte başlat](/bluemux/tr/docs/installation/#açılışta-başlatma) (systemd kullanan Linux, WSL) |
 | `bluemux help` | Kullanımı göster |
 
 Belirtilmedikçe çıktı JSON'dur. `--workspace` ve `-w` birbirinin yerine kullanılabilir.
