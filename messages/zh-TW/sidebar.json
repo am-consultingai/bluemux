@@ -4,6 +4,8 @@
   "noWorkspaces": "沒有工作區",
   "deleteWorkspace": "刪除工作區",
   "deleteWorkspaceConfirm": "關閉工作區「{name}」？",
+  "closeWorkspace": "關閉工作區 {name}",
+  "stillRunning": "仍在執行：{names}",
   "notes": "筆記",
   "stats": "使用統計",
   "collapseSidebar": "收合側邊欄",
