@@ -35,5 +35,8 @@ describe('proxy', () => {
     const matcher = new RegExp(`^${config.matcher[0]}$`);
     expect(['/api/auth/setup', '/api/tmux/reset', '/'].every((path) => matcher.test(path))).toBe(true);
     expect(matcher.test('/login')).toBe(false);
+    expect(matcher.test('/icons/icon.png')).toBe(false);
+    expect(['/api/layout/pane/a.png', '/api/uploads/ws/tab/a.png'].every((path) => matcher.test(path))).toBe(true);
+    expect(matcher.test('/api/cli/tabs')).toBe(false);
   });
 });

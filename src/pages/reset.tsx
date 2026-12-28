@@ -3,6 +3,7 @@ import type { GetServerSideProps } from 'next';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Circle } from 'lucide-react';
+import { clearTmuxResetRequest, isTmuxResetRequested } from '@/lib/tmux-reset-request';
 import Spinner from '@/components/ui/spinner';
 
 type TStepStatus = 'pending' | 'running' | 'done' | 'error';
@@ -48,6 +49,10 @@ const ResetPage = () => {
     let cancelled = false;
 
     const run = async () => {
+      if (!isTmuxResetRequested()) {
+        window.location.replace('/');
+        return;
+      }
       // 1단계: 기존 연결 정리 (페이지 이동으로 WS 자연 해제 대기)
       updateStep(0, 'running');
       await new Promise((r) => setTimeout(r, SETTLE_DELAY));
@@ -56,6 +61,7 @@ const ResetPage = () => {
 
       // 2단계: tmux 초기화 API 호출
       updateStep(1, 'running');
+      clearTmuxResetRequest();
       try {
         const res = await fetch('/api/tmux/reset', { method: 'POST' });
         if (!res.ok) throw new Error(t('apiError'));

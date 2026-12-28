@@ -38,6 +38,8 @@ Isso apaga outras configurações guardadas no mesmo arquivo (tema, locale, tama
 
 Seu navegador também envia o cookie de sessão quando uma página em outra porta do mesmo computador chama o bluemux. Por isso o bluemux verifica de onde vem cada requisição: WebSockets e tudo o que altera alguma coisa só são aceitos a partir das próprias páginas do bluemux. A CLI e os hooks usam um token em vez disso.
 
+Outros sites também não podem exibir o bluemux dentro das próprias páginas (em um frame).
+
 Se um reverse proxy repassa o host sem a porta, como faz o `$host` do nginx, só os nomes são comparados, e outros serviços no mesmo nome podem passar. Use `$http_host`.
 
 Até a primeira senha ser definida, a configuração inicial só funciona quando você abre o bluemux em `localhost`, em um endereço IP ou em um nome `.ts.net`. Em um servidor iniciado com `INIT_PASSWORD`, ela funciona em qualquer endereço, depois que você entra com essa senha.

@@ -38,6 +38,8 @@ Esto borra otros ajustes guardados en el mismo archivo (tema, locale, tamaño de
 
 Tu navegador también envía la cookie de sesión cuando una página en otro puerto del mismo ordenador llama a bluemux. Por eso bluemux comprueba de dónde viene cada petición: los WebSockets y todo lo que cambia algo solo se aceptan desde las propias páginas de bluemux. El CLI y los hooks usan un token en su lugar.
 
+Otros sitios tampoco pueden mostrar bluemux dentro de sus propias páginas (en un frame).
+
 Si un reverse proxy pasa el host sin el puerto, como hace `$host` en nginx, solo se comparan los nombres, y otros servicios con el mismo nombre pueden colarse. Usa `$http_host`.
 
 Hasta que se defina la primera contraseña, la configuración inicial solo funciona si abres bluemux en `localhost`, una dirección IP o un nombre `.ts.net`. En un servidor iniciado con `INIT_PASSWORD`, funciona en cualquier dirección, después de iniciar sesión con esa contraseña.

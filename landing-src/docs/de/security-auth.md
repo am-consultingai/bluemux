@@ -38,6 +38,8 @@ Das löscht andere Einstellungen aus derselben Datei (Theme, Locale, Schriftgrö
 
 Dein Browser schickt den Session-Cookie auch dann mit, wenn eine Seite auf einem anderen Port desselben Rechners bluemux aufruft. Deshalb prüft bluemux, woher eine Anfrage kommt: WebSockets und alles, was etwas ändert, werden nur von bluemux' eigenen Seiten angenommen. Die CLI und die Hooks nutzen stattdessen ein Token.
 
+Andere Websites können bluemux auch nicht in ihre eigenen Seiten einbetten (in einem Frame).
+
 Wenn ein Reverse-Proxy den Host ohne Port weitergibt, wie es `$host` in nginx tut, werden nur die Namen verglichen, und andere Dienste unter demselben Namen können durchkommen. Nimm `$http_host`.
 
 Solange noch kein Passwort gesetzt ist, funktioniert die Einrichtung nur, wenn du bluemux über `localhost`, eine IP-Adresse oder einen `.ts.net`-Namen öffnest. Auf einem Server, der mit `INIT_PASSWORD` gestartet wurde, funktioniert sie unter jeder Adresse, nachdem du dich mit diesem Passwort angemeldet hast.

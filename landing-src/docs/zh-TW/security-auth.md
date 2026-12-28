@@ -38,6 +38,8 @@ rm ~/.bluemux/config.json
 
 同一台電腦上其他連接埠的頁面呼叫 bluemux 時，瀏覽器也會送出 session cookie。因此 bluemux 會檢查請求來自哪裡：WebSocket 連線與所有會變更內容的請求，只接受來自 bluemux 自己頁面的。CLI 與 hook 則改用權杖。
 
+其他網站也無法在自己的頁面中（以框架形式）嵌入 bluemux。
+
 如果反向代理轉送主機名稱時不帶連接埠（nginx 的 `$host` 就是這樣），就只會比對名稱，同一名稱下的其他服務可能會被放行。請使用 `$http_host`。
 
 設定第一組密碼之前，只有透過 `localhost`、IP 位址或 `.ts.net` 名稱開啟 bluemux 才能完成初始設定。如果伺服器啟動時帶有 `INIT_PASSWORD`，用該密碼登入後，在任何位址都可以完成設定。

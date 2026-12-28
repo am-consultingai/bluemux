@@ -1,3 +1,4 @@
+import { isWebUrl } from '@/lib/safe-url';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, RotateCw, Globe, Smartphone, Monitor, RotateCcw, ChevronDown } from 'lucide-react';
@@ -120,7 +121,8 @@ const saveLastViewedUrl = (configuredUrl: string, currentUrl: string) => {
 
 const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelProps) => {
   const t = useTranslations('webBrowser');
-  const resolvedUrl = initialUrl ? (getLastViewedUrl(initialUrl) ?? initialUrl) : '';
+  const lastUrl = initialUrl ? (getLastViewedUrl(initialUrl) ?? initialUrl) : '';
+  const resolvedUrl = isWebUrl(lastUrl) ? lastUrl : '';
   const [url, setUrl] = useState(resolvedUrl);
   const [addressValue, setAddressValue] = useState(resolvedUrl);
   const [canNavigate, setCanNavigate] = useState(isElectron);

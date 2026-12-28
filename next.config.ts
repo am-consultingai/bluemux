@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
   },
   headers: async () => [
     {
+      source: '/:path*',
+      headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }],
+    },
+    {
       source: '/fonts/:path*',
       headers: [
         {
