@@ -21,6 +21,23 @@ export const getChildPids = async (parentPid: number): Promise<number[]> => {
   }
 };
 
+export const getProcessCwd = async (pid: number): Promise<string | null> => {
+  if (isLinux) {
+    try {
+      return await fs.readlink(`/proc/${pid}/cwd`);
+    } catch {
+      return null;
+    }
+  }
+  try {
+    const { stdout } = await execFile('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn']);
+    const line = stdout.split('\n').find((l) => l.startsWith('n/'));
+    return line ? line.slice(1) : null;
+  } catch {
+    return null;
+  }
+};
+
 /** Fields of /proc/<pid>/stat, counted after the command name because that may contain spaces and parentheses. */
 const readLinuxStatField = async (pid: number, index: number): Promise<string | null> => {
   try {
@@ -40,23 +57,6 @@ export const getParentPid = async (pid: number): Promise<number | null> => {
     : await execFile('ps', ['-p', String(pid), '-o', 'ppid=']).then(({ stdout }) => stdout.trim(), () => null);
   const parsed = raw ? parseInt(raw, 10) : NaN;
   return Number.isNaN(parsed) ? null : parsed;
-};
-
-export const getProcessCwd = async (pid: number): Promise<string | null> => {
-  if (isLinux) {
-    try {
-      return await fs.readlink(`/proc/${pid}/cwd`);
-    } catch {
-      return null;
-    }
-  }
-  try {
-    const { stdout } = await execFile('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn']);
-    const line = stdout.split('\n').find((l) => l.startsWith('n/'));
-    return line ? line.slice(1) : null;
-  } catch {
-    return null;
-  }
 };
 
 export const parseSemanticVersion = (stdout: string): string | null =>
