@@ -661,6 +661,8 @@ const AgentTab = () => {
   const setDangerouslySkipPermissions = useConfigStore((state) => state.setDangerouslySkipPermissions);
   const claudeShowTerminal = useConfigStore((state) => state.claudeShowTerminal);
   const setClaudeShowTerminal = useConfigStore((state) => state.setClaudeShowTerminal);
+  const showContextSize = useConfigStore((state) => state.showContextSize);
+  const setShowContextSize = useConfigStore((state) => state.setShowContextSize);
   const gitAskProvider = useConfigStore((state) => state.gitAskProvider);
   const setGitAskProvider = useConfigStore((state) => state.setGitAskProvider);
   const restoreSessions = useConfigStore((state) => state.restoreSessions);
@@ -706,6 +708,21 @@ const AgentTab = () => {
           id="show-terminal"
           checked={claudeShowTerminal}
           onCheckedChange={setClaudeShowTerminal}
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <div className="space-y-0.5">
+          <Label htmlFor="show-context-size" className="text-sm font-medium">
+            {t('showContextSize')}
+          </Label>
+          <p className="text-sm text-muted-foreground">
+            {t('showContextSizeDescription')}
+          </p>
+        </div>
+        <Switch
+          id="show-context-size"
+          checked={showContextSize}
+          onCheckedChange={setShowContextSize}
         />
       </div>
       <div className="space-y-3">

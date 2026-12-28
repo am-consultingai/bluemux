@@ -32,5 +32,10 @@
     "session": "会话",
     "contextHintAmber": "上下文已超过一半",
     "contextHintRed": "接近上限 — 考虑 /compact 或开启新会话"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent}%)",
+    "compactsAt": "达到 {limit} 时压缩",
+    "used": "输入 {input} · 输出 {output} · 缓存 {cache}"
   }
 }

@@ -85,6 +85,8 @@
     "skipPermissionsDescription": "Überspringt Berechtigungsabfragen beim Ausführen von Claude- und Codex-Agenten.",
     "showTerminal": "Terminal zusammen mit Agent anzeigen",
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
+    "showContextSize": "Kontextgröße anzeigen",
+    "showContextSizeDescription": "Zeigt auf Tabs und Arbeitsbereichen an, wie voll der Kontext von Claude ist.",
     "restoreSessions": "Gespräche nach einem Neustart",
     "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die offen waren, als der Rechner oder tmux beendet wurde.",
     "restoreSessionsOptions": {

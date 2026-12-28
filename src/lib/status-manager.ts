@@ -9,6 +9,9 @@ import type { IAgentProvider } from '@/lib/providers/types';
 import type { IAgentHookMetaPatch, TAgentWorkStateEvent } from '@/lib/providers/types';
 import { deriveAgentCliState } from '@/lib/agent-state-transition';
 import { cwdToProjectPath, findClaudeTranscript } from '@/lib/session-list';
+import { isSameContext } from '@/lib/context-display';
+import { readContextUsage } from '@/lib/providers/claude/context-usage';
+import { readSessionStats } from '@/lib/session-stats';
 import { claudeProvider } from '@/lib/providers/claude';
 import { readLastPrompt } from '@/lib/providers/claude/last-prompt';
 import { LiveClaudeSessions, type ILiveClaudeSession } from '@/lib/providers/claude/live-sessions';
@@ -74,6 +77,7 @@ const TURN_END_READ_ATTEMPTS = 3;
 // Long enough to tell leaving Claude from a shutdown that ends Claude before this server
 const LEFT_CLAUDE_AFTER_MS = 30_000;
 const RESUMING_MS = 60_000;
+const CONTEXT_READ_INTERVAL_MS = 5_000;
 // Claude reports being idle slightly before its prompt takes input
 const PROMPT_READY_DELAY_MS = 300;
 const PROMPT_READY_WITHOUT_FILE_MS = 5_000;
@@ -90,6 +94,10 @@ interface ILiveTab {
   session: ILiveClaudeSession;
   panePid: number | null;
   turnStartedAt: number;
+  contextReadAt: number;
+  contextReadId: number;
+  /** The read put off because the last one was a moment ago. */
+  contextTimer: ReturnType<typeof setTimeout> | null;
   /** Observations are handled one after another, because some wait for the transcript. */
   queue: Promise<void>;
 }
@@ -283,6 +291,9 @@ class StatusManager {
       session,
       panePid: null,
       turnStartedAt: session.statusUpdatedAt,
+      contextReadAt: 0,
+      contextReadId: 0,
+      contextTimer: null,
       queue: Promise.resolve(),
     };
     this.liveTabs.set(tabId, live);
@@ -307,6 +318,7 @@ class StatusManager {
       live.queue = this.restoreLiveState(tabId, entry, session)
         .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
       await live.queue;
+      this.showContext(tabId, entry);
       this.deliverPendingInput(tabId);
     } else if (savedState !== 'idle') {
       entry.cliState = 'inactive';
@@ -412,6 +424,39 @@ class StatusManager {
     entry.lastUserMessage = null;
     entry.lastAssistantMessage = null;
     entry.currentAction = null;
+    entry.context = null;
+  }
+
+  /** During a turn every few seconds, and once when it ends. */
+  private async refreshContext(tabId: string, entry: ITabStatusEntry, options: { force?: boolean } = {}): Promise<void> {
+    const live = this.liveTabs.get(tabId);
+    const { jsonlPath, agentSessionId } = entry;
+    if (!live || !jsonlPath || !agentSessionId || this.tabs.get(tabId) !== entry) return;
+    const wait = live.contextReadAt + CONTEXT_READ_INTERVAL_MS - Date.now();
+    if (!options.force && wait > 0) {
+      live.contextTimer ??= setTimeout(() => {
+        live.contextTimer = null;
+        this.showContext(tabId, entry);
+      }, wait);
+      return;
+    }
+    live.contextReadAt = Date.now();
+    const readId = ++live.contextReadId;
+
+    const stats = await readSessionStats(agentSessionId);
+    const context = await readContextUsage(jsonlPath, { size: stats?.contextWindowSize, receivedAt: stats?.receivedAt });
+    const isOutdated = this.liveTabs.get(tabId) !== live || entry.jsonlPath !== jsonlPath || live.contextReadId !== readId;
+    if (isOutdated || isSameContext(entry.context, context)) return;
+    entry.context = context;
+    this.broadcastUpdate(tabId, entry);
+  }
+
+  private showContext(tabId: string, entry: ITabStatusEntry, options = { force: true }): void {
+    this.refreshContext(tabId, entry, options).catch((err) => log.debug({ err, tabId }, 'context read failed'));
+  }
+
+  getTranscript(tabId: string): string | null {
+    return (this.liveTabs.has(tabId) && this.tabs.get(tabId)?.jsonlPath) || null;
   }
 
   private async applyLiveSession(
@@ -457,6 +502,7 @@ class StatusManager {
     } else if (session.status === 'idle' && UNFINISHED_STATES.has(entry.cliState)) {
       await this.finishLiveTurn(tabId, entry, live, session);
     }
+    if (session.status === 'idle' || session.status === 'waiting') this.showContext(tabId, entry);
     this.deliverPendingInput(tabId);
   }
 
@@ -724,6 +770,7 @@ class StatusManager {
         } else if (existing.liveAgent) {
           this.liveTabs.delete(tab.id);
           existing.liveAgent = false;
+          existing.context = null;
         }
         const isLive = existing.liveAgent === true;
         const keepsAgentFields = isLive || this.isResuming(tab.id);
@@ -875,6 +922,7 @@ class StatusManager {
         dismissedAt: entry.dismissedAt,
         agentSessionId: entry.agentSessionId,
         liveAgent: entry.liveAgent,
+        context: entry.context,
         compactingSince: entry.compactingSince,
         permissionRequest: entry.permissionRequest,
         lastEvent: entry.lastEvent,
@@ -1343,6 +1391,7 @@ class StatusManager {
       entry.lastUserMessage = null;
       entry.lastAssistantMessage = null;
       entry.currentAction = null;
+      entry.context = null;
       entry.permissionRequest = null;
       const existingWatcher = this.jsonlWatchers.get(tabId);
       if (existingWatcher) {
@@ -1408,6 +1457,7 @@ class StatusManager {
       dismissedAt: entry.dismissedAt,
       agentSessionId: entry.agentSessionId,
       liveAgent: entry.liveAgent,
+      context: entry.context,
       compactingSince: entry.compactingSince,
       permissionRequest: entry.permissionRequest,
       lastEvent: entry.lastEvent,
@@ -1540,6 +1590,7 @@ class StatusManager {
       return;
     }
 
+    this.showContext(tabId, entry, { force: false });
     const provider = providerOf(entry);
     if (!provider) return;
     const { currentAction, lastAssistantSnippet, reset, interrupted, lastEntryTs } = await provider.readRuntimeSnapshot(jsonlPath);

@@ -6,6 +6,7 @@ import OpenAIIcon from '@/components/icons/openai-icon';
 import ProcessIcon from '@/components/icons/process-icon';
 import { cn } from '@/lib/utils';
 import type { ITab } from '@/types/terminal';
+import { TabContextSize } from '@/components/features/workspace/context-size';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 
 interface IPaneTabItemProps {
@@ -129,13 +130,11 @@ const PaneTabItem = ({
               className="mx-0.5 h-3 w-3 shrink-0 text-muted-foreground"
             />
           )}
-          <span
-            className={cn(
-              'mr-1 min-w-0 truncate',
-              displayName ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            {displayName}
+          <span className="mr-1 flex h-4 min-w-0 flex-wrap items-center gap-x-1.5 overflow-hidden leading-4">
+            <span className={cn('max-w-full truncate', displayName ? 'opacity-100' : 'opacity-0')}>
+              {displayName}
+            </span>
+            <TabContextSize tabId={tab.id} />
           </span>
           {isActive && modeSwitcher}
         </>

@@ -32,5 +32,10 @@
     "session": "Oturum",
     "contextHintAmber": "Bağlam yarıyı aştı",
     "contextHintRed": "Sınıra yaklaşıyor — /compact veya yeni bir oturum düşünün"
+  },
+  "context": {
+    "fill": "{used} / {window} (%{percent})",
+    "compactsAt": "{limit} dolunca sıkıştırılır",
+    "used": "giriş {input} · çıkış {output} · önbellek {cache}"
   }
 }

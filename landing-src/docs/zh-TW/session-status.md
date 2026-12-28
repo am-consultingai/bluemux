@@ -41,6 +41,16 @@ permalink: /zh-TW/docs/session-status/index.html
 - 瀏覽器分頁標題（計算需要注意的項目）
 - `needs-input` 與 `ready-for-review` 的 Web Push 與桌面通知
 
+## Claude 的上下文用了多少
+
+分頁上類似 `312K` 的數字，表示 Claude 的上下文裡有多少 token，從 10% 起顯示。用到一半時變成琥珀色，到 80% 時變成紅色。工作區會顯示其中上下文用量比例最高的 Claude，例如 `312K / 1M`。
+
+將游標移到分頁的數字上，即可查看詳細資訊：上下文的使用量，以及該工作階段到目前為止的用量（**輸入** 是新的輸入，包含快取寫入；**快取** 是從快取再次讀取的輸入）。壓縮之後，數字會消失，直到 Claude 下一次回覆。在手機上，點按分頁清單中的數字。
+
+如果用 `/autocompact`（或 `~/.claude/settings.json` 中的 `autoCompactWindow`）限制了上下文，顏色與百分比會以該上限計算。在其他地方（例如環境變數）設定的上限，bluemux 看不到。如果 Claude 沒有回報上下文視窗的大小，bluemux 會依模型判斷。
+
+你可以在 **設定 → 代理 → 顯示上下文大小** 中關閉這些數字。
+
 ## 下一步
 
 - **[權限提示](/bluemux/zh-TW/docs/permission-prompts/)** — 工作階段需要你時該怎麼做。

@@ -85,6 +85,8 @@
     "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
     "showTerminal": "Show Terminal with Agent",
     "showTerminalDescription": "Display the terminal area alongside agent tabs. When off, new agent tabs open with the terminal collapsed.",
+    "showContextSize": "Show Context Size",
+    "showContextSizeDescription": "Show on tabs and workspaces how full Claude's context is.",
     "restoreSessions": "Conversations after a reboot",
     "restoreSessionsDescription": "What happens to the Claude conversations that were open when the computer or tmux stopped.",
     "restoreSessionsOptions": {

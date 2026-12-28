@@ -32,5 +32,10 @@
     "session": "세션",
     "contextHintAmber": "컨텍스트가 절반을 넘었습니다",
     "contextHintRed": "한도에 가까워졌습니다 — 압축하거나 새 세션을 시작하세요"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent}%)",
+    "compactsAt": "{limit}에서 압축",
+    "used": "입력 {input} · 출력 {output} · 캐시 {cache}"
   }
 }
