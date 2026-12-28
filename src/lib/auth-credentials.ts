@@ -11,7 +11,8 @@ import { createLogger } from '@/lib/logger';
 const log = createLogger('auth-credentials');
 
 interface IAuthCredentials {
-  password: string;
+  /** Missing where none is needed. */
+  password?: string;
   secret: string;
   init: boolean;
 }
@@ -35,8 +36,10 @@ export const initAuthCredentials = async (): Promise<IAuthCredentials | null> =>
     return { password: config.authPassword!, secret: config.authSecret, init: false };
   }
 
+  const isPasswordless = config?.signIn === 'none-here' && !!config.authSecret;
   const initPassword = consumeInitPasswordEnv();
-  if (!initPassword) return null;
+  // With INIT_PASSWORD there is a way back in for somebody who can't open bluemux on this computer any more
+  if (!initPassword) return isPasswordless ? { secret: config.authSecret!, init: false } : null;
 
   const hashed = await hashPassword(initPassword);
   const secret = config?.authSecret ?? generateSecret();
@@ -45,5 +48,5 @@ export const initAuthCredentials = async (): Promise<IAuthCredentials | null> =>
     await updateConfig({ authSecret: secret });
   }
 
-  return { password: hashed, secret, init: true };
+  return { password: hashed, secret, init: !isPasswordless };
 };

@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { needsSetup, updateConfig, generateSecret, hashPassword } from '@/lib/config-store';
 import { updateAccessFromConfig } from '@/lib/access-filter';
 import { verifyRequestSession } from '@/lib/auth';
+import { isMarkedLocal, setSignIn } from '@/lib/local-sign-in';
 import { isOwnAddress } from '@/lib/request-origin';
 
 let setupLock: Promise<void> = Promise.resolve();
@@ -14,12 +15,23 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const requiresAuth =
       setup && isInitMode() && !(await verifyRequestSession(req.headers.cookie));
     const hostEnvLocked = typeof process.env.HOST === 'string' && process.env.HOST.trim().length > 0;
-    return res.status(200).json({ needsSetup: setup, requiresAuth, hostEnvLocked });
+    return res.status(200).json({
+      needsSetup: setup,
+      requiresAuth,
+      hostEnvLocked,
+      // Whoever chooses to have no password has to be able to get in without one
+      canGoWithoutPassword: setup && isMarkedLocal(req.headers),
+      hasPassword: !!process.env.AUTH_PASSWORD,
+    });
   }
 
   if (req.method === 'POST') {
-    const { authPassword, locale, appTheme, terminalTheme, dangerouslySkipPermissions, networkAccess } = req.body ?? {};
-    if (!authPassword || typeof authPassword !== 'string') {
+    const { authPassword, signIn, locale, appTheme, terminalTheme, dangerouslySkipPermissions, networkAccess } = req.body ?? {};
+    const isWithoutPassword = signIn === 'none-here';
+    if (isWithoutPassword && !isMarkedLocal(req.headers)) {
+      return res.status(403).json({ error: 'Open bluemux at localhost on this computer to use it without a password.' });
+    }
+    if (!isWithoutPassword && (!authPassword || typeof authPassword !== 'string')) {
       return res.status(400).json({ error: 'Password is required.' });
     }
 
@@ -47,24 +59,26 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(403).json({ error: 'Open bluemux by its IP address or localhost to set the first password.' });
       }
 
-      const hashedPassword = await hashPassword(authPassword);
+      const hashedPassword = isWithoutPassword ? undefined : await hashPassword(authPassword);
+      const access = isWithoutPassword ? 'localhost' : resolvedNetworkAccess;
       const authSecret = generateSecret();
 
       await updateConfig({
-        authPassword: hashedPassword,
+        ...(hashedPassword ? { authPassword: hashedPassword } : { signIn: 'none-here' as const }),
         authSecret,
         locale: locale || 'en',
         appTheme: appTheme || 'dark',
         terminalTheme,
         dangerouslySkipPermissions: dangerouslySkipPermissions ?? false,
-        ...(resolvedNetworkAccess ? { networkAccess: resolvedNetworkAccess } : {}),
+        ...(access ? { networkAccess: access } : {}),
       });
 
-      if (resolvedNetworkAccess) {
-        updateAccessFromConfig(resolvedNetworkAccess);
+      if (access) {
+        updateAccessFromConfig(access);
       }
 
-      process.env.AUTH_PASSWORD = hashedPassword;
+      setSignIn(isWithoutPassword ? 'none-here' : 'password');
+      if (hashedPassword) process.env.AUTH_PASSWORD = hashedPassword;
       process.env.NEXTAUTH_SECRET = authSecret;
       delete process.env.INIT_PASSWORD;
 

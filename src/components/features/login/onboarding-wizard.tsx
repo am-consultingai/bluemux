@@ -113,13 +113,15 @@ const STEP_ICONS: Record<TStep, React.ReactNode> = {
 interface IOnboardingWizardProps {
   onComplete: () => void;
   hostEnvLocked?: boolean;
+  canGoWithoutPassword?: boolean;
 }
 
-const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWizardProps) => {
+const OnboardingWizard = ({ onComplete, hostEnvLocked = false, canGoWithoutPassword = false }: IOnboardingWizardProps) => {
   const t = useTranslations('onboarding');
   const tc = useTranslations('common');
   const { theme: currentTheme, setTheme: setNextTheme } = useTheme();
   const [step, setStep] = useState<TStep>('preflight');
+  const [isWithoutPassword, setIsWithoutPassword] = useState(canGoWithoutPassword);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -155,7 +157,7 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
     { value: 'system', icon: <Monitor className="h-4 w-4" />, label: tc('system') },
   ];
 
-  const steps = hostEnvLocked ? ALL_STEPS.filter((s) => s !== 'network') : ALL_STEPS;
+  const steps = hostEnvLocked || isWithoutPassword ? ALL_STEPS.filter((s) => s !== 'network') : ALL_STEPS;
   const stepIndex = steps.indexOf(step);
 
   const goNext = () => {
@@ -177,7 +179,7 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
     );
 
   const canProceed = () => {
-    if (step === 'password') {
+    if (step === 'password' && !isWithoutPassword) {
       return password.length >= 4 && password === confirmPassword;
     }
     return true;
@@ -189,6 +191,11 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
   };
 
   const handlePasswordNext = () => {
+    if (isWithoutPassword) {
+      setError('');
+      goNext();
+      return;
+    }
     if (password.length < 4) {
       setError(t('passwordMinLength'));
       return;
@@ -208,12 +215,12 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          authPassword: password,
+          ...(isWithoutPassword ? { signIn: 'none-here' } : { authPassword: password }),
           locale: selectedLocale,
           appTheme,
           terminalTheme: { light: lightTheme, dark: darkTheme },
           dangerouslySkipPermissions: skipPermissions,
-          ...(hostEnvLocked ? {} : { networkAccess }),
+          ...(hostEnvLocked || isWithoutPassword ? {} : { networkAccess }),
         }),
       });
 
@@ -221,6 +228,11 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
         const data = await res.json();
         setError(data.error || t('setupFailed'));
         setIsSubmitting(false);
+        return;
+      }
+
+      if (isWithoutPassword) {
+        window.location.href = '/';
         return;
       }
 
@@ -336,49 +348,76 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
         </div>
 
         <div className={stepPanelClass('password')} aria-hidden={step !== 'password'}>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="setup-password">{t('password')}</Label>
-            <div className="relative">
-              <Input
-                id="setup-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('passwordPlaceholder')}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setError('');
-                }}
-                tabIndex={step === 'password' ? 0 : -1}
-                className="h-12 pr-10 text-base"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={step === 'password' ? 0 : -1}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+          {canGoWithoutPassword && (
+            <div className="flex flex-col gap-2">
+              {([true, false] as const).map((isWithout) => (
+                <button
+                  key={String(isWithout)}
+                  type="button"
+                  aria-pressed={isWithoutPassword === isWithout}
+                  onClick={() => { setIsWithoutPassword(isWithout); setError(''); }}
+                  tabIndex={step === 'password' ? 0 : -1}
+                  className={cn(
+                    'flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors',
+                    isWithoutPassword === isWithout
+                      ? 'border-primary bg-accent'
+                      : 'border-border hover:border-muted-foreground/50',
+                  )}
+                >
+                  <span className="text-sm font-medium">{t(isWithout ? 'withoutPassword' : 'withPassword')}</span>
+                  <span className="text-xs text-muted-foreground">{t(isWithout ? 'withoutPasswordHint' : 'withPasswordHint')}</span>
+                </button>
+              ))}
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="setup-confirm">{t('confirmPassword')}</Label>
-            <Input
-              id="setup-confirm"
-              type={showPassword ? 'text' : 'password'}
-              placeholder={t('confirmPasswordPlaceholder')}
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                setError('');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && canProceed()) handlePasswordNext();
-              }}
-              tabIndex={step === 'password' ? 0 : -1}
-              className="h-12 text-base"
-            />
-          </div>
+          )}
+          {!isWithoutPassword && (
+            <>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="setup-password">{t('password')}</Label>
+                <div className="relative">
+                  <Input
+                    id="setup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder={t('passwordPlaceholder')}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError('');
+                    }}
+                    tabIndex={step === 'password' ? 0 : -1}
+                    className="h-12 pr-10 text-base"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={step === 'password' ? 0 : -1}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="setup-confirm">{t('confirmPassword')}</Label>
+                <Input
+                  id="setup-confirm"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={t('confirmPasswordPlaceholder')}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setError('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && canProceed()) handlePasswordNext();
+                  }}
+                  tabIndex={step === 'password' ? 0 : -1}
+                  className="h-12 text-base"
+                />
+              </div>
+            </>
+          )}
+
           {error && <p className="text-destructive text-sm">{error}</p>}
           <Button size="lg" className="h-12 w-full" disabled={!canProceed()} tabIndex={step === 'password' ? 0 : -1} onClick={handlePasswordNext}>
             {tc('next')}
@@ -548,7 +587,9 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
           <div className="rounded-lg border p-4 space-y-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('summary.password')}</span>
-              <span className="font-mono">{'*'.repeat(password.length)}</span>
+              {isWithoutPassword
+                ? <span>{t('summary.noPassword')}</span>
+                : <span className="font-mono">{'*'.repeat(password.length)}</span>}
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('summary.language')}</span>
@@ -570,7 +611,7 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
               <span className="text-muted-foreground">{t('summary.skipPermissions')}</span>
               <span>{skipPermissions ? t('summary.enabled') : t('summary.disabled')}</span>
             </div>
-            {!hostEnvLocked && (
+            {!hostEnvLocked && !isWithoutPassword && (
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('summary.networkAccess')}</span>
                 <span>{t(`networkOptions.${networkAccess}.label`)}</span>

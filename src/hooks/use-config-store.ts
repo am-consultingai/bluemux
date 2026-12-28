@@ -1,3 +1,4 @@
+import type { TSignIn } from '@/lib/local-sign-in';
 import { create } from 'zustand';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
@@ -32,6 +33,7 @@ export interface IConfigInitialData {
   toastPositionDesktop?: TToastPosition;
   toastPositionMobile?: TToastPosition;
   hasAuthPassword?: boolean;
+  signIn?: TSignIn;
   locale?: string;
   fontSize?: string;
   lineHeight?: string;
@@ -59,6 +61,7 @@ interface IConfigState {
   toastPositionDesktop: TToastPosition;
   toastPositionMobile: TToastPosition;
   hasAuthPassword: boolean;
+  signIn: TSignIn;
   locale: string;
   customCSS: string;
   fontSize: string;
@@ -86,6 +89,7 @@ interface IConfigState {
   setToastPositionDesktop: (position: TToastPosition) => void;
   setToastPositionMobile: (position: TToastPosition) => void;
   changePassword: (password: string) => void;
+  setSignIn: (signIn: TSignIn) => void;
   setLocale: (locale: string) => void;
   setCustomCSS: (css: string) => void;
   setFontSize: (fontSize: string) => void;
@@ -112,6 +116,7 @@ const initialConfig = {
   restoreSessions: 'ask' as TRestoreSessions,
   noteSummaryProvider: 'claude' as TNoteSummaryProvider,
   hasAuthPassword: false,
+  signIn: 'password' as TSignIn,
   locale: 'en',
   customCSS: '',
   fontSize: 'normal',
@@ -150,6 +155,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   toastPositionDesktop: initialConfig.toastPositionDesktop,
   toastPositionMobile: initialConfig.toastPositionMobile,
   hasAuthPassword: initialConfig.hasAuthPassword,
+  signIn: initialConfig.signIn,
   locale: initialConfig.locale,
   customCSS: initialConfig.customCSS,
   fontSize: initialConfig.fontSize,
@@ -178,6 +184,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       toastPositionDesktop: data.toastPositionDesktop ?? DEFAULT_TOAST_POSITION_DESKTOP,
       toastPositionMobile: data.toastPositionMobile ?? DEFAULT_TOAST_POSITION_MOBILE,
       hasAuthPassword: data.hasAuthPassword ?? false,
+      signIn: data.signIn ?? 'password',
       locale: data.locale ?? 'en',
       customCSS: data.customCSS ?? '',
       fontSize: data.fontSize ?? 'normal',
@@ -266,6 +273,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   changePassword: (password) => {
     set({ hasAuthPassword: true });
     saveConfig({ authPassword: password });
+  },
+
+  setSignIn: (signIn) => {
+    set({ signIn });
+    saveConfig({ signIn });
   },
 
   setLocale: (locale) => {
