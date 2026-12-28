@@ -27,6 +27,13 @@ export interface IAgentState {
   summary: string | null;
 }
 
+/** The conversation to reopen when the tab's tmux session is gone, as after a reboot. */
+export interface IClaudeResume {
+  sessionId: string;
+  /** The folder the conversation belongs to; `claude --resume` only finds it from there. */
+  cwd: string | null;
+}
+
 export interface ITab {
   id: string;
   sessionName: string;
@@ -36,6 +43,8 @@ export interface ITab {
   cwd?: string;
   panelType?: TPanelType;
   agentState?: IAgentState;
+  /** Only for Claude started by bluemux in a terminal tab. */
+  claudeResume?: IClaudeResume;
   /** @deprecated use agentState; kept for disk back-compat */
   claudeSessionId?: string | null;
   /** @deprecated use agentState; kept for disk back-compat */

@@ -1,7 +1,7 @@
 import { WebSocket } from 'ws';
 import { getWorkspaces } from '@/lib/workspace-store';
-import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
-import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid } from '@/lib/tmux';
+import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, updateTabClaudeResume, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
+import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid, getPaneCurrentCommand, pasteText } from '@/lib/tmux';
 import { getChildPids } from '@/lib/process-utils';
 import { getProvider, getProviderByPanelType } from '@/lib/providers/registry';
 import { detectAnyActiveSession } from '@/lib/providers/session-scan';
@@ -71,6 +71,12 @@ const PROCESS_RETRY_COUNT = 3;
 const JSONL_WATCH_DEBOUNCE_MS = 100;
 const UNFINISHED_STATES: Set<TCliState> = new Set(['busy', 'needs-input', 'unknown']);
 const TURN_END_READ_ATTEMPTS = 3;
+// Long enough to tell leaving Claude from a shutdown that ends Claude before this server
+const LEFT_CLAUDE_AFTER_MS = 30_000;
+const RESUMING_MS = 60_000;
+// Claude reports being idle slightly before its prompt takes input
+const PROMPT_READY_DELAY_MS = 300;
+const PROMPT_READY_WITHOUT_FILE_MS = 5_000;
 const PROMPT_READ_ATTEMPTS = 5;
 const TRANSCRIPT_READ_DELAY_MS = 300;
 // A prompt is stamped when it is sent, just before Claude reports being busy
@@ -82,6 +88,7 @@ const g = globalThis as unknown as { __ptStatusManager?: StatusManager };
 /** What was last seen of a Claude that was started by hand in a terminal tab. */
 interface ILiveTab {
   session: ILiveClaudeSession;
+  panePid: number | null;
   turnStartedAt: number;
   /** Observations are handled one after another, because some wait for the transcript. */
   queue: Promise<void>;
@@ -105,16 +112,20 @@ class StatusManager {
   private jsonlWatchers = new Map<string, { watcher: FSWatcher; jsonlPath: string; debounceTimer: ReturnType<typeof setTimeout> | null }>();
   private compactStaleTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private liveTabs = new Map<string, ILiveTab>();
+  /** Tabs in which Claude is being resumed but hasn't appeared yet, and until when to expect it. */
+  private resumingTabs = new Map<string, number>();
+  private pendingInputs = new Map<string, string>();
   private liveSessions = new LiveClaudeSessions((tmuxSession, session) => {
     const tabId = this.findTabIdBySession(tmuxSession);
     if (tabId) this.observeLiveSession(tabId, session);
   });
 
-  async init(): Promise<void> {
+  async init(resumingTabIds: string[] = []): Promise<void> {
     if (this.initialized) return;
     this.initialized = true;
+    for (const tabId of resumingTabIds) this.expectResume(tabId);
 
-    await this.scanAll();
+    await this.scanAll({ isServerStart: true });
     this.startPolling();
 
     this.rateLimitsWatcher = createRateLimitsWatcher((data) => {
@@ -124,7 +135,7 @@ class StatusManager {
     this.rateLimitsWatcher.start();
   }
 
-  private async scanAll(): Promise<void> {
+  private async scanAll({ isServerStart = false } = {}): Promise<void> {
     const { workspaces } = await getWorkspaces();
     await this.liveSessions.refresh();
     const panesInfo = await getAllPanesInfo();
@@ -182,6 +193,7 @@ class StatusManager {
         }
         if (isTerminalPanel(tab.panelType)) {
           await this.restoreTerminalTab(tab.id);
+          await this.restoreClaudeResume(tab, { isServerStart });
         } else if (cliState === 'unknown') {
           this.resolveUnknown(tab.id).catch((err) => log.warn('resolveUnknown failed: %s', err));
         }
@@ -196,14 +208,67 @@ class StatusManager {
 
   // --- Claude started by hand in a terminal tab ---
 
-  /** A Claude that has our hooks reports its state itself, and sooner than its session file does. */
-  private hasHooks(entry: ITabStatusEntry, session: ILiveClaudeSession): boolean {
+  expectResume(tabId: string): void {
+    this.resumingTabs.set(tabId, Date.now() + RESUMING_MS);
+  }
+
+  /** The page that changes a tab into a terminal doesn't wait for the next poll to start Claude in it. */
+  markAsTerminal(tabId: string): void {
+    const entry = this.tabs.get(tabId);
+    if (!entry || entry.panelType === 'terminal') return;
+    entry.panelType = 'terminal';
+    const session = this.liveSessions.get(entry.tmuxSession);
+    if (session) this.observeLiveSession(tabId, session);
+  }
+
+  /** While Claude asks a question, pasted text could answer it. */
+  async giveInput(tabId: string, text: string): Promise<boolean> {
+    const entry = this.tabs.get(tabId);
+    const status = this.liveTabs.get(tabId)?.session.status;
+    if (!entry || entry.cliState === 'needs-input' || (status !== 'idle' && status !== 'busy')) return false;
+    await pasteText(entry.tmuxSession, text);
+    return true;
+  }
+
+  giveInputWhenReady(tabId: string, text: string): void {
+    this.pendingInputs.set(tabId, text);
+  }
+
+  private deliverPendingInput(tabId: string): void {
+    if (!this.pendingInputs.has(tabId) || this.liveTabs.get(tabId)?.session.status !== 'idle') return;
+    setTimeout(() => {
+      const text = this.pendingInputs.get(tabId);
+      if (!text || this.liveTabs.get(tabId)?.session.status !== 'idle') return;
+      this.pendingInputs.delete(tabId);
+      this.giveInput(tabId, text).catch((err) => log.warn({ err, tabId }, 'input could not be pasted'));
+    }, PROMPT_READY_DELAY_MS);
+  }
+
+  /** For Claude versions that don't say in which tmux session they run, so that only the start hook is known. */
+  private deliverPendingInputWithoutFile(tabId: string, entry: ITabStatusEntry): void {
+    if (!this.pendingInputs.has(tabId)) return;
+    setTimeout(() => {
+      const text = this.pendingInputs.get(tabId);
+      if (!text || this.liveTabs.has(tabId) || entry.cliState !== 'idle') return;
+      this.pendingInputs.delete(tabId);
+      pasteText(entry.tmuxSession, text).catch((err) => log.warn({ err, tabId }, 'input could not be pasted'));
+    }, PROMPT_READY_WITHOUT_FILE_MS);
+  }
+
+  private isResuming(tabId: string): boolean {
+    return (this.resumingTabs.get(tabId) ?? 0) > Date.now();
+  }
+
+  /** Only sessions started by bluemux have its hooks. */
+  private isStartedByUs(entry: ITabStatusEntry, session: ILiveClaudeSession): boolean {
     return (entry.lastHookAt ?? 0) >= session.startedAt;
   }
 
   private attachLiveSession(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): ILiveTab {
-    const live: ILiveTab = { session, turnStartedAt: session.statusUpdatedAt, queue: Promise.resolve() };
+    const live: ILiveTab = { session, panePid: null, turnStartedAt: session.statusUpdatedAt, queue: Promise.resolve() };
     this.liveTabs.set(tabId, live);
+    this.resumingTabs.delete(tabId);
+    getSessionPanePid(entry.tmuxSession).then((panePid) => { live.panePid = panePid; }).catch(() => {});
     entry.liveAgent = true;
     entry.agentProviderId = claudeProvider.id;
     entry.agentSessionId = session.sessionId;
@@ -222,6 +287,7 @@ class StatusManager {
       live.queue = this.restoreLiveState(tabId, entry, session)
         .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
       await live.queue;
+      this.deliverPendingInput(tabId);
     } else if (savedState !== 'idle') {
       entry.cliState = 'inactive';
     }
@@ -231,7 +297,8 @@ class StatusManager {
 
   private async restoreLiveState(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): Promise<void> {
     entry.jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
-    if (this.hasHooks(entry, session)) return;
+    this.keepForResume(entry, session);
+    if (!session.status) return;
     if (session.status === 'busy') {
       entry.cliState = 'busy';
       entry.busySince = session.statusUpdatedAt || Date.now();
@@ -268,8 +335,46 @@ class StatusManager {
       .catch((err) => log.warn({ err, tabId }, 'live session update failed'));
   }
 
+  private keepForResume(entry: ITabStatusEntry, session: ILiveClaudeSession): void {
+    const { sessionId, cwd } = session;
+    updateTabClaudeResume(entry.tmuxSession, { sessionId, cwd }, { onlyIfSet: !this.isStartedByUs(entry, session) })
+      .catch((err) => log.warn({ err }, 'saving the conversation to reopen failed'));
+  }
+
+  private async restoreClaudeResume(tab: ITab, { isServerStart }: { isServerStart: boolean }): Promise<void> {
+    const entry = this.tabs.get(tab.id);
+    if (!entry || !tab.claudeResume || entry.liveAgent) return;
+    if (this.isResuming(tab.id)) {
+      entry.agentProviderId = claudeProvider.id;
+      entry.agentSessionId = tab.claudeResume.sessionId;
+    } else if (isServerStart && entry.currentProcess && SAFE_SHELLS.has(entry.currentProcess)) {
+      // Claude ended while the server wasn't running, in a terminal that is still there
+      await updateTabClaudeResume(entry.tmuxSession, null);
+    }
+  }
+
+  private forgetClaudeSoon(tabId: string, entry: ITabStatusEntry, panePid: number | null): void {
+    setTimeout(() => {
+      this.forgetClaudeIfLeft(tabId, entry, panePid).catch((err) => log.warn({ err, tabId }, 'forget conversation failed'));
+    }, LEFT_CLAUDE_AFTER_MS).unref();
+  }
+
+  private async forgetClaudeIfLeft(tabId: string, entry: ITabStatusEntry, panePid: number | null): Promise<void> {
+    if (!panePid || this.liveTabs.has(tabId) || this.tabs.get(tabId) !== entry) return;
+    // Another pane means that tmux was restarted, so the user didn't end Claude
+    if (await getSessionPanePid(entry.tmuxSession) !== panePid || this.liveTabs.has(tabId)) return;
+    const command = await getPaneCurrentCommand(entry.tmuxSession);
+    if (!command || !SAFE_SHELLS.has(command)) {
+      this.forgetClaudeSoon(tabId, entry, panePid);
+      return;
+    }
+    await updateTabClaudeResume(entry.tmuxSession, null);
+  }
+
   private detachLiveSession(tabId: string, entry: ITabStatusEntry): void {
+    const panePid = this.liveTabs.get(tabId)?.panePid ?? null;
     this.liveTabs.delete(tabId);
+    this.forgetClaudeSoon(tabId, entry, panePid);
     this.applyCliState(tabId, entry, 'inactive', { silent: true });
     this.stopJsonlWatch(tabId);
     entry.liveAgent = false;
@@ -299,22 +404,16 @@ class StatusManager {
     if (!isAttached()) return;
 
     const isNewSession = previous?.pid !== session.pid || previous.sessionId !== session.sessionId;
-    const hasHooks = this.hasHooks(entry, session);
     if (isNewSession) {
       this.stopJsonlWatch(tabId);
-      if (hasHooks) entry.jsonlPath = null;
-      else this.clearAgentSession(entry);
+      this.clearAgentSession(entry);
       entry.agentSessionId = session.sessionId;
+      this.keepForResume(entry, session);
     }
     if (!entry.jsonlPath) {
       const jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
       if (!isAttached()) return;
       entry.jsonlPath = jsonlPath;
-    }
-
-    if (hasHooks) {
-      if (isNewSession) this.broadcastUpdate(tabId, entry);
-      return;
     }
 
     if (isNewSession) {
@@ -336,6 +435,7 @@ class StatusManager {
     } else if (session.status === 'idle' && UNFINISHED_STATES.has(entry.cliState)) {
       await this.finishLiveTurn(tabId, entry, live, session);
     }
+    this.deliverPendingInput(tabId);
   }
 
   /** The prompt reaches the transcript around the time Claude becomes busy, sometimes slightly later. */
@@ -544,6 +644,8 @@ class StatusManager {
           const persisted: TCliState = (tab.cliState as TCliState | undefined) ?? 'idle';
           const initialState: TCliState = persisted === 'busy' ? 'unknown' : persisted;
           const detected = await this.readTabMetadata(paneInfo, provider, tab);
+          // Registered by the request that created it, while this poll was reading
+          if (this.tabs.has(tab.id)) continue;
           // lastEvent는 메모리 전용이라 재시작 시 유실. persisted needs-input을 복원할 때는
           // 클라이언트 ack가 seq=0과 매칭할 baseline이 필요하므로 합성한다.
           const syntheticLastEvent: ILastEvent | null = initialState === 'needs-input'
@@ -591,6 +693,7 @@ class StatusManager {
           existing.liveAgent = false;
         }
         const isLive = existing.liveAgent === true;
+        const keepsAgentFields = isLive || this.isResuming(tab.id);
         const messageChanged = !isLive && existing.lastUserMessage !== tab.lastUserMessage;
         const refreshed = await this.readTabMetadata(paneInfo, provider, tab);
         existing.tabName = tab.name || (newPaneTitle ? formatTabTitle(newPaneTitle, tab.panelType) : '');
@@ -598,7 +701,7 @@ class StatusManager {
         existing.paneTitle = newPaneTitle;
         existing.workspaceId = ws.id;
         existing.panelType = tab.panelType;
-        if (!isLive) {
+        if (!keepsAgentFields) {
           existing.agentProviderId = provider?.id;
           existing.agentSessionId = provider?.sessionIdFromJsonlPath(refreshed.jsonlPath)
             ?? provider?.readSessionId(tab) ?? null;
@@ -1010,9 +1113,25 @@ class StatusManager {
       );
       return false;
     }
-    if (providerId === claudeProvider.id) entry.lastHookAt = Date.now();
+    if (providerId === claudeProvider.id && this.handleHookOfLiveTab(tabId, entry, event)) return true;
     this.handleTabWorkStateEvent(tabId, event);
     return true;
+  }
+
+  /**
+   * The session file reports more than the hooks do, for example that a question was answered. Once it gives a
+   * status, hooks only tell about compaction, and that bluemux started this Claude.
+   */
+  private handleHookOfLiveTab(tabId: string, entry: ITabStatusEntry, event: TAgentWorkStateEvent): boolean {
+    const live = this.liveTabs.get(tabId);
+    const wasStartedByUs = !!live && this.isStartedByUs(entry, live.session);
+    entry.lastHookAt = Date.now();
+    if (!live) {
+      if (event.kind === 'session-start') this.deliverPendingInputWithoutFile(tabId, entry);
+      return false;
+    }
+    if (!wasStartedByUs) this.keepForResume(entry, live.session);
+    return live.session.status !== null && event.kind !== 'pre-compact' && event.kind !== 'post-compact';
   }
 
   applyAgentHookMeta(
@@ -1125,6 +1244,8 @@ class StatusManager {
     }
     this.tabs.delete(tabId);
     this.liveTabs.delete(tabId);
+    this.resumingTabs.delete(tabId);
+    this.pendingInputs.delete(tabId);
     this.broadcastRemove(tabId);
   }
 

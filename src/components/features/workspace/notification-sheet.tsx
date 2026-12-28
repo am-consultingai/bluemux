@@ -67,6 +67,9 @@ interface IActiveTabInfo {
 const useActiveTab = (): IActiveTabInfo => {
   const router = useRouter();
   const isTerminalPage = router.pathname === '/';
+  const liveSessionIds = useTabStore(useShallow((s) => Object.fromEntries(
+    Object.entries(s.tabs).filter(([, tab]) => tab.liveAgent).map(([id, tab]) => [id, tab.agentSessionId ?? null]),
+  )));
   return useLayoutStore(useShallow((s): IActiveTabInfo => {
     if (!isTerminalPage) return { id: null, agentSessionId: null, providerId: null };
     if (!s.layout?.activePaneId) return { id: null, agentSessionId: null, providerId: null };
@@ -75,7 +78,7 @@ const useActiveTab = (): IActiveTabInfo => {
     const tab = pane.tabs.find((t) => t.id === pane.activeTabId);
     if (!tab) return { id: pane.activeTabId, agentSessionId: null, providerId: null };
     const providerId: TSessionHistoryProvider = tab.agentState?.providerId === 'codex' ? 'codex' : 'claude';
-    const agentSessionId = tab.agentState?.sessionId ?? tab.claudeSessionId ?? null;
+    const agentSessionId = liveSessionIds[tab.id] ?? tab.agentState?.sessionId ?? null;
     return { id: pane.activeTabId, agentSessionId, providerId };
   }));
 };

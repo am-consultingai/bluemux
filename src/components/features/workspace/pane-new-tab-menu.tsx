@@ -12,10 +12,9 @@ import type { TPanelType } from '@/types/terminal';
 import { useLayoutStore } from '@/hooks/use-layout';
 import useIsMobile from '@/hooks/use-is-mobile';
 import useIsMac from '@/hooks/use-is-mac';
-import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { notifyCodexLaunchFailed } from '@/lib/codex-notifications';
-import useConfigStore from '@/hooks/use-config-store';
+import { buildClaudeCommand } from '@/lib/start-claude';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 
 interface IPaneNewTabMenuProps {
@@ -48,7 +47,6 @@ const defaultKeyForPanelType = (panelType?: TPanelType): string => {
     case 'codex-cli': return 'codex';
     case 'agent-sessions': return 'agent-sessions';
     case 'diff':
-    case 'claude-code':
     default: return 'claude';
   }
 };
@@ -65,7 +63,7 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
 
   const menuItems = useMemo(() => {
     const all = [
-      { key: 'claude', type: 'claude-code' as const, icon: <ClaudeCodeIcon className="h-3.5 w-3.5" />, label: t('claudeNewConversation'), startAgent: 'claude' as const },
+      { key: 'claude', type: 'terminal' as const, icon: <ClaudeCodeIcon className="h-3.5 w-3.5" />, label: t('claudeNewConversation'), startAgent: 'claude' as const },
       { key: 'codex', type: 'codex-cli' as const, icon: <OpenAIIcon className="h-3.5 w-3.5" />, label: t('codexNewConversation'), startAgent: 'codex' as const },
       { key: 'agent-sessions', type: 'agent-sessions' as const, icon: <History className="h-3.5 w-3.5 text-muted-foreground" />, label: t('sessionList') },
       { key: 'terminal', type: 'terminal' as const, icon: <ProcessIcon className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Terminal' },
@@ -118,11 +116,7 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
     setOpen(false);
     if (agent === 'claude') {
       if (!await ensureAgentInstalled('claude')) return;
-      const cmd = buildClaudeLaunchCommand({
-        workspaceId: wsId,
-        dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
-      });
-      onCreateTab('claude-code', { command: cmd });
+      onCreateTab('terminal', { command: buildClaudeCommand(wsId) });
       return;
     }
     void launchCodexNewConversation();

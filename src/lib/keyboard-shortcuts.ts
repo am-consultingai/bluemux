@@ -219,7 +219,7 @@ export const ACTIONS = {
   },
   'view.mode_claude': {
     id: 'view.mode_claude',
-    label: 'Switch to Claude mode',
+    label: 'New Claude conversation',
     category: 'view',
     defaultKey: `${mod}+shift+c`,
     display: { mac: '⌘⇧C', other: 'Ctrl+Shift+C' },

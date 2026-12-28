@@ -368,8 +368,8 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
   await scanSessions();
   await applyConfig();
   await initWorkspaceStore();
-  await autoResumeOnStartup();
-  await getStatusManager().init();
+  const resumingTabIds = await autoResumeOnStartup();
+  await getStatusManager().init(resumingTabIds);
 
   const envHost = process.env.HOST?.trim();
   const configData = await getConfig();

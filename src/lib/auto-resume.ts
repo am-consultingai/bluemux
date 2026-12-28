@@ -1,5 +1,6 @@
 import { readLayoutFile, resolveLayoutFile, collectAllTabs } from '@/lib/layout-store';
-import { hasSession, createSession, getPaneCurrentCommand, getSessionPanePid, sendKeysSeparated } from '@/lib/tmux';
+import { claudeProvider } from '@/lib/providers/claude';
+import { hasSession, createSession, resolveExistingDir, getPaneCurrentCommand, getSessionPanePid, sendKeysSeparated } from '@/lib/tmux';
 import { getWorkspaces } from '@/lib/workspace-store';
 import { getProviderByPanelType, getProviderByProcessName } from '@/lib/providers';
 import type { IAgentPreflight, IAgentProvider } from '@/lib/providers/types';
@@ -10,6 +11,7 @@ import { createLogger } from '@/lib/logger';
 const log = createLogger('auto-resume');
 
 const SHELL_READY_DELAY_MS = 500;
+const SHELL_READY_TIMEOUT_MS = 15_000;
 const SAFE_SHELLS = new Set(['bash', 'zsh', 'fish', 'sh', 'dash']);
 
 interface IAutoResumeTarget {
@@ -18,6 +20,8 @@ interface IAutoResumeTarget {
   tmuxSession: string;
   sessionId: string;
   provider: IAgentProvider;
+  cwd?: string;
+  isNewSession?: boolean;
 }
 
 const findAutoResumeTargets = async (): Promise<IAutoResumeTarget[]> => {
@@ -39,15 +43,25 @@ const findAutoResumeTargets = async (): Promise<IAutoResumeTarget[]> => {
 
     const tabs = collectAllTabs(layout.root);
     for (const tab of tabs) {
-      const provider = getProviderByPanelType(tab.panelType);
+      const isTerminal = !tab.panelType || tab.panelType === 'terminal';
+      const provider = isTerminal ? claudeProvider : getProviderByPanelType(tab.panelType);
       if (!provider) continue;
+
+      const claudeResume = isTerminal ? tab.claudeResume : undefined;
+      if (isTerminal) {
+        // Whoever closed Claude in a terminal that still exists doesn't want it typed in there again
+        if (!claudeResume || await hasSession(tab.sessionName)) continue;
+        const cwd = claudeResume.cwd ?? ws.directories[0];
+        if (!cwd || await resolveExistingDir(cwd) !== cwd) continue;
+      }
+
       const preflight = await getProviderPreflight(provider);
       if (!preflight.installed) {
         const reason = provider.id === 'claude' && preflight.binaryPath ? 'PATH not configured' : 'not installed';
         log.info(`Skip resume for ${provider.id} tab ${tab.id}: ${reason}`);
         continue;
       }
-      const sessionId = provider.readSessionId(tab);
+      const sessionId = claudeResume?.sessionId ?? provider.readSessionId(tab);
       if (!sessionId) continue;
       targets.push({
         workspaceId: ws.id,
@@ -55,6 +69,7 @@ const findAutoResumeTargets = async (): Promise<IAutoResumeTarget[]> => {
         tmuxSession: tab.sessionName,
         sessionId,
         provider,
+        ...(claudeResume ? { cwd: claudeResume.cwd ?? ws.directories[0] } : {}),
       });
     }
   }
@@ -76,8 +91,19 @@ const fetchForegroundArgs = async (tmuxSession: string): Promise<string[] | unde
   return undefined;
 };
 
+/** Start-up files can run other programs for a while, especially right after a boot. */
+const waitForShell = async (tmuxSession: string): Promise<void> => {
+  const deadline = Date.now() + SHELL_READY_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const command = await getPaneCurrentCommand(tmuxSession);
+    if (command && SAFE_SHELLS.has(command)) return;
+    await sleep(SHELL_READY_DELAY_MS);
+  }
+};
+
 const sendResumeKeys = async (target: IAutoResumeTarget): Promise<boolean> => {
   try {
+    if (target.isNewSession) await waitForShell(target.tmuxSession);
     const command = await getPaneCurrentCommand(target.tmuxSession);
     if (!command) {
       log.warn(`Cannot check process: ${target.tmuxSession}`);
@@ -109,34 +135,37 @@ const sendResumeKeys = async (target: IAutoResumeTarget): Promise<boolean> => {
   }
 };
 
-export const executeAutoResume = async (targets: IAutoResumeTarget[]): Promise<void> => {
-  // Phase 1: Sequential session creation — first createSession cold-starts tmux server, so avoid race
-  let hasNewSession = false;
+/** Sequential, because the first createSession starts the tmux server. */
+const createMissingSessions = async (targets: IAutoResumeTarget[]): Promise<void> => {
   for (const target of targets) {
     if (!(await hasSession(target.tmuxSession))) {
       log.debug(`No tmux session, creating new: ${target.tmuxSession}`);
-      await createSession(target.tmuxSession, 80, 24);
-      hasNewSession = true;
+      try {
+        await createSession(target.tmuxSession, 80, 24, target.cwd);
+        target.isNewSession = true;
+      } catch (err) {
+        log.error(`Session creation failed: ${target.tmuxSession} — ${err instanceof Error ? err.message : err}`);
+      }
     }
   }
-
-  // Phase 2: Wait for shell initialization if new sessions were created (once)
-  if (hasNewSession) {
-    await sleep(SHELL_READY_DELAY_MS);
-  }
-
-  // Phase 3: Send resume commands in parallel
-  await Promise.allSettled(targets.map((target) => sendResumeKeys(target)));
 };
 
-export const autoResumeOnStartup = async (): Promise<void> => {
+/**
+ * Returns the tabs whose agent is being resumed. Their tmux sessions exist by then, so a page that connects
+ * right after the start doesn't open a plain shell in another folder first.
+ */
+export const autoResumeOnStartup = async (): Promise<string[]> => {
   const targets = await findAutoResumeTargets();
-  if (targets.length === 0) return;
+  if (targets.length === 0) return [];
 
   log.debug(`${targets.length} surface(s) auto-resume started`);
-  executeAutoResume(targets).then(() => {
+  await createMissingSessions(targets);
+
+  const resumeAll = async (): Promise<void> => {
+    if (targets.some((target) => target.isNewSession)) await sleep(SHELL_READY_DELAY_MS);
+    await Promise.allSettled(targets.map((target) => sendResumeKeys(target)));
     log.debug('Auto-resume complete');
-  }).catch((err) => {
-    log.error(`Auto-resume error: ${err instanceof Error ? err.message : err}`);
-  });
+  };
+  resumeAll().catch((err) => log.error(`Auto-resume error: ${err instanceof Error ? err.message : err}`));
+  return targets.map((target) => target.tabId);
 };
