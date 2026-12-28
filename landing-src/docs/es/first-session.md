@@ -75,7 +75,7 @@ Lista completa en la página [Atajos de teclado](/bluemux/es/docs/keyboard-short
 
 Cierra el navegador. Tus pestañas no se pierden — tmux las mantiene abiertas en el servidor. Refresca dentro de una hora (o de una semana) y bluemux restaurará exactamente la misma disposición, incluyendo las proporciones de las divisiones y los directorios de trabajo.
 
-Incluso un reinicio del servidor es recuperable: al volver a arrancar, bluemux lee la disposición guardada en `~/.bluemux/workspaces.json`, vuelve a lanzar los shells en los directorios correctos y vuelve a abrir las conversaciones de Claude que inició. Un `claude` que hayas escrito tú no se vuelve a abrir.
+Incluso un reinicio del servidor es recuperable: al volver a arrancar, bluemux lee la disposición guardada en `~/.bluemux/workspaces.json`, vuelve a lanzar los shells en los directorios correctos y te pregunta cuáles de las conversaciones de Claude abiertas quieres restaurar.
 
 ## Acceder desde el móvil
 

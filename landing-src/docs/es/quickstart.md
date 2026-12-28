@@ -47,7 +47,7 @@ Desde el panel:
 2. Elige **Claude** (o ejecuta `claude` en una terminal normal).
 3. bluemux muestra su estado en la pestaña y en el espacio de trabajo, y te avisa cuando termina o te necesita.
 
-Tu sesión persistirá aunque cierres el navegador — tmux mantiene el proceso vivo en el servidor. Tras un reinicio del equipo, las conversaciones iniciadas desde el menú se vuelven a abrir; un `claude` que hayas escrito tú, no.
+Tu sesión persistirá aunque cierres el navegador — tmux mantiene el proceso vivo en el servidor. Tras un reinicio del equipo, bluemux te pregunta cuáles de las conversaciones de Claude abiertas quieres restaurar.
 
 ## Acceder desde el móvil
 

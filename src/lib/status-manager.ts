@@ -212,7 +212,7 @@ class StatusManager {
 
   /** Also for Claude versions of which only the start hook is known. */
   hasAgentStarted(tabId: string, since: number): boolean {
-    return this.liveTabs.has(tabId) || (this.tabs.get(tabId)?.lastHookAt ?? 0) >= since;
+    return (this.liveTabs.get(tabId)?.session.startedAt ?? 0) >= since || (this.tabs.get(tabId)?.lastHookAt ?? 0) >= since;
   }
 
   // --- Claude started by hand in a terminal tab ---
