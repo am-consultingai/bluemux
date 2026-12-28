@@ -67,7 +67,7 @@ const AgentModeSwitcher = ({
     );
   const visibleAgentPanelType = isAgentPanel(panelType)
     ? panelType
-    : hasDetectedAgent
+    : hasDetectedAgent && runtimeAgentPanelType === 'codex-cli'
       ? runtimeAgentPanelType
       : undefined;
   const currentMode = getCurrentMode(panelType);
@@ -108,7 +108,8 @@ const AgentModeSwitcher = ({
       setOpen(false);
       return;
     }
-    if (!tryAgentSwitch({
+    const opensNewTab = mode.type === 'claude-code';
+    if (!opensNewTab && !tryAgentSwitch({
       current: panelType,
       target: mode.type,
       cliState: tabEntry?.cliState,

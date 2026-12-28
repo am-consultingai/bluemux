@@ -388,6 +388,8 @@ export const selectSessionView = (tabs: Record<string, ITabState>, tabId: string
 
 export const getInitialTabStateFromLayoutTab = (tab: ITab): Partial<ITabState> => {
   const patch: Partial<ITabState> = { panelType: tab.panelType };
+  // What a terminal tab saved about an agent doesn't mean that the agent runs now
+  if (!tab.panelType || tab.panelType === 'terminal') return patch;
   const providerId = tab.agentState?.providerId
     ?? (tab.panelType === 'codex-cli' ? 'codex' : tab.panelType === 'claude-code' ? 'claude' : undefined);
   const sessionId = tab.agentState?.sessionId ?? tab.claudeSessionId ?? null;

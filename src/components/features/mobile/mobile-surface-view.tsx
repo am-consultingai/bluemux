@@ -28,7 +28,7 @@ import { resolveLineHeight } from '@/lib/terminal-line-height';
 import useTrustPromptDetector from '@/hooks/use-trust-prompt-detector';
 import useCodexUpdatePromptDetector from '@/hooks/use-codex-update-prompt-detector';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
-import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
+import { askClaude, buildClaudeCommand, startClaudeInNewTab } from '@/lib/start-claude';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import { toast } from 'sonner';
@@ -179,7 +179,7 @@ const MobileSurfaceView = ({
   const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
 
   const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
-    if (data.running !== true || !isAgentPanelType(data.providerPanelType)) {
+    if (data.running !== true || data.providerPanelType !== 'codex-cli') {
       setAgentModePrompt((prev) => (prev?.tabId === tabId ? null : prev));
       return;
     }
@@ -458,27 +458,20 @@ const MobileSurfaceView = ({
     setIsCreating(false);
   }, [paneId, onCreateTab]);
 
-  const buildClaudeCommand = useCallback((resumeSessionId?: string | null): string =>
-    buildClaudeLaunchCommand({
-      workspaceId: layoutWsId,
-      dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
-      resumeSessionId,
-    }), [layoutWsId]);
-
   const handleNewClaudeSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
     if (!await ensureAgentInstalled('claude')) return;
     useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin(`${buildClaudeCommand(null)}\r`);
-  }, [status, sendStdin, activeTabId, buildClaudeCommand, ensureAgentInstalled]);
+    sendStdin(`${buildClaudeCommand(layoutWsId)}\r`);
+  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
 
   const handleRestartClaudeSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
     if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(null);
+    pendingRestartRef.current = buildClaudeCommand(layoutWsId);
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin('/exit\r');
-  }, [status, sendStdin, activeTabId, buildClaudeCommand, ensureAgentInstalled]);
+  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
 
   const buildCodexCommand = useCallback(
     () => fetchCodexLaunchCommand(layoutWsId),
@@ -508,12 +501,13 @@ const MobileSurfaceView = ({
     sendStdin(`${command}\r`);
   }, [status, sendStdin, activeTabId, buildCodexCommand, ensureAgentInstalled, markAgentLaunch, tt]);
 
+  // The shell of the session list was never shown, so nobody typed anything into it
   const handleNewClaudeFromSessionList = useCallback(async () => {
-    if (!activeTabId) return;
+    if (status !== 'connected' || !activeTabId) return;
     if (!await ensureAgentInstalled('claude')) return;
-    onUpdateTabPanelType(paneId, activeTabId, 'claude-code');
-    void handleNewClaudeSession();
-  }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, onUpdateTabPanelType, paneId]);
+    onUpdateTabPanelType(paneId, activeTabId, 'terminal');
+    sendStdin(`${buildClaudeCommand(layoutWsId)}\r`);
+  }, [activeTabId, ensureAgentInstalled, layoutWsId, onUpdateTabPanelType, paneId, sendStdin, status]);
 
   const handleNewCodexFromSessionList = useCallback(async () => {
     if (!activeTabId) return;
@@ -524,7 +518,7 @@ const MobileSurfaceView = ({
 
   const handleSelectAgentSession = useCallback(async (session: IAgentSessionEntry) => {
     if (status !== 'connected' || !activeTabId) return;
-    const nextPanelType = session.provider === 'codex' ? 'codex-cli' : 'claude-code';
+    const nextPanelType = session.provider === 'codex' ? 'codex-cli' : 'terminal';
     if (!await ensureAgentInstalled(session.provider)) return;
     onUpdateTabPanelType(paneId, activeTabId, nextPanelType);
     useTabStore.getState().setSessionView(activeTabId, 'check');
@@ -542,8 +536,8 @@ const MobileSurfaceView = ({
       return;
     }
 
-    sendStdin(`${buildClaudeCommand(session.sessionId)}\r`);
-  }, [activeTabId, buildClaudeCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
+    sendStdin(`${buildClaudeCommand(layoutWsId, session.sessionId)}\r`);
+  }, [activeTabId, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
 
   const handleRelaunchCodexSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
@@ -591,18 +585,18 @@ const MobileSurfaceView = ({
       const provider = detail.provider;
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
-        onUpdateTabPanelType(paneId, activeTabId, provider === 'codex' ? 'codex-cli' : 'claude-code');
-        if (provider === 'codex') {
-          void handleNewCodexSession();
+        if (provider === 'claude') {
+          await startClaudeInNewTab(paneId);
           return;
         }
-        void handleNewClaudeSession();
+        onUpdateTabPanelType(paneId, activeTabId, 'codex-cli');
+        void handleNewCodexSession();
       })();
     };
 
     window.addEventListener('bluemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('bluemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, handleNewCodexSession, onUpdateTabPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewCodexSession, onUpdateTabPanelType, paneId]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -666,18 +660,21 @@ const MobileSurfaceView = ({
     }
 
     if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(resumeSessionId);
+    pendingRestartRef.current = buildClaudeCommand(layoutWsId, resumeSessionId);
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin('\x03');
     setTimeout(() => sendStdin('\x03'), 300);
-  }, [activeTabId, agentModePrompt, buildClaudeCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
+  }, [activeTabId, agentModePrompt, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
 
   const handleSendToAgent = useCallback(async (text: string, provider: TGitAskProvider) => {
-    if (!activeTabId) return;
-    if (!await ensureAgentInstalled(provider)) return;
-    pendingAgentInputRef.current = { text, provider };
-    onUpdateTabPanelType(paneId, activeTabId, provider === 'codex' ? 'codex-cli' : 'claude-code');
-  }, [activeTabId, ensureAgentInstalled, paneId, onUpdateTabPanelType]);
+    if (!activeTabId || !await ensureAgentInstalled(provider)) return;
+    if (provider === 'codex') {
+      pendingAgentInputRef.current = { text, provider };
+      onUpdateTabPanelType(paneId, activeTabId, 'codex-cli');
+      return;
+    }
+    await askClaude(paneId, activeTabId, text);
+  }, [activeTabId, ensureAgentInstalled, onUpdateTabPanelType, paneId]);
 
   useEffect(() => {
     const handleGitAgentRequest = (event: Event) => {
@@ -697,8 +694,7 @@ const MobileSurfaceView = ({
   useEffect(() => {
     const pending = pendingAgentInputRef.current;
     if (!pending) return;
-    const targetPanelType: TPanelType = pending.provider === 'codex' ? 'codex-cli' : 'claude-code';
-    if (panelType !== targetPanelType) return;
+    if (panelType !== 'codex-cli') return;
     pendingAgentInputRef.current = null;
     const timer = window.setTimeout(() => {
       setInputValueRef.current?.(pending.text);

@@ -59,7 +59,8 @@ bluemux api-guide
   value, not a sign the tab is dead. Do not gate actions on \`alive\`. Use the
   browser-specific HTTP endpoints (\`/browser/url\`, \`/browser/screenshot\`, …;
   see \`bluemux api-guide\`) directly.
-- **\`terminal\` / \`claude-code\` / \`codex-cli\` tabs**: run inside tmux, so
+- **\`-t claude-code\`** opens a \`terminal\` tab and starts Claude in it.
+- **\`terminal\` / \`codex-cli\` tabs**: run inside tmux, so
   \`alive\` is a valid liveness signal.
 `;
   return sanitizeForTomlTripleQuote(raw);

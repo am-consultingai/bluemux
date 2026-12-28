@@ -4,7 +4,9 @@ System that detects the in-progress state of the Claude CLI on the server, broad
 
 **Core principle**: `cliState` has a **single source of truth — hook events** (real Claude Code hooks + one hook-equivalent synthesized on the server from the JSONL interrupt marker). All transitions go through `deriveStateFromEvent`, and seq is monotonic per tab. The previous multi-source heuristics (JSONL-driven promotion, pane capture, client-side local derivation) have otherwise been removed; JSONL is only consulted for the synthetic `interrupt` event and for metadata (snippet, currentAction).
 
-A Claude started by hand in a **terminal tab** has no hooks. For those tabs the hook events are derived from the session files Claude Code keeps — see [Claude in a Terminal Tab](#claude-in-a-terminal-tab).
+Claude runs in **terminal tabs**, started by bluemux or by hand. For those tabs the hook events are derived from the session files Claude Code keeps — see [Claude in a Terminal Tab](#claude-in-a-terminal-tab).
+
+There is no Claude tab any more: tabs saved as `claude-code` are converted to terminal tabs when the layout is read (`claude-tab-conversion.ts`).
 
 ---
 
@@ -305,10 +307,11 @@ A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field
 
 - **Proof of a finished turn**: Claude also becomes idle after Esc and after commands without a reply. `finishLiveTurn` sends `stop` only when the transcript has an assistant reply newer than the start of the turn and doesn't end in an interrupt. It reads up to 3 times, 300 ms apart.
 - **Prompt**: `lastUserMessage` is cleared when a turn starts and read from the transcript (`last-prompt.ts`), because no hook provides it. Notices, compaction summaries and prompts from before the turn don't count.
-- **Hooks win**: a real Claude hook stamps `lastHookAt`. If that is later than the process start, the file only provides the session id and tells when the process is gone.
+- **The file decides**: once the file gives a known status, Claude's hooks no longer change the state of the tab, because the file reports more (for example that a question was answered). Hooks still drive the compaction indicator, still work until there is a status, and mark the session as started by bluemux (`lastHookAt`).
+- **Conversation to reopen** (`claudeResume` in the layout: session id and folder): saved for sessions started by bluemux and followed when the id changes, never for `claude` typed by hand. `autoResumeOnStartup` reopens it when the tab's tmux session is gone, as after a reboot, and types nothing into a session that still exists. It is forgotten when the user leaves Claude: 30 seconds after the session ended if the same pane is still there with a shell in front (checked again every 30 seconds while another program is), or at a server start if the terminal exists with a shell in front. If tmux was restarted meanwhile, it is kept.
 - **`liveAgent`**: sent to the client while a session runs. `isAgentTab(panelType, liveAgent)` decides whether a tab shows agent dots or the process icon.
 - **Poll**: re-reads the files to repair missed events. It leaves the agent fields of these tabs alone, and keeps detecting ports and the process.
-- **Layout**: only `cliState` is saved for these tabs, so auto-resume is not affected.
+- **Layout**: `cliState` and `claudeResume` are saved for these tabs.
 - **Restart**: `scanAll` sets the state silently. `busy` and `waiting` are taken over. An idle session whose saved state was `busy`, `needs-input` or `unknown` becomes `ready-for-review` if its transcript ends in a reply, else `idle`. Without a live session a saved agent state becomes `inactive`.
 
 ---

@@ -15,10 +15,11 @@ import {
   equalizeNode,
   isEqualized,
 } from '@/lib/layout-tree';
-import type { ITab, TLayoutNode, IPaneNode, ILayoutData, TPanelType, IDiffSettings } from '@/types/terminal';
+import type { IClaudeResume, ITab, TLayoutNode, IPaneNode, ILayoutData, TPanelType, IDiffSettings } from '@/types/terminal';
 import type { TCliState } from '@/types/timeline';
 import type { IAgentProvider } from '@/lib/providers/types';
 import { claudeProvider } from '@/lib/providers/claude';
+import { convertClaudeTabs, withoutClaudePanel } from '@/lib/claude-tab-conversion';
 import { defaultTabNameForPanelType, resolveTabNameForPanelTypeChange } from '@/lib/tab-name';
 
 const log = createLogger('layout');
@@ -97,7 +98,7 @@ export const readLayoutFile = async (filePath: string): Promise<ILayoutData | nu
   }
 
   try {
-    return JSON.parse(raw) as ILayoutData;
+    return convertClaudeTabs(JSON.parse(raw) as ILayoutData);
   } catch {
     log.warn(`${filePath} parse failed`);
     try {
@@ -237,7 +238,7 @@ export interface ICreateLayoutOptions {
 
 export const createDefaultLayout = async (wsId: string, cwd: string, options?: ICreateLayoutOptions): Promise<ILayoutData> => {
   const { pane, tab } = createDefaultPaneNode(wsId, cwd);
-  if (options?.panelType) tab.panelType = options.panelType;
+  if (options?.panelType) tab.panelType = withoutClaudePanel(options.panelType);
   await createSession(tab.sessionName, 80, 24, cwd);
   return {
     root: pane,
@@ -288,8 +289,9 @@ export const deletePane = async (
   }
 };
 
-export const addTabToPane = async (wsId: string, paneId: string, name?: string, cwd?: string, panelType?: string, command?: string): Promise<ITab | null> =>
+export const addTabToPane = async (wsId: string, paneId: string, name?: string, cwd?: string, requestedPanelType?: string, command?: string): Promise<ITab | null> =>
   withLock(async () => {
+    const panelType = withoutClaudePanel(requestedPanelType);
     const filePath = resolveLayoutFile(wsId);
     const layout = await readLayoutFile(filePath);
     if (!layout) return null;
@@ -549,6 +551,26 @@ export const updateTabClaudeSummary = (
   claudeSummary: string | null,
 ): Promise<void> => updateTabAgentSummary(sessionName, claudeProvider, claudeSummary);
 
+/** `onlyIfSet` follows a conversation that is already kept, without starting to keep one. */
+export const updateTabClaudeResume = (
+  sessionName: string,
+  next: IClaudeResume | null,
+  { onlyIfSet = false }: { onlyIfSet?: boolean } = {},
+): Promise<void> =>
+  mutateTab(sessionName, (tab) => {
+    const current = tab.claudeResume;
+    if (!next) {
+      if (!current) return false;
+      delete tab.claudeResume;
+      return true;
+    }
+    if (!current && onlyIfSet) return false;
+    // The folder is the one the conversation started in; Claude may have moved on since
+    if (current?.sessionId === next.sessionId && current.cwd) return false;
+    tab.claudeResume = next;
+    return true;
+  });
+
 export const updateTabLastUserMessage = (
   sessionName: string,
   lastUserMessage: string | null,
@@ -634,8 +656,9 @@ export const splitPaneInLayout = async (
   sourcePaneId: string,
   orientation: 'horizontal' | 'vertical',
   cwd?: string,
-  panelType?: string,
+  requestedPanelType?: string,
 ): Promise<ILayoutData | null> => {
+  const panelType = withoutClaudePanel(requestedPanelType);
   const isWebBrowser = panelType === 'web-browser';
   const paneId = generatePaneId();
   const tabId = generateTabId();
@@ -767,8 +790,9 @@ export const patchTab = async (
   wsId: string,
   paneId: string,
   tabId: string,
-  patch: Partial<Pick<ITab, 'name' | 'panelType' | 'title' | 'cwd' | 'lastCommand' | 'webUrl' | 'terminalRatio' | 'terminalCollapsed'>>,
+  requestedPatch: Partial<Pick<ITab, 'name' | 'panelType' | 'title' | 'cwd' | 'lastCommand' | 'webUrl' | 'terminalRatio' | 'terminalCollapsed'>>,
 ): Promise<ILayoutData | null> => {
+  const patch = { ...requestedPatch, panelType: withoutClaudePanel(requestedPatch.panelType) };
   let authoritativeCwd: string | null | undefined;
   let authoritativeTitle: string | null | undefined;
   if (patch.cwd !== undefined || patch.title !== undefined) {
