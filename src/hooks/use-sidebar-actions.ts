@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useRouter } from 'next/router';
+import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useWebviewStore from '@/hooks/use-webview-store';
 
@@ -17,7 +18,9 @@ const useSidebarActions = create<ISidebarActionsState>((set) => ({
 
 export const useSelectWorkspace = () => {
   const router = useRouter();
-  const registered = useSidebarActions((s) => s.onSelectWorkspace);
+  const registeredOnDesktop = useSidebarActions((s) => s.onSelectWorkspace);
+  const registeredOnMobile = useMobileLayoutActions((s) => s.onSelectWorkspace);
+  const registered = registeredOnDesktop ?? registeredOnMobile;
 
   return (workspaceId: string) => {
     useWebviewStore.getState().hide();

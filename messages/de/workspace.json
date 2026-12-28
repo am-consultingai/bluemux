@@ -1,15 +1,20 @@
 {
-  "add": "Arbeitsbereich hinzufügen",
+  "newTitle": "Neuer Arbeitsbereich",
+  "folder": "Ordner",
+  "folderHint": "Tab vervollständigt den Namen, Enter öffnet Claude dort.",
+  "folderHintTouch": "Tippe auf einen Ordner, um ihn zu öffnen.",
+  "folderMissing": "Diesen Ordner gibt es nicht",
+  "folderNoMatch": "Kein Ordner beginnt so",
+  "folderUnreachable": "Der Ordner ist gerade nicht erreichbar",
+  "folderMore": "Es gibt weitere passende Ordner. Tippe weiter.",
+  "recent": "Zuletzt verwendet",
+  "openTerminal": "Terminal öffnen",
+  "openClaude": "Claude öffnen",
   "editTitle": "Arbeitsbereich bearbeiten",
   "namePlaceholder": "Arbeitsbereichsnamen eingeben",
-  "projectDirectory": "Projektverzeichnis",
-  "directoryPlaceholder": "Verzeichnispfad eingeben",
-  "validating": "Wird überprüft...",
-  "addButton": "Hinzufügen",
   "fetchError": "Arbeitsbereiche konnten nicht geladen werden",
   "createFailed": "Arbeitsbereich konnte nicht erstellt werden",
   "deleteFailed": "Löschen fehlgeschlagen",
   "renameFailed": "Umbenennung fehlgeschlagen",
-  "reorderFailed": "Neuanordnung fehlgeschlagen",
-  "validateFailed": "Validierung fehlgeschlagen"
+  "reorderFailed": "Neuanordnung fehlgeschlagen"
 }

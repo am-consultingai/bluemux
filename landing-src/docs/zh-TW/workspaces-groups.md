@@ -22,9 +22,9 @@ permalink: /zh-TW/docs/workspaces-groups/index.html
 
 第一次執行會給你一個預設工作區。要新增另一個：
 
-1. 點選側邊欄頂端的 **+ 新增工作區**，或按下 <kbd>⌘N</kbd>。
-2. 命名並選擇預設目錄 — 通常是該專案的 repo 根目錄。
-3. 按 Enter，空白工作區即會打開。
+1. 點選側邊欄中的 **+ Workspace**，或按下 <kbd>⌘N</kbd>。
+2. 選擇資料夾。輸入時會列出符合的資料夾；按 <kbd>Tab</kbd> 可以像在終端機中一樣自動完成名稱，之前用過的資料夾會排在最上面。
+3. **開啟 Claude**（<kbd>Enter</kbd>）會在該資料夾中啟動 Claude；**開啟終端機**（<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>）會開啟一般的 shell。
 
 {% call callout('tip', '挑對起始目錄') %}
 預設目錄是這個工作區中每個新 shell 的 cwd。如果指向專案根目錄，每個新分頁離 `pnpm dev`、`git status`、或在正確位置啟動 Claude 工作階段都只差一鍵。

@@ -24,15 +24,15 @@ Toggle the sidebar any time with <kbd>⌘B</kbd>. Switch Workspace/Sessions mode
 
 First run gives you one default workspace. To add another:
 
-1. Click **+ New workspace** at the top of the sidebar (<kbd>⌘N</kbd>).
-2. Name it and pick a default directory — this is where new tabs' shells start.
-3. Hit Enter. The empty workspace opens.
+1. Click **+ Workspace** in the sidebar, or press <kbd>⌘N</kbd>.
+2. Choose a folder. Matching folders are listed while you type; <kbd>Tab</kbd> completes the name as in a terminal, and folders you used before are at the top.
+3. **Open Claude** (<kbd>Enter</kbd>) starts Claude there; **Open terminal** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) opens a plain shell.
 
 You can reorder and rename workspaces later by dragging in the sidebar.
 
 ## Open your first tab
 
-A workspace starts empty. Add a tab with <kbd>⌘T</kbd> or the **+** button on the tab bar.
+The workspace opens with that one tab. Add more with <kbd>⌘T</kbd> or the **+** button on the tab bar.
 
 Pick what it should run:
 

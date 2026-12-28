@@ -24,15 +24,15 @@ Alterna la barra lateral en cualquier momento con <kbd>⌘B</kbd>. Cambia el mod
 
 El primer arranque te crea un espacio por defecto. Para añadir otro:
 
-1. Haz clic en **+ Nuevo espacio de trabajo** en la parte superior de la barra lateral (<kbd>⌘N</kbd>).
-2. Ponle nombre y elige un directorio por defecto — ahí arrancarán los nuevos shells.
-3. Pulsa Enter. Se abre el espacio vacío.
+1. Haz clic en **+ Workspace** en la barra lateral, o pulsa <kbd>⌘N</kbd>.
+2. Elige una carpeta. Las carpetas que coinciden aparecen mientras escribes; <kbd>Tab</kbd> completa el nombre como en una terminal, y las carpetas que ya has usado están arriba.
+3. **Abrir Claude** (<kbd>Enter</kbd>) inicia Claude ahí; **Abrir terminal** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) abre un shell normal.
 
 Puedes reordenar y renombrar espacios después arrastrándolos en la barra lateral.
 
 ## Abre tu primera pestaña
 
-Un espacio de trabajo arranca vacío. Añade una pestaña con <kbd>⌘T</kbd> o el botón **+** de la barra de pestañas.
+El espacio de trabajo se abre con esa única pestaña. Añade más con <kbd>⌘T</kbd> o el botón **+** de la barra de pestañas.
 
 Elige qué debe ejecutar:
 

@@ -24,15 +24,15 @@ Schalte die Seitenleiste jederzeit mit <kbd>⌘B</kbd> ein/aus. Wechsel zwischen
 
 Beim ersten Start hast du einen Standard-Workspace. Um einen weiteren hinzuzufügen:
 
-1. Klicke **+ Neuer Workspace** oben in der Seitenleiste (<kbd>⌘N</kbd>).
-2. Benenne ihn und wähle ein Standard-Verzeichnis — hier starten die Shells neuer Tabs.
-3. Drücke Enter. Der leere Workspace öffnet sich.
+1. Klicke in der Seitenleiste auf **+ Workspace** oder drücke <kbd>⌘N</kbd>.
+2. Wähle einen Ordner. Passende Ordner werden schon beim Tippen aufgelistet; <kbd>Tab</kbd> vervollständigt den Namen wie im Terminal, und bereits verwendete Ordner stehen oben.
+3. **Claude öffnen** (<kbd>Enter</kbd>) startet Claude dort; **Terminal öffnen** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) öffnet eine einfache Shell.
 
 Du kannst Workspaces später per Drag-and-Drop in der Seitenleiste umsortieren und umbenennen.
 
 ## Den ersten Tab öffnen
 
-Ein Workspace startet leer. Füge einen Tab mit <kbd>⌘T</kbd> oder dem **+**-Button in der Tab-Leiste hinzu.
+Der Workspace öffnet sich mit diesem einen Tab. Weitere fügst du mit <kbd>⌘T</kbd> oder dem **+**-Button in der Tab-Leiste hinzu.
 
 Wähle, was darin laufen soll:
 

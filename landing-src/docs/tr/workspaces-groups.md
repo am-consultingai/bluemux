@@ -22,9 +22,9 @@ Hepsi `~/.bluemux/workspaces.json`'a yazılır; çalışma alanı, bluemux'ın k
 
 İlk çalıştırma tek bir varsayılan çalışma alanı verir. Bir tane daha eklemek için:
 
-1. Kenar çubuğunun üstündeki **+ Yeni çalışma alanı**'na tıklayın veya <kbd>⌘N</kbd>'ye basın.
-2. İsim verin ve varsayılan dizini seçin — genelde o proje için repo kökü.
-3. Enter. Boş çalışma alanı açılır.
+1. Kenar çubuğundaki **+ Workspace** düğmesine tıklayın veya <kbd>⌘N</kbd>'ye basın.
+2. Bir klasör seçin. Siz yazarken eşleşen klasörler listelenir; <kbd>Tab</kbd> adı terminaldeki gibi tamamlar, daha önce kullandığınız klasörler ise en üstte yer alır.
+3. **Claude'u aç** (<kbd>Enter</kbd>) Claude'u orada başlatır; **Terminal aç** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) düz bir shell açar.
 
 {% call callout('tip', 'Doğru başlangıç dizinini seçin') %}
 Varsayılan dizin, bu çalışma alanındaki her yeni shell'in cwd'sidir. Onu proje köküne işaret ederseniz, her yeni sekme `pnpm dev`, `git status` veya doğru yerde Claude oturumu başlatmaktan tek tuş uzakta olur.

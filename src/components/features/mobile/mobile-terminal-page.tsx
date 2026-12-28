@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import useLayout, { collectPanes } from '@/hooks/use-layout';
+import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import type { ITabMetadata } from '@/hooks/use-tab-metadata-store';
@@ -241,10 +242,7 @@ const MobileTerminalPage = () => {
           variant="outline"
           size="sm"
           className="gap-1.5"
-          onClick={async () => {
-            const created = await useWorkspaceStore.getState().createWorkspace('');
-            if (created) useWorkspaceStore.getState().switchWorkspace(created.id);
-          }}
+          onClick={openNewWorkspaceDialog}
         >
           <Plus className="h-3.5 w-3.5" />
           {t('newWorkspace')}

@@ -24,15 +24,15 @@ Kenar çubuğunu istediğiniz zaman <kbd>⌘B</kbd> ile açıp kapatın. Kenar �
 
 İlk çalıştırma tek bir varsayılan çalışma alanı verir. Bir tane daha eklemek için:
 
-1. Kenar çubuğunun üstündeki **+ Yeni çalışma alanı**'na tıklayın (<kbd>⌘N</kbd>).
-2. İsim verin ve varsayılan dizini seçin — yeni sekmelerin shell'i burada başlar.
-3. Enter. Boş çalışma alanı açılır.
+1. Kenar çubuğundaki **+ Workspace** düğmesine tıklayın veya <kbd>⌘N</kbd>'ye basın.
+2. Bir klasör seçin. Siz yazarken eşleşen klasörler listelenir; <kbd>Tab</kbd> adı terminaldeki gibi tamamlar, daha önce kullandığınız klasörler ise en üstte yer alır.
+3. **Claude'u aç** (<kbd>Enter</kbd>) Claude'u orada başlatır; **Terminal aç** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) düz bir shell açar.
 
 Çalışma alanlarını kenar çubuğunda sürükleyerek yeniden sıralayıp adlandırabilirsiniz.
 
 ## İlk sekmenizi açın
 
-Çalışma alanı boş başlar. <kbd>⌘T</kbd> veya sekme çubuğundaki **+** düğmesi ile bir sekme ekleyin.
+Çalışma alanı bu tek sekmeyle açılır. <kbd>⌘T</kbd> veya sekme çubuğundaki **+** düğmesi ile yenilerini ekleyin.
 
 Sekmede ne çalışacağını seçin:
 
