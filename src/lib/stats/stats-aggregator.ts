@@ -1,4 +1,5 @@
-import { parseAllSessions } from './jsonl-parser';
+import { listClaudeSessions } from './claude-sessions';
+import { getHistoryDataset } from './history-dataset';
 import { parseCodexJsonl, type ICodexExtras, type ICodexProviderStats } from './jsonl-parser-codex';
 import type { IAggregatedModelBreakdown, ISessionStats, TPeriod } from '@/types/stats';
 
@@ -142,7 +143,7 @@ const mergeStats = (
 
 export const aggregateStats = async (period: TPeriod): Promise<IAggregatedStats> => {
   const [claudeResult, codexResult] = await Promise.allSettled([
-    parseAllSessions(period),
+    getHistoryDataset().then((dataset) => listClaudeSessions(dataset, period)),
     parseCodexJsonl(period),
   ]);
 

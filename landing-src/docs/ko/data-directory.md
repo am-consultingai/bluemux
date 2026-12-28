@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-순수 캐시. `~/.claude/projects/**/*.jsonl`을 기반으로 계산하며, bluemux는 해당 디렉토리를 읽기만 합니다.
+`~/.claude/projects/**/*.jsonl`을 기반으로 계산하며, bluemux는 해당 디렉토리를 읽기만 합니다.
 
 | 파일 | 내용 |
 |---|---|
-| `cache.json` | 일별 집계: 메시지, 세션, 도구 호출, 시간대별 카운트, 모델별 토큰 사용량 |
-| `uptime-cache.json` | 일별 uptime/액티브 분 집계 |
+| `index/*.json` | 대화별 소형 기록: 시각, ID, 도구 호출, 토큰 사용량 (텍스트는 저장하지 않음). 다음 요청에서 새로 추가된 부분만 읽게 해 줍니다 |
+| `legacy-days.json` | `index/` 도입 이전에 이미 삭제된 대화의 일별 집계 |
 | `daily-reports/{YYYY-MM-DD}.json` | AI 생성 데일리 브리프 |
 
-폴더를 통째로 지우면 다음 통계 요청 시 재계산됩니다.
+폴더를 지우면 다시 계산되지만, 그 사이 Claude Code가 삭제한 대화의 통계는 사라집니다.
 
 ## 리셋 매트릭스
 

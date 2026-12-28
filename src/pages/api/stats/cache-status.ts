@@ -3,8 +3,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { countCodexJsonlFiles } from '@/lib/stats/jsonl-parser-codex';
+import { LEGACY_DAYS_PATH } from '@/lib/stats/legacy-days';
 
-const CACHE_PATH = path.join(os.homedir(), '.bluemux', 'stats', 'cache.json');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
 
 const countJsonlFiles = async (): Promise<number> => {
@@ -37,7 +37,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const fileCount = claudeFileCount + codexFileCount;
 
   try {
-    await fs.access(CACHE_PATH);
+    await fs.access(LEGACY_DAYS_PATH);
     return res.status(200).json({ exists: true, fileCount });
   } catch {
     return res.status(200).json({ exists: false, fileCount });
