@@ -59,9 +59,9 @@ it.each([
 });
 
 it('believes only its own mark', () => {
-  delete process.env.__PMUX_LOCAL_TOKEN;
+  delete (globalThis as { __ptLocalToken?: string }).__ptLocalToken;
   expect(isMarkedLocal({ 'x-pmux-local': undefined })).toBe(false);
   setLocalToken('secret');
   expect([isMarkedLocal({ 'x-pmux-local': 'secret' }), isMarkedLocal({ 'x-pmux-local': 'other' }), isMarkedLocal({})]).toEqual([true, false, false]);
-  delete process.env.__PMUX_LOCAL_TOKEN;
+  delete (globalThis as { __ptLocalToken?: string }).__ptLocalToken;
 });
