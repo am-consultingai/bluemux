@@ -79,7 +79,7 @@ Wähl **Deaktiviert**. Der Button verschwindet aus dem Workspace-Header.
 
 Halte <kbd>Ctrl</kbd> (<kbd>⌘</kbd> auf dem Mac) gedrückt und klick auf einen Pfad, den ein Programm ausgegeben hat, etwa `src/app.ts:12` oder `~/report.pdf`. Solange der Mauszeiger darauf steht, zeigt ein Hinweis am unteren Rand, was der Klick tut:
 
-- **Code und Text** öffnen sich in deinem Editor an der richtigen Zeile, wenn er VS Code, VS Code Insiders, Cursor, Windsurf oder Zed ist.
+- **Code und Text** öffnen sich in deinem Editor an der richtigen Zeile, wenn er VS Code, VS Code Insiders, Cursor, Windsurf oder Zed (außerhalb von WSL) ist.
 - **Dokumente, Bilder und Webseiten** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) öffnen sich in ihrer Standard-App.
 - **Alles andere** wird nur in seinem Ordner angezeigt, denn ein Skript oder Programm zu öffnen würde es ausführen.
 

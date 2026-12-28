@@ -79,7 +79,7 @@ bluemux 會在儲存時驗證模板，沒有佔位符的會被拒絕。
 
 按住 <kbd>Ctrl</kbd>（Mac 上為 <kbd>⌘</kbd>），點擊程式輸出的路徑，例如 `src/app.ts:12` 或 `~/report.pdf`。指向路徑時，底部的提示會說明點擊後會發生什麼：
 
-- **程式碼與文字**會在你的編輯器中開啟並跳到對應的行，前提是編輯器為 VS Code、VS Code Insiders、Cursor、Windsurf 或 Zed。
+- **程式碼與文字**會在你的編輯器中開啟並跳到對應的行，前提是編輯器為 VS Code、VS Code Insiders、Cursor、Windsurf 或 Zed（WSL 除外）。
 - **文件、圖片與網頁**（`pdf`、`docx`、`xlsx`、`pptx`、`odt`、`ods`、`odp`、`csv`、`tsv`、`txt`、`md`、`log`、`png`、`jpg`、`gif`、`webp`、`bmp`、`html`）會用預設應用程式開啟。
 - **其他檔案**只會在所在資料夾中顯示，因為開啟指令碼或程式就等於執行它。
 

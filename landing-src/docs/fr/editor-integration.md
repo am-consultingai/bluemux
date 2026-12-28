@@ -79,7 +79,7 @@ Choisissez **Désactivé**. Le bouton disparaît de l'en-tête de l'espace de tr
 
 Maintenez <kbd>Ctrl</kbd> (<kbd>⌘</kbd> sur Mac) et cliquez sur un chemin affiché par un programme, comme `src/app.ts:12` ou `~/report.pdf`. Quand vous le survolez, une indication en bas précise ce que fera le clic :
 
-- **Le code et le texte** s'ouvrent dans votre éditeur, à la bonne ligne, s'il s'agit de VS Code, VS Code Insiders, Cursor, Windsurf ou Zed.
+- **Le code et le texte** s'ouvrent dans votre éditeur, à la bonne ligne, s'il s'agit de VS Code, VS Code Insiders, Cursor, Windsurf ou Zed (hors WSL).
 - **Les documents, images et pages web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) s'ouvrent dans leur application par défaut.
 - **Tout le reste** est seulement affiché dans son dossier, car ouvrir un script ou un programme le lancerait.
 
