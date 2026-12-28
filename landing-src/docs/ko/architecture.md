@@ -104,14 +104,14 @@ bluemux는 Claude를 fork하거나 wrap하지 않습니다 — `claude` 바이�
 `server.ts:start()`는 다음을 순서대로 실행합니다:
 
 1. `acquireLock(port)` — `~/.bluemux/pmux.lock`을 통한 단일 인스턴스 가드
-2. `initConfigStore()` + `initShellPath()` (사용자 로그인 셸 `PATH` 해석)
+2. `initConfigStore()` + `initShellPath()` (사용자 로그인 셸 `PATH` 해석) + `assertPortFree()`
 3. `initAuthCredentials()` — scrypt 해시 비밀번호와 HMAC 시크릿을 env에 로드
 4. `scanSessions()` + `applyConfig()` — 죽은 tmux 세션 정리, `tmux.conf` 적용
 5. `initWorkspaceStore()` — `workspaces.json`과 워크스페이스별 `layout.json` 로드
 6. `autoResumeOnStartup()` — 저장된 디렉토리에서 셸 재실행, Claude resume 시도
 7. `getStatusManager().init()` — 메타데이터 폴 시작
 8. `app.prepare()` (Next.js dev) 또는 `require('.next/standalone/server.js')` (prod)
-9. 접근 정책에 따라 `bindPlan.host:port` (`0.0.0.0` 또는 `127.0.0.1`)에 `listenWithFallback()`
+9. 접근 정책에 따라 `bindPlan.host:port` (`0.0.0.0` 또는 `127.0.0.1`)에 `listenOn()`
 10. `ensureHookSettings(result.port)` — 실제 포트로 훅 스크립트 작성/갱신
 11. `getCliToken()` — `~/.bluemux/cli-token` 읽기 또는 생성
 12. `writeAllClaudePromptFiles()` — 각 워크스페이스의 `claude-prompt.md` 갱신

@@ -31,9 +31,9 @@ Verify with `tmux -V`. tmux 2.9+ technically passes the preflight check, but 3.0
 
 Install Node 20 LTS or later. Check with `node -v`. The native macOS app bundles its own Node, so this only applies to the `npx` / `npm install -g` paths.
 
-### "bluemux is already running (pid=…, port=…)"
+### "bluemux is already running (pid=…, http://localhost:…)"
 
-Another bluemux instance is alive and answering on `/api/health`. Either use that one (open the printed URL) or stop it first:
+Another bluemux process is alive, though it may be too busy to answer. Either use that one (open the printed URL) or stop it first:
 
 ```bash
 # find it
@@ -48,14 +48,14 @@ kill $(jq -r .pid ~/.bluemux/pmux.lock)
 `~/.bluemux/pmux.lock` is left behind. Remove it:
 
 ```bash
-rm ~/.bluemux/pmux.lock
+rm ~/.bluemux/pmux.lock*
 ```
 
 If you ever ran bluemux with `sudo`, the file may be owned by root — `sudo rm` it once.
 
-### `Port 28022 is in use, finding an available port...`
+### `Port 28022 is already in use.`
 
-Another process owns `28022`. The server falls back to a random free port and prints the new URL. To pick the port yourself:
+Another process owns `28022`. The server does not start, so that the browser, the hooks and the CLI never end up on different servers. To pick another port:
 
 ```bash
 PORT=9000 bluemux

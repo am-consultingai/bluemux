@@ -30,7 +30,7 @@ bluemux 的所有持久状态 — 设置、布局、会话历史、缓存 — �
 ├── push-subscriptions.json  # Web Push endpoint 订阅
 ├── cli-token                # CLI 认证 token(自动生成)
 ├── port                     # 当前服务端口
-├── pmux.lock                # 单实例锁 {pid, port, startedAt}
+├── pmux.lock                # 单实例锁 {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll 日志文件
 ├── uploads/                 # 通过聊天输入栏附加的图片
 └── stats/                   # Claude 用量统计缓存
@@ -53,10 +53,10 @@ bluemux 的所有持久状态 — 设置、布局、会话历史、缓存 — �
 | `push-subscriptions.json` | 每浏览器的推送 endpoint | 可以 — 每个设备需重新订阅 |
 | `cli-token` | 32 字节 hex token,供 `bluemux` CLI 和 hook 脚本使用(`x-pmux-token` header) | 可以 — 下次启动时重生成,但已生成的 hook 脚本仍持有旧 token,直到服务覆盖它 |
 | `port` | 当前端口的纯文本,被 hook 脚本和 CLI 读取 | 可以 — 下次启动时重生成 |
-| `pmux.lock` | 单实例守卫 `{ pid, port, startedAt }` | 仅当没有 bluemux 进程存活时 |
+| `pmux.lock` | 单实例守卫 `{ pid, port, startedAt, procId }` | 仅当没有 bluemux 进程存活时 |
 
 {% call callout('warning', '锁文件相关的坑') %}
-如果 bluemux 拒绝启动并提示 "已经在运行" 但其实没有进程存活,说明 `pmux.lock` 是陈旧的。`rm ~/.bluemux/pmux.lock` 再试一次。如果你曾经用 `sudo` 跑过 bluemux,锁文件可能属于 root — 一次 `sudo rm` 即可。
+如果 bluemux 拒绝启动并提示 "已经在运行" 但其实没有进程存活,说明 `pmux.lock` 是陈旧的。`rm ~/.bluemux/pmux.lock*` 再试一次。如果你曾经用 `sudo` 跑过 bluemux,锁文件可能属于 root — 一次 `sudo rm` 即可。
 {% endcall %}
 
 ## 每个工作区目录(`workspaces/{wsId}/`)

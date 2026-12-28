@@ -30,7 +30,7 @@ Every persistent piece of state bluemux keeps — settings, layouts, session his
 ├── push-subscriptions.json  # Web Push endpoint subscriptions
 ├── cli-token                # CLI auth token (generated)
 ├── port                     # current server port
-├── pmux.lock                # single-instance lock {pid, port, startedAt}
+├── pmux.lock                # single-instance lock {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll log files
 ├── uploads/                 # images attached via the chat input bar
 └── stats/                   # Claude usage statistics cache
@@ -53,10 +53,10 @@ Files containing secrets (config, tokens, layouts, VAPID keys, lock) are written
 | `push-subscriptions.json` | Per-browser push endpoints | Yes — re-subscribe on each device |
 | `cli-token` | 32-byte hex token for `bluemux` CLI and hook scripts (`x-pmux-token` header) | Yes — regenerated on next start, but any hook script that's already been generated keeps the old token until the server overwrites it |
 | `port` | Plain-text current port, read by hook scripts and the CLI | Yes — regenerated on next start |
-| `pmux.lock` | Single-instance guard `{ pid, port, startedAt }` | Only if no bluemux process is alive |
+| `pmux.lock` | Single-instance guard `{ pid, port, startedAt, procId }` | Only if no bluemux process is alive |
 
 {% call callout('warning', 'Lock file gotchas') %}
-If bluemux refuses to start with "already running" but no process is alive, `pmux.lock` is stale. `rm ~/.bluemux/pmux.lock` and try again. If you ever ran bluemux with `sudo`, the lock file may be owned by root — `sudo rm` it once.
+If bluemux refuses to start with "already running" but no process is alive, `pmux.lock` is stale. `rm ~/.bluemux/pmux.lock*` and try again. If you ever ran bluemux with `sudo`, the lock file may be owned by root — `sudo rm` it once.
 {% endcall %}
 
 ## Per-workspace directory (`workspaces/{wsId}/`)

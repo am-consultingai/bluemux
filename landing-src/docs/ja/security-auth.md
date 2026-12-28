@@ -54,7 +54,7 @@ iOS Safari は加えて PWA インストールと Web Push 登録に HTTPS を�
 | `vapid-keys.json` | Web Push VAPID 鍵ペア (自動生成) |
 | `push-subscriptions.json` | デバイス別プッシュサブスクリプション |
 | `cli-token` | フック / CLI がローカルサーバと通信するための共有トークン |
-| `pmux.lock` | 単一インスタンスロック (`pid`、`port`、`startedAt`) |
+| `pmux.lock` | 単一インスタンスロック (`pid`、`port`、`startedAt`、`procId`) |
 | `logs/` | ローテーションされる pino ログファイル |
 
 完全な目録とリセット表は、[docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md) のソース・オブ・トゥルースを参照してください。
