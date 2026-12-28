@@ -44,7 +44,7 @@ HOST=all bluemux     # 모든 인터페이스 바인드
 
 ## 서브커맨드
 
-모든 서브커맨드는 실행 중인 서버를 필요로 합니다. 포트는 `~/.bluemux/port`에서, 인증 토큰은 `~/.bluemux/cli-token`에서 읽습니다 — 둘 다 서버 시작 시 자동으로 생성됩니다.
+`service`를 제외한 모든 서브커맨드는 실행 중인 서버를 필요로 합니다. 포트는 `~/.bluemux/port`에서, 인증 토큰은 `~/.bluemux/cli-token`에서 읽습니다 — 둘 다 서버 시작 시 자동으로 생성됩니다.
 
 | 명령 | 역할 |
 |---|---|
@@ -57,6 +57,7 @@ HOST=all bluemux     # 모든 인터페이스 바인드
 | `bluemux tab close -w WS TAB_ID` | 탭 닫기 |
 | `bluemux tab browser ...` | `web-browser` 탭 제어 (Electron 전용) |
 | `bluemux api-guide` | 전체 HTTP API 레퍼런스 출력 |
+| `bluemux service install \| uninstall \| status` | [컴퓨터를 켤 때 bluemux 자동 시작](/bluemux/ko/docs/installation/#자동-시작) (systemd를 쓰는 Linux, WSL) |
 | `bluemux help` | 사용법 출력 |
 
 별도 표기가 없으면 출력은 JSON. `--workspace`와 `-w`는 호환됩니다.

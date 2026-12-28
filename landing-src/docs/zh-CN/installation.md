@@ -88,24 +88,25 @@ LOG_LEVELS=hooks=debug,status=warn bluemux
 如果你用的是 macOS 原生应用,启用 **设置 → 通用 → 登录时启动** 即可。无需写任何脚本。
 {% endcall %}
 
-如果是 CLI 安装,可以用 launchd(macOS)或 systemd(Linux)包装。一个最小的 systemd 单元文件如下:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+在使用 systemd 的 Linux 和 WSL 中,一条命令就能搞定。它需要全局安装或源码检出,不能用 `npx`:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+之后 bluemux 会随电脑启动,注销后也会继续运行。如果运行命令时设置了 `PORT` 和 `HOST`,它们会一并保留。重启或停止该服务时,你的终端会继续运行。
+
+在 WSL 中,这条命令还会把 `bluemux.vbs` 放进 Windows 的“启动”文件夹。WSL 不会自行启动,也不会一直开着,所以这个文件会在你登录 Windows 时在后台打开 WSL。
+
+| 命令 | 作用 |
+|---|---|
+| `bluemux service status` | 显示是否已安装、是否在运行 |
+| `bluemux service uninstall` | 撤销安装;终端和数据会保留 |
+| `systemctl --user restart bluemux` | 重启 bluemux,例如在升级之后 |
+
+切换到另一个 Node.js 版本后,请重新运行 `bluemux service install`。执行 `wsl --shutdown` 后,请打开 `bluemux.vbs` 或重新登录 Windows。
+
+在 macOS 上如果不用原生应用,可以用 launchd 包装 `bluemux`。
 
 ## 升级
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## 卸载
 
 ```bash
+bluemux service uninstall         # 如果设置了开机自启动
 npm uninstall -g bluemux          # 或 pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # 清除设置和会话数据
 ```

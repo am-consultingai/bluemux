@@ -88,24 +88,25 @@ LOG_LEVELS=hooks=debug,status=warn bluemux
 macOS アプリを使っているなら、**設定 → 一般 → ログイン時に起動** を有効にしてください。スクリプトを書く必要はありません。
 {% endcall %}
 
-CLI インストールの場合、launchd (macOS) または systemd (Linux) でラップします。最小限の systemd ユニットの例:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+systemd を使う Linux と WSL では、コマンド 1 つで設定できます。`npx` ではなく、グローバルインストールかソースのチェックアウトが必要です:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+これで bluemux はコンピュータの起動時に開始し、ログアウトしても動き続けます。コマンドの実行時に `PORT` と `HOST` が設定されていれば、その値が引き継がれます。サービスを再起動したり停止したりしても、ターミナルは動き続けます。
+
+WSL では、このコマンドは Windows のスタートアップフォルダに `bluemux.vbs` も置きます。WSL は自動では起動せず、開いたままにもならないため、このファイルが Windows へのログイン時に WSL をバックグラウンドで開きます。
+
+| コマンド | 内容 |
+|---|---|
+| `bluemux service status` | インストール済みか、実行中かを表示 |
+| `bluemux service uninstall` | インストールを取り消す。ターミナルとデータは残る |
+| `systemctl --user restart bluemux` | bluemux を再起動 (アップデート後など) |
+
+Node.js のバージョンを切り替えたら、`bluemux service install` をもう一度実行してください。`wsl --shutdown` のあとは、`bluemux.vbs` を開くか、Windows にログインし直してください。
+
+macOS でアプリを使わない場合は、`bluemux` を launchd でラップしてください。
 
 ## アップデート
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## アンインストール
 
 ```bash
+bluemux service uninstall         # コンピュータの起動時に開始する設定にしている場合
 npm uninstall -g bluemux          # または pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # 設定とセッションデータを消去
 ```

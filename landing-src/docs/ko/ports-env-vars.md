@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-영구 설치라면 launchd / systemd 유닛의 `Environment=` 블록에 넣으세요. 유닛 파일 예시는 [설치](/bluemux/ko/docs/installation/#자동-시작)에서.
+영구 설치라면 `PORT=9000 bluemux service install`로 `PORT`와 `HOST`를 유지할 수 있습니다. 다른 변수는 systemd 유닛의 `Environment=` 줄이나 launchd plist에 넣으세요. [설치](/bluemux/ko/docs/installation/#자동-시작)를 참고하세요.
 {% endcall %}
 
 ## 다음으로
