@@ -154,9 +154,11 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
 }
 ```
+
+Si las páginas cargan pero guardar, iniciar sesión o los terminales fallan con **403**, el proxy no está pasando la dirección que ves en el navegador. bluemux rechaza las peticiones de otros sitios y registra ambas direcciones en el log (`refused a request from another site`). Se arregla con `Host $http_host`, como arriba.
 
 Caddy: el reenvío de WebSocket es por defecto; con `reverse_proxy 127.0.0.1:28022` basta.
 

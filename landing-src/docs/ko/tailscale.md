@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy는 더 간단합니다 — `reverse_proxy 127.0.0.1:28022`만 써도 업그레이드 헤더를 알아서 처리합니다.
 
-`Upgrade` / `Connection` 포워딩이 빠지면 대시보드는 렌더링되지만 터미널이 연결되지 않고 상태도 그대로 멈춥니다. 반쪽짜리로 동작한다면 이 헤더부터 의심하세요.
+`Upgrade` / `Connection` 포워딩이 빠지면 대시보드는 렌더링되지만 터미널이 연결되지 않고 상태도 그대로 멈춥니다. 반쪽짜리로 동작한다면 이 헤더부터 의심하세요. `Host $http_host`도 중요합니다. bluemux는 출처가 사용자가 연 주소와 다른 요청을 거부합니다.
 
 ## 문제 해결
 

@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy はもっと簡単です — `reverse_proxy 127.0.0.1:28022` がアップグレードヘッダを自動で扱います。
 
-`Upgrade` / `Connection` の転送なしではダッシュボードは描画されますが、ターミナルが接続せず、ステータスが固まります。何かが半分壊れているように見えたら、まずこれらのヘッダを疑ってください。
+`Upgrade` / `Connection` の転送なしではダッシュボードは描画されますが、ターミナルが接続せず、ステータスが固まります。何かが半分壊れているように見えたら、まずこれらのヘッダを疑ってください。`Host $http_host` も重要です: bluemux は、送信元があなたの開いたアドレスと一致しないリクエストを拒否します。
 
 ## トラブルシューティング
 

@@ -34,12 +34,20 @@ bluemux'ı yeniden başlatın (`pnpm start`, `npx bluemux@latest` veya nasıl ba
 
 Bu, aynı dosyada saklanan diğer ayarları (tema, yerel, font boyutu, bildirim anahtarı, vb.) da siler. Çalışma alanlarınız ve sekmeleriniz `workspaces.json` ve `workspaces/` dizininde yaşar, dolayısıyla düzenler etkilenmez.
 
+## Başka sitelerden gelen istekler
+
+Aynı bilgisayarın başka bir portundaki bir sayfa bluemux'a istek gönderdiğinde tarayıcınız oturum çerezini de gönderir. Bu yüzden bluemux isteğin nereden geldiğini denetler: WebSocket'ler ve bir şeyi değiştiren her istek yalnızca bluemux'ın kendi sayfalarından kabul edilir. CLI ve hook'lar bunun yerine bir token kullanır.
+
+Ters proxy, nginx'teki `$host` gibi, host'u portu olmadan iletirse yalnızca adlar karşılaştırılır ve aynı ad altındaki başka servisler bu denetimden geçebilir. `$http_host` kullanın.
+
+İlk parola belirlenene kadar kurulum yalnızca bluemux'ı `localhost`, bir IP adresi veya bir `.ts.net` adı üzerinden açtığınızda çalışır. `INIT_PASSWORD` ile başlatılmış bir sunucuda ise o parolayla oturum açtıktan sonra her adreste çalışır.
+
 ## Dış erişim için HTTPS
 
 Varsayılan bağlama `localhost`'tur ve düz HTTP üzerinden sunulur. Aynı makinede iyidir — ama bluemux'a başka bir cihazdan ulaştığınız anda HTTPS'te olmalısınız.
 
 - **Tailscale Serve** önerilen yoldur: WireGuard şifrelemesi artı otomatik Let's Encrypt sertifikaları. [Tailscale erişimi](/bluemux/tr/docs/tailscale/) sayfasına bakın.
-- **Ters proxy** (Nginx, Caddy, vb.) de işe yarar, yeter ki WebSocket `Upgrade` ve `Connection` başlıklarını yönlendirin.
+- **Ters proxy** (Nginx, Caddy, vb.) de işe yarar, yeter ki WebSocket `Upgrade` ve `Connection` başlıklarını ve özgün `Host` başlığını yönlendirin.
 
 iOS Safari ayrıca PWA kurulumu ve Web Push kaydı için HTTPS gerektirir. [PWA kurulumu](/bluemux/tr/docs/pwa-setup/) ve [Web Push](/bluemux/tr/docs/web-push/) sayfalarına bakın.
 
