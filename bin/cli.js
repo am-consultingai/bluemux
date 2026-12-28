@@ -278,6 +278,7 @@ Commands:
                           [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]
   tab browser eval -w WS TAB_ID EXPR       Evaluate JS expression inside the tab; returns serialized value
   api-guide                                Print full HTTP API reference
+  service install | uninstall | status     Start bluemux with the computer (Linux with systemd, WSL)
   help                                     Show this usage
 
 Environment:

@@ -24,6 +24,8 @@ const cmd = process.argv[2];
 
 if (cmd && CLI_COMMANDS.has(cmd)) {
   require('./cli.js');
+} else if (cmd === 'service') {
+  process.exitCode = require('./service.js').main(process.argv[3]);
 } else if (!cmd || cmd === 'start') {
   process.env.NODE_ENV = process.env.NODE_ENV || 'production';
   process.env.__PMUX_APP_DIR = path.resolve(__dirname, '..');
