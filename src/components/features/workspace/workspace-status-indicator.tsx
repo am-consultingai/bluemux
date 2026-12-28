@@ -3,7 +3,8 @@ import { GitCompareArrows, Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
 import ProcessIcon from '@/components/icons/process-icon';
-import Spinner from '@/components/ui/spinner';
+import WorkspaceStatusBadges from '@/components/features/workspace/workspace-status-badges';
+import { countReportedStatuses, getTabReportedStatus, listWorkspaceTabs } from '@/lib/reported-status';
 import { isAgentTab } from '@/lib/is-agent-tab';
 import type { TTabDisplayStatus, TTerminalStatus } from '@/types/status';
 import type { ITab, TPanelType } from '@/types/terminal';
@@ -17,13 +18,7 @@ const DotByStatus = ({ status, panelType, liveAgent, terminalStatus, process }: 
   let inner: React.ReactNode;
 
   if (isAgentTab(panelType, liveAgent)) {
-    if (status === 'busy') {
-      inner = <Spinner className="h-2 w-2 text-muted-foreground" />;
-    } else if (status === 'ready-for-review') {
-      inner = <span className="h-2 w-2 rounded-full bg-claude-active animate-pulse" aria-hidden="true" />;
-    } else if (status === 'needs-input') {
-      inner = <span className="h-2 w-2 rounded-full bg-ui-amber animate-pulse" aria-hidden="true" />;
-    } else if (status === 'unknown') {
+    if (status === 'unknown') {
       inner = <span className="h-2 w-2 rounded-full bg-muted-foreground/50" aria-hidden="true" />;
     } else {
       inner = <span className="h-2 w-2 rounded-full border border-muted-foreground/40" aria-hidden="true" />;
@@ -52,46 +47,42 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
   const wsConnected = useTabStore((state) => state.statusWsConnected);
   const tabs = useTabStore((state) => state.tabs);
   const tabOrder = useTabStore((state) => state.tabOrders[workspaceId]);
-  const tabEntries = useMemo(() => {
-    if (layoutTabs) {
-      return layoutTabs.map((tab) => ({
-        tabId: tab.id,
-        status: selectTabDisplayStatus(tabs, tab.id),
-        panelType: tab.panelType ?? tabs[tab.id]?.panelType,
-        liveAgent: tabs[tab.id]?.liveAgent,
-        terminalStatus: tabs[tab.id]?.terminalStatus,
-        currentProcess: tabs[tab.id]?.currentProcess,
-      }));
-    }
-
-    const wsTabIds = new Set<string>();
-    for (const [tabId, entry] of Object.entries(tabs)) {
-      if (entry.workspaceId === workspaceId) wsTabIds.add(tabId);
-    }
-
-    const ordered = (tabOrder ?? []).filter((id) => wsTabIds.has(id));
-    for (const id of wsTabIds) {
-      if (!ordered.includes(id)) ordered.push(id);
-    }
-
-    return ordered.map((tabId) => ({
-      tabId,
-      status: selectTabDisplayStatus(tabs, tabId),
-      panelType: tabs[tabId]?.panelType,
-      liveAgent: tabs[tabId]?.liveAgent,
-      terminalStatus: tabs[tabId]?.terminalStatus,
-      currentProcess: tabs[tabId]?.currentProcess,
-    }));
-  }, [tabs, tabOrder, workspaceId, layoutTabs]);
+  const tabEntries = useMemo(
+    () => listWorkspaceTabs(tabs, workspaceId, layoutTabs, tabOrder),
+    [tabs, tabOrder, workspaceId, layoutTabs],
+  );
+  const counts = useMemo(() => countReportedStatuses(tabEntries.map(getTabReportedStatus)), [tabEntries]);
 
   if (wsConnected && tabEntries.length === 0) return null;
 
+  const quietTabs = tabEntries.filter((tab) => !getTabReportedStatus(tab));
+
   return (
-    <span className="mt-1 flex h-3 items-center gap-0.5" aria-label={t('tabStatus')}>
-      {tabEntries.map(({ tabId, status, panelType, liveAgent, terminalStatus, currentProcess }) => (
-        <DotByStatus key={tabId} status={status} panelType={panelType} liveAgent={liveAgent} terminalStatus={terminalStatus} process={currentProcess} />
-      ))}
-    </span>
+    <>
+      {counts['needs-input'] > 0 && (
+        <span
+          className="pointer-events-none absolute inset-0 bg-ui-amber/10 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-ui-amber [[aria-current=true]_&]:hidden"
+          aria-hidden="true"
+        />
+      )}
+      <span className="mt-1 flex min-h-4 flex-wrap items-center gap-x-2">
+        <WorkspaceStatusBadges counts={counts} />
+        {quietTabs.length > 0 && (
+          <span className="flex h-3 items-center gap-0.5" role="img" aria-label={t('tabStatus')}>
+            {quietTabs.map(({ tabId, panelType, state }) => (
+              <DotByStatus
+                key={tabId}
+                status={selectTabDisplayStatus(tabs, tabId)}
+                panelType={panelType}
+                liveAgent={state?.liveAgent}
+                terminalStatus={state?.terminalStatus}
+                process={state?.currentProcess}
+              />
+            ))}
+          </span>
+        )}
+      </span>
+    </>
   );
 };
 
