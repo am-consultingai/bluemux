@@ -36,7 +36,7 @@ const claimFiles = () => fs.readdirSync(lockDir).filter((f) => f !== 'pmux.lock'
 const expectRefused = async () => {
   const before = fs.readFileSync(lockFile, 'utf-8');
   const { acquireLock } = await loadLock();
-  await expect(acquireLock(4000)).rejects.toThrow('exit 1');
+  await expect(acquireLock(4000)).rejects.toThrow('exit 75');
   expect(fs.readFileSync(lockFile, 'utf-8')).toBe(before);
 };
 

@@ -234,6 +234,10 @@ All WebSocket connections are authenticated via NextAuth JWT in `server.ts` befo
 8. server.listen()              Start HTTP + WebSocket server
 ```
 
+### As a service
+
+`bluemux service install` (`bin/service.js`) writes a systemd user unit with `KillMode=process`. The tmux server is started by bluemux and so belongs to the unit's cgroup; with the default mode a restart of the service would kill every terminal. A server that finds another one running exits with 75, which the unit doesn't restart.
+
 ---
 
 ## Related Files

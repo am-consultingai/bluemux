@@ -44,7 +44,7 @@ If `28022` is already in use the server exits with an error.
 
 ## Subcommands
 
-All subcommands require a running server. They read the port from `~/.bluemux/port` and the auth token from `~/.bluemux/cli-token`, both written automatically at server startup.
+All subcommands except `service` require a running server. They read the port from `~/.bluemux/port` and the auth token from `~/.bluemux/cli-token`, both written automatically at server startup.
 
 | Command | Purpose |
 |---|---|
@@ -57,6 +57,7 @@ All subcommands require a running server. They read the port from `~/.bluemux/po
 | `bluemux tab close -w WS TAB_ID` | Close a tab |
 | `bluemux tab browser ...` | Drive a `web-browser` tab (Electron only) |
 | `bluemux api-guide` | Print the full HTTP API reference |
+| `bluemux service install \| uninstall \| status` | [Start bluemux with the computer](/bluemux/docs/installation/#start-on-boot) (Linux with systemd, WSL) |
 | `bluemux help` | Show usage |
 
 Output is JSON unless noted. `--workspace` and `-w` are interchangeable.
