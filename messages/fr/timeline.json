@@ -5,7 +5,6 @@
   "reconnecting": "Déconnecté. Reconnexion en cours...",
   "connectionFailed": "Échec de la connexion",
   "installClaude": "Installer Claude Code",
-  "installClaudeHint": "Répertoire ~/.claude introuvable.",
   "emptyRunning": "La chronologie apparaîtra lorsque vous saisirez un message",
   "notRunningTitle": "Claude Code n'est pas en cours d'exécution",
   "notRunningHint": "Démarrez Claude Code dans le",

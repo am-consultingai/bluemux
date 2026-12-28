@@ -5,7 +5,6 @@
   "reconnecting": "Desconectado. Reconectando...",
   "connectionFailed": "Falha na conexao",
   "installClaude": "Instalar Claude Code",
-  "installClaudeHint": "Diretorio ~/.claude nao encontrado.",
   "emptyRunning": "A linha do tempo aparecera quando voce digitar uma mensagem",
   "notRunningTitle": "Claude Code nao esta em execucao",
   "notRunningHint": "Inicie o Claude Code no",

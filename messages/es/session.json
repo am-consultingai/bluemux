@@ -1,7 +1,6 @@
 {
   "noMessage": "(sin mensaje)",
   "newSessionTitle": "(nueva sesión)",
-  "sessionLabel": "Sesión: {message}",
   "turnCount": "{count} turnos",
   "justNow": "ahora mismo",
   "minutesAgo": "hace {count}m",
@@ -12,11 +11,7 @@
   "monthsAgo": "hace {count}mes",
   "yearsAgo": "hace {count}a",
   "empty": {
-    "closeLabel": "Cerrar",
-    "noSession": "Sin sesiones",
-    "startNewSession": "Ejecuta claude en el terminal{br}para iniciar una nueva sesión",
-    "newConversation": "Nueva conversación",
-    "close": "Cerrar"
+    "noSession": "Sin sesiones"
   },
   "meta": {
     "message": "Mensajes",

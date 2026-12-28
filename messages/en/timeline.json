@@ -5,7 +5,6 @@
   "reconnecting": "Disconnected. Reconnecting...",
   "connectionFailed": "Connection failed",
   "installClaude": "Install Claude Code",
-  "installClaudeHint": "~/.claude directory not found.",
   "emptyRunning": "Timeline will appear when you type a message",
   "notRunningTitle": "Claude Code is not running",
   "notRunningHint": "Start Claude Code in the current",

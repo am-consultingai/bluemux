@@ -15,7 +15,7 @@ const resetStore = () => {
 const serverTab = (overrides: Partial<ServerTab>): ServerTab => ({
   cliState: 'inactive' as const,
   workspaceId: 'ws-test',
-  panelType: 'claude-code' as const,
+  panelType: 'codex-cli' as const,
   tabName: 'agent',
   agentSessionId: null,
   ...overrides,
@@ -27,7 +27,7 @@ describe('tab store session view transitions', () => {
   it('keeps booting agent tabs on the check view when a live process check is still false', () => {
     useTabStore.getState().initTab('tab-1', {
       workspaceId: 'ws-test',
-      panelType: 'claude-code',
+      panelType: 'codex-cli',
       sessionView: 'check',
       agentSessionId: 'session-1',
       isTimelineLoading: false,
@@ -55,7 +55,7 @@ describe('tab store session view transitions', () => {
   it('does not promote an inactive saved session from the session list back to the timeline during server sync', () => {
     useTabStore.getState().initTab('tab-1', {
       workspaceId: 'ws-test',
-      panelType: 'claude-code',
+      panelType: 'codex-cli',
       sessionView: 'session-list',
       agentSessionId: 'session-1',
     });
@@ -70,7 +70,7 @@ describe('tab store session view transitions', () => {
   it('still promotes booting check views once an active agent state arrives from the server', () => {
     useTabStore.getState().initTab('tab-1', {
       workspaceId: 'ws-test',
-      panelType: 'claude-code',
+      panelType: 'codex-cli',
       sessionView: 'check',
     });
 

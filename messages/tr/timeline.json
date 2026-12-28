@@ -5,7 +5,6 @@
   "reconnecting": "Bağlantı kesildi. Yeniden bağlanılıyor...",
   "connectionFailed": "Bağlantı başarısız",
   "installClaude": "Claude Code Yükle",
-  "installClaudeHint": "~/.claude dizini bulunamadı.",
   "emptyRunning": "Bir mesaj yazdığınızda zaman çizelgesi görünecektir",
   "notRunningTitle": "Claude Code çalışmıyor",
   "notRunningHint": "Zaman çizelgesini görmek için mevcut",

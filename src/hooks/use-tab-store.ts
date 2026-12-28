@@ -78,7 +78,7 @@ interface ITabStore {
   setWorkspaceId: (tabId: string, workspaceId: string) => void;
   setPanelType: (tabId: string, panelType: TPanelType) => void;
   setCurrentProcess: (tabId: string, process: string | null) => void;
-  setDetectedAgent: (tabId: string, update: { running: boolean; checkedAt?: number; providerId?: string; panelType?: TPanelType; sessionId?: string | null }) => void;
+  setDetectedAgent: (tabId: string, update: { running: boolean; checkedAt?: number; providerId?: string; sessionId?: string | null }) => void;
   setTabOrder: (workspaceId: string, tabIds: string[]) => void;
   setStatusWsConnected: (connected: boolean) => void;
   syncAllFromServer: (serverTabs: Record<string, { cliState: TCliState; workspaceId: string; tabName?: string; panelType?: TPanelType; terminalStatus?: TTerminalStatus; listeningPorts?: number[]; currentProcess?: string; agentProviderId?: string; agentSessionId?: string | null; liveAgent?: boolean; agentSummary?: string | null; lastUserMessage?: string | null; lastAssistantMessage?: string | null; currentAction?: ICurrentAction | null; readyForReviewAt?: number | null; busySince?: number | null; dismissedAt?: number | null; compactingSince?: number | null; permissionRequest?: IPermissionRequest | null; lastEvent?: ILastEvent | null; eventSeq?: number }>) => void;
@@ -391,13 +391,13 @@ export const getInitialTabStateFromLayoutTab = (tab: ITab): Partial<ITabState> =
   // What a terminal tab saved about an agent doesn't mean that the agent runs now
   if (!tab.panelType || tab.panelType === 'terminal') return patch;
   const providerId = tab.agentState?.providerId
-    ?? (tab.panelType === 'codex-cli' ? 'codex' : tab.panelType === 'claude-code' ? 'claude' : undefined);
-  const sessionId = tab.agentState?.sessionId ?? tab.claudeSessionId ?? null;
+    ?? (tab.panelType === 'codex-cli' ? 'codex' : undefined);
+  const sessionId = tab.agentState?.sessionId ?? null;
 
   if (providerId) patch.agentProviderId = providerId;
   if (sessionId) {
     patch.agentSessionId = sessionId;
-    patch.agentSummary = tab.agentState?.summary ?? tab.claudeSummary ?? null;
+    patch.agentSummary = tab.agentState?.summary ?? null;
     patch.sessionView = 'timeline';
   }
 

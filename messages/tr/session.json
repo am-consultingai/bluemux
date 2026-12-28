@@ -1,7 +1,6 @@
 {
   "noMessage": "(mesaj yok)",
   "newSessionTitle": "(yeni oturum)",
-  "sessionLabel": "Oturum: {message}",
   "turnCount": "{count} tur",
   "justNow": "az önce",
   "minutesAgo": "{count}dk önce",
@@ -12,11 +11,7 @@
   "monthsAgo": "{count}ay önce",
   "yearsAgo": "{count}yıl önce",
   "empty": {
-    "closeLabel": "Kapat",
-    "noSession": "Oturum yok",
-    "startNewSession": "Yeni bir oturum başlatmak için{br}terminalde claude komutunu çalıştırın",
-    "newConversation": "Yeni sohbet",
-    "close": "Kapat"
+    "noSession": "Oturum yok"
   },
   "meta": {
     "message": "Mesajlar",

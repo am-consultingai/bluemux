@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { convertClaudeTabs, withoutClaudePanel } from '@/lib/claude-tab-conversion';
 import type { ILayoutData, ITab } from '@/types/terminal';
 
-const tab = (extra: Partial<ITab>): ITab => ({ id: 't', sessionName: 's', name: '', order: 0, ...extra });
+// Saved layouts can hold fields and tab types that no longer exist
+const tab = (extra: Record<string, unknown>) => ({ id: 't', sessionName: 's', name: '', order: 0, ...extra }) as ITab;
 const convert = (...tabs: ITab[]) => {
   const layout = {
     root: { type: 'split', orientation: 'horizontal', ratio: 50, children: [
