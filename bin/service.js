@@ -157,11 +157,19 @@ const hasLinger = (user) => tryRun('loginctl', ['show-user', user, '--property=L
 
 const isActive = () => tryRun('systemctl', ['--user', 'is-active', UNIT]) !== null;
 
+/** Same value as getProcessIdentity in src/lib/process-utils.ts, which the server writes into its lock. */
+const readProcessIdentity = (pid) => {
+  const bootId = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf-8').trim();
+  const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf-8');
+  return `${bootId}:${stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]}`;
+};
+
 const isRunningElsewhere = () => {
   try {
-    const { pid } = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.bluemux', 'pmux.lock'), 'utf-8'));
+    const { pid, procId } = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.bluemux', 'pmux.lock'), 'utf-8'));
     // The pid of a crashed server may belong to another program by now
-    return /bluemux|server\.[jt]s/.test(fs.readFileSync(`/proc/${pid}/cmdline`, 'utf-8'));
+    const identity = readProcessIdentity(pid);
+    return !procId || procId === identity;
   } catch {
     return false;
   }
