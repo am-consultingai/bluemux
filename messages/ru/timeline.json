@@ -5,7 +5,6 @@
   "reconnecting": "Отключено. Переподключение...",
   "connectionFailed": "Ошибка подключения",
   "installClaude": "Установить Claude Code",
-  "installClaudeHint": "Каталог ~/.claude не найден.",
   "emptyRunning": "Лента событий появится, когда вы введёте сообщение",
   "notRunningTitle": "Claude Code не запущен",
   "notRunningHint": "Запустите Claude Code в текущем",

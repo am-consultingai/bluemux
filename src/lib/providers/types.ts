@@ -111,7 +111,8 @@ export type TAgentWorkStateEvent =
 export interface IAgentProvider {
   readonly id: string;
   readonly displayName: string;
-  readonly panelType: TPanelType;
+  /** Agents without their own kind of tab, like Claude, run in terminal tabs. */
+  readonly panelType?: TPanelType;
 
   matchesProcess(commandName: string, args?: string[]): boolean;
   isValidSessionId(id: unknown): id is string;

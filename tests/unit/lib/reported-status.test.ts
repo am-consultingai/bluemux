@@ -8,14 +8,14 @@ import type { ITab } from '@/types/terminal';
 
 describe('getReportedStatus', () => {
   it.each([
-    ['claude-code', false, 'needs-input', 'needs-input'],
+    ['codex-cli', false, 'needs-input', 'needs-input'],
     ['codex-cli', undefined, 'busy', 'busy'],
     ['terminal', true, 'ready-for-review', 'ready-for-review'],
     ['terminal', false, 'busy', null],
-    ['claude-code', false, 'idle', null],
-    ['claude-code', false, 'unknown', null],
-    ['claude-code', false, 'inactive', null],
-    ['claude-code', false, 'cancelled', null],
+    ['codex-cli', false, 'idle', null],
+    ['codex-cli', false, 'unknown', null],
+    ['codex-cli', false, 'inactive', null],
+    ['codex-cli', false, 'cancelled', null],
     ['diff', false, 'busy', null],
   ] as const)('%s (live agent: %s) that is %s → %s', (panelType, liveAgent, cliState, expected) => {
     expect(getReportedStatus({ panelType, liveAgent, cliState })).toBe(expected);

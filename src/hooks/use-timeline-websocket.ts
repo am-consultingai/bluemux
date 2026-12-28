@@ -27,8 +27,7 @@ interface IResumeErrorPayload {
 interface IUseTimelineWebSocketOptions {
   sessionName: string;
   agentSessionId?: string | null;
-  claudeSessionId?: string | null;
-  panelType?: 'claude-code' | 'codex-cli';
+  panelType: 'codex-cli';
   enabled: boolean;
   onInit: (entries: ITimelineEntry[], totalEntries: number, sessionId: string, summary?: string, meta?: IInitMeta, startByteOffset?: number, hasMore?: boolean, jsonlPath?: string | null, isClaudeStarting?: boolean, sessionStats?: ISessionStats | null) => void;
   onAppend: (entries: ITimelineEntry[]) => void;
@@ -51,7 +50,6 @@ interface IUseTimelineWebSocketReturn {
 const useTimelineWebSocket = ({
   sessionName,
   agentSessionId,
-  claudeSessionId,
   panelType,
   enabled,
   onInit,
@@ -103,9 +101,8 @@ const useTimelineWebSocket = ({
 
       const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const params = new URLSearchParams({ session: sessionName });
-      const effectiveAgentSessionId = agentSessionId ?? claudeSessionId;
-      if (effectiveAgentSessionId) params.set('agentSessionId', effectiveAgentSessionId);
-      if (panelType) params.set('panelType', panelType);
+      if (agentSessionId) params.set('agentSessionId', agentSessionId);
+      params.set('panelType', panelType);
       const ws = new WebSocket(
         `${protocol}//${location.host}/api/timeline?${params}`,
       );
@@ -179,7 +176,7 @@ const useTimelineWebSocket = ({
         console.log('[timeline-ws] connection error');
       };
     },
-    [sessionName, agentSessionId, claudeSessionId, panelType, clearTimers],
+    [sessionName, agentSessionId, panelType, clearTimers],
   );
 
   useEffect(() => {
@@ -212,7 +209,7 @@ const useTimelineWebSocket = ({
         wsRef.current = null;
       }
     };
-  }, [enabled, sessionName, agentSessionId, claudeSessionId, panelType, connectTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, sessionName, agentSessionId, panelType, connectTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const handleVisibilityChange = () => {

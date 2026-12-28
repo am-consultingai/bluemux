@@ -158,17 +158,17 @@ Released on `process.on('exit')`.
 
 ### `layout.json` — `src/lib/layout-store.ts`
 
-Recursive pane/tab tree. Leaf `pane` nodes hold `tabs[]`; `split` nodes hold `children[]` with `ratio`. Each tab carries its `sessionName` (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, `claudeSessionId`, and the last resume command.
+Recursive pane/tab tree. Leaf `pane` nodes hold `tabs[]`; `split` nodes hold `children[]` with `ratio`. Each tab carries its `sessionName` (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, `claudeResume` (the conversation to reopen), and the last resume command.
 
 See [TMUX.md](./TMUX.md) for how tabs map to tmux sessions and [STATUS.md](./STATUS.md) for the state fields.
 
 ### `message-history.json` — `src/lib/message-history-store.ts`
 
-Per-workspace input history for Claude tabs. Capped at 500 entries. Locks are keyed by `wsId` so parallel workspace writes do not block each other.
+Per-workspace input history of the chat input bar (Codex tabs). Capped at 500 entries. Locks are keyed by `wsId` so parallel workspace writes do not block each other.
 
 ### `claude-prompt.md` — `src/lib/claude-prompt.ts`
 
-The `--append-system-prompt-file` content passed to every Claude tab in the workspace. Regenerated whenever the workspace is created, renamed, or its directories change. Contains workspace ID + CLI quick-reference.
+The `--append-system-prompt-file` content passed to every Claude that bluemux starts in the workspace. Regenerated whenever the workspace is created, renamed, or its directories change. Contains workspace ID + CLI quick-reference.
 
 ---
 

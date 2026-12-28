@@ -22,7 +22,6 @@ import { askClaude, buildClaudeCommand, startClaudeInNewTab } from '@/lib/start-
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
-import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
 import CodexPanel from '@/components/features/workspace/codex-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
 import WebInputBar from '@/components/features/workspace/web-input-bar';
@@ -70,7 +69,6 @@ interface IAgentModePrompt {
   tabId: string;
   providerId: string;
   displayName: string;
-  panelType: 'codex-cli';
   sessionId: string | null;
   resumable: boolean;
 }
@@ -127,10 +125,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
   const activePanelType: TPanelType = activeTab?.panelType ?? 'terminal';
-  const isClaudeCode = activePanelType === 'claude-code';
   const isCodex = activePanelType === 'codex-cli';
   const isAgentSessionList = activePanelType === 'agent-sessions';
-  const isAgentPanel = isClaudeCode || isCodex;
+  const isAgentPanel = isCodex;
   const isWebBrowser = activePanelType === 'web-browser';
   const isDiff = activePanelType === 'diff';
   const { ensureAgentInstalled, installDialogs } = useAgentInstallCheck();
@@ -265,7 +262,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const hasLiveAgent = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.liveAgent : false);
   const claudeCliState = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.cliState ?? 'inactive' : 'inactive');
   const agentProcess = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentProcess ?? null : null);
-  const claudeSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
+  const agentSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
   const sessionView = useTabStore((s) => activeTabId ? selectSessionView(s.tabs, activeTabId) : 'session-list');
   const agentInputVisible = sessionView === 'timeline';
 
@@ -322,14 +319,13 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       tabId,
       providerId,
       displayName,
-      panelType: 'codex-cli',
       sessionId: typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : null,
       resumable: data.resumable === true,
     });
   }, []);
 
   const { trustPrompt, onTerminalData: onTrustData, onTrustResponse } = useTrustPromptDetector({
-    enabled: (isClaudeCode || isCodex) && claudeCliState === 'inactive',
+    enabled: isCodex && claudeCliState === 'inactive',
     getBufferText: () => termActionsRef.current.getBufferText(),
     sendStdin: (data) => wsActionsRef.current.sendStdin(data),
   });
@@ -604,7 +600,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
     connectedSessionRef.current = tab.sessionName;
     const { cols, rows } = fit();
-    const isAgentTab = tab.panelType === 'claude-code' || tab.panelType === 'codex-cli';
+    const isAgentTab = tab.panelType === 'codex-cli';
     const initialSize = normalizeTerminalSize(
       cols,
       rows,
@@ -848,21 +844,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     tabId: activeTabId ?? undefined,
   });
 
-  const handleNewClaudeSession = useCallback(async () => {
-    if (status !== 'connected' || !activeTabId) return;
-    if (!await ensureAgentInstalled('claude')) return;
-    useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin(`${buildClaudeCommand(layoutWsId)}\r`);
-  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
-
-  const handleRestartClaudeSession = useCallback(async () => {
-    if (status !== 'connected' || !activeTabId) return;
-    if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(layoutWsId);
-    useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin('/exit\r');
-  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
-
   const buildCodexCommand = useCallback(
     () => fetchCodexLaunchCommand(layoutWsId),
     [layoutWsId],
@@ -997,32 +978,23 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     const prompt = agentModePrompt;
     if (!activeTabId || !prompt || prompt.tabId !== activeTabId) return;
     setAgentModePrompt(null);
-    handleSwitchPanelType(prompt.panelType);
+    handleSwitchPanelType('codex-cli');
     if (status !== 'connected') return;
 
     const resumeSessionId = prompt.resumable ? prompt.sessionId : null;
 
-    if (prompt.panelType === 'codex-cli') {
-      if (!await ensureAgentInstalled('codex')) return;
-      let command: string;
-      try {
-        command = await fetchCodexLaunchCommand(layoutWsId, resumeSessionId);
-      } catch {
-        toast.error(t('codexLaunchFailed'));
-        return;
-      }
-      pendingRestartRef.current = command;
-      markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
-      useTabStore.getState().setSessionView(activeTabId, 'check');
-      sendCodexQuitCommand(sendStdin);
+    if (!await ensureAgentInstalled('codex')) return;
+    let command: string;
+    try {
+      command = await fetchCodexLaunchCommand(layoutWsId, resumeSessionId);
+    } catch {
+      toast.error(t('codexLaunchFailed'));
       return;
     }
-
-    if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(layoutWsId, resumeSessionId);
+    pendingRestartRef.current = command;
+    markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
     useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin('\x03');
-    setTimeout(() => sendStdin('\x03'), 300);
+    sendCodexQuitCommand(sendStdin);
   }, [activeTabId, agentModePrompt, status, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, t]);
 
   useEffect(() => {
@@ -1236,22 +1208,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
               onDragOver={isAgentPanel ? handleTimelineDragOver : undefined}
               onDrop={isAgentPanel ? handleTimelineDrop : undefined}
             >
-              {isClaudeCode && activeTab && !showInitialLoading && activeTabId && (
-                <ClaudeCodePanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  claudeSessionId={claudeSessionId}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewClaudeSession}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                />
-              )}
               {isCodex && activeTab && !showInitialLoading && activeTabId && (
                 <CodexPanel
                   key={activeTab.sessionName}
@@ -1275,9 +1231,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   key={activeTabId}
                   tabId={activeTabId ?? undefined}
                   wsId={layoutWsId ?? undefined}
-                  sessionName={activeTab?.sessionName}
-                  agentSessionId={claudeSessionId}
-                  provider={isCodex ? 'codex' : 'claude'}
+                  agentSessionId={agentSessionId}
                   cliState={claudeCliState}
                   sendStdin={sendWebStdin}
                   terminalWsConnected={status === 'connected'}
@@ -1285,7 +1239,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   focusTerminal={focus}
                   focusInputRef={focusInputRef}
                   setInputValueRef={setInputValueRef}
-                  onRestartSession={isCodex ? handleRestartCodexSession : handleRestartClaudeSession}
+                  onRestartSession={handleRestartCodexSession}
                   onSend={handleScrollToBottom}
                   onOptimisticSend={handleOptimisticSend}
                   onAddPendingMessage={handleAddPendingMessage}

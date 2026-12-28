@@ -5,22 +5,16 @@ import type { TCliState } from '@/types/timeline';
 
 export type TAgentProviderId = 'claude' | 'codex';
 
-const PROVIDER_BY_PANEL: Partial<Record<TPanelType, TAgentProviderId>> = {
-  'claude-code': 'claude',
-  'codex-cli': 'codex',
-};
-
 const PROVIDER_NAMES: Record<TAgentProviderId, string> = { claude: 'Claude', codex: 'Codex' };
 
 export const isAgentProviderId = (value: unknown): value is TAgentProviderId =>
   value === 'claude' || value === 'codex';
 
-export const getPanelProvider = (panelType: TPanelType | undefined): TAgentProviderId | undefined =>
-  panelType && PROVIDER_BY_PANEL[panelType];
+export const isAgentPanel = (panelType: TPanelType | undefined): panelType is 'codex-cli' =>
+  panelType === 'codex-cli';
 
-export const isAgentPanel = (
-  panelType: TPanelType | undefined,
-): panelType is Extract<TPanelType, 'claude-code' | 'codex-cli'> => !!getPanelProvider(panelType);
+export const getPanelProvider = (panelType: TPanelType | undefined): TAgentProviderId | undefined =>
+  isAgentPanel(panelType) ? 'codex' : undefined;
 
 export const isAgentRunning = (cliState: TCliState | undefined): boolean =>
   cliState !== undefined && cliState !== 'inactive' && cliState !== 'unknown';

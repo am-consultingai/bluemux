@@ -12,7 +12,6 @@ import InterruptDialog from '@/components/features/workspace/interrupt-dialog';
 import MessageHistoryPicker from '@/components/features/workspace/message-history-picker';
 import { isImageFile, uploadImage } from '@/lib/upload-image-client';
 import { uploadFile } from '@/lib/upload-file-client';
-import { countImageRefs, waitForImageAttachments } from '@/lib/image-attach-detector';
 import type { TCliState } from '@/types/timeline';
 
 const DEFAULT_MAX_ROWS = 5;
@@ -30,15 +29,11 @@ interface IAttachment {
 }
 
 const MAX_ATTACHMENTS = 20;
-const ATTACHMENT_CONFIRM_TIMEOUT_MS = 5000;
-const ATTACHMENT_POLL_INTERVAL_MS = 100;
 
 interface IWebInputBarProps {
   tabId?: string;
   wsId?: string;
-  sessionName?: string;
   agentSessionId?: string | null;
-  provider?: 'claude' | 'codex';
   cliState: TCliState;
   sendStdin: (data: string) => void;
   terminalWsConnected: boolean;
@@ -58,9 +53,7 @@ interface IWebInputBarProps {
 const WebInputBar = ({
   tabId,
   wsId,
-  sessionName,
   agentSessionId,
-  provider = 'claude',
   cliState,
   sendStdin,
   terminalWsConnected,
@@ -78,7 +71,6 @@ const WebInputBar = ({
 }: IWebInputBarProps) => {
   const t = useTranslations('terminal');
   const tc = useTranslations('common');
-  const isCodex = provider === 'codex';
   const { entries, isLoading, isError, fetchHistory, addHistory, deleteHistory } =
     useMessageHistory({ wsId });
   const isMobileDevice = useIsMobileDevice();
@@ -98,7 +90,7 @@ const WebInputBar = ({
       tabId,
       onRestartSession,
       onMessageSent: handleMessageSent,
-      disabledMessage: isCodex ? t('codexInactiveMessage') : t('inputDisabledPlaceholder'),
+      disabledMessage: t('codexInactiveMessage'),
       submitDelayMs,
     },
   );
@@ -195,51 +187,10 @@ const WebInputBar = ({
       { autoHide: false, attachmentPlaceholder: true },
     );
 
-    const fetchPane = sessionName
-      ? async () => {
-          const r = await fetch(`/api/tmux/capture?session=${encodeURIComponent(sessionName)}`);
-          if (!r.ok) throw new Error(`capture ${r.status}`);
-          const d = (await r.json()) as { content?: string };
-          return d.content ?? '';
-        }
-      : null;
-
     try {
-      const shouldConfirmImageRefs = !isCodex && fetchPane !== null;
-      let baselineRefs = 0;
-      if (shouldConfirmImageRefs) {
-        try {
-          baselineRefs = countImageRefs(await fetchPane());
-        } catch {
-          /* ignore */
-        }
-      }
-
-      let allConfirmed = true;
       for (const att of sentAttachments) {
         sendStdin(`\x1b[200~${escapePathForPrompt(att.path)}\x1b[201~`);
-        if (!shouldConfirmImageRefs) {
-          await new Promise((r) => setTimeout(r, 400));
-          continue;
-        }
-        const result = await waitForImageAttachments({
-          capture: fetchPane,
-          expectedNewRefs: 1,
-          baselineRefs,
-          timeoutMs: ATTACHMENT_CONFIRM_TIMEOUT_MS,
-          pollIntervalMs: ATTACHMENT_POLL_INTERVAL_MS,
-        });
-        baselineRefs = result.finalCount;
-        if (!result.confirmed) {
-          allConfirmed = false;
-          break;
-        }
-      }
-
-      if (!allConfirmed) {
-        toast.error(t('attachmentNotConfirmed'));
-        if (pendingId) onRemovePendingMessage?.(pendingId);
-        return;
+        await new Promise((r) => setTimeout(r, 400));
       }
 
       if (hasText) {
@@ -255,7 +206,7 @@ const WebInputBar = ({
     } finally {
       setIsDispatching(false);
     }
-  }, [canSend, isDispatching, value, attachments, send, sendStdin, setValue, onSend, agentSessionId, sessionName, tabId, addHistory, onAddPendingMessage, onRemovePendingMessage, t, submitDelayMs, isCodex]);
+  }, [canSend, isDispatching, value, attachments, send, sendStdin, setValue, onSend, agentSessionId, tabId, addHistory, onAddPendingMessage, onRemovePendingMessage, t, submitDelayMs]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -539,7 +490,7 @@ const WebInputBar = ({
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
               placeholder={t('inputPlaceholder')}
-              aria-label={isCodex ? t('codexInputAriaLabel') : t('inputAriaLabel')}
+              aria-label={t('codexInputAriaLabel')}
               className="flex-1 resize-none bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground"
               rows={1}
               style={{
@@ -569,7 +520,7 @@ const WebInputBar = ({
                 size="sm"
                 className={cn(
                   'h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground',
-                  canDispatch && (isCodex ? 'text-foreground' : 'text-claude-active'),
+                  canDispatch && 'text-foreground',
                   !canDispatch && 'opacity-30',
                 )}
                 onClick={handleSendClick}

@@ -1,7 +1,6 @@
 {
   "noMessage": "(no message)",
   "newSessionTitle": "(new session)",
-  "sessionLabel": "Session: {message}",
   "turnCount": "{count} turns",
   "justNow": "just now",
   "minutesAgo": "{count}m ago",
@@ -12,11 +11,7 @@
   "monthsAgo": "{count}mo ago",
   "yearsAgo": "{count}y ago",
   "empty": {
-    "closeLabel": "Close",
-    "noSession": "No sessions",
-    "startNewSession": "Run claude in the terminal{br}to start a new session",
-    "newConversation": "New conversation",
-    "close": "Close"
+    "noSession": "No sessions"
   },
   "meta": {
     "message": "Messages",

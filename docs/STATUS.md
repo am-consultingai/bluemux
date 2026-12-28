@@ -28,7 +28,7 @@ Two detection paths:
 
 | Path | Trigger | Server check | Sets value |
 | --- | --- | --- | --- |
-| Terminal WS `onTitleChange` | tmux title change | `/api/check-claude` → `isClaudeRunning()` | `true` / `false` |
+| Terminal WS `onTitleChange` | tmux title change | `/api/check-agent` → `provider.isAgentRunning()` | `true` / `false` |
 | Timeline WS | Session file change | `detectActiveSession()` | `true` / `false` |
 
 Both paths write to the same `agentProcess` field; the `agentProcessCheckedAt` server timestamp prevents stale updates.
@@ -115,7 +115,7 @@ When the user selects an option on a permission prompt, Claude resumes work but 
 
 ### Session View (`TSessionView`)
 
-Stored directly in the tab state (not derived). Decides which screen the Claude panel shows.
+Stored directly in the tab state (not derived). Decides which screen the Codex panel shows. Claude has no panel of its own.
 
 | State | Meaning | Enter condition | Exit condition |
 | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ Stored directly in the tab state (not derived). Decides which screen the Claude 
 | `check` | Terminal preparation + agent start | User action (new conversation, resume, mode switch) | `agentProcess` becomes `true` → auto-transition to `timeline` |
 | `timeline` | Active conversation | Auto from `check` when `agentProcess = true`. Also set directly on initial load if `agentProcess = true` | `agentProcess` transitions `true → false` → auto-transition to `session-list` |
 
-The auto-transitions are handled inside `setAgentProcess`: when `agentProcess` becomes `true` and `sessionView` is `'check'` or `'session-list'`, it flips to `'timeline'`; when `agentProcess` transitions **`true → false`** (agent was confirmed running and then exited) and `sessionView === 'timeline'`, it flips to `'session-list'`. A `null → false` transition does **not** flip, so a freshly opened resume tab stays on `'check'` during initial shell detection until the actual agent process comes up. Additionally, `useTimeline` no longer infers `agentProcess = true` from `timeline:init` alone (JSONL existence ≠ process running) — the store's `agentProcess` is driven by `timeline:session-changed` (`reason='session-waiting'`, only sent when the server confirms a running agent) and by the terminal `onTitleChange` → `/api/check-claude` path.
+The auto-transitions are handled inside `setAgentProcess`: when `agentProcess` becomes `true` and `sessionView` is `'check'` or `'session-list'`, it flips to `'timeline'`; when `agentProcess` transitions **`true → false`** (agent was confirmed running and then exited) and `sessionView === 'timeline'`, it flips to `'session-list'`. A `null → false` transition does **not** flip, so a freshly opened resume tab stays on `'check'` during initial shell detection until the actual agent process comes up. Additionally, `useTimeline` no longer infers `agentProcess = true` from `timeline:init` alone (JSONL existence ≠ process running) — the store's `agentProcess` is driven by `timeline:session-changed` (`reason='session-waiting'`, only sent when the server confirms a running agent) and by the terminal `onTitleChange` → `/api/check-agent` path.
 
 Gates (checked before the view switch):
 - `agentInstalled === false` → not-installed screen
@@ -471,8 +471,8 @@ Removing the `cliState` decision and the `hasPermissionPrompt` check has reduced
 ```
 tmux title change → onTitleChange
   ├─ formatTabTitle → updates tab display name
-  └─ fetch /api/check-claude
-      └─ isClaudeRunning(panePid)
+  └─ fetch /api/check-agent
+      └─ provider.isAgentRunning(panePid)
           └─ setAgentProcess(tabId, true | false)
               (auto-transitions: check→timeline on true, timeline→session-list on false)
 ```
@@ -551,8 +551,8 @@ With `hooks=debug` you see, for example:
 | `src/lib/status-server.ts` | `/api/status` WebSocket handler |
 | `src/lib/hook-settings.ts` | Hook settings file generation, script management |
 | `src/pages/api/status/hook.ts` | Hook API endpoint (x-pmux-token required) |
-| `src/lib/session-detection.ts` | `detectActiveSession`, `isClaudeRunning` |
-| `src/pages/api/check-claude.ts` | Claude process detection API |
+| `src/lib/providers/claude/session-detection.ts` | `detectActiveSession`, `isClaudeRunning` |
+| `src/pages/api/check-agent.ts` | Claude process detection API |
 | `src/lib/layout-store.ts` | `updateTabCliStatus`, etc. (layout JSON writes) |
 | `src/lib/logger.ts` | `LOG_LEVELS` parsing + per-group pino child |
 

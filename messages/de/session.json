@@ -1,7 +1,6 @@
 {
   "noMessage": "(keine Nachricht)",
   "newSessionTitle": "(neue Sitzung)",
-  "sessionLabel": "Sitzung: {message}",
   "turnCount": "{count} Durchgänge",
   "justNow": "gerade eben",
   "minutesAgo": "vor {count} Min.",
@@ -12,11 +11,7 @@
   "monthsAgo": "vor {count} Mon.",
   "yearsAgo": "vor {count} J.",
   "empty": {
-    "closeLabel": "Schließen",
-    "noSession": "Keine Sitzungen",
-    "startNewSession": "Führe claude im Terminal aus,{br}um eine neue Sitzung zu starten",
-    "newConversation": "Neues Gespräch",
-    "close": "Schließen"
+    "noSession": "Keine Sitzungen"
   },
   "meta": {
     "message": "Nachrichten",

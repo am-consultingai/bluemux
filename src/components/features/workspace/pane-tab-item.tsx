@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { X, Globe, GitCompareArrows, History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import ProcessIcon from '@/components/icons/process-icon';
 import { cn } from '@/lib/utils';
@@ -116,9 +115,7 @@ const PaneTabItem = ({
       ) : (
         <>
           <TabStatusIndicator tabId={tab.id} panelType={tab.panelType} />
-          {tab.panelType === 'claude-code' ? (
-            <ClaudeCodeIcon className="mx-0.5 h-3 w-3 shrink-0" />
-          ) : tab.panelType === 'codex-cli' ? (
+          {tab.panelType === 'codex-cli' ? (
             <OpenAIIcon className="mx-0.5 h-3 w-3 shrink-0 text-foreground" aria-label="Codex" />
           ) : tab.panelType === 'web-browser' ? (
             <Globe className="mx-0.5 h-3 w-3 shrink-0 text-muted-foreground" />

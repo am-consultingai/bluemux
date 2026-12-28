@@ -38,6 +38,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       resumable: !!info.jsonlPath,
       providerId: provider.id,
       providerDisplayName: provider.displayName,
+      // Read by pages that were loaded before the update
+      providerPanelType: provider.panelType,
     });
   }
 

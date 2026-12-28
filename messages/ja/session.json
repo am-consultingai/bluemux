@@ -1,7 +1,6 @@
 {
   "noMessage": "(メッセージなし)",
   "newSessionTitle": "(新しいセッション)",
-  "sessionLabel": "セッション: {message}",
   "turnCount": "{count}ターン",
   "justNow": "たった今",
   "minutesAgo": "{count}分前",
@@ -12,11 +11,7 @@
   "monthsAgo": "{count}ヶ月前",
   "yearsAgo": "{count}年前",
   "empty": {
-    "closeLabel": "閉じる",
-    "noSession": "セッションがありません",
-    "startNewSession": "ターミナルでclaudeを実行して{br}新しいセッションを開始します",
-    "newConversation": "新しい会話",
-    "close": "閉じる"
+    "noSession": "セッションがありません"
   },
   "meta": {
     "message": "メッセージ",
