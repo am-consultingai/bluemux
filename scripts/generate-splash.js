@@ -3,8 +3,8 @@ const path = require('path');
 const fs = require('fs');
 
 const BG = '#131313';
-// oklch(0.71 0.051 289) ≈ #a496c4
-const BRAND = '#a496c4';
+// --ui-blue (dark): oklch(0.69 0.056 243.5)
+const BRAND = '#7ea0bc';
 
 const SCREENS = [
   // iPhone
@@ -35,13 +35,13 @@ const generateSplash = async ({ w, h, name }) => {
   const svg = `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="${BG}"/>
   <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central"
-        font-family="Inter, system-ui, sans-serif" font-size="${fontSize}" fill="${BRAND}">
-    <tspan font-weight="700">purple</tspan><tspan font-weight="400">mux</tspan>
+        font-family="Inter, Pretendard, system-ui, sans-serif" font-size="${fontSize}" fill="${BRAND}">
+    <tspan font-weight="700">blue</tspan><tspan font-weight="400">mux</tspan>
   </text>
 </svg>`;
 
   await sharp(Buffer.from(svg))
-    .png()
+    .png({ palette: true })
     .toFile(path.join(outDir, `splash-${name}.png`));
 
   console.log(`  ${name}`);

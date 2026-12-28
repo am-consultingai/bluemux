@@ -75,7 +75,7 @@
   --positive: var(--ui-teal);
   --negative: var(--ui-red);
   --accent-color: var(--ui-blue);
-  --brand: var(--ui-purple);
+  --brand: var(--ui-blue);
   --focus-indicator: var(--ui-purple);
   --claude-active: var(--ui-purple);
 }
@@ -130,7 +130,7 @@
   --positive: var(--ui-teal);
   --negative: var(--ui-red);
   --accent-color: var(--ui-blue);
-  --brand: var(--ui-purple);
+  --brand: var(--ui-blue);
   --focus-indicator: var(--ui-purple);
   --claude-active: var(--ui-purple);
 }

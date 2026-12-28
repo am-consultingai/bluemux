@@ -8,9 +8,9 @@
   --border: oklch(1 0 0 / 0.15);
   --border-strong: oklch(1 0 0 / 0.3);
   --radius: 0.5rem;
-  --brand: oklch(0.71 0.051 289);
-  --brand-soft: oklch(0.71 0.051 289 / 0.12);
-  --brand-tint: oklch(0.71 0.051 289 / 0.22);
+  --brand: oklch(0.69 0.056 243.5);
+  --brand-soft: oklch(0.69 0.056 243.5 / 0.12);
+  --brand-tint: oklch(0.69 0.056 243.5 / 0.22);
   --ui-blue: oklch(0.69 0.056 243.5);
   --ui-teal: oklch(0.69 0.07 171.5);
   --ui-coral: oklch(0.711 0.071 43.9);

@@ -54,6 +54,7 @@ Composed of 9 colors plus 3 semantic aliases. Light/dark values differ per token
 | `positive`     | `ui-teal`    | Success, increase, active     |
 | `negative`     | `ui-red`     | Error, decrease, failure      |
 | `accent-color` | `ui-blue`    | Emphasis, info, links         |
+| `brand`        | `ui-blue`    | Logo and wordmark             |
 
 ### Saturation Range
 
