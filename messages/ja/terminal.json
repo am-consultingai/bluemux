@@ -164,5 +164,13 @@
       "folder-missing": "フォルダがもう存在しません"
     }
   },
-  "restoreFailed": "会話を復元できませんでした"
+  "restoreFailed": "会話を復元できませんでした",
+  "fileLink": {
+    "open": "{key}+クリック: 開く",
+    "editor": "{key}+クリック: エディタで開く",
+    "show": "{key}+クリック: フォルダで表示",
+    "blocked": "このパスはここから開けません"
+  },
+  "fileOpenFailed": "ファイルを開けませんでした",
+  "fileOpenBlocked": "パスにカンマなどの特殊文字を含むファイルは、ここから開けません"
 }

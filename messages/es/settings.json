@@ -78,7 +78,9 @@
     "offHint": "El botón del editor se ocultará de la cabecera.",
     "preview": "Vista previa (con carpeta de ejemplo)",
     "errorHttpRequired": "La URL debe empezar con http:// o https://",
-    "errorCustomTemplate": "La plantilla debe incluir {folder} o {folderEncoded}"
+    "errorCustomTemplate": "La plantilla debe incluir {folder} o {folderEncoded}",
+    "fileLinks": "Abrir archivos con Ctrl+clic",
+    "fileLinksDescription": "Ctrl+clic (⌘+clic en Mac) en una ruta del terminal abre el archivo. Solo en un navegador del equipo donde se ejecuta bluemux."
   },
   "claude": {
     "skipPermissions": "Omitir verificación de permisos",

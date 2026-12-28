@@ -41,6 +41,7 @@ export interface IConfigData {
   lineHeightCustom?: number;
   terminalKeyBar?: 'auto' | 'always' | 'never';
   systemResourcesEnabled?: boolean;
+  fileLinksEnabled?: boolean;
   networkAccess?: TNetworkAccess;
   updatedAt: string;
 }

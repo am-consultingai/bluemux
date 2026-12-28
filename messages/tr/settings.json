@@ -78,7 +78,9 @@
     "offHint": "Editör düğmesi başlıktan gizlenecektir.",
     "preview": "Önizleme (örnek klasörle)",
     "errorHttpRequired": "URL http:// veya https:// ile başlamalıdır",
-    "errorCustomTemplate": "Şablon {folder} veya {folderEncoded} içermelidir"
+    "errorCustomTemplate": "Şablon {folder} veya {folderEncoded} içermelidir",
+    "fileLinks": "Dosyaları Ctrl+tık ile aç",
+    "fileLinksDescription": "Terminaldeki bir yola Ctrl (Mac'te ⌘) ile tıklamak dosyayı açar. Yalnızca bluemux'ın çalıştığı bilgisayardaki bir tarayıcıda."
   },
   "claude": {
     "skipPermissions": "İzin Kontrollerini Atla",

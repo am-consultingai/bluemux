@@ -91,6 +91,7 @@ const add = (id: string, resume: Partial<IClaudeResume> = {}, hasTranscript = tr
 const items = async () => (await restore.getRestoreState()).items;
 const resumeOf = (id: string) => (h.tabs as ITab[]).find((tab) => tab.id === id)?.claudeResume;
 const soon = (check: () => unknown) => vi.waitFor(check, 5000);
+const isIdle = () => (globalThis as unknown as { __ptRestoreStore: { claims: Map<string, string> } }).__ptRestoreStore.claims.size === 0;
 
 beforeEach(async () => {
   Object.assign(h, {
@@ -176,6 +177,8 @@ describe('restoring', () => {
     restore.restoreTabs(['a']);
     await soon(async () => expect(await items()).toEqual([expect.objectContaining({ blockedBy: 'running' })]));
     expect(h.sent).toEqual([]);
+    // Or it would go on in the next test
+    await soon(() => expect(isIdle()).toBe(true));
   });
 
   it('starts a conversation once that two tabs hold', async () => {

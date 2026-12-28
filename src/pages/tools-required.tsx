@@ -11,6 +11,7 @@ import CodexInstallGuideDialog from '@/components/features/login/codex-install-g
 import OpenAIIcon from '@/components/icons/openai-icon';
 import { useRuntimePreflight } from '@/hooks/use-runtime-preflight';
 import { isRuntimeOk } from '@/types/preflight';
+import { toOwnUrl } from '@/lib/safe-url';
 import type { IRuntimePreflightResult } from '@/types/preflight';
 
 const getNextInstall = (
@@ -34,14 +35,14 @@ const getNextInstall = (
 const ToolsRequiredPage = () => {
   const t = useTranslations('toolsRequired');
   const router = useRouter();
-  const from = (router.query.from as string) || '/';
+  const { from } = router.query;
   const { status, checking, recheck } = useRuntimePreflight();
   const [installTarget, setInstallTarget] = useState<{ command: string; label: string } | null>(null);
   const [codexGuideOpen, setCodexGuideOpen] = useState(false);
 
   useEffect(() => {
     if (status && isRuntimeOk(status)) {
-      window.location.href = from;
+      window.location.href = toOwnUrl(from, window.location.origin);
     }
   }, [status, from]);
 

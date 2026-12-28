@@ -11,7 +11,7 @@ const make = (...names: string[]) => names.forEach((name) => fs.mkdirSync(path.j
 beforeEach(async () => {
   home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-folders-')));
   vi.spyOn(os, 'homedir').mockReturnValue(home);
-  delete (globalThis as { __ptFolderReadGate?: unknown }).__ptFolderReadGate;
+  delete (globalThis as { __ptReadGates?: unknown }).__ptReadGates;
   vi.resetModules();
   search = await import('@/lib/folder-search');
 });

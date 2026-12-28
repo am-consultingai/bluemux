@@ -553,6 +553,10 @@ class StatusManager {
     if (live.pendingName && (isAgain || live.pendingName !== name)) this.tryRename(tabId, live);
   }
 
+  getTmuxSession(tabId: string): string | null {
+    return this.tabs.get(tabId)?.tmuxSession ?? null;
+  }
+
   getTranscript(tabId: string): string | null {
     return (this.liveTabs.has(tabId) && this.tabs.get(tabId)?.jsonlPath) || null;
   }

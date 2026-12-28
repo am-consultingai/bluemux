@@ -63,14 +63,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy 更简单 — `reverse_proxy 127.0.0.1:28022` 自动处理升级 header。
 
-如果不转发 `Upgrade` / `Connection`,仪表盘能渲染,但终端永远连不上、状态卡住。当感觉 "半工作" 时,优先怀疑这两个 header。
+如果不转发 `Upgrade` / `Connection`,仪表盘能渲染,但终端永远连不上、状态卡住。当感觉 "半工作" 时,优先怀疑这两个 header。`Host $http_host` 也很重要:如果请求的来源不是你打开的地址,bluemux 会拒绝。
 
 ## 故障排查
 

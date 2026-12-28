@@ -78,7 +78,9 @@
     "offHint": "將在標題列中隱藏編輯器按鈕。",
     "preview": "預覽（範例資料夾）",
     "errorHttpRequired": "URL 必須以 http:// 或 https:// 開頭。",
-    "errorCustomTemplate": "範本必須包含 {folder} 或 {folderEncoded}。"
+    "errorCustomTemplate": "範本必須包含 {folder} 或 {folderEncoded}。",
+    "fileLinks": "用 Ctrl+點擊開啟檔案",
+    "fileLinksDescription": "在終端機中按住 Ctrl 點擊（Mac 上為 ⌘+點擊）路徑即可開啟檔案。僅限在執行 bluemux 的電腦上的瀏覽器中使用。"
   },
   "claude": {
     "skipPermissions": "跳過權限檢查",

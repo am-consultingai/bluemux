@@ -164,5 +164,13 @@
       "folder-missing": "A pasta não existe mais"
     }
   },
-  "restoreFailed": "Não foi possível restaurar as conversas"
+  "restoreFailed": "Não foi possível restaurar as conversas",
+  "fileLink": {
+    "open": "{key}+clique: abrir",
+    "editor": "{key}+clique: abrir no editor",
+    "show": "{key}+clique: mostrar na pasta",
+    "blocked": "Este caminho não pode ser aberto daqui"
+  },
+  "fileOpenFailed": "Não foi possível abrir o arquivo",
+  "fileOpenBlocked": "Arquivos com vírgulas ou outros caracteres especiais no caminho não podem ser abertos daqui"
 }

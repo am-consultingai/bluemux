@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import type { ITab, TPanelType } from '@/types/terminal';
 import { findPane } from '@/lib/layout-tree';
 import useTerminal from '@/hooks/use-terminal';
+import useFileLinks from '@/hooks/use-file-links';
 import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import { useLayoutStore } from '@/hooks/use-layout';
@@ -21,6 +22,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { askClaude, buildClaudeCommand, buildClaudeResumeCommand, startClaudeInNewTab } from '@/lib/start-claude';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
+import FileLinkHint from '@/components/features/workspace/file-link-hint';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
 import CodexPanel from '@/components/features/workspace/codex-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
@@ -427,7 +429,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     wsActionsRef.current.sendResize(size.cols, size.rows);
   }, [normalizeTerminalSize]);
 
+  const { fileLinks, hoveredFile } = useFileLinks(activeTabId);
   const { terminalRef, write, clear, reset, fit, focus, isReady, getBufferText } = useTerminal({
+    fileLinks,
     theme: terminalTheme.colors,
     fontSize: (TERMINAL_FONT_SIZES[configFontSize] ?? TERMINAL_FONT_SIZES.normal)[isAgentPanel ? 'claudeCode' : 'normal'],
     lineHeight: resolveLineHeight(configLineHeight, configLineHeightCustom),
@@ -1278,7 +1282,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           )}
 
           <Panel id="terminal-area" minSize={0} collapsible collapsedSize={0}>
-            <div className="flex h-full flex-col" onMouseDown={() => { clickedTerminalRef.current = true; }}>
+            <div className="relative flex h-full flex-col" onMouseDown={() => { clickedTerminalRef.current = true; }}>
+              <FileLinkHint link={hoveredFile} />
               <TerminalContainer
                 ref={terminalRef}
                 minHeight={isAgentPanel ? 256 : undefined}

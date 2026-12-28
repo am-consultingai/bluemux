@@ -34,12 +34,26 @@ rm ~/.bluemux/config.json
 
 這會清掉同一檔案中的其他設定（主題、語系、字級、通知切換等）。你的工作區與分頁存在 `workspaces.json` 與 `workspaces/` 目錄中，所以版面不受影響。
 
+## 來自其他網站的請求
+
+同一台電腦上其他連接埠的頁面呼叫 bluemux 時，瀏覽器也會送出 session cookie。因此 bluemux 會檢查請求來自哪裡：WebSocket 連線與所有會變更內容的請求，只接受來自 bluemux 自己頁面的。CLI 與 hook 則改用權杖。
+
+其他網站也無法在自己的頁面中（以框架形式）嵌入 bluemux。
+
+如果反向代理轉送主機名稱時不帶連接埠（nginx 的 `$host` 就是這樣），就只會比對名稱，同一名稱下的其他服務可能會被放行。請使用 `$http_host`。
+
+設定第一組密碼之前，只有透過 `localhost`、IP 位址或 `.ts.net` 名稱開啟 bluemux 才能完成初始設定。如果伺服器啟動時帶有 `INIT_PASSWORD`，用該密碼登入後，在任何位址都可以完成設定。
+
+## 從終端機開啟的檔案
+
+終端機輸出的內容不可信任，所以 <kbd>Ctrl</kbd> + 點擊只會開啟固定幾種類型的檔案；任何可能執行的檔案都只會在所在資料夾中顯示。網頁（`html`）也在可開啟之列，其中的指令碼會在你的瀏覽器中執行，就像你下載的任何網頁一樣。請見 [編輯器整合](/bluemux/zh-TW/docs/editor-integration/)。
+
 ## 外部存取的 HTTPS
 
 預設綁定為 `localhost`，以純 HTTP 提供。同機使用沒問題 — 但只要你從另一台裝置存取 bluemux，就應該走 HTTPS。
 
 - **Tailscale Serve** 是建議路徑：WireGuard 加密加上自動 Let's Encrypt 憑證。請見 [Tailscale 存取](/bluemux/zh-TW/docs/tailscale/)。
-- **反向代理**（Nginx、Caddy 等）也可以，前提是要轉送 WebSocket 的 `Upgrade` 與 `Connection` headers。
+- **反向代理**（Nginx、Caddy 等）也可以，前提是要轉送 WebSocket 的 `Upgrade` 與 `Connection` headers，以及原始的 `Host`。
 
 iOS Safari 額外要求 PWA 安裝與 Web Push 註冊都需要 HTTPS。請見 [PWA 設定](/bluemux/zh-TW/docs/pwa-setup/) 與 [Web Push](/bluemux/zh-TW/docs/web-push/)。
 

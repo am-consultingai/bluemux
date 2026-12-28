@@ -34,12 +34,26 @@ Restart bluemux (`pnpm start`, `npx bluemux@latest`, or whichever way you launch
 
 This wipes other settings stored in the same file (theme, locale, font size, notifications toggle, etc.). Your workspaces and tabs live in `workspaces.json` and the `workspaces/` directory, so layouts are unaffected.
 
+## Requests from other sites
+
+Your browser also sends the session cookie when a page on another port of the same computer calls bluemux. So bluemux checks where a request comes from: WebSockets and everything that changes something are only accepted from bluemux's own pages. The CLI and the hooks use a token instead.
+
+Other sites can't show bluemux inside their own pages (in a frame) either.
+
+If a reverse proxy passes the host on without its port, as nginx's `$host` does, only the names are compared, and other services on the same name can get through. Use `$http_host`.
+
+Until the first password is set, setup works only when you open bluemux at `localhost`, an IP address or a `.ts.net` name. On a server started with `INIT_PASSWORD`, it works at any address, after you sign in with that password.
+
+## Files opened from the terminal
+
+What a terminal prints can't be trusted, so <kbd>Ctrl</kbd> + click opens only a fixed list of file types; anything that could run is just shown in its folder. Web pages (`html`) are on the list, and their scripts run in your browser like those of any page you downloaded. See [Editor integration](/bluemux/docs/editor-integration/).
+
 ## HTTPS for external access
 
 The default bind is `localhost`, served over plain HTTP. That's fine on the same machine — but the moment you reach bluemux from another device, you should be on HTTPS.
 
 - **Tailscale Serve** is the recommended path: WireGuard encryption plus automatic Let's Encrypt certs. See [Tailscale access](/bluemux/docs/tailscale/).
-- **Reverse proxy** (Nginx, Caddy, etc.) works too, as long as you forward the WebSocket `Upgrade` and `Connection` headers.
+- **Reverse proxy** (Nginx, Caddy, etc.) works too, as long as you forward the WebSocket `Upgrade` and `Connection` headers and the original `Host`.
 
 iOS Safari additionally requires HTTPS for PWA install and Web Push registration. See [PWA setup](/bluemux/docs/pwa-setup/) and [Web Push](/bluemux/docs/web-push/).
 

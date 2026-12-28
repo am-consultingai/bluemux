@@ -4,11 +4,12 @@ import type { GetServerSideProps } from 'next';
 import { useRouter } from 'next/router';
 import useBrowserTitle from '@/hooks/use-browser-title';
 import { getPageShellWithTitlebarLayout } from '@/components/layout/page-shell';
+import { isWebUrl } from '@/lib/safe-url';
 import useWebviewStore from '@/hooks/use-webview-store';
 
 const WebviewPage = () => {
   const router = useRouter();
-  const url = typeof router.query.url === 'string' ? router.query.url : '';
+  const url = typeof router.query.url === 'string' && isWebUrl(router.query.url) ? router.query.url : '';
 
   const hostname = useMemo(() => {
     if (!url) return 'Webview';

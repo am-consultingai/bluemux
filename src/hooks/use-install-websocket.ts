@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { encodeStdin, encodeResize, decodeMessage, MSG_STDOUT } from '@/lib/terminal-protocol';
+import { toast } from 'sonner';
+
+const REFUSED_CODE = 1008;
 
 type TInstallStatus = 'idle' | 'connected' | 'disconnected';
 
@@ -45,7 +48,8 @@ const useInstallWebSocket = (onData: (data: Uint8Array) => void): IUseInstallWeb
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = ({ code, reason }) => {
+      if (code === REFUSED_CODE && reason) toast.error(reason);
       wsRef.current = null;
       setStatus('disconnected');
     };
