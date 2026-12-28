@@ -9,7 +9,7 @@ export type TConnectionStatus =
 
 export type TDisconnectReason = 'max-connections' | 'pty-error' | 'session-not-found' | 'reconnect-exhausted' | null;
 
-export type TPanelType = 'terminal' | 'claude-code' | 'codex-cli' | 'agent-sessions' | 'web-browser' | 'diff';
+export type TPanelType = 'terminal' | 'codex-cli' | 'agent-sessions' | 'web-browser' | 'diff';
 export type TDiffViewMode = 'split' | 'unified';
 export type TDiffTab = 'changes' | 'history';
 
@@ -45,12 +45,6 @@ export interface ITab {
   agentState?: IAgentState;
   /** Only for Claude started by bluemux in a terminal tab. */
   claudeResume?: IClaudeResume;
-  /** @deprecated use agentState; kept for disk back-compat */
-  claudeSessionId?: string | null;
-  /** @deprecated use agentState; kept for disk back-compat */
-  claudeJsonlPath?: string | null;
-  /** @deprecated use agentState; kept for disk back-compat */
-  claudeSummary?: string | null;
   lastUserMessage?: string | null;
   lastCommand?: string | null;
   cliState?: TCliState;

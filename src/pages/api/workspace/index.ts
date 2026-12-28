@@ -39,7 +39,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       directory && typeof directory === 'string' ? directory : os.homedir();
 
     try {
-      const layoutOptions = provider ? { panelType: provider.panelType } : undefined;
+      const layoutOptions = provider ? { panelType: provider.panelType ?? 'terminal' } : undefined;
       const workspace = await createWorkspace(resolvedDirectory, name, layoutOptions);
 
       const layout = await readLayoutFile(resolveLayoutFile(workspace.id));

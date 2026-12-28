@@ -358,9 +358,7 @@ const MobileCodexPanel = ({
         <WebInputBar
           tabId={tabId}
           wsId={wsId}
-          sessionName={sessionName}
           agentSessionId={codexSessionId}
-          provider="codex"
           cliState={cliState}
           sendStdin={sendStdin}
           terminalWsConnected={terminalWsConnected}

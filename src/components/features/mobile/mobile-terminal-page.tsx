@@ -16,7 +16,6 @@ import MobileGitFullscreen from '@/components/features/mobile/mobile-git-fullscr
 import { formatTabTitle } from '@/lib/tab-title';
 import { dismissTab } from '@/hooks/use-agent-status';
 import useTabStore from '@/hooks/use-tab-store';
-import type { TCliState } from '@/types/timeline';
 import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import { useAutoDeleteEmptyWorkspace } from '@/hooks/use-auto-delete-empty-workspace';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
@@ -117,24 +116,12 @@ const MobileTerminalPage = () => {
   }, [handleSelectWorkspace]);
 
   const [newTabDialogOpen, setNewTabDialogOpen] = useState(false);
-  const [claudeCliState, setClaudeCliState] = useState<TCliState>('inactive');
   const [gitOpen, setGitOpen] = useState(false);
   const [gitTarget, setGitTarget] = useState<{ sessionName: string; cwdKey: string } | null>(null);
-
-  const handleCliStateChange = useCallback((state: TCliState) => {
-    setClaudeCliState(state);
-  }, []);
 
   useEffect(() => {
     if (selectedTabId) dismissTab(selectedTabId);
   }, [selectedTabId]);
-
-  useEffect(() => {
-    if (!selectedTabId || currentPanelType !== 'claude-code' || claudeCliState === 'inactive') return;
-    if (claudeCliState === 'idle') {
-      dismissTab(selectedTabId);
-    }
-  }, [selectedTabId, claudeCliState, currentPanelType]);
 
   const currentTabNeedsAttention = useTabStore((s) => {
     if (!selectedTabId) return false;
@@ -322,7 +309,6 @@ const MobileTerminalPage = () => {
           onRemoveTabLocally={layout.removeTabLocally}
           onUpdateTabPanelType={layout.updateTabPanelType}
           onUpdateDiffSettings={layout.updateDiffSettings}
-          onCliStateChange={handleCliStateChange}
           onOpenNewTabDialog={handleOpenNewTabDialog}
         />
       )}

@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { FORMER_CLAUDE_PANEL } from '@/lib/claude-tab-conversion';
 import { verifyCliToken } from '@/lib/cli-token';
 import { getLayout, addTabToPane } from '@/lib/layout-store';
 import { collectPanes } from '@/lib/layout-tree';
@@ -9,11 +10,10 @@ import { claudeProvider } from '@/lib/providers/claude';
 import { getStatusManager } from '@/lib/status-manager';
 import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { createLogger } from '@/lib/logger';
-import type { TPanelType } from '@/types/terminal';
 
 const log = createLogger('api:cli:tabs');
 
-const VALID_PANEL_TYPES: TPanelType[] = ['terminal', 'claude-code', 'codex-cli', 'agent-sessions', 'web-browser', 'diff'];
+const VALID_PANEL_TYPES: string[] = ['terminal', FORMER_CLAUDE_PANEL, 'codex-cli', 'agent-sessions', 'web-browser', 'diff'];
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!verifyCliToken(req)) {
@@ -74,14 +74,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     if (!paneId) {
       return res.status(500).json({ error: 'No pane available in workspace' });
     }
-    if (panelType !== undefined && !VALID_PANEL_TYPES.includes(panelType as TPanelType)) {
+    if (panelType !== undefined && !VALID_PANEL_TYPES.includes(panelType)) {
       return res.status(400).json({
         error: 'Invalid panelType',
         validPanelTypes: VALID_PANEL_TYPES,
       });
     }
-    const resolvedType: TPanelType = panelType ? (panelType as TPanelType) : 'terminal';
-    const startsClaude = resolvedType === 'claude-code';
+    const resolvedType = panelType || 'terminal';
+    const startsClaude = resolvedType === FORMER_CLAUDE_PANEL;
     const availability = await checkAgentAvailability(startsClaude ? claudeProvider : getProviderByPanelType(resolvedType));
     if (!availability.ok) {
       return res.status(availability.status).json(toAgentAvailabilityError(availability));

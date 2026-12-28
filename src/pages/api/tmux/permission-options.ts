@@ -32,8 +32,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const prompt = permissionOptions.options.length > 0
       ? permissionOptions
       : parseChoiceOptions(content);
-    const isBypassPrompt = content.includes('Bypass Permissions');
-    return res.status(200).json({ ...prompt, ...(isBypassPrompt && { isBypassPrompt: true }) });
+    return res.status(200).json(prompt);
   } catch (err) {
     log.error(`permission-options query failed: ${err instanceof Error ? err.message : err}`);
     return res.status(500).json({ error: 'Terminal capture failed' });

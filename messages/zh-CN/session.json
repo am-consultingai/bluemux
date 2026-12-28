@@ -1,7 +1,6 @@
 {
   "noMessage": "（无消息）",
   "newSessionTitle": "（新会话）",
-  "sessionLabel": "会话：{message}",
   "turnCount": "{count}轮对话",
   "justNow": "刚刚",
   "minutesAgo": "{count}分钟前",
@@ -12,11 +11,7 @@
   "monthsAgo": "{count}个月前",
   "yearsAgo": "{count}年前",
   "empty": {
-    "closeLabel": "关闭",
-    "noSession": "没有会话",
-    "startNewSession": "在终端中运行claude{br}开始新会话",
-    "newConversation": "新对话",
-    "close": "关闭"
+    "noSession": "没有会话"
   },
   "meta": {
     "message": "消息",

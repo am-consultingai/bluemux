@@ -12,14 +12,12 @@ import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
-import MobileClaudeCodePanel from '@/components/features/mobile/mobile-claude-code-panel';
 import MobileCodexPanel from '@/components/features/mobile/mobile-codex-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
 import MobileTerminalToolbar from '@/components/features/mobile/mobile-terminal-toolbar';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
 import { formatTabTitle, isShellProcess } from '@/lib/tab-title';
 import { isAppShortcut, isClearShortcut, isFocusInputShortcut, isShiftEnter } from '@/lib/keyboard-shortcuts';
-import type { TCliState } from '@/types/timeline';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
 import useTabStore, { getInitialTabStateFromLayoutTab, selectSessionView } from '@/hooks/use-tab-store';
 import { useLayoutStore } from '@/hooks/use-layout';
@@ -58,7 +56,6 @@ interface IAgentModePrompt {
   tabId: string;
   providerId: string;
   displayName: string;
-  panelType: 'codex-cli';
   sessionId: string | null;
   resumable: boolean;
 }
@@ -87,7 +84,6 @@ interface IMobileSurfaceViewProps {
   onRemoveTabLocally: (paneId: string, tabId: string) => void;
   onUpdateTabPanelType: (paneId: string, tabId: string, panelType: TPanelType) => void;
   onUpdateDiffSettings: (patch: Partial<IDiffSettings>) => void;
-  onCliStateChange?: (state: TCliState) => void;
   onOpenNewTabDialog?: () => void;
 }
 
@@ -104,16 +100,14 @@ const MobileSurfaceView = ({
   onRemoveTabLocally: _onRemoveTabLocally,
   onUpdateTabPanelType,
   onUpdateDiffSettings,
-  onCliStateChange,
   onOpenNewTabDialog,
 }: IMobileSurfaceViewProps) => {
   const t = useTranslations('mobile');
   const tt = useTranslations('terminal');
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
-  const isClaudeCode = panelType === 'claude-code';
   const isCodex = panelType === 'codex-cli';
   const isAgentSessionList = panelType === 'agent-sessions';
-  const isAgentPanel = isClaudeCode || isCodex;
+  const isAgentPanel = isCodex;
   const usesHiddenTerminal = isAgentPanel || isAgentSessionList;
   const isWebBrowser = panelType === 'web-browser';
   const isDiff = panelType === 'diff';
@@ -171,7 +165,6 @@ const MobileSurfaceView = ({
   const codexRelaunchRef = useRef<() => void | Promise<void>>(() => {});
   const lastTitleRef = useRef('');
   const agentProcess = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentProcess ?? null : null);
-  const claudeSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
   const sessionView = useTabStore((s) => activeTabId ? selectSessionView(s.tabs, activeTabId) : null);
   const claudeCliState = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.cliState ?? 'inactive' : 'inactive');
   const agentModeShownTabsRef = useRef<Set<string>>(new Set());
@@ -196,14 +189,13 @@ const MobileSurfaceView = ({
       tabId,
       providerId,
       displayName,
-      panelType: 'codex-cli',
       sessionId: typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : null,
       resumable: data.resumable === true,
     });
   }, []);
 
   const { trustPrompt, onTerminalData: onTrustData, onTrustResponse } = useTrustPromptDetector({
-    enabled: (isClaudeCode || isCodex) && claudeCliState === 'inactive',
+    enabled: isCodex && claudeCliState === 'inactive',
     getBufferText: () => termActionsRef.current.getBufferText(),
     sendStdin: (data) => wsActionsRef.current.sendStdin(data),
   });
@@ -218,13 +210,6 @@ const MobileSurfaceView = ({
     sendStdin: (data) => wsActionsRef.current.sendStdin(data),
     onUpdated: () => { void codexRelaunchRef.current(); },
   });
-
-  const handleCliStateChange = useCallback((state: TCliState) => {
-    onCliStateChange?.(state);
-  }, [onCliStateChange]);
-
-   
-  const handleInputVisibleChange = useCallback((_visible: boolean) => {}, []);
 
   const handleCustomKeyEvent = useCallback((event: KeyboardEvent): boolean => {
     if (isAppShortcut(event)) {
@@ -456,21 +441,6 @@ const MobileSurfaceView = ({
     setIsCreating(false);
   }, [paneId, onCreateTab]);
 
-  const handleNewClaudeSession = useCallback(async () => {
-    if (status !== 'connected' || !activeTabId) return;
-    if (!await ensureAgentInstalled('claude')) return;
-    useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin(`${buildClaudeCommand(layoutWsId)}\r`);
-  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
-
-  const handleRestartClaudeSession = useCallback(async () => {
-    if (status !== 'connected' || !activeTabId) return;
-    if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(layoutWsId);
-    useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin('/exit\r');
-  }, [status, sendStdin, activeTabId, layoutWsId, ensureAgentInstalled]);
-
   const buildCodexCommand = useCallback(
     () => fetchCodexLaunchCommand(layoutWsId),
     [layoutWsId],
@@ -637,31 +607,22 @@ const MobileSurfaceView = ({
     const prompt = agentModePrompt;
     if (!activeTabId || !prompt || prompt.tabId !== activeTabId) return;
     setAgentModePrompt(null);
-    onUpdateTabPanelType(paneId, activeTabId, prompt.panelType);
+    onUpdateTabPanelType(paneId, activeTabId, 'codex-cli');
     if (status !== 'connected') return;
 
     const resumeSessionId = prompt.resumable ? prompt.sessionId : null;
-    if (prompt.panelType === 'codex-cli') {
-      if (!await ensureAgentInstalled('codex')) return;
-      let command: string;
-      try {
-        command = await fetchCodexLaunchCommand(layoutWsId, resumeSessionId);
-      } catch {
-        toast.error(tt('codexLaunchFailed'));
-        return;
-      }
-      pendingRestartRef.current = command;
-      markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
-      useTabStore.getState().setSessionView(activeTabId, 'check');
-      sendCodexQuitCommand(sendStdin);
+    if (!await ensureAgentInstalled('codex')) return;
+    let command: string;
+    try {
+      command = await fetchCodexLaunchCommand(layoutWsId, resumeSessionId);
+    } catch {
+      toast.error(tt('codexLaunchFailed'));
       return;
     }
-
-    if (!await ensureAgentInstalled('claude')) return;
-    pendingRestartRef.current = buildClaudeCommand(layoutWsId, resumeSessionId);
+    pendingRestartRef.current = command;
+    markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
     useTabStore.getState().setSessionView(activeTabId, 'check');
-    sendStdin('\x03');
-    setTimeout(() => sendStdin('\x03'), 300);
+    sendCodexQuitCommand(sendStdin);
   }, [activeTabId, agentModePrompt, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
 
   const handleSendToAgent = useCallback(async (text: string, provider: TGitAskProvider) => {
@@ -767,27 +728,6 @@ const MobileSurfaceView = ({
           onSelectSession={handleSelectAgentSession}
           onNewClaudeSession={handleNewClaudeFromSessionList}
           onNewCodexSession={handleNewCodexFromSessionList}
-        />
-      )}
-
-      {isClaudeCode && activeTab && (
-        <MobileClaudeCodePanel
-          tabId={activeTabId ?? undefined}
-          wsId={layoutWsId ?? undefined}
-          sessionName={activeTab.sessionName}
-          claudeSessionId={claudeSessionId}
-          cwd={activeTabCwd}
-          sendStdin={sendWebStdin}
-          terminalWsConnected={status === 'connected'}
-          focusTerminal={focus}
-          focusInputRef={focusInputRef}
-          setInputValueRef={setInputValueRef}
-          onCliStateChange={handleCliStateChange}
-          onInputVisibleChange={handleInputVisibleChange}
-          onRestartSession={handleRestartClaudeSession}
-          onNewSession={handleNewClaudeSession}
-          trustPrompt={trustPrompt}
-          onTrustResponse={onTrustResponse}
         />
       )}
 

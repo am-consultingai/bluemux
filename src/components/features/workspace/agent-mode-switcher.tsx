@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { TPanelType } from '@/types/terminal';
 
 type TModeButton = {
-  type: Extract<TPanelType, 'terminal' | 'claude-code' | 'codex-cli'>;
+  type: 'terminal' | 'codex-cli' | 'claude';
   label: string;
   startAction?: boolean;
 };
@@ -24,20 +24,19 @@ const getButtonLabel = (mode: TModeButton) =>
   mode.startAction ? `Start ${mode.label}` : mode.label;
 
 const getAgentLabel = (panelType: TPanelType): string => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli') return 'Chat';
+  if (panelType === 'codex-cli') return 'Chat';
   return 'Terminal';
 };
 
 const processMatchesAgent = (panelType: TPanelType | undefined, process: string | undefined): boolean => {
   if (!process) return false;
   const normalized = process.toLowerCase();
-  if (panelType === 'claude-code') return normalized === 'claude';
   if (panelType === 'codex-cli') return normalized === 'codex';
   return false;
 };
 
 const getCurrentMode = (panelType: TPanelType): TModeButton => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli') {
+  if (panelType === 'codex-cli') {
     return { type: panelType, label: getAgentLabel(panelType) };
   }
   return { type: 'terminal', label: 'Terminal' };
@@ -73,7 +72,7 @@ const AgentModeSwitcher = ({
           label: getAgentLabel(visibleAgentPanelType),
         }]
       : [
-          { type: 'claude-code' as const, label: 'Claude', startAction: true },
+          { type: 'claude' as const, label: 'Claude', startAction: true },
           { type: 'codex-cli' as const, label: 'Codex', startAction: true },
         ]),
   ];
@@ -102,8 +101,7 @@ const AgentModeSwitcher = ({
       setOpen(false);
       return;
     }
-    const opensNewTab = mode.type === 'claude-code';
-    if (!opensNewTab && !tryAgentSwitch({
+    if (mode.type !== 'claude' && !tryAgentSwitch({
       current: panelType,
       target: mode.type,
       cliState: tabEntry?.cliState,
@@ -117,7 +115,7 @@ const AgentModeSwitcher = ({
         providerId: getPanelProvider(panelType),
       });
     }
-    if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
+    if (mode.type === 'claude' || mode.startAction) {
       window.dispatchEvent(new CustomEvent('bluemux-start-agent', {
         detail: {
           paneId,

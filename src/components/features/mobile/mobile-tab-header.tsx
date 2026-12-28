@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, Plus, GitCompareArrows, Copy, History, MessageSquare, TerminalSquare } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
@@ -44,26 +43,25 @@ const gitIndicatorToneClass: Record<TGitStatusIndicatorTone, string> = {
 };
 
 type TModeButton = {
-  type: Extract<TPanelType, 'terminal' | 'claude-code' | 'codex-cli'>;
+  type: 'terminal' | 'codex-cli' | 'claude';
   label: string;
   startAction?: boolean;
 };
 
 const canSwitchMode = (panelType: TPanelType) =>
-  panelType === 'terminal' || panelType === 'claude-code' || panelType === 'codex-cli';
+  panelType === 'terminal' || panelType === 'codex-cli';
 
 const getButtonLabel = (mode: TModeButton) =>
   mode.startAction ? `Start ${mode.label}` : mode.label;
 
 const getAgentLabel = (panelType: TPanelType): string => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli') return 'Chat';
+  if (panelType === 'codex-cli') return 'Chat';
   return 'Terminal';
 };
 
 const processMatchesAgent = (panelType: TPanelType | undefined, process: string | undefined): boolean => {
   if (!process) return false;
   const normalized = process.toLowerCase();
-  if (panelType === 'claude-code') return normalized === 'claude';
   if (panelType === 'codex-cli') return normalized === 'codex';
   return false;
 };
@@ -136,7 +134,7 @@ const MobileTabHeader = ({
           label: getAgentLabel(visibleAgentPanelType),
         }]
       : [
-          { type: 'claude-code' as const, label: 'Claude', startAction: true },
+          { type: 'claude' as const, label: 'Claude', startAction: true },
           { type: 'codex-cli' as const, label: 'Codex', startAction: true },
         ]),
   ];
@@ -147,7 +145,6 @@ const MobileTabHeader = ({
       : 'text-muted-foreground/50';
 
   const renderTabIcon = () => {
-    if (panelType === 'claude-code') return <ClaudeCodeIcon size={16} />;
     if (panelType === 'codex-cli') return <OpenAIIcon size={16} className="shrink-0 text-foreground" aria-label="Codex" />;
     if (panelType === 'diff') return <GitCompareArrows className={cn(iconClassName, 'text-muted-foreground')} />;
     if (panelType === 'agent-sessions') return <History className={cn(iconClassName, 'text-muted-foreground')} />;
@@ -169,8 +166,7 @@ const MobileTabHeader = ({
       setModeDrawerOpen(false);
       return;
     }
-    const opensNewTab = mode.type === 'claude-code';
-    if (!opensNewTab && !tryAgentSwitch({
+    if (mode.type !== 'claude' && !tryAgentSwitch({
       current: panelType,
       target: mode.type,
       cliState: tabEntry?.cliState,
@@ -178,7 +174,7 @@ const MobileTabHeader = ({
       runningProviderId,
     })) return;
     setModeDrawerOpen(false);
-    if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
+    if (mode.type === 'claude' || mode.startAction) {
       window.dispatchEvent(new CustomEvent('bluemux-start-agent', {
         detail: {
           tabId,

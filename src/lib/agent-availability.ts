@@ -13,7 +13,7 @@ export interface IAgentAvailabilityFailure {
   code: TAgentAvailabilityFailureCode;
   providerId: string;
   providerDisplayName: string;
-  panelType: string;
+  panelType?: string;
   suggestedCommand: 'claude' | 'claude-path' | null;
 }
 
