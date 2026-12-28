@@ -45,6 +45,7 @@ describe('searchFolders', () => {
     ['~/.c', false, ['.cache', '.config'], '.c'],
     ['~/projects/api.txt', false, [], null],
     ['~/projects/..', true, [], null],
+    ['~/link/../Pic', false, ['Pictures'], 'Pictures'],
     ['~/nothing/', false, [], null],
     ['~root', false, [], null],
   ])('%s', async (text, exists, folders, completion) => {
@@ -82,7 +83,6 @@ it('gives up on a dead drive without starting more reads, and recovers', async (
   expect(await first).toMatchObject({ isUnreachable: true });
   expect(await waiting).toMatchObject({ isUnreachable: true });
   for (let i = 0; i < 10; i++) expect(await search.searchFolders('~/')).toMatchObject({ isUnreachable: true });
-  expect(await search.keepExistingFolders([home])).toEqual([]);
   expect(stat).toHaveBeenCalledOnce();
   answer();
   await vi.waitFor(async () => expect(await search.searchFolders('~/')).toMatchObject({ exists: true }));

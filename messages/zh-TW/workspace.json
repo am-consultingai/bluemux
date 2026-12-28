@@ -1,7 +1,7 @@
 {
   "newTitle": "新增工作區",
   "folder": "資料夾",
-  "folderHint": "按 Tab 補全名稱，按 Enter 在該處開啟 Claude。",
+  "folderHint": "按 Tab 自動完成名稱，按 Enter 在該處開啟 Claude。",
   "folderHintTouch": "點按資料夾即可進入。",
   "folderMissing": "此資料夾不存在",
   "folderNoMatch": "沒有以此開頭的資料夾",

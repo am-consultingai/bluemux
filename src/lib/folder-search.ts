@@ -92,9 +92,11 @@ const findMatches = async (parent: string, beginning: string): Promise<string[]>
 };
 
 export const searchFolders = (text: string): Promise<IFolderSearch> => {
-  const target = expandPath(text);
-  const parent = target.slice(0, target.lastIndexOf('/') + 1);
-  const beginning = target.slice(parent.length);
+  const typed = expandPath(text);
+  const beginning = typed.slice(typed.lastIndexOf('/') + 1);
+  // `..` after a link goes back to where the link is, as in a shell and when the workspace is created
+  const parent = path.resolve(typed.slice(0, typed.length - beginning.length));
+  const target = path.resolve(typed);
 
   return readGuarded<IFolderSearch>(async () => {
     const exists = await isFolder(target);
@@ -106,14 +108,4 @@ export const searchFolders = (text: string): Promise<IFolderSearch> => {
       completion: names.length > 0 ? findCommonBeginning(names) : null,
     };
   }, { ...NOT_FOUND, isUnreachable: true });
-};
-
-export const keepExistingFolders = async (folders: string[]): Promise<string[]> => {
-  const existing: string[] = [];
-  await readGuarded(async () => {
-    for (const folder of folders) {
-      if (await isFolder(folder)) existing.push(folder);
-    }
-  }, undefined);
-  return [...existing];
 };

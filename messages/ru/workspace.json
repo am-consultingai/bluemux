@@ -2,7 +2,7 @@
   "newTitle": "Новое рабочее пространство",
   "folder": "Папка",
   "folderHint": "Tab дополняет имя, Enter открывает там Claude.",
-  "folderHintTouch": "Нажмите на папку, чтобы войти в неё.",
+  "folderHintTouch": "Нажмите на папку, чтобы перейти в неё.",
   "folderMissing": "Такой папки нет",
   "folderNoMatch": "Ни одна папка так не начинается",
   "folderUnreachable": "Папка сейчас недоступна",

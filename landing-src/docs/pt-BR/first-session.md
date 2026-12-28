@@ -24,15 +24,15 @@ Alterne a barra lateral a qualquer momento com <kbd>⌘B</kbd>. Mude o modo Work
 
 A primeira execução já entrega um workspace padrão. Para adicionar outro:
 
-1. Clique em **+ Novo workspace** no topo da barra lateral (<kbd>⌘N</kbd>).
-2. Dê um nome e escolha um diretório padrão — é onde os shells de novas abas vão começar.
-3. Pressione Enter. O workspace vazio se abre.
+1. Clique em **+ Workspace** na barra lateral, ou pressione <kbd>⌘N</kbd>.
+2. Escolha uma pasta. As pastas correspondentes aparecem enquanto você digita; <kbd>Tab</kbd> completa o nome como em um terminal, e as pastas que você já usou ficam no topo.
+3. **Abrir Claude** (<kbd>Enter</kbd>) inicia o Claude nessa pasta; **Abrir terminal** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) abre um shell comum.
 
 Você pode reordenar e renomear workspaces depois, arrastando na barra lateral.
 
 ## Abra sua primeira aba
 
-Um workspace começa vazio. Adicione uma aba com <kbd>⌘T</kbd> ou pelo botão **+** na barra de abas.
+O workspace abre com essa única aba. Adicione outras com <kbd>⌘T</kbd> ou pelo botão **+** na barra de abas.
 
 Escolha o que ela deve rodar:
 
