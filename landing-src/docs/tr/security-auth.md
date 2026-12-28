@@ -54,7 +54,7 @@ Her şey yereldir. Hassas dosyalardaki izinler `0600`'dır.
 | `vapid-keys.json` | Web Push VAPID anahtar çifti (otomatik üretilir) |
 | `push-subscriptions.json` | cihaz başına push abonelikleri |
 | `cli-token` | hook'lar/CLI'nın yerel sunucuyla konuşması için paylaşılan token |
-| `pmux.lock` | tek-örnek kilidi (`pid`, `port`, `startedAt`) |
+| `pmux.lock` | tek-örnek kilidi (`pid`, `port`, `startedAt`, `procId`) |
 | `logs/` | döner pino log dosyaları |
 
 Tam envanter ve sıfırlama tablosu için repodaki [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md) doğruluk kaynağı listelemesine bakın.

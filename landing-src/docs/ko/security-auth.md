@@ -54,7 +54,7 @@ iOS Safari는 PWA 설치와 Web Push 등록에 HTTPS를 추가로 요구합니�
 | `vapid-keys.json` | Web Push VAPID 키페어 (자동 생성) |
 | `push-subscriptions.json` | 기기별 푸시 구독 정보 |
 | `cli-token` | 훅과 CLI가 로컬 서버와 통신할 때 쓰는 공유 토큰 |
-| `pmux.lock` | 단일 인스턴스 락 (`pid`, `port`, `startedAt`) |
+| `pmux.lock` | 단일 인스턴스 락 (`pid`, `port`, `startedAt`, `procId`) |
 | `logs/` | pino-roll 로그 파일 |
 
 전체 목록과 리셋 표는 source-of-truth인 [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md)에 정리되어 있습니다.

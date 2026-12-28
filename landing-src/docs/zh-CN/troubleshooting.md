@@ -31,9 +31,9 @@ sudo dnf install tmux
 
 安装 Node 20 LTS 或更高版本。用 `node -v` 检查。macOS 原生应用打包了自己的 Node,所以这条只对 `npx` / `npm install -g` 路径适用。
 
-### "bluemux is already running (pid=…, port=…)"
+### "bluemux is already running (pid=…, http://localhost:…)"
 
-另一个 bluemux 实例还活着并在响应 `/api/health`。要么直接用它(打开打印的 URL),要么先停掉:
+另一个 bluemux 进程还活着,但可能忙到无法响应。要么直接用它(打开打印的 URL),要么先停掉:
 
 ```bash
 # 找到它
@@ -48,14 +48,14 @@ kill $(jq -r .pid ~/.bluemux/pmux.lock)
 `~/.bluemux/pmux.lock` 留下了。删除它:
 
 ```bash
-rm ~/.bluemux/pmux.lock
+rm ~/.bluemux/pmux.lock*
 ```
 
 如果你曾经用 `sudo` 跑过 bluemux,这个文件可能属于 root — 一次 `sudo rm` 即可。
 
-### `Port 28022 is in use, finding an available port...`
+### `Port 28022 is already in use.`
 
-另一个进程占了 `28022`。服务回退到一个随机空闲端口并打印新 URL。要自己挑端口:
+另一个进程占了 `28022`。为避免浏览器、hook 和 CLI 连到不同的服务,服务不会启动。要换一个端口:
 
 ```bash
 PORT=9000 bluemux

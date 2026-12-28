@@ -106,14 +106,14 @@ Hook betikleri `~/.bluemux/port` ve `~/.bluemux/cli-token`'ı okur ve `x-pmux-to
 `server.ts:start()` bunları sırayla çalıştırır:
 
 1. `acquireLock(port)` — `~/.bluemux/pmux.lock` üzerinden tek-örnek koruyucu
-2. `initConfigStore()` + `initShellPath()` (kullanıcının login shell `PATH`'ini çözer)
+2. `initConfigStore()` + `initShellPath()` (kullanıcının login shell `PATH`'ini çözer) + `assertPortFree()`
 3. `initAuthCredentials()` — scrypt-hashlı parolayı ve HMAC gizliliğini env'e yükler
 4. `scanSessions()` + `applyConfig()` — ölü tmux oturumlarını temizler, `tmux.conf`'u uygular
 5. `initWorkspaceStore()` — `workspaces.json` ve çalışma alanı başına `layout.json`'ı yükler
 6. `autoResumeOnStartup()` — kayıtlı dizinlerde shell'leri yeniden başlatır, Claude resume'u dener
 7. `getStatusManager().init()` — metadata yoklamasını başlatır
 8. `app.prepare()` (Next.js dev) veya `require('.next/standalone/server.js')` (prod)
-9. `bindPlan.host:port` üzerinde `listenWithFallback()` (erişim politikasına göre `0.0.0.0` veya `127.0.0.1`)
+9. `bindPlan.host:port` üzerinde `listenOn()` (erişim politikasına göre `0.0.0.0` veya `127.0.0.1`)
 10. `ensureHookSettings(result.port)` — gerçek port ile hook betiklerini yazar veya yeniler
 11. `getCliToken()` — `~/.bluemux/cli-token`'ı okur veya üretir
 12. `writeAllClaudePromptFiles()` — her çalışma alanının `claude-prompt.md`'sini yeniler

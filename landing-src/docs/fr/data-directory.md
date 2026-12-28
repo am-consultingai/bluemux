@@ -31,7 +31,7 @@ Chaque morceau d'état persistant que bluemux garde — paramètres, mises en pa
 ├── push-subscriptions.json  # souscriptions endpoint Web Push
 ├── cli-token                # token d'auth CLI (généré)
 ├── port                     # port serveur courant
-├── pmux.lock                # lock instance unique {pid, port, startedAt}
+├── pmux.lock                # lock instance unique {pid, port, startedAt, procId}
 ├── logs/                    # fichiers de log pino-roll
 ├── uploads/                 # images attachées via la barre de chat
 └── stats/                   # cache de statistiques d'usage Claude
@@ -55,10 +55,10 @@ Les fichiers contenant des secrets (config, tokens, mises en page, clés VAPID, 
 | `push-subscriptions.json` | Endpoints push par navigateur | Oui — réabonner sur chaque appareil |
 | `cli-token` | Token hex 32 octets pour la CLI `bluemux` et les scripts hook (en-tête `x-pmux-token`) | Oui — régénéré au prochain démarrage, mais tout script hook déjà généré garde l'ancien token jusqu'à ce que le serveur l'écrase |
 | `port` | Port courant en clair, lu par les scripts hook et la CLI | Oui — régénéré au prochain démarrage |
-| `pmux.lock` | Garde-instance unique `{ pid, port, startedAt }` | Seulement si aucun processus bluemux n'est vivant |
+| `pmux.lock` | Garde-instance unique `{ pid, port, startedAt, procId }` | Seulement si aucun processus bluemux n'est vivant |
 
 {% call callout('warning', 'Pièges du fichier de lock') %}
-Si bluemux refuse de démarrer avec « already running » mais qu'aucun processus n'est vivant, `pmux.lock` est obsolète. `rm ~/.bluemux/pmux.lock` et réessayez. Si vous avez déjà lancé bluemux avec `sudo`, le fichier de lock peut appartenir à root — `sudo rm` une fois.
+Si bluemux refuse de démarrer avec « already running » mais qu'aucun processus n'est vivant, `pmux.lock` est obsolète. `rm ~/.bluemux/pmux.lock*` et réessayez. Si vous avez déjà lancé bluemux avec `sudo`, le fichier de lock peut appartenir à root — `sudo rm` une fois.
 {% endcall %}
 
 ## Répertoire par espace (`workspaces/{wsId}/`)

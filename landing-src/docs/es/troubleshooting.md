@@ -31,9 +31,9 @@ Verifica con `tmux -V`. tmux 2.9+ pasa técnicamente la comprobación previa, pe
 
 Instala Node 20 LTS o posterior. Verifica con `node -v`. La app nativa de macOS empaqueta su propio Node, así que esto solo aplica a las rutas `npx` / `npm install -g`.
 
-### "bluemux is already running (pid=…, port=…)"
+### "bluemux is already running (pid=…, http://localhost:…)"
 
-Otra instancia de bluemux está viva y respondiendo en `/api/health`. O usa esa (abre la URL impresa) o párala primero:
+Otro proceso de bluemux está vivo, aunque puede estar demasiado ocupado para responder. O usa ese (abre la URL impresa) o páralo primero:
 
 ```bash
 # encuéntrala
@@ -48,14 +48,14 @@ kill $(jq -r .pid ~/.bluemux/pmux.lock)
 `~/.bluemux/pmux.lock` quedó atrás. Bórralo:
 
 ```bash
-rm ~/.bluemux/pmux.lock
+rm ~/.bluemux/pmux.lock*
 ```
 
 Si alguna vez ejecutaste bluemux con `sudo`, el archivo puede pertenecer a root — `sudo rm` una vez.
 
-### `Port 28022 is in use, finding an available port...`
+### `Port 28022 is already in use.`
 
-Otro proceso ocupa `28022`. El servidor cae a un puerto libre aleatorio e imprime la nueva URL. Para elegir el puerto tú:
+Otro proceso ocupa `28022`. El servidor no arranca, para que el navegador, los hooks y la CLI nunca acaben en servidores distintos. Para elegir otro puerto:
 
 ```bash
 PORT=9000 bluemux

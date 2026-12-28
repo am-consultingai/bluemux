@@ -31,7 +31,7 @@ bluemux'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, oturum
 ├── push-subscriptions.json  # Web Push uç noktası abonelikleri
 ├── cli-token                # CLI auth token'ı (üretilir)
 ├── port                     # geçerli sunucu portu
-├── pmux.lock                # tek-örnek kilidi {pid, port, startedAt}
+├── pmux.lock                # tek-örnek kilidi {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll log dosyaları
 ├── uploads/                 # sohbet girdi çubuğu üzerinden eklenen görüntüler
 └── stats/                   # Claude kullanım istatistikleri önbelleği
@@ -55,10 +55,10 @@ Sırlar içeren dosyalar (config, tokenler, düzenler, VAPID anahtarları, kilit
 | `push-subscriptions.json` | Tarayıcı başına push uç noktaları | Evet — her cihazda yeniden abone olun |
 | `cli-token` | `bluemux` CLI ve hook betikleri için 32-baytlık hex token (`x-pmux-token` başlığı) | Evet — sonraki başlangıçta yeniden üretilir, ama zaten üretilmiş herhangi bir hook betiği sunucu üzerine yazana kadar eski tokeni saklar |
 | `port` | Hook betikleri ve CLI tarafından okunan düz metin geçerli port | Evet — sonraki başlangıçta yeniden üretilir |
-| `pmux.lock` | Tek-örnek koruyucu `{ pid, port, startedAt }` | Yalnızca canlı bir bluemux süreci yoksa |
+| `pmux.lock` | Tek-örnek koruyucu `{ pid, port, startedAt, procId }` | Yalnızca canlı bir bluemux süreci yoksa |
 
 {% call callout('warning', 'Kilit dosyası tuzakları') %}
-bluemux "zaten çalışıyor" diyerek başlamayı reddediyor ama hiçbir süreç canlı değilse, `pmux.lock` eskimiştir. `rm ~/.bluemux/pmux.lock` deneyin. bluemux'ı bir kez `sudo` ile çalıştırdıysanız, kilit dosyası root'a ait olabilir — `sudo rm` ile bir kez silin.
+bluemux "zaten çalışıyor" diyerek başlamayı reddediyor ama hiçbir süreç canlı değilse, `pmux.lock` eskimiştir. `rm ~/.bluemux/pmux.lock*` deneyin. bluemux'ı bir kez `sudo` ile çalıştırdıysanız, kilit dosyası root'a ait olabilir — `sudo rm` ile bir kez silin.
 {% endcall %}
 
 ## Çalışma alanı başına dizin (`workspaces/{wsId}/`)

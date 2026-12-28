@@ -106,14 +106,14 @@ Hook scripts read `~/.bluemux/port` and `~/.bluemux/cli-token` and POST with `x-
 `server.ts:start()` runs through these in order:
 
 1. `acquireLock(port)` — single-instance guard via `~/.bluemux/pmux.lock`
-2. `initConfigStore()` + `initShellPath()` (resolves the user's login shell `PATH`)
+2. `initConfigStore()` + `initShellPath()` (resolves the user's login shell `PATH`), then `assertPortFree()` — exit before any tmux work if the port is taken
 3. `initAuthCredentials()` — load scrypt-hashed password and HMAC secret into env
 4. `scanSessions()` + `applyConfig()` — clean up dead tmux sessions, apply `tmux.conf`
 5. `initWorkspaceStore()` — load `workspaces.json` and per-workspace `layout.json`
 6. `autoResumeOnStartup()` — resume Codex tabs; `findLostTerminals()` and `restoreAfterStart()` — find the Claude conversations to offer or reopen
 7. `getStatusManager().init()` — start the metadata poll
 8. `app.prepare()` (Next.js dev) or `require('.next/standalone/server.js')` (prod)
-9. `listenWithFallback()` on `bindPlan.host:port` (`0.0.0.0` or `127.0.0.1` based on access policy)
+9. `listenOn()` on `bindPlan.host:port` (`0.0.0.0` or `127.0.0.1` based on access policy)
 10. `ensureHookSettings(result.port)` — write or refresh hook scripts with the actual port
 11. `getCliToken()` — read or generate `~/.bluemux/cli-token`
 12. `writeAllClaudePromptFiles()` — refresh each workspace's `claude-prompt.md`

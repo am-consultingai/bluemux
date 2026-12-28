@@ -40,7 +40,7 @@ Der Server gibt seine gebundenen URLs, den Modus und den Auth-Status aus:
   ➜  Auth:   konfiguriert
 ```
 
-Ist `28022` schon belegt, warnt der Server und bindet stattdessen auf einen zufälligen freien Port.
+Ist `28022` schon belegt, beendet sich der Server mit einem Fehler.
 
 ## Subcommands
 

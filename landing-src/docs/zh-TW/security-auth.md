@@ -54,7 +54,7 @@ iOS Safari 額外要求 PWA 安裝與 Web Push 註冊都需要 HTTPS。請見 [P
 | `vapid-keys.json` | Web Push VAPID 金鑰對（自動產生） |
 | `push-subscriptions.json` | 各裝置推播訂閱 |
 | `cli-token` | hooks/CLI 與本機伺服器通訊的共用權杖 |
-| `pmux.lock` | 單例鎖（`pid`、`port`、`startedAt`） |
+| `pmux.lock` | 單例鎖（`pid`、`port`、`startedAt`、`procId`） |
 | `logs/` | 滾動的 pino log 檔案 |
 
 完整清單與重設表，請見 repo 中作為真實來源的 [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md)。
