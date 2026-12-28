@@ -71,3 +71,33 @@ export const getProcessStartTimeMs = async (
     return null;
   }
 };
+
+let bootId: string | null = null;
+
+const readLinuxProcessIdentity = async (pid: number): Promise<string | null> => {
+  try {
+    bootId ??= (await fs.readFile('/proc/sys/kernel/random/boot_id', 'utf-8')).trim();
+    const stat = await fs.readFile(`/proc/${pid}/stat`, 'utf-8');
+    // comm (field 2) may itself contain spaces and parentheses, so fields are counted after its last ")"
+    const startTime = stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19];
+    return startTime ? `${bootId}:${startTime}` : null;
+  } catch {
+    return null;
+  }
+};
+
+export const readPsProcessIdentity = async (pid: number): Promise<string | null> => {
+  try {
+    const { stdout } = await execFile('ps', ['-p', String(pid), '-o', 'lstart='], {
+      env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' },
+      timeout: 5000,
+    });
+    return stdout.trim().replace(/\s+/g, ' ') || null;
+  } catch {
+    return null;
+  }
+};
+
+/** Stays the same for the lifetime of a process and differs when its pid is reused. */
+export const getProcessIdentity = (pid: number): Promise<string | null> =>
+  isLinux ? readLinuxProcessIdentity(pid) : readPsProcessIdentity(pid);

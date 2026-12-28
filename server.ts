@@ -16,7 +16,8 @@ import { getStatusManager } from './src/lib/status-manager';
 import { ensureHookSettings, removePortFile } from './src/lib/hook-settings';
 import { enqueueSystemToast } from './src/lib/sync-server';
 import { getCliToken } from './src/lib/cli-token';
-import { acquireLock, releaseLock, registerLockCleanup } from './src/lib/lock';
+import { acquireLock, releaseLock, registerLockCleanup, updateLockPort } from './src/lib/lock';
+import { assertPortFree, listenOn, PortInUseError } from './src/lib/listen';
 import { scanSessions, applyConfig } from './src/lib/tmux';
 import { initWorkspaceStore, getWorkspaces, writeAllWorkspacePrompts } from './src/lib/workspace-store';
 import { autoResumeOnStartup } from './src/lib/auto-resume';
@@ -152,26 +153,6 @@ const getFreePort = (): Promise<number> =>
     srv.on('error', reject);
   });
 
-const listenWithFallback = (server: import('http').Server, port: number, host: string): Promise<number> =>
-  new Promise((resolve, reject) => {
-    const onError = (err: NodeJS.ErrnoException) => {
-      if (err.code === 'EADDRINUSE') {
-        log.warn(`Port ${port} is in use, finding an available port...`);
-        server.removeListener('error', onError);
-        server.on('error', reject);
-        server.listen(0, host, () => {
-          resolve((server.address() as { port: number }).port);
-        });
-      } else {
-        reject(err);
-      }
-    };
-    server.on('error', onError);
-    server.listen(port, host, () => {
-      resolve((server.address() as { port: number }).port);
-    });
-  });
-
 const waitForPort = (port: number, timeoutMs = 10_000): Promise<void> =>
   new Promise((resolve, reject) => {
     const deadline = Date.now() + timeoutMs;
@@ -273,7 +254,7 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
   process.on('SIGTERM', exitGracefully);
   process.on('SIGINT', exitGracefully);
 
-  const actualPort = await listenWithFallback(server, port, bindHost);
+  const actualPort = await listenOn(server, port, bindHost);
   return { port: actualPort, shutdown };
 };
 
@@ -342,7 +323,7 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
   process.on('SIGTERM', exitGracefully);
   process.on('SIGINT', exitGracefully);
 
-  const actualPort = await listenWithFallback(server, port, bindHost);
+  const actualPort = await listenOn(server, port, bindHost);
   return { port: actualPort, shutdown };
 };
 
@@ -359,6 +340,15 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 
   await Promise.all([initConfigStore(), initShellPath()]);
 
+  const envHost = process.env.HOST?.trim();
+  const configData = await getConfig();
+  initAccessFilter(envHost, configData.networkAccess);
+  const accessSpec = getCurrentSpec();
+  const bindPlan = resolveBindPlan(accessSpec);
+  setBoundHost(bindPlan.host);
+
+  await assertPortFree(port, bindPlan.host);
+
   const credentials = await initAuthCredentials();
   if (credentials) {
     process.env.AUTH_PASSWORD = credentials.password;
@@ -371,17 +361,11 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
   await autoResumeOnStartup();
   await getStatusManager().init();
 
-  const envHost = process.env.HOST?.trim();
-  const configData = await getConfig();
-  initAccessFilter(envHost, configData.networkAccess);
-  const accessSpec = getCurrentSpec();
-  const bindPlan = resolveBindPlan(accessSpec);
-  setBoundHost(bindPlan.host);
-
   const result = dev
     ? await startDev(port, appDir, bindPlan.host)
     : await startProd(port, appDir, bindPlan.host);
 
+  updateLockPort(result.port);
   process.env.PORT = String(result.port);
 
   const hookResult = await ensureHookSettings(result.port);
@@ -432,5 +416,13 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 };
 
 if (!process.env.__PMUX_ELECTRON) {
-  start();
+  start().catch((err) => {
+    if (err instanceof PortInUseError) {
+      console.error(`\x1b[31m${err.message}\x1b[0m`);
+      console.error(`Stop the program using it, or choose another port: PORT=${err.port + 1} bluemux`);
+    } else {
+      console.error(err);
+    }
+    process.exit(1);
+  });
 }

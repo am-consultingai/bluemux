@@ -12,7 +12,7 @@ bluemux 的目標是一行指令安裝，但 runtime 是可設定的。本頁列
 
 | 連接埠 | 預設 | 覆寫 | 備註 |
 |---|---|---|---|
-| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | 若 `28022` 已被使用，伺服器會記錄警告並改綁一個隨機可用連接埠。 |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | 如果 `28022` 已被佔用，伺服器會報錯並結束。 |
 | 內部 Next.js（生產） | random | — | 在 `pnpm start` / `bluemux start` 時，外層伺服器會 proxy 到綁在 `127.0.0.1:<random>` 的 Next.js standalone。不對外公開。 |
 
 `28022` 是 `web` + `ssh` 拼湊出來的。選擇純屬玩笑，與協定無關。
@@ -27,7 +27,7 @@ bluemux 只在存取政策允許外部客戶端時才綁定到 `0.0.0.0`。純 l
 
 | 變數 | 預設 | 效果 |
 |---|---|---|
-| `PORT` | `28022` | HTTP/WS 監聽連接埠。在 `EADDRINUSE` 時回退為隨機連接埠。 |
+| `PORT` | `28022` | HTTP/WS 監聽連接埠。`EADDRINUSE` 時不會啟動。 |
 | `HOST` | 未設定 | 以逗號分隔的 CIDR/關鍵字規格，指定允許哪些客戶端。關鍵字：`localhost`、`tailscale`、`lan`、`all`（或 `*` / `0.0.0.0`）。範例：`HOST=localhost`、`HOST=localhost,tailscale`、`HOST=10.0.0.0/8,localhost`。透過 env 設定時，App 內 **設定 → 網路存取** 會被鎖定。 |
 | `NODE_ENV` | 在 `bluemux start` 為 `production`，在 `pnpm dev` 為 `development` | 在 dev 流程（`tsx watch`、Next dev）與 prod 流程（`tsup` bundle proxy 到 Next standalone）之間切換。 |
 | `__PMUX_APP_DIR` | `process.cwd()` | 覆寫存放 `dist/server.js` 與 `.next/standalone/` 的目錄。由 `bin/bluemux.js` 自動設定，通常你不需要動。 |

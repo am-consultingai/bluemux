@@ -54,7 +54,7 @@ iOS Safari дополнительно требует HTTPS для установ
 | `vapid-keys.json` | пара VAPID-ключей Web Push (генерируется автоматически) |
 | `push-subscriptions.json` | подписки на push по устройствам |
 | `cli-token` | общий токен для хуков/CLI, чтобы общаться с локальным сервером |
-| `pmux.lock` | блокировка единственного экземпляра (`pid`, `port`, `startedAt`) |
+| `pmux.lock` | блокировка единственного экземпляра (`pid`, `port`, `startedAt`, `procId`) |
 | `logs/` | ротируемые логи pino |
 
 Полный инвентарь и таблицу сброса смотрите в первоисточнике: [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md).

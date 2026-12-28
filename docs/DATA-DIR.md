@@ -28,7 +28,7 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 ├── push-subscriptions.json  # Web Push endpoint subscriptions
 ├── cli-token                # CLI auth token (generated)
 ├── port                     # current server port (hook scripts read it)
-├── pmux.lock                # single-instance lock {pid, port, startedAt}
+├── pmux.lock                # single-instance lock {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll log files
 │   └── bluemux.YYYY-MM-DD.N.log
 ├── uploads/                 # images attached via web input bar
@@ -144,11 +144,14 @@ Shared handshake between the server and any CLI/hook that needs to reach it:
 
 ### `pmux.lock` — `src/lib/lock.ts`
 
-Single-instance guard. Contains `{pid, port, startedAt}`. On startup:
+Single-instance guard. Contains `{pid, port, startedAt, procId}`. `procId` identifies the process itself (boot id + start time on Linux, start time elsewhere), so a reused PID isn't mistaken for a running server. On startup:
 
-1. Attempt `open(LOCK_FILE, 'wx')` — if successful, we own it.
-2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not reply `{ app: 'bluemux' }` → reclaim.
-3. Alive + healthy → abort with "already running".
+1. Link a fully written temp file to `pmux.lock`. If that succeeds, we own it.
+2. If it exists: dead PID, or a live PID with a different `procId` → stale, reclaim. A live PID with the same `procId` → abort with "already running", even if the server is too busy to answer.
+3. Locks from older versions have no `procId`; for those only, `GET /api/health` decides.
+4. Reclaiming needs an exclusive `pmux.lock.reclaim-*` claim file, so two servers starting together can't both win.
+
+The port is checked right after the lock, before any tmux work. If another program has it, the server exits. Once listening, the lock's `port` is updated to the real one.
 
 Released on `process.on('exit')`.
 

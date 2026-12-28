@@ -40,7 +40,7 @@ Sunucu bağlandığı URL'leri, modu ve auth durumunu yazdırır:
   ➜  Auth:   configured
 ```
 
-`28022` zaten kullanımdaysa sunucu uyarır ve rastgele bir boş porta bağlanır.
+`28022` zaten kullanımdaysa sunucu bir hatayla kapanır.
 
 ## Alt komutlar
 
