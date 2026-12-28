@@ -564,7 +564,7 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
             ref={iframeRef}
             className="min-h-0 flex-1 border-0"
             sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-modals"
-            allow="clipboard-read; clipboard-write"
+            allow="clipboard-write"
             title="Web Browser"
             onLoad={handleIframeLoad}
           />
