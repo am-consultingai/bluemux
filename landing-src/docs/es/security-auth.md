@@ -54,7 +54,7 @@ Todo es local. Los permisos en archivos sensibles son `0600`.
 | `vapid-keys.json` | keypair VAPID de Web Push (auto-generado) |
 | `push-subscriptions.json` | suscripciones push por dispositivo |
 | `cli-token` | token compartido para que hooks/CLI hablen con el servidor local |
-| `pmux.lock` | lock de instancia única (`pid`, `port`, `startedAt`) |
+| `pmux.lock` | lock de instancia única (`pid`, `port`, `startedAt`, `procId`) |
 | `logs/` | archivos de log rotantes de pino |
 
 Para el inventario completo y la tabla de reseteo, consulta el listado fuente en [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md).

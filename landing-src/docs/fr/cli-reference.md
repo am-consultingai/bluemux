@@ -40,7 +40,7 @@ Le serveur affiche ses URL bindées, le mode et le statut auth :
   ➜  Auth:   configured
 ```
 
-Si `28022` est déjà pris, le serveur prévient et se bind sur un port libre aléatoire à la place.
+Si `28022` est déjà pris, le serveur s'arrête avec une erreur.
 
 ## Sous-commandes
 

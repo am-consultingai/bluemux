@@ -12,7 +12,7 @@ O bluemux foi pensado para ser uma instalação de uma linha, mas o runtime é c
 
 | Porta | Padrão | Override | Notas |
 |---|---|---|---|
-| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | Se `28022` já estiver em uso, o servidor loga um aviso e se conecta a uma porta livre aleatória. |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | Se `28022` já estiver em uso, o servidor encerra com um erro. |
 | Next.js interno (produção) | aleatória | — | Em `pnpm start` / `bluemux start`, o servidor externo proxia para um Next.js standalone bindado em `127.0.0.1:<aleatória>`. Não exposto. |
 
 `28022` é `web` + `ssh` colados. A escolha é piada, não protocolo.
@@ -27,7 +27,7 @@ Lidas pelo `server.ts` e pelos módulos que ele carrega na inicialização.
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `PORT` | `28022` | Porta de escuta HTTP/WS. Cai em porta aleatória em `EADDRINUSE`. |
+| `PORT` | `28022` | Porta de escuta HTTP/WS. Não inicia em caso de `EADDRINUSE`. |
 | `HOST` | não definida | Spec separado por vírgulas (CIDR/keyword) para quais clientes são permitidos. Keywords: `localhost`, `tailscale`, `lan`, `all` (ou `*` / `0.0.0.0`). Exemplos: `HOST=localhost`, `HOST=localhost,tailscale`, `HOST=10.0.0.0/8,localhost`. Quando definido por env, **Configurações → Acesso de rede** fica travado no app. |
 | `NODE_ENV` | `production` (em `bluemux start`), `development` (em `pnpm dev`) | Seleciona entre o pipeline de dev (`tsx watch`, Next dev) e o pipeline de prod (bundle do `tsup` proxiando para o Next standalone). |
 | `__PMUX_APP_DIR` | `process.cwd()` | Sobrescreve o diretório que contém `dist/server.js` e `.next/standalone/`. Definido automaticamente por `bin/bluemux.js`; você normalmente não deve mexer. |

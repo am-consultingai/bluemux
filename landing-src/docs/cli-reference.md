@@ -40,7 +40,7 @@ The server prints its bound URLs, mode, and auth status:
   ➜  Auth:   configured
 ```
 
-If `28022` is already in use the server warns and binds to a random free port instead.
+If `28022` is already in use the server exits with an error.
 
 ## Subcommands
 
