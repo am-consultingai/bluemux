@@ -34,12 +34,22 @@ bluemux を再起動すると (`pnpm start`、`npx bluemux@latest`、起動し�
 
 これは同じファイルに保存されている他の設定 (テーマ、ロケール、フォントサイズ、通知トグルなど) も消去します。ワークスペースとタブは `workspaces.json` と `workspaces/` ディレクトリに保存されているので、レイアウトには影響しません。
 
+## 他のサイトからのリクエスト
+
+同じコンピュータの別のポートにあるページが bluemux を呼び出すときも、ブラウザはセッションクッキーを送ります。そのため bluemux はリクエストの送信元を確認します: WebSocket と、何かを変更するリクエストは、bluemux 自身のページからのものだけを受け付けます。CLI とフックは代わりにトークンを使います。
+
+また、他のサイトが自分のページの中に(フレームとして)bluemux を表示することもできません。
+
+nginx の `$host` のように、リバースプロキシがホストをポートなしで渡す場合は、名前だけが比較されるため、同じ名前で動く他のサービスからのリクエストが通ってしまうことがあります。`$http_host` を使ってください。
+
+最初のパスワードを設定するまでは、`localhost`、IP アドレス、`.ts.net` の名前のいずれかで bluemux を開いたときだけセットアップできます。`INIT_PASSWORD` を指定して起動したサーバでは、そのパスワードでログインすれば、どのアドレスでもセットアップできます。
+
 ## 外部アクセス用の HTTPS
 
 デフォルトのバインドは `localhost`、素の HTTP で配信されます。同じマシン内なら問題ありません — しかし他のデバイスから bluemux に到達した瞬間、HTTPS にすべきです。
 
 - **Tailscale Serve** が推奨経路です: WireGuard 暗号化と自動 Let's Encrypt 証明書。[Tailscale アクセス](/bluemux/ja/docs/tailscale/) を参照。
-- **リバースプロキシ** (Nginx、Caddy など) も使えます。WebSocket の `Upgrade` と `Connection` ヘッダを転送する限り。
+- **リバースプロキシ** (Nginx、Caddy など) も使えます。WebSocket の `Upgrade` と `Connection` ヘッダ、そして元の `Host` を転送する限り。
 
 iOS Safari は加えて PWA インストールと Web Push 登録に HTTPS を要求します。[PWA セットアップ](/bluemux/ja/docs/pwa-setup/) と [Web Push](/bluemux/ja/docs/web-push/) を参照してください。
 

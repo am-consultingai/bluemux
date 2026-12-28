@@ -154,9 +154,11 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
 }
 ```
+
+페이지는 열리는데 저장, 로그인, 터미널이 **403**으로 실패한다면 프록시가 브라우저에 표시된 주소를 전달하지 않는 것입니다. bluemux는 다른 사이트에서 온 요청을 거부하고 두 주소를 모두 로그에 남깁니다(`refused a request from another site`). 위와 같이 `Host $http_host`를 쓰면 해결됩니다.
 
 Caddy는 WebSocket 포워딩이 기본이므로 `reverse_proxy 127.0.0.1:28022`만 적으면 됩니다.
 
