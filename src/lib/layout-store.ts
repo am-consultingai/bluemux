@@ -551,11 +551,10 @@ export const updateTabClaudeSummary = (
   claudeSummary: string | null,
 ): Promise<void> => updateTabAgentSummary(sessionName, claudeProvider, claudeSummary);
 
-/** `onlyIfSet` follows a conversation that is already kept, without starting to keep one. */
+/** Without `isAutomatic` the saved value is kept, for sessions whose start nobody saw. */
 export const updateTabClaudeResume = (
   sessionName: string,
-  next: IClaudeResume | null,
-  { onlyIfSet = false }: { onlyIfSet?: boolean } = {},
+  next: Omit<IClaudeResume, 'isWaiting'> | null,
 ): Promise<void> =>
   mutateTab(sessionName, (tab) => {
     const current = tab.claudeResume;
@@ -564,12 +563,40 @@ export const updateTabClaudeResume = (
       delete tab.claudeResume;
       return true;
     }
-    if (!current && onlyIfSet) return false;
-    // The folder is the one the conversation started in; Claude may have moved on since
-    if (current?.sessionId === next.sessionId && current.cwd) return false;
-    tab.claudeResume = next;
+
+    const isSameSession = current?.sessionId === next.sessionId;
+    const wasAutomatic = !!current && current.isAutomatic !== false;
+    const updated: IClaudeResume = {
+      sessionId: next.sessionId,
+      // The folder is the one the conversation started in; Claude may have moved on since
+      cwd: (isSameSession ? current.cwd : null) ?? next.cwd,
+      isAutomatic: next.isAutomatic ?? wasAutomatic,
+    };
+    if (isSameSession && !current.isWaiting && current.cwd === updated.cwd && wasAutomatic === updated.isAutomatic) return false;
+    tab.claudeResume = updated;
     return true;
   });
+
+export const markClaudeResumeWaiting = (sessionName: string): Promise<void> =>
+  mutateTab(sessionName, (tab) => {
+    if (!tab.claudeResume || tab.claudeResume.isWaiting) return false;
+    tab.claudeResume.isWaiting = true;
+    return true;
+  });
+
+/** Changes nothing but the folders, in the layout as it is now: tabs may have been closed or renamed meanwhile. */
+export const saveTabFolders = async (wsId: string, folders: Map<string, string>): Promise<void> => {
+  await mutate(wsId, (layout) => {
+    let isChanged = false;
+    for (const tab of collectAllTabs(layout.root)) {
+      const cwd = folders.get(tab.id);
+      if (!cwd || tab.cwd === cwd) continue;
+      tab.cwd = cwd;
+      isChanged = true;
+    }
+    return isChanged ? layout : null;
+  });
+};
 
 export const updateTabLastUserMessage = (
   sessionName: string,

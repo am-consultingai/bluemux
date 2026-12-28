@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ITab } from '@/types/terminal';
 
-const h = vi.hoisted(() => ({ tabs: [] as unknown[], sessions: new Set<string>(), created: [] as [string, string | undefined][], sent: [] as [string, string][], installed: true, commands: [] as string[], failing: '' }));
+const h = vi.hoisted(() => ({ tabs: [] as unknown[], sessions: new Set<string>(), created: [] as [string, string | undefined][], sent: [] as [string, string][], installed: true, commands: [] as string[], failing: '', waiting: [] as string[] }));
 
 vi.mock('@/lib/logger', () => ({ createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }) }));
 vi.mock('@/lib/workspace-store', () => ({ getWorkspaces: async () => ({ workspaces: [{ id: 'ws', directories: ['/ws'] }] }) }));
-vi.mock('@/lib/layout-store', () => ({ readLayoutFile: async () => ({ root: {} }), resolveLayoutFile: () => '', collectAllTabs: () => h.tabs }));
+vi.mock('@/lib/layout-store', () => ({ readLayoutFile: async () => ({ root: {} }), resolveLayoutFile: () => '', collectAllTabs: () => h.tabs, markClaudeResumeWaiting: async (name: string) => { h.waiting.push(name); } }));
 vi.mock('@/lib/status-manager', () => ({ getStatusManager: () => ({ markAgentLaunch: () => {} }) }));
 vi.mock('@/lib/process-utils', () => ({ getChildPids: async () => [], getProcessArgs: async () => null }));
 vi.mock('@/lib/tmux', () => ({
@@ -29,7 +29,7 @@ const tab = (id: string, extra: Partial<ITab>) => ({ id, sessionName: `pt-${id}`
 const resume = (sessionId: string, cwd: string | null) => ({ panelType: 'terminal' as const, claudeResume: { sessionId, cwd } });
 
 beforeEach(() => {
-  Object.assign(h, { tabs: [], sessions: new Set(), created: [], sent: [], installed: true, commands: [], failing: '' });
+  Object.assign(h, { tabs: [], sessions: new Set(), created: [], sent: [], installed: true, commands: [], failing: '', waiting: [] });
 });
 
 describe('autoResumeOnStartup', () => {
@@ -48,10 +48,21 @@ describe('autoResumeOnStartup', () => {
     await vi.waitFor(() => expect(h.sent).toContainEqual(['pt-b', 'claude --resume 2']), 4000);
   });
 
+  it('keeps every conversation without a terminal, but reopens only those bluemux started', async () => {
+    h.tabs = [
+      tab('a', { claudeResume: { sessionId: '1', cwd: '/a', isAutomatic: false } }),
+      tab('b', { claudeResume: { sessionId: '2', cwd: '/b', isAutomatic: true } }),
+    ];
+    expect(await autoResumeOnStartup()).toEqual(['b']);
+    expect(h.waiting).toEqual(['pt-a', 'pt-b']);
+    expect(h.created).toEqual([['pt-b', '/b']]);
+  });
+
   it('types nothing into a terminal that still exists', async () => {
     h.tabs = [tab('a', resume('1', '/a'))];
     h.sessions.add('pt-a');
     expect(await autoResumeOnStartup()).toEqual([]);
+    expect(h.waiting).toEqual([]);
   });
 
   it.each([

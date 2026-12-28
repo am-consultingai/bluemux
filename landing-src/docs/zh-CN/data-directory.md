@@ -19,6 +19,7 @@ bluemux 的所有持久状态 — 设置、布局、会话历史、缓存 — �
 │       ├── layout.json           # 窗格 / 标签树
 │       ├── message-history.json  # 每个工作区的输入历史
 │       └── claude-prompt.md      # --append-system-prompt-file 内容
+├── snapshots/               # 工作区和标签的早期状态
 ├── hooks.json               # Claude Code hook + 状态行配置(自动生成)
 ├── status-hook.sh           # hook 脚本(自动生成,0755)
 ├── statusline.sh            # 状态行脚本(自动生成,0755)
@@ -44,6 +45,7 @@ bluemux 的所有持久状态 — 设置、布局、会话历史、缓存 — �
 |---|---|---|
 | `config.json` | scrypt 哈希的登录密码、HMAC 会话密钥、主题、语言、字号、通知开关、编辑器 URL、网络访问、自定义 CSS | 可以 — 重新走引导流程 |
 | `workspaces.json` | 工作区索引、侧边栏宽度 / 折叠状态、活动工作区 ID | 可以 — 清空所有工作区和标签 |
+| `snapshots/` | 所有工作区和标签最近的 10 份状态,每次启动时在任何更改之前复制 | 可以 — 之后无法再恢复到更早的状态 |
 | `hooks.json` | Claude Code `--settings` 映射(事件 → 脚本)+ `statusLine.command` | 可以 — 下次启动时重生成 |
 | `status-hook.sh`、`statusline.sh` | 用 `x-pmux-token` 向 `/api/status/hook` 和 `/api/status/statusline` POST | 可以 — 下次启动时重生成 |
 | `rate-limits.json` | 最新 Claude 状态行 JSON:`ts`、`model`、`five_hour`、`seven_day`、`context`、`cost` | 可以 — Claude 运行时会重新填充 |

@@ -19,6 +19,7 @@ bluemux 保留的每一片持久狀態 — 設定、版面、工作階段歷史�
 │       ├── layout.json           # 窗格/分頁樹
 │       ├── message-history.json  # 每工作區的輸入歷史
 │       └── claude-prompt.md      # --append-system-prompt-file 內容
+├── snapshots/               # 工作區與分頁的先前狀態
 ├── hooks.json               # Claude Code hook + statusline 設定（自動產生）
 ├── status-hook.sh           # hook 指令稿（自動產生，0755）
 ├── statusline.sh            # statusline 指令稿（自動產生，0755）
@@ -44,6 +45,7 @@ bluemux 保留的每一片持久狀態 — 設定、版面、工作階段歷史�
 |---|---|---|
 | `config.json` | scrypt 雜湊登入密碼、HMAC session secret、主題、語系、字級、通知切換、編輯器 URL、網路存取、自訂 CSS | 可 — 會重新走引導 |
 | `workspaces.json` | 工作區索引、側邊欄寬度 / 摺疊狀態、作用工作區 ID | 可 — 會清掉所有工作區與分頁 |
+| `snapshots/` | 所有工作區與分頁最近的 10 份狀態，每次啟動時在任何變更之前複製 | 可 — 之後無法再還原更早的狀態 |
 | `hooks.json` | Claude Code `--settings` 對應（事件 → 指令稿） + `statusLine.command` | 可 — 下次啟動會重新產生 |
 | `status-hook.sh`、`statusline.sh` | 用 `x-pmux-token` POST 到 `/api/status/hook` 與 `/api/status/statusline` | 可 — 下次啟動會重新產生 |
 | `rate-limits.json` | 最新的 Claude statusline JSON：`ts`、`model`、`five_hour`、`seven_day`、`context`、`cost` | 可 — Claude 執行時會重新填入 |

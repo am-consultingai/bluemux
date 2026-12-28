@@ -15,7 +15,7 @@ export const saveResumeTarget = async (tab: ITab, provider: IAgentProvider, sess
     await updateTabAgentSessionId(tab.sessionName, provider, sessionId);
     return;
   }
-  tab.claudeResume = { sessionId, cwd: tab.cwd ?? null };
+  tab.claudeResume = { sessionId, cwd: tab.cwd ?? null, isAutomatic: true };
   await updateTabClaudeResume(tab.sessionName, tab.claudeResume);
   getStatusManager().expectResume(tab.id);
 };

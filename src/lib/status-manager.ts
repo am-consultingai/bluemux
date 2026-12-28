@@ -1,8 +1,8 @@
 import { WebSocket } from 'ws';
 import { getWorkspaces } from '@/lib/workspace-store';
-import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, updateTabClaudeResume, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
+import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, updateTabClaudeResume, saveTabFolders, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
 import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid, getPaneCurrentCommand, pasteText } from '@/lib/tmux';
-import { getChildPids } from '@/lib/process-utils';
+import { getChildPids, getProcessCwds } from '@/lib/process-utils';
 import { getProvider, getProviderByPanelType } from '@/lib/providers/registry';
 import { detectAnyActiveSession } from '@/lib/providers/session-scan';
 import type { IAgentProvider } from '@/lib/providers/types';
@@ -89,10 +89,15 @@ const g = globalThis as unknown as { __ptStatusManager?: StatusManager };
 interface ILiveTab {
   session: ILiveClaudeSession;
   panePid: number | null;
+  /** Resumed by bluemux, whether or not its hooks report. */
+  isResumed: boolean;
   turnStartedAt: number;
   /** Observations are handled one after another, because some wait for the transcript. */
   queue: Promise<void>;
 }
+
+/** Pids get reused. */
+const processKey = ({ pid, startedAt }: ILiveClaudeSession): string => `${pid}:${startedAt}`;
 
 const isTerminalPanel = (panelType: TPanelType | undefined): boolean => !panelType || panelType === 'terminal';
 
@@ -107,6 +112,7 @@ class StatusManager {
   private currentInterval = 0;
   private clients = new Set<WebSocket>();
   private initialized = false;
+  private readonly startedAt = Date.now();
   private rateLimitsWatcher: ReturnType<typeof createRateLimitsWatcher> | null = null;
   private lastRateLimits: IRateLimitsCache | null = null;
   private jsonlWatchers = new Map<string, { watcher: FSWatcher; jsonlPath: string; debounceTimer: ReturnType<typeof setTimeout> | null }>();
@@ -114,10 +120,12 @@ class StatusManager {
   private liveTabs = new Map<string, ILiveTab>();
   /** Tabs in which Claude is being resumed but hasn't appeared yet, and until when to expect it. */
   private resumingTabs = new Map<string, number>();
+  /** Claude processes from before a tmux reset. They may take a moment to end, but no longer belong to a tab. */
+  private endedProcesses = new Set<string>();
   private pendingInputs = new Map<string, string>();
   private liveSessions = new LiveClaudeSessions((tmuxSession, session) => {
     const tabId = this.findTabIdBySession(tmuxSession);
-    if (tabId) this.observeLiveSession(tabId, session);
+    if (tabId && !(session && this.endedProcesses.has(processKey(session)))) this.observeLiveSession(tabId, session);
   });
 
   async init(resumingTabIds: string[] = []): Promise<void> {
@@ -217,7 +225,7 @@ class StatusManager {
     const entry = this.tabs.get(tabId);
     if (!entry || entry.panelType === 'terminal') return;
     entry.panelType = 'terminal';
-    const session = this.liveSessions.get(entry.tmuxSession);
+    const session = this.getLiveSession(entry.tmuxSession);
     if (session) this.observeLiveSession(tabId, session);
   }
 
@@ -255,17 +263,28 @@ class StatusManager {
     }, PROMPT_READY_WITHOUT_FILE_MS);
   }
 
+  private getLiveSession(tmuxSession: string): ILiveClaudeSession | null {
+    const session = this.liveSessions.get(tmuxSession);
+    return session && !this.endedProcesses.has(processKey(session)) ? session : null;
+  }
+
   private isResuming(tabId: string): boolean {
     return (this.resumingTabs.get(tabId) ?? 0) > Date.now();
   }
 
-  /** Only sessions started by bluemux have its hooks. */
-  private isStartedByUs(entry: ITabStatusEntry, session: ILiveClaudeSession): boolean {
-    return (entry.lastHookAt ?? 0) >= session.startedAt;
+  /** Claude typed by hand doesn't have our hooks. */
+  private isStartedByUs(entry: ITabStatusEntry, live: ILiveTab): boolean {
+    return live.isResumed || (entry.lastHookAt ?? 0) >= live.session.startedAt;
   }
 
   private attachLiveSession(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): ILiveTab {
-    const live: ILiveTab = { session, panePid: null, turnStartedAt: session.statusUpdatedAt, queue: Promise.resolve() };
+    const live: ILiveTab = {
+      session,
+      isResumed: this.isResuming(tabId),
+      panePid: null, 
+      turnStartedAt: session.statusUpdatedAt,
+      queue: Promise.resolve(),
+    };
     this.liveTabs.set(tabId, live);
     this.resumingTabs.delete(tabId);
     getSessionPanePid(entry.tmuxSession).then((panePid) => { live.panePid = panePid; }).catch(() => {});
@@ -280,10 +299,11 @@ class StatusManager {
     const entry = this.tabs.get(tabId);
     if (!entry) return;
     const savedState = entry.cliState;
-    const session = this.liveSessions.get(entry.tmuxSession);
+    const session = this.getLiveSession(entry.tmuxSession);
 
     if (session) {
       const live = this.attachLiveSession(tabId, entry, session);
+      this.keepForResume(entry, live, true);
       live.queue = this.restoreLiveState(tabId, entry, session)
         .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
       await live.queue;
@@ -297,7 +317,6 @@ class StatusManager {
 
   private async restoreLiveState(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): Promise<void> {
     entry.jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
-    this.keepForResume(entry, session);
     if (!session.status) return;
     if (session.status === 'busy') {
       entry.cliState = 'busy';
@@ -335,9 +354,12 @@ class StatusManager {
       .catch((err) => log.warn({ err, tabId }, 'live session update failed'));
   }
 
-  private keepForResume(entry: ITabStatusEntry, session: ILiveClaudeSession): void {
-    const { sessionId, cwd } = session;
-    updateTabClaudeResume(entry.tmuxSession, { sessionId, cwd }, { onlyIfSet: !this.isStartedByUs(entry, session) })
+  /** Whether it reopens by itself is decided when it starts. For one that ran before this server, the saved value holds. */
+  private keepForResume(entry: ITabStatusEntry, live: ILiveTab, isNewProcess: boolean): void {
+    const { sessionId, cwd, startedAt } = live.session;
+    const isSeenStarting = isNewProcess && startedAt >= this.startedAt;
+    const isAutomatic = this.isStartedByUs(entry, live) || (isSeenStarting ? false : undefined);
+    updateTabClaudeResume(entry.tmuxSession, { sessionId, cwd, isAutomatic })
       .catch((err) => log.warn({ err }, 'saving the conversation to reopen failed'));
   }
 
@@ -347,7 +369,7 @@ class StatusManager {
     if (this.isResuming(tab.id)) {
       entry.agentProviderId = claudeProvider.id;
       entry.agentSessionId = tab.claudeResume.sessionId;
-    } else if (isServerStart && entry.currentProcess && SAFE_SHELLS.has(entry.currentProcess)) {
+    } else if (isServerStart && !tab.claudeResume.isWaiting && entry.currentProcess && SAFE_SHELLS.has(entry.currentProcess)) {
       // Claude ended while the server wasn't running, in a terminal that is still there
       await updateTabClaudeResume(entry.tmuxSession, null);
     }
@@ -403,12 +425,14 @@ class StatusManager {
     const isAttached = (): boolean => this.liveTabs.get(tabId) === live && this.tabs.get(tabId) === entry;
     if (!isAttached()) return;
 
-    const isNewSession = previous?.pid !== session.pid || previous.sessionId !== session.sessionId;
+    const isNewProcess = previous?.pid !== session.pid;
+    const isNewSession = isNewProcess || previous.sessionId !== session.sessionId;
+    if (previous && isNewProcess) live.isResumed = false;
     if (isNewSession) {
       this.stopJsonlWatch(tabId);
       this.clearAgentSession(entry);
       entry.agentSessionId = session.sessionId;
-      this.keepForResume(entry, session);
+      this.keepForResume(entry, live, isNewProcess);
     }
     if (!entry.jsonlPath) {
       const jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
@@ -593,7 +617,10 @@ class StatusManager {
     return POLL_INTERVAL_SMALL;
   }
 
-  async rescan(): Promise<void> {
+  /** After a tmux reset: every terminal is new, and the given tabs are being resumed. */
+  async rescan(resumingTabIds: string[] = []): Promise<void> {
+    for (const { session } of this.liveTabs.values()) this.endedProcesses.add(processKey(session));
+    for (const tabId of resumingTabIds) this.expectResume(tabId);
     await this.scanAll();
   }
 
@@ -621,6 +648,7 @@ class StatusManager {
     const panesInfo = await getAllPanesInfo();
     const knownTabIds = new Set<string>();
     const tabsBeforePoll = new Set(this.tabs.keys());
+    const shellFolders = await getProcessCwds([...panesInfo.values()].map(({ pid }) => pid));
     const now = Date.now();
 
     for (const ws of workspaces) {
@@ -628,6 +656,14 @@ class StatusManager {
       if (!layout) continue;
 
       const tabs = collectAllTabs(layout.root);
+      const folders = new Map(tabs.flatMap((tab): [string, string][] => {
+        const folder = shellFolders.get(panesInfo.get(tab.sessionName)?.pid ?? 0);
+        return folder && folder !== tab.cwd ? [[tab.id, folder]] : [];
+      }));
+      if (folders.size > 0) {
+        await saveTabFolders(ws.id, folders).catch((err) => log.warn({ err }, 'saving tab folders failed'));
+      }
+
       for (const tab of tabs) {
         knownTabIds.add(tab.id);
         const existing = this.tabs.get(tab.id);
@@ -683,7 +719,7 @@ class StatusManager {
         const panelTypeChanged = existing.panelType !== tab.panelType;
         if (isTerminalPanel(tab.panelType)) {
           existing.panelType = tab.panelType;
-          const session = this.liveSessions.get(tab.sessionName);
+          const session = this.getLiveSession(tab.sessionName);
           if (session && !this.liveTabs.has(tab.id)) {
             await this.restoreTerminalTab(tab.id);
             this.broadcastUpdate(tab.id, existing);
@@ -1124,13 +1160,13 @@ class StatusManager {
    */
   private handleHookOfLiveTab(tabId: string, entry: ITabStatusEntry, event: TAgentWorkStateEvent): boolean {
     const live = this.liveTabs.get(tabId);
-    const wasStartedByUs = !!live && this.isStartedByUs(entry, live.session);
+    const wasStartedByUs = !!live && this.isStartedByUs(entry, live);
     entry.lastHookAt = Date.now();
     if (!live) {
       if (event.kind === 'session-start') this.deliverPendingInputWithoutFile(tabId, entry);
       return false;
     }
-    if (!wasStartedByUs) this.keepForResume(entry, live.session);
+    if (!wasStartedByUs) this.keepForResume(entry, live, false);
     return live.session.status !== null && event.kind !== 'pre-compact' && event.kind !== 'post-compact';
   }
 

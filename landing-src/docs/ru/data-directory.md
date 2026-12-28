@@ -19,6 +19,7 @@ permalink: /ru/docs/data-directory/index.html
 │       ├── layout.json           # дерево панелей/вкладок
 │       ├── message-history.json  # история ввода по рабочему пространству
 │       └── claude-prompt.md      # содержимое --append-system-prompt-file
+├── snapshots/               # прежние состояния рабочих пространств и вкладок
 ├── hooks.json               # конфиг хуков Claude Code + statusline (генерируется)
 ├── status-hook.sh           # скрипт хука (генерируется, 0755)
 ├── statusline.sh            # скрипт statusline (генерируется, 0755)
@@ -44,6 +45,7 @@ permalink: /ru/docs/data-directory/index.html
 |---|---|---|
 | `config.json` | scrypt-хеш пароля для логина, HMAC-секрет сессии, тема, локаль, размер шрифта, переключатель уведомлений, URL редактора, сетевой доступ, custom CSS | Да — перезапускает онбординг |
 | `workspaces.json` | Индекс рабочих пространств, ширина / свернутость боковой панели, ID активного рабочего пространства | Да — стирает все рабочие пространства и вкладки |
+| `snapshots/` | Последние 10 состояний всех рабочих пространств и вкладок; копируются при каждом запуске до любых изменений | Да — прежние состояния уже нельзя будет восстановить |
 | `hooks.json` | Маппинг `--settings` Claude Code (event → script) + `statusLine.command` | Да — регенерируется при следующем старте |
 | `status-hook.sh`, `statusline.sh` | POST на `/api/status/hook` и `/api/status/statusline` с `x-pmux-token` | Да — регенерируется при следующем старте |
 | `rate-limits.json` | Последний JSON statusline Claude: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | Да — заполняется по ходу работы Claude |

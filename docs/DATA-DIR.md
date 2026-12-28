@@ -17,6 +17,8 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 │       ├── layout.json           # pane/tab tree
 │       ├── message-history.json  # per-workspace input history
 │       └── claude-prompt.md      # --append-system-prompt-file content
+├── snapshots/               # workspaces and tabs as earlier runs left them
+│   └── {time}/              # workspaces.json + workspaces/{wsId}/layout.json
 ├── hooks.json               # Claude Code hook + statusline config (generated)
 ├── status-hook.sh           # hook → POST /api/status/hook (generated, 0755)
 ├── statusline.sh            # statusline → POST /api/status/statusline (generated, 0755)
@@ -193,6 +195,12 @@ Images attached via the chat input bar (drag/drop, paste, paperclip). Saved as `
 - Files are written with `0600` permissions
 - Auto-cleanup on server start removes anything older than 24 hours
 - Manual cleanup: Settings → System → Attached Images → Clean now (or `POST /api/uploads/cleanup` with `{ "mode": "all" | "expired" }`)
+
+---
+
+## `snapshots/`
+
+Copies of `workspaces.json` and all `layout.json` files, taken at each server start before anything is read or changed (`state-snapshots.ts`). The newest 10 are kept. None is written if nothing that matters changed since the last one: workspaces, groups, tabs, names, folders, conversations.
 
 ---
 

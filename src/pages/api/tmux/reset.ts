@@ -21,8 +21,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     await scanSessions();
     await applyConfig();
     await initWorkspaceStore();
-    await autoResumeOnStartup();
-    await getStatusManager().rescan();
+    const resumingTabIds = await autoResumeOnStartup();
+    await getStatusManager().rescan(resumingTabIds);
 
     log.info('tmux re-initialized after reset');
     return res.status(200).json({ killed: sessions.length });

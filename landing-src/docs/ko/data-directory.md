@@ -19,6 +19,7 @@ bluemux가 유지하는 모든 영구 상태 — 설정, 레이아웃, 세션 �
 │       ├── layout.json           # pane/tab 트리
 │       ├── message-history.json  # 워크스페이스별 입력 히스토리
 │       └── claude-prompt.md      # --append-system-prompt-file 내용
+├── snapshots/               # 워크스페이스와 탭의 이전 상태
 ├── hooks.json               # Claude Code 훅 + statusline 설정 (자동 생성)
 ├── status-hook.sh           # 훅 스크립트 (자동 생성, 0755)
 ├── statusline.sh            # statusline 스크립트 (자동 생성, 0755)
@@ -44,6 +45,7 @@ bluemux가 유지하는 모든 영구 상태 — 설정, 레이아웃, 세션 �
 |---|---|---|
 | `config.json` | scrypt 해시 로그인 비밀번호, 세션 HMAC 시크릿, 테마, 로케일, 폰트 사이즈, 알림 토글, 에디터 URL, 네트워크 접근 정책, 커스텀 CSS | 가능 — 온보딩이 다시 진행됨 |
 | `workspaces.json` | 워크스페이스 인덱스, 사이드바 너비/접힘 상태, 활성 워크스페이스 ID | 가능 — 워크스페이스와 탭이 모두 사라짐 |
+| `snapshots/` | 모든 워크스페이스와 탭의 최근 상태 10개. 시작할 때마다 변경되기 전에 복사됨 | 가능 — 이전 상태로 되돌릴 수 없게 됨 |
 | `hooks.json` | Claude Code `--settings` 매핑 (이벤트 → 스크립트) + `statusLine.command` | 가능 — 다음 시작 시 재생성 |
 | `status-hook.sh`, `statusline.sh` | `x-pmux-token` 헤더로 `/api/status/hook`·`/api/status/statusline`에 POST | 가능 — 다음 시작 시 재생성 |
 | `rate-limits.json` | 최신 Claude statusline JSON: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | 가능 — Claude 동작 시 다시 채워짐 |
