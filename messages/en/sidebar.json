@@ -4,6 +4,8 @@
   "noWorkspaces": "No workspaces",
   "deleteWorkspace": "Delete workspace",
   "deleteWorkspaceConfirm": "Close workspace ''{name}''?",
+  "closeWorkspace": "Close workspace {name}",
+  "stillRunning": "Still running: {names}",
   "notes": "Notes",
   "stats": "Usage stats",
   "collapseSidebar": "Collapse sidebar",
