@@ -221,6 +221,20 @@ export const getSessionPanePid = async (sessionName: string): Promise<number | n
   }
 };
 
+export const getSessionSize = async (sessionName: string): Promise<{ cols: number; rows: number } | null> => {
+  try {
+    const { stdout } = await execFile(
+      'tmux',
+      ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, '#{window_width} #{window_height}'],
+      { timeout: CMD_TIMEOUT },
+    );
+    const [cols, rows] = stdout.trim().split(' ').map(Number);
+    return cols > 0 && rows > 0 ? { cols, rows } : null;
+  } catch {
+    return null;
+  }
+};
+
 export const applyConfig = async (): Promise<void> => {
   try {
     await execFile(
