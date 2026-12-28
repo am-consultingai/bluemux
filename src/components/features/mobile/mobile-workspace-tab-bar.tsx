@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo } from 'react';
 import { Globe, GitCompareArrows, History } from 'lucide-react';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
 import { cn } from '@/lib/utils';
+import { isAgentTab } from '@/lib/is-agent-tab';
 import ProcessIcon from '@/components/icons/process-icon';
 import Spinner from '@/components/ui/spinner';
 import type { IWorkspace, IPaneNode, TPanelType } from '@/types/terminal';
@@ -82,7 +83,7 @@ const MobileWorkspaceTabBar = ({
             item.workspaceId === activeWorkspaceId &&
             item.paneId === selectedPaneId &&
             item.tabId === selectedTabId;
-          const isAgent = item.panelType === 'claude-code' || item.panelType === 'codex-cli';
+          const isAgent = isAgentTab(item.panelType, statusTabs[item.tabId]?.liveAgent);
           const status = selectTabDisplayStatus(statusTabs, item.tabId);
           const termStatus = statusTabs[item.tabId]?.terminalStatus;
           const currentProcess = statusTabs[item.tabId]?.currentProcess;

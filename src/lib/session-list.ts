@@ -25,6 +25,18 @@ export const cwdToProjectPath = (cwd: string): string => {
   return path.join(PROJECTS_DIR, projectName);
 };
 
+/** Claude Code names the project folder after the folder it was started in, which `cwd` may no longer be. */
+export const findClaudeTranscript = async (cwd: string, sessionId: string): Promise<string | null> => {
+  const fileName = `${sessionId}.jsonl`;
+  const projectDirs = await fs.readdir(PROJECTS_DIR).catch(() => [] as string[]);
+  const candidates = [cwdToProjectPath(cwd), ...projectDirs.map((dir) => path.join(PROJECTS_DIR, dir))];
+  for (const dir of candidates) {
+    const candidate = path.join(dir, fileName);
+    if (await fs.access(candidate).then(() => true, () => false)) return candidate;
+  }
+  return null;
+};
+
 const runWithConcurrency = async <T>(
   tasks: (() => Promise<T>)[],
   limit: number,

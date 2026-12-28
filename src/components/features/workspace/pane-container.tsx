@@ -51,6 +51,7 @@ import {
   type IAgentCheckResponse,
   type TAgentPanelType,
 } from '@/lib/agent-check';
+import { isAgentTab } from '@/lib/is-agent-tab';
 
 
 interface ITermActions {
@@ -262,6 +263,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const pendingRestartRef = useRef<string | null>(null);
   const lastTitleRef = useRef('');
 
+  const hasLiveAgent = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.liveAgent : false);
   const claudeCliState = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.cliState ?? 'inactive' : 'inactive');
   const agentProcess = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentProcess ?? null : null);
   const claudeSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
@@ -346,11 +348,11 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   });
 
   useEffect(() => {
-    if (!activeTabId || !isAgentPanel) return;
+    if (!activeTabId || !isAgentTab(activeTab?.panelType, hasLiveAgent)) return;
     if (isFocused && isCliIdle(claudeCliState)) {
       dismissStatusTab(activeTabId);
     }
-  }, [activeTabId, claudeCliState, isAgentPanel, isFocused]);
+  }, [activeTabId, activeTab?.panelType, claudeCliState, hasLiveAgent, isFocused]);
 
   useEffect(() => {
     if (activeTabId && isFocused) {
