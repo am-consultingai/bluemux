@@ -88,23 +88,23 @@ Tam liste için [Portlar & ortam değişkenleri](/bluemux/tr/docs/ports-env-vars
 macOS uygulamasını kullanıyorsanız **Ayarlar → Genel → Oturum açıldığında başlat**'ı etkinleştirin. Yazılacak betik yok.
 {% endcall %}
 
-systemd kullanan Linux'ta ve WSL'de tek bir komut yeterlidir. Global kurulum ya da deponun yerel bir kopyası gerekir, `npx` ile olmaz:
+systemd kullanan Linux'ta ve WSL'de tek bir komut yeterlidir. Global kurulum gerekir, `npx` ile olmaz. Deponun yerel bir kopyasında önce `pnpm build` çalıştırın ve `bluemux` yerine `node bin/bluemux.js` kullanın:
 
 ```bash
 bluemux service install
 ```
 
-Bundan sonra bluemux bilgisayarla birlikte başlar ve oturumu kapattığınızda da çalışmaya devam eder. Komutu çalıştırırken `PORT` ve `HOST` ayarlıysa bu değerler korunur. Servisi yeniden başlatmak veya durdurmak terminallerinizi kapatmaz.
+Bundan sonra bluemux bilgisayarla birlikte başlar ve oturumu kapattığınızda da çalışmaya devam eder. Komutu çalıştırırken `PORT` ve `HOST` ayarlıysa bu değerler kaydedilir. Servisi yeniden başlatmak veya durdurmak terminallerinizi kapatmaz.
 
-WSL'de komut ayrıca Windows'un Başlangıç klasörüne `bluemux.vbs` dosyasını koyar. Bu dosya, Windows'ta oturum açtığınızda WSL'yi arka planda açar; çünkü WSL kendiliğinden başlamaz ve açık kalmaz.
+WSL'de komut ayrıca Windows'un Başlangıç klasörüne `bluemux-<dağıtım>.vbs` adlı küçük bir betik koyar. Bu betik, Windows'ta oturum açtığınızda WSL'yi arka planda açar; çünkü WSL kendiliğinden başlamaz ve açık kalmaz.
 
 | Komut | Ne yapar |
 |---|---|
 | `bluemux service status` | Servisin kurulu olup olmadığını ve çalışıp çalışmadığını gösterir |
 | `bluemux service uninstall` | Kurulumu geri alır; terminaller ve veriler kalır |
-| `systemctl --user restart bluemux` | bluemux'u yeniden başlatır, örneğin bir güncellemeden sonra |
+| `systemctl --user restart bluemux` | bluemux'u yeniden başlatır |
 
-Başka bir Node.js sürümüne geçtikten sonra `bluemux service install` komutunu yeniden çalıştırın. `wsl --shutdown` sonrasında `bluemux.vbs` dosyasını açın veya Windows'ta yeniden oturum açın.
+bluemux'u güncelledikten veya başka bir Node.js sürümüne geçtikten sonra `bluemux service install` komutunu yeniden çalıştırın. Komut bluemux'u yeniden başlatır ve kayıtlı `PORT` ve `HOST` değerlerini korur. `wsl --shutdown` sonrasında Başlangıç klasöründeki betiği açın veya Windows'ta yeniden oturum açın.
 
 macOS'ta uygulama olmadan `bluemux`'u launchd ile sarmalayın.
 

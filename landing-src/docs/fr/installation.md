@@ -88,23 +88,23 @@ Voir [Ports & variables d'environnement](/bluemux/fr/docs/ports-env-vars/) pour 
 Si vous utilisez l'application macOS, activez **Paramètres → Général → Lancer à la connexion**. Pas de script à écrire.
 {% endcall %}
 
-Sous Linux avec systemd, et dans WSL, une seule commande suffit. Il faut une installation globale ou un clone du dépôt, pas `npx` :
+Sous Linux avec systemd, et dans WSL, une seule commande suffit. Il faut une installation globale, pas `npx`. Dans un clone du dépôt, lancez d'abord `pnpm build` et utilisez `node bin/bluemux.js` au lieu de `bluemux` :
 
 ```bash
 bluemux service install
 ```
 
-bluemux démarre alors avec l'ordinateur et continue de tourner après la fermeture de votre session. `PORT` et `HOST` sont repris s'ils sont définis au moment où vous lancez la commande. Redémarrer ou arrêter le service laisse vos terminaux en marche.
+bluemux démarre alors avec l'ordinateur et continue de tourner après la fermeture de votre session. `PORT` et `HOST` sont enregistrés s'ils sont définis au moment où vous lancez la commande. Redémarrer ou arrêter le service laisse vos terminaux en marche.
 
-Dans WSL, la commande place aussi `bluemux.vbs` dans le dossier Démarrage de Windows. Ce fichier ouvre WSL en arrière-plan quand vous ouvrez votre session Windows, car WSL ne démarre pas et ne reste pas ouvert tout seul.
+Dans WSL, la commande place aussi un petit script, `bluemux-<distribution>.vbs`, dans le dossier Démarrage de Windows. Ce script ouvre WSL en arrière-plan quand vous ouvrez votre session Windows, car WSL ne démarre pas et ne reste pas ouvert tout seul.
 
 | Commande | Effet |
 |---|---|
 | `bluemux service status` | Indique si le service est installé et en cours d'exécution |
 | `bluemux service uninstall` | Annule l'installation ; les terminaux et les données restent |
-| `systemctl --user restart bluemux` | Redémarre bluemux, par exemple après une mise à jour |
+| `systemctl --user restart bluemux` | Redémarre bluemux |
 
-Relancez `bluemux service install` après un changement de version de Node.js. Après `wsl --shutdown`, ouvrez `bluemux.vbs` ou reconnectez-vous à Windows.
+Relancez `bluemux service install` après une mise à jour de bluemux ou un changement de version de Node.js. La commande redémarre bluemux et garde les valeurs enregistrées de `PORT` et `HOST`. Après `wsl --shutdown`, ouvrez le script du dossier Démarrage ou reconnectez-vous à Windows.
 
 Sur macOS sans l'application, encapsulez `bluemux` dans launchd.
 
