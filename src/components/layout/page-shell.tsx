@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import useIsMobile from '@/hooks/use-is-mobile';
 import MobileLayout from '@/components/features/mobile/mobile-layout';
+import RestoreDialog from '@/components/features/workspace/restore-dialog';
 import Sidebar from '@/components/layout/sidebar';
 import useSync from '@/hooks/use-sync';
 import useGlobalShortcuts from '@/hooks/use-global-shortcuts';
@@ -37,6 +38,7 @@ const PageShell = ({ children }: IPageShellProps) => {
         <MobileLayout>
           {children}
         </MobileLayout>
+        <RestoreDialog />
       </div>
     );
   }
@@ -48,6 +50,7 @@ const PageShell = ({ children }: IPageShellProps) => {
         <PageContent>{children}</PageContent>
         <WebviewLayer />
       </div>
+      <RestoreDialog />
     </div>
   );
 };

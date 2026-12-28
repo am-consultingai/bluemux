@@ -75,13 +75,13 @@ PORT=9000 bluemux
 
 1. サーバがまだ動いているか確認 (`http://localhost:28022/api/health`)。
 2. tmux セッションが存在するか確認: `tmux -L bluemux ls`。
-3. `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` で `autoResumeOnStartup` 中のエラーを確認。
+3. `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` で `restore` のエラーを確認。
 
 tmux が「no server running」と言ったら、ホストが再起動したか何かが tmux を kill しました。セッションは消えていますが、レイアウト (ワークスペース、タブ、作業ディレクトリ) は `~/.bluemux/workspaces/{wsId}/layout.json` に保持され、次回 bluemux 起動時に再起動されます。
 
 ### Claude セッションが再開されない
 
-マシンの再起動後、bluemux は自身が始めた会話を開き直しますが、自分で入力した `claude` は開き直しません。再起動前に終了していた会話も開き直しません。対応する `~/.claude/projects/.../sessionId.jsonl` がもう存在しない (削除、アーカイブ、プロジェクト移動) と再開は失敗します。新しい会話を始めてください。
+マシンの再起動後、bluemux は開いていた会話の復元を提案します。再起動前に終了していた会話は対象外です。対応する `~/.claude/projects/.../sessionId.jsonl` がもう存在しない (削除、アーカイブ) 場合、その会話は一覧に表示されません。新しい会話を始めてください。グレー表示の項目には、復元できない理由が表示されます: フォルダがもう存在しないか、すでに別の場所で実行中です。
 
 ### タブがすべて「unknown」と表示される
 

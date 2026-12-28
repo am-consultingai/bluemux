@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "Önceki oturum geri yüklensin mi?",
+    "description": "bluemux son çalıştığında bu Claude konuşmaları açıktı.",
+    "restore": "Geri yükle ({count})",
+    "later": "Şimdi değil",
+    "forget": "Bunları geri yükleme",
+    "forgetConfirm": "Hepsi unutulsun mu? Oturum listesinde kalırlar.",
+    "back": "Geri",
+    "restoreOne": "Konuşmayı geri yükle",
+    "openTerminal": "Normal bir terminal aç",
+    "restoring": "Konuşma geri yükleniyor…",
+    "noPrompt": "Henüz mesaj yok",
+    "blocked": {
+      "running": "Zaten çalışıyor",
+      "folder-missing": "Klasörü artık yok"
+    }
+  },
+  "restoreFailed": "Konuşmalar geri yüklenemedi"
 }

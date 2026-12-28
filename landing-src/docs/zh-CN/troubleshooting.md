@@ -75,13 +75,13 @@ PORT=9000 bluemux
 
 1. 检查服务是否还在跑(`http://localhost:28022/api/health`)。
 2. 检查 tmux 会话是否存在:`tmux -L bluemux ls`。
-3. 看 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 中 `autoResumeOnStartup` 期间的报错。
+3. 看 `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` 中来自 `restore` 的报错。
 
 如果 tmux 提示 "no server running",说明主机重启了或某些事杀掉了 tmux。会话没了,但布局(工作区、标签、工作目录)在 `~/.bluemux/workspaces/{wsId}/layout.json` 中保留着,会在下次启动 bluemux 时重新拉起。
 
 ### 一个 Claude 会话拒绝 resume
 
-系统重启后,bluemux 会重新打开由它启动的对话,而不会重新打开你自己输入的 `claude`。你之前已经退出的对话也不会重新打开。如果对应的 `~/.claude/projects/.../sessionId.jsonl` 已经不存在(被删、归档,或者项目搬走了),resume 会失败;开新对话即可。
+系统重启后,bluemux 会询问是否恢复当时打开的对话,不包括你之前已经退出的对话。如果对应的 `~/.claude/projects/.../sessionId.jsonl` 已经不存在(被删或归档),该对话不会列出;开新对话即可。变灰的条目会说明无法恢复的原因:文件夹已不存在,或者对话已在别处运行。
 
 ### 我的标签全显示 "unknown"
 

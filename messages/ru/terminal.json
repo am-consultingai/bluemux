@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "Восстановить предыдущую сессию?",
+    "description": "Эти разговоры с Claude были открыты, когда bluemux работал в последний раз.",
+    "restore": "Восстановить ({count})",
+    "later": "Не сейчас",
+    "forget": "Не восстанавливать",
+    "forgetConfirm": "Забыть их все? Они останутся в списке сессий.",
+    "back": "Назад",
+    "restoreOne": "Восстановить разговор",
+    "openTerminal": "Открыть обычный терминал",
+    "restoring": "Разговор восстанавливается…",
+    "noPrompt": "Запросов ещё не было",
+    "blocked": {
+      "running": "Уже запущен",
+      "folder-missing": "Его папки больше нет"
+    }
+  },
+  "restoreFailed": "Не удалось восстановить разговоры"
 }

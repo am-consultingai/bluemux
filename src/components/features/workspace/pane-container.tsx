@@ -29,6 +29,7 @@ import QuickPromptBar from '@/components/features/workspace/quick-prompt-bar';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
 import WebBrowserPanel from '@/components/features/workspace/web-browser-panel';
 import DiffPanel from '@/components/features/workspace/diff-panel';
+import useMissingTerminal from '@/hooks/use-missing-terminal';
 import PaneDisconnectedOverlay from '@/components/features/workspace/pane-disconnected-overlay';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
 import PanePathInputOverlay from '@/components/features/workspace/pane-path-input-overlay';
@@ -714,18 +715,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     [paneId, reconnect],
   );
 
-  const autoRestartedTabsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (status !== 'disconnected' || disconnectReason !== 'session-not-found') return;
-    if (!activeTabId || !activeTab) return;
-    const effectivePanelType = activeTab.panelType ?? 'terminal';
-    if (effectivePanelType !== 'terminal') return;
-    if (activeTab.lastCommand) return;
-    if (autoRestartedTabsRef.current.has(activeTabId)) return;
-    autoRestartedTabsRef.current.add(activeTabId);
-    handleRestartTab(activeTabId);
-  }, [status, disconnectReason, activeTabId, activeTab, handleRestartTab]);
+  const isTerminalMissing = status === 'disconnected' && disconnectReason === 'session-not-found'
+    && (activeTab?.panelType ?? 'terminal') === 'terminal';
+  const restorable = useMissingTerminal(isTerminalMissing ? activeTab : undefined, handleRestartTab);
 
   const handleRenameTab = useCallback(
     (tabId: string, name: string) => {
@@ -1325,6 +1317,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
         {!noTabs && activePanelType === 'terminal' && status === 'disconnected' && disconnectReason === 'session-not-found' && activeTabId && (
           <PaneDisconnectedOverlay
+            restorable={restorable}
             cwd={activeTab?.cwd}
             lastCommand={activeTab?.lastCommand}
             onRestartWithCommand={(cmd) => handleRestartTab(activeTabId, cmd)}

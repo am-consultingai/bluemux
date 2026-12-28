@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { listSessions, killServer, scanSessions, applyConfig } from '@/lib/tmux';
 import { initWorkspaceStore } from '@/lib/workspace-store';
 import { autoResumeOnStartup } from '@/lib/auto-resume';
+import { findLostTerminals, restoreAfterStart } from '@/lib/restore-sessions';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
 
@@ -21,8 +22,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     await scanSessions();
     await applyConfig();
     await initWorkspaceStore();
-    const resumingTabIds = await autoResumeOnStartup();
-    await getStatusManager().rescan(resumingTabIds);
+    await autoResumeOnStartup();
+    await findLostTerminals();
+    await getStatusManager().rescan();
+    await restoreAfterStart();
 
     log.info('tmux re-initialized after reset');
     return res.status(200).json({ killed: sessions.length });

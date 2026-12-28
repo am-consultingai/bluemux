@@ -47,7 +47,7 @@ Im Dashboard:
 2. Wähle **Claude** (oder führe einfach `claude` in einem normalen Terminal aus).
 3. bluemux zeigt den Status am Tab und am Workspace und benachrichtigt dich, wenn Claude fertig ist oder dich braucht.
 
-Deine Session bleibt bestehen, auch wenn du den Browser schließt — tmux hält den Prozess auf dem Server am Leben. Nach einem Reboot werden Konversationen, die du über das Menü gestartet hast, wieder geöffnet; ein selbst eingetipptes `claude` nicht.
+Deine Session bleibt bestehen, auch wenn du den Browser schließt — tmux hält den Prozess auf dem Server am Leben. Nach einem Reboot fragt bluemux, welche der offenen Claude-Konversationen wiederhergestellt werden sollen.
 
 ## Vom Handy aus erreichen
 

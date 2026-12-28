@@ -6,7 +6,7 @@ import type { ILiveClaudeSession } from '@/lib/providers/claude/live-sessions';
 
 type TSession = ILiveClaudeSession | null;
 
-const h = vi.hoisted(() => ({
+const h = vi.hoisted(() => ({ forgotten: [] as [string, string][],
   emit: (_name: string, _session: unknown): void => {},
   live: null as unknown,
   tab: {} as Record<string, unknown>,
@@ -39,11 +39,11 @@ vi.mock('@/lib/layout-store', () => ({
   updateTabCliStatus: async (_: string, cliState: string) => { h.tab.cliState = cliState; },
   updateTabAgentSummary: async () => { h.agentWrites++; },
   updateTabAgentState: async () => { h.agentWrites++; },
-  updateTabClaudeResume: async (_: string, next: { sessionId: string; cwd: string; isAutomatic?: boolean } | null) => {
-    const current = h.tab.claudeResume as { isAutomatic?: boolean } | undefined;
-    if (next) h.tab.claudeResume = { ...next, isAutomatic: next.isAutomatic ?? (!!current && current.isAutomatic !== false) };
+  updateTabClaudeResume: async (_: string, next: { sessionId: string; cwd: string } | null) => {
+    if (next) h.tab.claudeResume = next;
     else delete h.tab.claudeResume;
   },
+  forgetWaitingClaude: async (name: string, sessionId: string) => { h.forgotten.push([name, sessionId]); },
   saveTabFolders: async (_: string, folders: Map<string, string>) => { h.folders.push(Object.fromEntries(folders)); },
   parseSessionName: () => null,
   setLayoutReconciler: () => {},
@@ -75,7 +75,7 @@ let dir: string;
 let manager: Awaited<ReturnType<typeof start>>;
 let clock = 0;
 
-const start = async (resuming: string[] = []) => {
+const start = async () => {
   delete (globalThis as { __ptStatusManager?: unknown }).__ptStatusManager;
   vi.resetModules();
   const { registerProvider } = await import('@/lib/providers/registry');
@@ -83,7 +83,7 @@ const start = async (resuming: string[] = []) => {
   registerProvider(claudeProvider);
   const { getStatusManager } = await import('@/lib/status-manager');
   const instance = getStatusManager();
-  await instance.init(resuming);
+  await instance.init();
   return instance;
 };
 
@@ -104,7 +104,7 @@ const esc = { type: 'user', message: { content: [{ type: 'text', text: '[Request
 
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-status-'));
-  Object.assign(h, { folders: [], shellFolder: '/w', pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
+  Object.assign(h, { forgotten: [], folders: [], shellFolder: '/w', pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
   h.tab = { id: 'tab', sessionName: 'pt-tab', name: 'tab', panelType: 'terminal' };
   fs.writeFileSync(h.transcript!, '');
   manager = await start();
@@ -352,9 +352,9 @@ describe('after a server restart', () => {
 
 describe('the conversation to reopen', () => {
   const started = () => manager.handleProviderEvent('claude', 'pt-tab', { kind: 'session-start' });
-  const restart = async (resuming: string[] = []) => {
+  const restart = async () => {
     manager.shutdown();
-    manager = await start(resuming);
+    manager = await start();
   };
   const leaveClaude = async (after = 30_000) => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -369,83 +369,46 @@ describe('the conversation to reopen', () => {
   const startingNow = (status = 'idle', extra: object = {}) => session(status, { startedAt: Date.now() + 1, pid: ++pid, ...extra });
   let pid = 100;
 
-  it('reopens by itself if bluemux started it, also when its hook comes late', async () => {
+  it.each([['before the server', session], ['now', startingNow]])('is saved for every Claude, started %s, and follows /clear', async (_, make) => {
+    const live = make('idle');
+    see(live);
+    await settle();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'one', cwd: '/w' });
+    see({ ...live!, sessionId: 'two' });
+    await settle();
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'two', cwd: '/w' });
+  });
+
+  it('is no longer waited for in other tabs once it runs', async () => {
+    manager.registerTab('other', { ...manager.getAllForClient().tab, tmuxSession: 'pt-other', panelType: 'terminal' } as never);
     see(startingNow());
     await settle();
-    expect(h.tab.claudeResume).toEqual({ sessionId: 'one', cwd: '/w', isAutomatic: false });
-    await settle(5);
-    started();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic: true });
-  });
-
-  it('is only offered if it was typed by hand, and follows /clear', async () => {
-    const typed = startingNow();
-    see(typed);
-    see({ ...typed!, sessionId: 'two' });
-    await settle();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'two', isAutomatic: false });
-  });
-
-  it.each([
-    ['started by bluemux', { sessionId: 'one', cwd: '/w', isAutomatic: true }, true],
-    ['saved before the flag existed', { sessionId: 'one', cwd: '/w' }, true],
-    ['typed by hand', { sessionId: 'one', cwd: '/w', isAutomatic: false }, false],
-    ['never saved', undefined, false],
-  ])('keeps what is known about a Claude that runs through a server restart: %s', async (_, saved, isAutomatic) => {
-    h.tab.claudeResume = saved;
-    h.live = session('idle');
-    await restart();
-    await settle();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic });
-    see(session('idle', { sessionId: 'two' }));
-    await settle();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'two', isAutomatic });
-  });
-
-  it('counts a Claude that bluemux resumes as started by bluemux, even without hooks', async () => {
-    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
-    h.command = 'bash';
-    await restart(['tab']);
-    see(startingNow());
-    await settle();
-    expect(h.tab.claudeResume).toMatchObject({ isAutomatic: true });
+    expect(h.forgotten).toEqual([['pt-other', 'one']]);
   });
 
   it('survives a tmux reset while the old Claude is still ending', async () => {
     see(startingNow());
-    await settle(5);
-    started();
     await settle();
     h.tab.claudeResume = { ...(h.tab.claudeResume as object), isWaiting: true };
     h.command = 'bash';
-    await manager.rescan(['tab']);
-    expect(h.tab.claudeResume).toMatchObject({ isAutomatic: true, isWaiting: true });
+    await manager.rescan();
+    expect(h.tab.claudeResume).toMatchObject({ isWaiting: true });
     see(null);
     see(startingNow());
     await settle();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isAutomatic: true });
+    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one' });
     expect(tab().liveAgent).toBe(true);
   });
 
-  it('does not reopen a Claude typed after a resumed one by itself', async () => {
-    h.command = 'bash';
-    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
-    await restart(['tab']);
-    see(startingNow());
-    see(startingNow('idle', { sessionId: 'typed' }));
-    await settle();
-    expect(h.tab.claudeResume).toMatchObject({ sessionId: 'typed', isAutomatic: false });
-  });
-
   it('is not forgotten while it waits to be reopened, also not in a tab with a plain shell', async () => {
-    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isAutomatic: false, isWaiting: true };
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
     h.command = 'bash';
     await restart();
     await restart();
     expect(h.tab.claudeResume).toMatchObject({ sessionId: 'one', isWaiting: true });
     see(startingNow('idle', { sessionId: 'new' }));
     await settle();
-    expect(h.tab.claudeResume).toEqual({ sessionId: 'new', cwd: '/w', isAutomatic: false });
+    expect(h.tab.claudeResume).toEqual({ sessionId: 'new', cwd: '/w' });
   });
 
   it('is forgotten 30 seconds after the user left Claude', async () => {
@@ -470,9 +433,10 @@ describe('the conversation to reopen', () => {
   });
 
   it('is kept while a resumed Claude is slow to appear, or never does', async () => {
-    h.tab.claudeResume = { sessionId: 'one', cwd: '/w' };
+    h.tab.claudeResume = { sessionId: 'one', cwd: '/w', isWaiting: true };
     h.command = 'bash';
-    await restart(['tab']);
+    await restart();
+    manager.expectResume('tab', 'one');
     expect(tab()).toMatchObject({ agentSessionId: 'one', agentProviderId: 'claude' });
     await manager.poll();
     expect(tab().agentSessionId).toBe('one');

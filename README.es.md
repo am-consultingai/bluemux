@@ -60,7 +60,7 @@ Además
 - **Pestañas Codex** — Una vista de chat con mensajes, llamadas a herramientas y solicitudes de permisos, sobre el mismo terminal
 - **Lista de sesiones** — Explora y reanuda sesiones recientes de Claude y Codex desde una vista combinada
 - **Reanudación en un clic** — Retoma una sesión pausada de Claude o Codex directamente desde el navegador
-- **Reanudación automática** — Las conversaciones iniciadas desde bluemux se vuelven a abrir tras un reinicio del equipo
+- **Restauración tras un reinicio** — Pregunta cuáles de las conversaciones de Claude abiertas quieres restaurar, todas o algunas
 - **Barra de entrada para Codex** — Prompts rápidos, adjuntos e historial de mensajes
 - **Estadísticas de uso** — Tokens de Claude + Codex, coste, desglose por proyecto e informes diarios de IA
 - **Rate limits** — Saldo de 5 horas / 7 días y cuenta atrás para el reinicio en proveedores compatibles
@@ -241,7 +241,7 @@ Por defecto usa HTTP. Aplica siempre HTTPS al exponer la aplicación al exterior
 
 **Aislamiento tmux** — Usa un socket `bluemux` dedicado, totalmente separado de tu tmux actual. Sin tecla prefix ni barra de estado.
 
-**Recuperación automática** — Tras un reinicio del equipo, vuelve a abrir las conversaciones de Claude iniciadas desde bluemux con `claude --resume {sessionId}`. Las sesiones de Codex pueden reanudarse desde la lista de sesiones o con `codex resume {sessionId}`.
+**Recuperación automática** — Tras un reinicio del equipo, pregunta cuáles de las conversaciones de Claude abiertas quieres restaurar y las continúa con `claude --resume {sessionId}`. Las sesiones de Codex pueden reanudarse desde la lista de sesiones o con `codex resume {sessionId}`.
 
 ## License
 
