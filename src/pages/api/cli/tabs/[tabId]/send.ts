@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { verifyCliToken } from '@/lib/cli-token';
 import { findTab } from '@/lib/cli-utils';
+import { giveToTerminal } from '@/lib/terminal-input-gate';
 import { sendBracketedPaste, hasSession } from '@/lib/tmux';
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -29,7 +30,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const alive = await hasSession(found.tab.sessionName);
   if (!alive) return res.status(409).json({ error: 'Tab session is not running' });
 
-  await sendBracketedPaste(found.tab.sessionName, content);
+  const { sessionName } = found.tab;
+  await giveToTerminal(sessionName, () => sendBracketedPaste(sessionName, content));
   return res.status(200).json({ status: 'sent' });
 };
 

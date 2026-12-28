@@ -24,7 +24,7 @@ vi.mock('@/lib/tmux', () => ({
 }));
 
 const { toClaudeName, typeRename } = await import('@/lib/claude-rename');
-const { passInput } = await import('@/lib/terminal-input-gate');
+const { giveToTerminal, passInput, takeTurn } = await import('@/lib/terminal-input-gate');
 const userTypes = (text: string) => passInput('s', text, () => type(text));
 
 beforeEach(() => {
@@ -65,6 +65,39 @@ describe('typeRename', () => {
     for (const key of ['e', 'llo', '\r']) userTypes(key);
     expect(await renaming).toBe('removed');
     expect(h.sent).toEqual(['hello']);
+  });
+
+  it('lets a script type its whole text before or after', async () => {
+    h.delay = 60;
+    const send = (text: string) => giveToTerminal('s', async () => {
+      type(text);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      type('\r');
+    });
+    const renaming = typeRename('s', 'x');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await Promise.all([renaming, send('fix it')]);
+    expect(h.sent).toEqual(['/rename x', 'fix it']);
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const sending = send('and this');
+    expect(await typeRename('s', 'y')).toBe('not-now');
+    await sending;
+    expect(h.sent.slice(2)).toEqual(['and this']);
+  });
+
+  it('takes nothing away from a program that typed after it', async () => {
+    h.delay = 60;
+    const renaming = typeRename('s', 'x');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    type('please fix');
+    expect(await renaming).toBe('removed');
+    expect([h.prompt, h.sent]).toEqual(['/rename xplease fix', []]);
+  });
+
+  it('goes on after a turn that failed', async () => {
+    await expect(takeTurn('s', async () => { throw new Error('tmux'); })).rejects.toThrow('tmux');
+    expect(await typeRename('s', 'x')).toBe('sent');
   });
 
   it('passes held keys on also when something goes wrong', async () => {

@@ -28,7 +28,7 @@ import { resolveLineHeight } from '@/lib/terminal-line-height';
 import useTrustPromptDetector from '@/hooks/use-trust-prompt-detector';
 import useCodexUpdatePromptDetector from '@/hooks/use-codex-update-prompt-detector';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
-import { askClaude, buildClaudeCommand, startClaudeInNewTab } from '@/lib/start-claude';
+import { askClaude, buildClaudeCommand, buildClaudeResumeCommand, startClaudeInNewTab } from '@/lib/start-claude';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import { toast } from 'sonner';
@@ -506,8 +506,8 @@ const MobileSurfaceView = ({
       return;
     }
 
-    sendStdin(`${buildClaudeCommand(layoutWsId, session.sessionId)}\r`);
-  }, [activeTabId, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
+    sendStdin(`${buildClaudeResumeCommand(layoutWsId, session.sessionId, tabs.find((tab) => tab.id === activeTabId))}\r`);
+  }, [activeTabId, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tabs, tt]);
 
   const handleRelaunchCodexSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
