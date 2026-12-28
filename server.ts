@@ -20,6 +20,7 @@ import { acquireLock, releaseLock, registerLockCleanup, updateLockPort } from '.
 import { assertPortFree, listenOn, PortInUseError } from './src/lib/listen';
 import { scanSessions, applyConfig } from './src/lib/tmux';
 import { initWorkspaceStore, getWorkspaces, writeAllWorkspacePrompts } from './src/lib/workspace-store';
+import { takeStartSnapshot } from './src/lib/state-snapshots';
 import { autoResumeOnStartup } from './src/lib/auto-resume';
 import { initAuthCredentials } from './src/lib/auth-credentials';
 import { initConfigStore, getConfig } from './src/lib/config-store';
@@ -359,6 +360,7 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 
   await scanSessions();
   await applyConfig();
+  await takeStartSnapshot();
   await initWorkspaceStore();
   const resumingTabIds = await autoResumeOnStartup();
   await getStatusManager().init(resumingTabIds);
