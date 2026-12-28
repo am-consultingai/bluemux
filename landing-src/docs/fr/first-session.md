@@ -34,37 +34,31 @@ Vous pouvez réordonner et renommer les espaces plus tard en les glissant dans l
 
 Un espace démarre vide. Ajoutez un onglet avec <kbd>⌘T</kbd> ou avec le bouton **+** dans la barre d'onglets.
 
-Choisissez un **modèle** :
+Choisissez ce qu'il doit exécuter :
 
 - **Terminal** — un shell vide. Idéal pour `vim`, `docker`, des scripts.
-- **Claude** — démarre avec `claude` déjà en cours d'exécution dans le shell.
+- **Claude** — un terminal avec `claude` déjà en cours d'exécution.
 
-{% call callout('tip', 'Les modèles ne sont que des raccourcis') %}
-En coulisses, chaque onglet est un shell standard. Le modèle Claude consiste juste à « ouvrir un terminal et exécuter `claude` ». Si vous lancez `claude` manuellement plus tard dans un onglet Terminal, bluemux le remarque et commence à afficher son statut de la même façon.
+{% call callout('tip', 'Taper claude marche aussi') %}
+Si vous lancez `claude` vous-même dans un onglet Terminal, bluemux le remarque et affiche son statut de la même façon.
 {% endcall %}
 
 ## Lire le statut de session
 
-Regardez la **ligne de session de la barre latérale** pour votre onglet. Vous y verrez l'un de ces indicateurs :
+Regardez votre espace de travail dans la **barre latérale**. Il indique combien de sessions vous attendent, sont en cours ou sont terminées. Chaque onglet affiche l'un de ces états :
 
 | État | Signification |
 |---|---|
-| **Inactif** (gris) | Claude attend votre saisie. |
-| **Occupé** (spinner violet) | Claude travaille — lecture de fichiers, exécution d'outils. |
+| **Inactif** (pas de point ; un anneau gris dans la barre latérale) | Claude attend votre saisie. |
+| **Occupé** (spinner) | Claude travaille — lecture de fichiers, exécution d'outils. |
 | **Saisie requise** (orange) | Claude attend une autorisation ou a posé une question. |
-| **À examiner** (bleu) | Travail terminé, Claude s'est arrêté ; il y a quelque chose à vérifier. |
+| **À examiner** (violet) | Travail terminé, Claude s'est arrêté ; il y a quelque chose à vérifier. |
 
 Les transitions sont quasi instantanées. Voir [Statut de session](/bluemux/fr/docs/session-status/) pour le détail de la détection.
 
 ## Répondre à une demande de permission
 
-Quand Claude veut exécuter un outil ou modifier un fichier, bluemux **intercepte l'invite** et l'affiche en ligne dans la vue de session. Vous pouvez :
-
-- Cliquer sur **1 · Oui** / **2 · Oui, toujours** / **3 · Non**, ou
-- Appuyer sur les touches numériques de votre clavier, ou
-- L'ignorer et répondre depuis votre téléphone — la même alerte arrive en Web Push mobile.
-
-La CLI Claude n'est jamais réellement bloquée par l'invite interceptée ; bluemux renvoie votre réponse en sous-main.
+Quand Claude veut exécuter un outil ou modifier un fichier, l'onglet et son espace de travail passent à l'orange. Si vous avez activé les notifications et que bluemux n'est ouvert sur aucun écran, votre téléphone vous prévient. Répondez dans le terminal de Claude avec les touches numériques. Plus de détails dans [Invites de permission](/bluemux/fr/docs/permission-prompts/).
 
 ## Diviser et naviguer
 
@@ -81,7 +75,7 @@ Liste complète sur la page [Raccourcis clavier](/bluemux/fr/docs/keyboard-short
 
 Fermez le navigateur. Vos onglets ne disparaissent pas — tmux les maintient ouverts sur le serveur. Revenez une heure plus tard (ou une semaine) et bluemux restaure exactement la même mise en page, y compris les ratios de division et les répertoires de travail.
 
-Même un redémarrage du serveur est récupérable : au démarrage, bluemux lit la mise en page sauvegardée dans `~/.bluemux/workspaces.json`, relance les shells dans les bons répertoires et rattache les sessions Claude quand c'est possible.
+Même un redémarrage du serveur est récupérable : au démarrage, bluemux lit la mise en page sauvegardée dans `~/.bluemux/workspaces.json`, relance les shells dans les bons répertoires et rouvre les conversations Claude qu'il a lancées. Un `claude` que vous avez tapé vous-même n'est pas rouvert.
 
 ## Y accéder depuis votre téléphone
 

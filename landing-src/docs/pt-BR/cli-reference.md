@@ -68,7 +68,9 @@ A flag `-t` / `--type` escolhe o tipo de painel. Valores válidos:
 | Valor | Painel |
 |---|---|
 | `terminal` | Shell comum |
-| `claude-code` | Shell com `claude` já em execução |
+| `claude-code` | Aba de terminal com `claude` já em execução |
+| `codex-cli` | Aba Codex |
+| `agent-sessions` | Lista de sessões recentes do Claude e do Codex |
 | `web-browser` | Navegador embutido (somente Electron) |
 | `diff` | Painel de Git diff |
 
@@ -92,7 +94,7 @@ Eles só funcionam quando o tipo de painel da aba é `web-browser`, e só no app
 # Encontre seu workspace
 bluemux workspaces
 
-# Crie uma aba Claude no workspace ws-MMKl07
+# Inicie o Claude em uma nova aba do workspace ws-MMKl07
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Envie um prompt (TAB_ID vem de `tab list`)

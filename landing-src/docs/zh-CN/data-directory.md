@@ -65,9 +65,9 @@ bluemux 的所有持久状态 — 设置、布局、会话历史、缓存 — �
 
 | 文件 | 内容 |
 |---|---|
-| `layout.json` | 递归的窗格 / 标签树:叶子 `pane` 节点带 `tabs[]`,`split` 节点带 `children[]` 和 `ratio`。每个标签携带 tmux 会话名(`pt-{wsId}-{paneId}-{tabId}`)、缓存的 `cliState`、`claudeSessionId`、最近一次 resume 命令。 |
-| `message-history.json` | 每个工作区的 Claude 输入历史。上限 500 条。 |
-| `claude-prompt.md` | 该工作区每个 Claude 标签传入的 `--append-system-prompt-file` 内容。在工作区创建 / 重命名 / 目录变更时重生成。 |
+| `layout.json` | 递归的窗格 / 标签树:叶子 `pane` 节点带 `tabs[]`,`split` 节点带 `children[]` 和 `ratio`。每个标签携带 tmux 会话名(`pt-{wsId}-{paneId}-{tabId}`)、缓存的 `cliState`,以及系统重启后要重新打开的 Claude 对话。 |
+| `message-history.json` | 每个工作区中 Codex 标签输入栏的历史。上限 500 条。 |
+| `claude-prompt.md` | bluemux 在该工作区启动的每个 Claude 所传入的 `--append-system-prompt-file` 内容。在工作区创建 / 重命名 / 目录变更时重生成。 |
 
 只删除 `workspaces/{wsId}/layout.json` 即可把那个工作区的布局重置为默认窗格,而不动其他工作区。
 

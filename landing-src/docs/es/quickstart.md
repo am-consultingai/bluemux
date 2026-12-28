@@ -44,10 +44,10 @@ El primer arranque te guía para crear una contraseña y tu primer espacio de tr
 Desde el panel:
 
 1. Haz clic en **Nueva pestaña** dentro de cualquier espacio de trabajo.
-2. Elige la plantilla **Claude** (o ejecuta `claude` en una terminal normal).
-3. bluemux detecta el CLI de Claude en marcha y empieza a mostrar el estado, la línea de tiempo en directo y los avisos de permisos.
+2. Elige **Claude** (o ejecuta `claude` en una terminal normal).
+3. bluemux muestra su estado en la pestaña y en el espacio de trabajo, y te avisa cuando termina o te necesita.
 
-Tu sesión persistirá aunque cierres el navegador — tmux mantiene el proceso vivo en el servidor.
+Tu sesión persistirá aunque cierres el navegador — tmux mantiene el proceso vivo en el servidor. Tras un reinicio del equipo, las conversaciones iniciadas desde el menú se vuelven a abrir; un `claude` que hayas escrito tú, no.
 
 ## Acceder desde el móvil
 

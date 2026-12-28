@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Her WebSocket'in tek bir amacı vardır; multiplex yapmazlar. Kimlik doğrulama,
 | Bileşen | Kütüphane | Amaç |
 |---|---|---|
 | Terminal paneli | `xterm.js` | `/api/terminal`'den gelen baytları çizer. Tuş vuruşlarını, yeniden boyutlandırma olaylarını, başlık değişikliklerini (`onTitleChange`) yayar. |
-| Oturum zaman tüneli | React + `useTimeline` | `/api/timeline`'dan Claude turlarını çizer. `cliState` türetimi yok — hepsi sunucu tarafı. |
+| Oturum zaman tüneli | React + `useTimeline` | Codex sekmelerinin sohbet görünümünü `/api/timeline`'dan çizer. `cliState` türetimi yok — hepsi sunucu tarafı. |
 | Durum göstergeleri | Zustand `useTabStore` | `/api/status` mesajlarıyla sürülen sekme rozetleri, kenar çubuğu noktaları, bildirim sayıları. |
 | Çoklu cihaz senkronizasyonu | `useSyncClient` | Başka bir cihazda yapılan çalışma alanı / düzen düzenlemelerini `/api/sync` üzerinden izler. |
 
@@ -46,7 +47,7 @@ Sekme başlıkları ve ön plan süreci, xterm.js'in `onTitleChange` olayından 
 | Yol | Handler | Yön | Kullanım |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | çift yönlü, ikili | Bir tmux oturumuna bağlı `node-pty` üzerinden terminal G/Ç |
-| `/api/timeline` | `timeline-server.ts` | sunucu → istemci | JSONL'den ayrıştırılan Claude oturum girişlerini akıtır |
+| `/api/timeline` | `timeline-server.ts` | sunucu → istemci | JSONL'den ayrıştırılan Codex oturum girişlerini akıtır |
 | `/api/status` | `status-server.ts` | çift yönlü, JSON | Sunucudan `status:sync` / `status:update` / `status:hook-event`, istemciden `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` |
 | `/api/sync` | `sync-server.ts` | çift yönlü, JSON | Çapraz cihaz çalışma alanı durumu |
 
@@ -69,7 +70,7 @@ Geri basınç: WS `bufferedAmount > 1 MB` olduğunda `pty.pause`, `256 KB` altı
 
 ### Status manager
 
-`src/lib/status-manager.ts`, `cliState` için tek doğruluk kaynağıdır. Hook olayları `/api/status/hook` (token-doğrulanmış POST) üzerinden akar, sıralanır (sekme başına `eventSeq`) ve `deriveStateFromEvent` tarafından `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` durumlarına indirgenir. JSONL izleyici, tek bir sentetik `interrupt` olayı dışında yalnızca metadata günceller.
+`src/lib/status-manager.ts`, `cliState` için tek doğruluk kaynağıdır. Claude için durum, `~/.claude/sessions/` altındaki oturum dosyalarından gelir; hook'lar Codex ve eski Claude sürümleri için kullanılır. Hook olayları `/api/status/hook` (token-doğrulanmış POST) üzerinden akar, sıralanır (sekme başına `eventSeq`) ve `deriveStateFromEvent` tarafından `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` durumlarına indirgenir. JSONL izleyici, tek bir sentetik `interrupt` olayı dışında yalnızca metadata günceller.
 
 Tam durum makinesi için [Oturum durumu (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md) sayfasına bakın.
 
@@ -92,10 +93,11 @@ Tam tmux kurulumu, komut sarmalayıcı ve süreç tespit detayları için [tmux 
 
 ## Claude CLI entegrasyonu
 
-bluemux Claude'u fork etmez veya sarmalamaz — `claude` ikili dosyası kurduğunuz her ne ise odur. İki şey eklenir:
+bluemux Claude'u fork etmez veya sarmalamaz — `claude` ikili dosyası kurduğunuz her ne ise odur. Üç şey eklenir:
 
-1. **Hook ayarları** — Başlangıçta `ensureHookSettings()` `~/.bluemux/hooks.json`, `status-hook.sh` ve `statusline.sh`'i yazar. Her Claude sekmesi `--settings ~/.bluemux/hooks.json` ile başlar, böylece `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` hepsi sunucuya geri POST eder.
-2. **JSONL okumaları** — `~/.claude/projects/**/*.jsonl`, canlı konuşma görünümü için `timeline-server.ts` tarafından ayrıştırılır ve `~/.claude/sessions/`'taki PID dosyaları aracılığıyla çalışan bir Claude sürecini tespit etmek için `session-detection.ts` tarafından izlenir.
+1. **Hook ayarları** — Başlangıçta `ensureHookSettings()` `~/.bluemux/hooks.json`, `status-hook.sh` ve `statusline.sh`'i yazar. bluemux'tan başlatılan Claude `--settings ~/.bluemux/hooks.json` ile çalışır, böylece `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` hepsi sunucuya geri POST eder.
+2. **Oturum dosyaları** — `~/.claude/sessions/*.json`, hangi Claude'un hangi terminal sekmesinde çalıştığını ve durumunu `live-sessions.ts`'e bildirir. Bu, kendiniz yazıp başlattığınız `claude`'u da kapsar.
+3. **JSONL okumaları** — `~/.claude/projects/**/*.jsonl`; oturum listesi, istatistikler ve bildirimlerde gösterilen prompt için, ayrıca Claude'un yanıt verip vermediğini anlamak için okunur.
 
 Hook betikleri `~/.bluemux/port` ve `~/.bluemux/cli-token`'ı okur ve `x-pmux-token` ile POST eder. Sunucu kapalıysa sessizce başarısız olurlar, böylece Claude çalışırken bluemux'ı kapatmak hiçbir şeyi çökertmez.
 

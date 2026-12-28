@@ -19,6 +19,7 @@ xterm.js  ◀──ws /api/terminal──▶  terminal-server.ts  ──node-pty
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | コンポーネント | ライブラリ | 目的 |
 |---|---|---|
 | ターミナルペイン | `xterm.js` | `/api/terminal` のバイトを描画。キーストローク、リサイズイベント、タイトル変更 (`onTitleChange`) を発信。 |
-| セッションタイムライン | React + `useTimeline` | `/api/timeline` から Claude のターンを描画。`cliState` の派生はしない — それはすべてサーバ側。 |
+| セッションタイムライン | React + `useTimeline` | `/api/timeline` から Codex タブのチャットビューを描画。`cliState` の派生はしない — それはすべてサーバ側。 |
 | ステータスインジケータ | Zustand `useTabStore` | `/api/status` メッセージで駆動されるタブバッジ、サイドバードット、通知数。 |
 | マルチデバイス同期 | `useSyncClient` | `/api/sync` 経由で他のデバイスで行われたワークスペース / レイアウト編集を監視。 |
 
@@ -46,7 +47,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | パス | ハンドラ | 方向 | 用途 |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | 双方向、バイナリ | tmux セッションにアタッチした `node-pty` 経由のターミナル I/O |
-| `/api/timeline` | `timeline-server.ts` | サーバ → クライアント | JSONL からパースした Claude セッションエントリをストリーム |
+| `/api/timeline` | `timeline-server.ts` | サーバ → クライアント | JSONL からパースした Codex セッションエントリをストリーム |
 | `/api/status` | `status-server.ts` | 双方向、JSON | サーバから `status:sync` / `status:update` / `status:hook-event`、クライアントから `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` |
 | `/api/sync` | `sync-server.ts` | 双方向、JSON | クロスデバイスのワークスペース状態 |
 
@@ -69,7 +70,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 
 ### ステータスマネージャ
 
-`src/lib/status-manager.ts` は `cliState` の単一の信頼できるソースです。フックイベントは `/api/status/hook` (トークン認証 POST) を経由し、(タブごとに `eventSeq` で) シーケンス化され、`deriveStateFromEvent` によって `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` に reduce されます。JSONL ウォッチャーは合成 `interrupt` イベントを除いてメタデータのみを更新します。
+`src/lib/status-manager.ts` は `cliState` の単一の信頼できるソースです。Claude の状態は `~/.claude/sessions/` のセッションファイルから取得し、フックは Codex と古いバージョンの Claude に使います。フックイベントは `/api/status/hook` (トークン認証 POST) を経由し、(タブごとに `eventSeq` で) シーケンス化され、`deriveStateFromEvent` によって `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` に reduce されます。JSONL ウォッチャーは合成 `interrupt` イベントを除いてメタデータのみを更新します。
 
 完全な状態マシンは [Session status (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md) を参照してください。
 
@@ -92,10 +93,11 @@ tmux ソケット: purple
 
 ## Claude CLI 統合
 
-bluemux は Claude を fork したりラップしたりしません — `claude` バイナリはあなたがインストールしているものそのままです。2 つだけ追加されます:
+bluemux は Claude を fork したりラップしたりしません — `claude` バイナリはあなたがインストールしているものそのままです。3 つだけ追加されます:
 
-1. **フック設定** — 起動時に `ensureHookSettings()` が `~/.bluemux/hooks.json`、`status-hook.sh`、`statusline.sh` を書き込みます。すべての Claude タブは `--settings ~/.bluemux/hooks.json` 付きで起動するので、`SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` がすべてサーバに POST し返されます。
-2. **JSONL 読み込み** — `~/.claude/projects/**/*.jsonl` は `timeline-server.ts` がライブ会話ビュー用にパースし、`session-detection.ts` が `~/.claude/sessions/` の PID ファイル経由で動作中の Claude プロセスを検出するために監視します。
+1. **フック設定** — 起動時に `ensureHookSettings()` が `~/.bluemux/hooks.json`、`status-hook.sh`、`statusline.sh` を書き込みます。bluemux から起動した Claude には `--settings ~/.bluemux/hooks.json` が付くので、`SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` がすべてサーバに POST し返されます。
+2. **セッションファイル** — `live-sessions.ts` は `~/.claude/sessions/*.json` から、どのターミナルタブでどの Claude が動作しているかと、そのステータスを把握します。自分で入力した `claude` も対象です。
+3. **JSONL 読み込み** — `~/.claude/projects/**/*.jsonl` は、セッション一覧、統計、通知に表示するプロンプト、そして Claude が返信したかどうかの判定のために読み込みます。
 
 フックスクリプトは `~/.bluemux/port` と `~/.bluemux/cli-token` を読み、`x-pmux-token` 付きで POST します。サーバが落ちていれば静かに失敗するので、Claude が動いている最中に bluemux を閉じても何もクラッシュしません。
 

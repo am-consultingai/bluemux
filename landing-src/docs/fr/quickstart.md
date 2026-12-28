@@ -44,10 +44,10 @@ Vous préférez une installation persistante ? `pnpm add -g bluemux && bluemux` 
 Depuis le tableau de bord :
 
 1. Cliquez sur **Nouvel onglet** dans n'importe quel espace de travail.
-2. Choisissez le modèle **Claude** (ou exécutez simplement `claude` dans un terminal classique).
-3. bluemux détecte la CLI Claude en cours d'exécution et commence à afficher le statut, la timeline en direct et les invites de permission.
+2. Choisissez **Claude** (ou exécutez simplement `claude` dans un terminal classique).
+3. bluemux affiche son statut sur l'onglet et l'espace de travail, et vous prévient quand il a fini ou qu'il a besoin de vous.
 
-Votre session persiste même si vous fermez le navigateur — tmux maintient le processus en vie sur le serveur.
+Votre session persiste même si vous fermez le navigateur — tmux maintient le processus en vie sur le serveur. Après un redémarrage de la machine, les conversations lancées depuis le menu se rouvrent ; un `claude` que vous avez tapé vous-même, non.
 
 ## Y accéder depuis votre téléphone
 

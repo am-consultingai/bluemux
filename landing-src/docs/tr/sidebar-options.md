@@ -6,7 +6,7 @@ permalink: /tr/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Kenar çubuğu ve girdi çubuğu, yeniden şekillendirebileceğiniz küçük listelerden oluşur — kenar çubuğunun altındaki kısayol bağlantıları, girdinin üstündeki prompt düğmeleri. Ayarlar'daki Claude sekmesi, panelden başlattığınız oturumlar için CLI seviyesi anahtarları barındırır.
+Kenar çubuğu ve girdi çubuğu, yeniden şekillendirebileceğiniz küçük listelerden oluşur — kenar çubuğunun altındaki kısayol bağlantıları, Codex sekmelerinde girdi çubuğunun altındaki prompt düğmeleri. Ayarlar'daki Claude sekmesi, panelden başlattığınız oturumlar için CLI seviyesi anahtarları barındırır.
 
 ## Kenar çubuğu öğeleri
 
@@ -36,7 +36,7 @@ Yerleşik öğeler (bluemux'ın getirdiği) yalnızca bir anahtar ve bir tutama�
 
 ## Hızlı promptlar
 
-Ayarlar → **Hızlı Promptlar** sekmesi. Bunlar Claude girdi alanının üstünde oturan düğmelerdir — önceden hazırlanmış bir mesaj göndermek için tek tıklama.
+Ayarlar → **Hızlı Komutlar** sekmesi. Bunlar Codex sekmelerinde girdi çubuğunun altındaki düğmelerdir — tek tıkla kayıtlı metni girdiye ekler.
 
 Kenar çubuğu öğeleriyle aynı desen:
 
@@ -57,13 +57,9 @@ Ayarlar → **Claude** sekmesi. Bu bayraklar *bluemux'ın yeni sekmelerde Claude
 
 Bu, resmi CLI'nın sunduğu aynı bayraktır — bluemux üstüne hiçbir güvenlik gevşetmez. Açmadan önce [Anthropic'in dokümantasyonunu](https://docs.anthropic.com/en/docs/claude-code/cli-reference) okuyun. Yalnızca güvenilir çalışma alanları için seçmeli olarak değerlendirin.
 
-### Claude ile Terminali Göster
+### Terminali ajanla göster
 
-**Açıkken** (varsayılan): Bir Claude sekmesi canlı oturum görünümünü *ve* alttaki terminal panelini yan yana gösterir, böylece istediğinizde shell'e atlayabilirsiniz.
-
-**Kapalıyken**: Yeni Claude sekmeleri terminal daraltılmış olarak açılır. Oturum görünümü tüm paneli doldurur. Sekme başına terminal'i yine de manuel olarak genişletebilirsiniz; bu yalnızca yeni oluşturulan sekmeler için varsayılanı değiştirir.
-
-Claude'u çoğunlukla zaman tüneli görünümünden sürerseniz ve daha temiz bir varsayılan istiyorsanız kapalı ayarını kullanın.
+Bu ayar **Codex sekmeleri** içindir. **Açıkken** (varsayılan) terminal, sohbet görünümünün altında gösterilir. **Kapalıyken** yeni Codex sekmeleri terminal daraltılmış olarak açılır; yine de her sekmede genişletebilirsiniz.
 
 ## Sıradaki adımlar
 

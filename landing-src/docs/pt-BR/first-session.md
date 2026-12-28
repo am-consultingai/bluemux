@@ -34,37 +34,31 @@ Você pode reordenar e renomear workspaces depois, arrastando na barra lateral.
 
 Um workspace começa vazio. Adicione uma aba com <kbd>⌘T</kbd> ou pelo botão **+** na barra de abas.
 
-Escolha um **template**:
+Escolha o que ela deve rodar:
 
 - **Terminal** — um shell em branco. Bom para `vim`, `docker`, scripts.
-- **Claude** — começa com `claude` já rodando no shell.
+- **Claude** — um terminal com `claude` já rodando.
 
-{% call callout('tip', 'Templates são apenas atalhos') %}
-Por baixo dos panos, toda aba é um shell comum. O template Claude é só "abre um terminal e roda `claude`". Se mais tarde você rodar `claude` manualmente em uma aba Terminal, o bluemux percebe e começa a exibir o status do mesmo jeito.
+{% call callout('tip', 'Digitar claude também funciona') %}
+Se você mesmo rodar `claude` em uma aba Terminal, o bluemux percebe e mostra o status do mesmo jeito.
 {% endcall %}
 
 ## Leia o status da sessão
 
-Olhe a **linha da sessão na barra lateral** correspondente à sua aba. Você verá um destes indicadores:
+Olhe o seu workspace na **barra lateral**. Ele diz quantas sessões precisam de você, estão trabalhando ou já terminaram. Cada aba mostra um destes estados:
 
 | Estado | Significado |
 |---|---|
-| **Idle** (cinza) | O Claude está esperando seu próximo input. |
-| **Busy** (spinner roxo) | O Claude está trabalhando — lendo arquivos, executando ferramentas. |
+| **Idle** (sem ponto; um anel cinza na barra lateral) | O Claude está esperando seu próximo input. |
+| **Busy** (spinner) | O Claude está trabalhando — lendo arquivos, executando ferramentas. |
 | **Needs input** (âmbar) | O Claude bateu em um prompt de permissão ou fez uma pergunta. |
-| **Review** (azul) | Trabalho concluído, Claude parou; tem algo para você conferir. |
+| **Review** (roxo) | Trabalho concluído, Claude parou; tem algo para você conferir. |
 
 As transições são quase instantâneas. Veja [Status da sessão](/bluemux/pt-BR/docs/session-status/) para entender como isso é detectado.
 
 ## Responda a um prompt de permissão
 
-Quando o Claude pede para rodar uma ferramenta ou editar um arquivo, o bluemux **intercepta o prompt** e o exibe inline na visualização de sessão. Você pode:
-
-- Clicar em **1 · Sim** / **2 · Sim, sempre** / **3 · Não**, ou
-- Pressionar as teclas de número no teclado, ou
-- Ignorar e responder pelo celular — o Web Push mobile dispara o mesmo alerta.
-
-O CLI do Claude nunca de fato fica travado no prompt interceptado; o bluemux devolve a sua resposta.
+Quando o Claude pede para rodar uma ferramenta ou editar um arquivo, a aba e o workspace dela ficam âmbar. Se você ativou as notificações e o bluemux não está aberto em nenhuma tela, o celular avisa você. Responda no terminal do Claude com as teclas de número. Mais em [Prompts de permissão](/bluemux/pt-BR/docs/permission-prompts/).
 
 ## Divida e alterne
 
@@ -81,7 +75,7 @@ Lista completa em [Atalhos de teclado](/bluemux/pt-BR/docs/keyboard-shortcuts/).
 
 Feche o navegador. Suas abas não vão a lugar nenhum — o tmux as mantém vivas no servidor. Volte daqui a uma hora (ou uma semana), e o bluemux restaura o layout exato, incluindo proporções de divisão e diretórios de trabalho.
 
-Até um reboot do servidor é recuperável: ao reiniciar, o bluemux lê o layout salvo em `~/.bluemux/workspaces.json`, relança shells nos diretórios certos e reconecta sessões Claude quando possível.
+Até um reboot do servidor é recuperável: ao reiniciar, o bluemux lê o layout salvo em `~/.bluemux/workspaces.json`, relança shells nos diretórios certos e reabre as conversas do Claude que ele iniciou. Um `claude` que você mesmo digitou não é reaberto.
 
 ## Acesse pelo celular
 

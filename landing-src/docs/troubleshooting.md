@@ -81,7 +81,7 @@ If tmux says "no server running", the host rebooted or something killed tmux. Se
 
 ### A Claude session won't resume
 
-`autoResumeOnStartup` re-runs the saved `claude --resume <uuid>` for each tab, but if the corresponding `~/.claude/projects/.../sessionId.jsonl` no longer exists (deleted, archived, or the project moved) the resume will fail. Open the tab and start a new conversation.
+After a reboot, bluemux reopens the conversations it started, not a `claude` you typed yourself. It also doesn't reopen one you had left before. If the corresponding `~/.claude/projects/.../sessionId.jsonl` no longer exists (deleted, archived, or the project moved), the resume fails; start a new conversation.
 
 ### My tabs all show "unknown"
 
@@ -172,7 +172,7 @@ Delete `~/.bluemux/config.json` and restart. Onboarding starts over. Workspaces,
 
 ### Tab indicator stuck on "busy" forever
 
-The `busy stuck safety net` flips a tab silently to `idle` after ten minutes if the Claude process has died. If you'd rather not wait, close and reopen the tab — that resets local state and the next hook event will resume from a clean slate. For root-cause investigation, run with `LOG_LEVELS=hooks=debug,status=debug`.
+If Claude was killed, bluemux notices within about a minute and clears the status. In a Codex tab this can occasionally take up to ten minutes; if you'd rather not wait, close the tab and open a new one. For root-cause investigation, run with `LOG_LEVELS=hooks=debug,status=debug`.
 
 ### Does it conflict with my existing tmux config?
 

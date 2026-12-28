@@ -34,37 +34,31 @@ You can reorder and rename workspaces later by dragging in the sidebar.
 
 A workspace starts empty. Add a tab with <kbd>⌘T</kbd> or the **+** button on the tab bar.
 
-Pick a **template**:
+Pick what it should run:
 
 - **Terminal** — a blank shell. Good for `vim`, `docker`, scripts.
-- **Claude** — starts with `claude` already running in the shell.
+- **Claude** — a terminal with `claude` already running.
 
-{% call callout('tip', 'Templates are just shortcuts') %}
-Under the hood every tab is a regular shell. The Claude template is just "open a terminal and run `claude`". If you run `claude` manually in a Terminal tab later, bluemux notices and starts surfacing its status the same way.
+{% call callout('tip', 'Typing claude works too') %}
+If you run `claude` yourself in a Terminal tab, bluemux notices and shows its status the same way.
 {% endcall %}
 
 ## Read the session status
 
-Look at the **sidebar session row** for your tab. You'll see one of these indicators:
+Look at your workspace in the **sidebar**. It says how many sessions need you, are working, or have finished. Each tab shows one of these:
 
 | State | Meaning |
 |---|---|
-| **Idle** (gray) | Claude is waiting for your input. |
-| **Busy** (purple spinner) | Claude is working — reading files, running tools. |
+| **Idle** (no dot; a gray ring in the sidebar) | Claude is waiting for your input. |
+| **Busy** (spinner) | Claude is working — reading files, running tools. |
 | **Needs input** (amber) | Claude hit a permission prompt or asked a question. |
-| **Review** (blue) | Work done, Claude stopped; there's something to check. |
+| **Review** (purple) | Work done, Claude stopped; there's something to check. |
 
 Transitions are near-instant. See [Session status](/bluemux/docs/session-status/) for how this is detected.
 
 ## Respond to a permission prompt
 
-When Claude asks to run a tool or edit a file, bluemux **intercepts the prompt** and shows it inline in the session view. You can:
-
-- Click **1 · Yes** / **2 · Yes, always** / **3 · No**, or
-- Press the number keys on your keyboard, or
-- Ignore it and answer on your phone — mobile Web Push fires the same alert.
-
-The Claude CLI never actually blocks on the intercepted prompt; bluemux pipes your answer back.
+When Claude asks to run a tool or edit a file, the tab and its workspace turn amber. If you've turned notifications on and bluemux isn't open on any screen, your phone tells you. Answer in Claude's terminal with the number keys. More in [Permission prompts](/bluemux/docs/permission-prompts/).
 
 ## Split and switch
 
@@ -81,7 +75,7 @@ Full list on the [Keyboard shortcuts](/bluemux/docs/keyboard-shortcuts/) page.
 
 Close the browser. Your tabs don't go anywhere — tmux holds them open on the server. Refresh in an hour (or a week) and bluemux restores the exact layout, including split ratios and working directories.
 
-Even a server reboot is recoverable: on restart, bluemux reads the saved layout from `~/.bluemux/workspaces.json`, relaunches shells in the right directories, and reattaches Claude sessions where possible.
+Even a server reboot is recoverable: on restart, bluemux reads the saved layout from `~/.bluemux/workspaces.json`, relaunches shells in the right directories, and reopens the Claude conversations it started. A `claude` you typed yourself isn't reopened.
 
 ## Reach it from your phone
 

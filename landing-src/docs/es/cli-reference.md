@@ -68,7 +68,9 @@ El flag `-t` / `--type` elige el tipo de panel. Valores válidos:
 | Valor | Panel |
 |---|---|
 | `terminal` | Shell normal |
-| `claude-code` | Shell con `claude` ya en marcha |
+| `claude-code` | Pestaña de terminal con `claude` ya en marcha |
+| `codex-cli` | Pestaña Codex |
+| `agent-sessions` | Lista de sesiones recientes de Claude y Codex |
 | `web-browser` | Navegador embebido (solo Electron) |
 | `diff` | Panel de diff de Git |
 
@@ -92,7 +94,7 @@ Solo funcionan cuando el tipo de panel de la pestaña es `web-browser`, y solo e
 # Encontrar tu espacio de trabajo
 bluemux workspaces
 
-# Crear una pestaña Claude en el espacio ws-MMKl07
+# Iniciar Claude en una pestaña nueva del espacio ws-MMKl07
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Enviar un prompt (TAB_ID viene de `tab list`)

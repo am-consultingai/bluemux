@@ -1,33 +1,31 @@
 ---
 title: Quick-Prompts & Anhänge
-description: Eine gespeicherte Prompt-Bibliothek, Drag-Drop-Bilder, Datei-Anhänge und eine wiederverwendbare Nachrichten-History — alles in der Eingabeleiste unter der Timeline.
-eyebrow: Claude Code
+description: Eine gespeicherte Prompt-Bibliothek, Drag-Drop-Bilder, Datei-Anhänge und eine wiederverwendbare Nachrichten-History — alles in der Eingabeleiste der Codex-Tabs.
+eyebrow: Codex
 permalink: /de/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Die Eingabeleiste unter der Timeline ist mehr als ein Textfeld. Sie ist der Ort, an dem gespeicherte Prompts, Anhänge und Nachrichten-History leben, damit das, was du zehnmal am Tag tippst, nicht zehnmal getippt werden muss.
+Auf dieser Seite geht es um **Codex-Tabs**. Claude läuft in einem Terminal-Tab und hat seine eigene Eingabe; am Desktop kannst du Bilder auf dieses Terminal ziehen.
+
+Die Eingabeleiste unter der Chat-Ansicht ist mehr als ein Textfeld. Sie ist der Ort, an dem gespeicherte Prompts, Anhänge und Nachrichten-History leben, damit das, was du zehnmal am Tag tippst, nicht zehnmal getippt werden muss.
 
 ## Quick-Prompts
 
-Quick-Prompts sind kurze, benannte Einträge, gespeichert in `~/.bluemux/quick-prompts.json`. Sie erscheinen als Chips über der Eingabeleiste — ein Klick sendet den Prompt, als hättest du ihn getippt.
+Quick-Prompts sind kurze, benannte Einträge, gespeichert in `~/.bluemux/quick-prompts.json`. Sie erscheinen als Chips unter der Eingabeleiste — ein Klick setzt den Prompt in die Eingabe, fertig zum Senden.
 
 Zwei Built-ins sind out-of-the-box dabei und können jederzeit deaktiviert werden:
 
-- **Commit** — führt `/commit-commands:commit` aus
-- **Simplify** — führt `/simplify` aus
+- **Commit**
+- **Simplify**
 
-Eigene unter **Einstellungen → Quick-Prompts** hinzufügen:
+Eigene unter **Einstellungen → Schnellbefehle** hinzufügen:
 
 1. Klick **Prompt hinzufügen**.
-2. Gib einen Namen (das Chip-Label) und einen Body (was gesendet wird) an.
+2. Gib einen Namen (das Chip-Label) und einen Body (der Text, der eingefügt wird) an.
 3. Per Drag umsortieren. Toggle aus, um zu verstecken, ohne zu löschen.
 
-Was du im Body tippst, wird wortwörtlich gesendet — inklusive Slash-Commands, mehrzeiliger Prompts oder Templates wie „Erkläre die im Editor offene Datei und schlag eine Verbesserung vor."
-
-{% call callout('tip', 'Slash-Commands zählen') %}
-Quick-Prompts funktionieren prima als Ein-Klick-Trigger für Claude-Code-Slash-Commands. Ein „Review this PR"-Chip, der auf `/review` zeigt, spart jedes Mal ein paar Tastendrücke.
-{% endcall %}
+Was du im Body tippst, wird unverändert eingefügt — inklusive mehrzeiliger Prompts oder Templates wie „Erkläre die im Editor offene Datei und schlag eine Verbesserung vor."
 
 ## Bilder per Drag & Drop
 
@@ -43,9 +41,9 @@ Eine Thumbnail-Leiste erscheint über der Eingabe, solange Anhänge anstehen. Je
 
 ## Andere Datei-Anhänge
 
-Dieselbe Büroklammer funktioniert auch für Nicht-Bilddateien — Markdown, JSON, CSV, Source-Files, alles. bluemux legt sie in ein Temp-Verzeichnis und fügt den Pfad ein, damit Claude sie als Teil der Anfrage `read`en kann.
+Dieselbe Büroklammer funktioniert auch für Nicht-Bilddateien — Markdown, JSON, CSV, Source-Files, alles. bluemux legt sie in ein Temp-Verzeichnis und fügt den Pfad ein, damit Codex sie als Teil der Anfrage lesen kann.
 
-Das ist der einfachste Weg, etwas zu teilen, das Claude nicht selbst erreichen kann — wie ein von einer anderen Maschine kopierter Stack-Trace oder eine Config-Datei aus einem anderen Projekt.
+Das ist der einfachste Weg, etwas zu teilen, das Codex nicht selbst erreichen kann — wie ein von einer anderen Maschine kopierter Stack-Trace oder eine Config-Datei aus einem anderen Projekt.
 
 ## Mobil-freundlich
 
@@ -55,10 +53,7 @@ Die Eingabeleiste reflowt für schmale Bildschirme — die Chips werden zu einem
 
 ## Nachrichten-History
 
-Jeder Prompt, den du in einem Workspace gesendet hast, wird in einer pro-Workspace-History behalten. Um einen wiederzuverwenden:
-
-- Drück <kbd>↑</kbd> in einer leeren Eingabeleiste, um durch die letzten Nachrichten zu steppen
-- Oder öffne den **History**-Picker für eine durchsuchbare Liste
+Jeder Prompt, den du in einem Workspace gesendet hast, wird in einer pro-Workspace-History behalten. Um einen wiederzuverwenden, öffne den **Nachrichtenverlauf**, eine durchsuchbare Liste.
 
 Alte Einträge können aus dem Picker gelöscht werden. History wird neben anderen Workspace-Daten unter `~/.bluemux/` gespeichert, niemals außerhalb der Maschine gesendet.
 
@@ -69,11 +64,10 @@ Alte Einträge können aus dem Picker gelöscht werden. History wird neben ander
 | <kbd>⌘I</kbd> | Eingabe von überall in der Session-Ansicht fokussieren |
 | <kbd>Enter</kbd> | Senden |
 | <kbd>⇧Enter</kbd> | Neue Zeile einfügen |
-| <kbd>Esc</kbd> | Während Claude busy ist, einen Interrupt senden |
-| <kbd>↑</kbd> | Durch die Nachrichten-History zurück steppen (wenn leer) |
+| <kbd>Esc</kbd> | Eingabeleiste verlassen und das Terminal fokussieren |
 
 ## Wie es weitergeht
 
-- **[Live-Session-Ansicht](/bluemux/de/docs/live-session-view/)** — wo deine Prompts und Claudes Antworten erscheinen.
+- **[Live-Session-Ansicht](/bluemux/de/docs/live-session-view/)** — wo deine Prompts und die Antworten erscheinen.
 - **[Tastenkürzel](/bluemux/de/docs/keyboard-shortcuts/)** — die vollständige Bindungstabelle.
 - **[Berechtigungs-Prompts](/bluemux/de/docs/permission-prompts/)** — was passiert, wenn du eine Anfrage sendest, die Approval braucht.

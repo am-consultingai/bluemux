@@ -1,88 +1,48 @@
 ---
 title: Statut de session
-description: Comment bluemux transforme l'activité Claude Code en un badge à quatre états — et pourquoi il se met à jour quasi instantanément.
-eyebrow: Claude Code
+description: Comment bluemux sait si Claude ou Codex travaille, vous attend ou a terminé.
+eyebrow: Claude Code & Codex
 permalink: /fr/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Chaque session de la barre latérale porte un point coloré qui vous indique, d'un coup d'œil, ce que fait Claude. Cette page explique d'où viennent ces quatre états et comment ils restent synchronisés sans que vous ayez à passer dans le terminal.
+Chaque onglet où tourne Claude, et chaque onglet Codex, vous indique d'un coup d'œil ce qu'il fait, et son espace de travail en fait le total : « 1 vous attend », « 2 en cours », « 1 terminée ». Cette page explique d'où viennent ces états.
 
 ## Les quatre états
 
 | État | Indicateur | Signification |
 |---|---|---|
-| **Inactif** | aucun / gris | Claude attend votre prochain prompt. |
-| **Occupé** | spinner violet | Claude traite — lit, édite, exécute des outils. |
+| **Inactif** | aucun sur l'onglet, anneau gris dans la barre latérale | Claude attend votre prochain prompt. |
+| **Occupé** | spinner | Claude traite — lit, édite, exécute des outils. |
 | **Saisie requise** | pulsation orange | Une invite de permission ou une question vous attend. |
 | **À examiner** | pulsation violette | Claude a fini et il y a quelque chose à vérifier. |
 
 Une cinquième valeur, **inconnu**, apparaît brièvement pour les onglets qui étaient `busy` au redémarrage du serveur. Elle se résout d'elle-même dès que bluemux peut revérifier la session.
 
-## Les hooks sont la source de vérité
+## D'où viennent les états
 
-bluemux installe une configuration de hook Claude Code dans `~/.bluemux/hooks.json` et un petit script shell dans `~/.bluemux/status-hook.sh`. Le script est enregistré pour cinq événements de hook Claude Code et POST chacun au serveur local avec un token CLI :
+**Claude** écrit un petit fichier pour chaque session en cours sous `~/.claude/sessions/`, avec son statut et le terminal dans lequel elle tourne. bluemux lit ces fichiers : peu importe donc que vous ayez lancé Claude depuis bluemux ou tapé `claude` vous-même. Les anciennes versions de Claude qui n'y indiquent pas de statut sont suivies par des hooks, dont seul dispose un Claude lancé depuis bluemux.
 
-| Hook Claude Code | État résultant |
-|---|---|
-| `SessionStart` | idle |
-| `UserPromptSubmit` | busy |
-| `Notification` (permission uniquement) | needs-input |
-| `Stop` / `StopFailure` | review |
-| `PreCompact` / `PostCompact` | affiche l'indicateur de compaction (état inchangé) |
+**Codex** communique son état par des hooks que bluemux ajoute au lancement de Codex.
 
-Comme les hooks se déclenchent au moment où Claude Code transitionne, la barre latérale se met à jour avant que vous ne le remarquiez dans le terminal.
+« À examiner » signifie que Claude ou Codex a réellement répondu. Si vous pressez <kbd>Esc</kbd>, ou exécutez une commande sans réponse, l'onglet redevient inactif sans notification.
 
-{% call callout('note', 'Notifications de permission uniquement') %}
-Le hook `Notification` de Claude se déclenche pour plusieurs raisons. bluemux ne bascule en **needs-input** que quand la notification est `permission_prompt` ou `worker_permission_prompt`. Les rappels d'inactivité et autres types de notification ne déclenchent pas le badge.
-{% endcall %}
+Une vérification plus lente, toutes les 30–60 secondes, rattrape les changements manqués et repère les sessions dont le processus a été tué.
 
-## La détection de processus tourne en parallèle
+## Après un redémarrage du serveur
 
-Savoir si la CLI Claude tourne réellement est suivi séparément de l'état de travail. Deux chemins coopèrent :
-
-- **Changements de titre tmux** — chaque volet rapporte `pane_current_command|pane_current_path` comme titre. xterm.js livre le changement via `onTitleChange`, et bluemux ping `/api/check-claude` pour confirmer.
-- **Parcours de l'arbre de processus** — côté serveur, `detectActiveSession` regarde le PID du shell du volet, parcourt ses enfants et compare avec les fichiers PID que Claude écrit sous `~/.claude/sessions/`.
-
-Si le répertoire n'existe pas, l'interface affiche un écran « Claude pas installé » au lieu d'un point d'état.
-
-## Le watcher JSONL comble les trous
-
-Claude Code écrit un transcript JSONL pour chaque session sous `~/.claude/projects/`. Pendant qu'un onglet est `busy`, `needs-input`, `unknown` ou `ready-for-review`, bluemux surveille ce fichier avec `fs.watch` pour deux raisons :
-
-- **Métadonnées** — outil courant, dernier extrait assistant, comptes de tokens. Tout cela alimente la timeline et la barre latérale sans changer l'état.
-- **Interrupt synthétique** — quand vous pressez Esc en plein flux, Claude écrit `[Request interrupted by user]` dans le JSONL mais ne déclenche aucun hook. Le watcher détecte cette ligne et synthétise un événement `interrupt` pour que l'onglet revienne en idle au lieu de rester bloqué en busy.
-
-## Le polling est un filet de sécurité, pas le moteur
-
-Un polling de métadonnées tourne toutes les 30–60 secondes selon le nombre d'onglets. Il **ne décide pas** de l'état — c'est strictement le rôle du chemin hook. Le polling existe pour :
-
-- Découvrir de nouveaux volets tmux
-- Récupérer toute session restée busy plus de 10 minutes avec un processus Claude mort
-- Rafraîchir info de processus, ports et titres
-
-C'est le « polling de repli 5–15 s » mentionné sur la page d'accueil, ralenti et restreint une fois que les hooks se sont avérés fiables.
-
-## Survivre à un redémarrage du serveur
-
-Les hooks ne peuvent pas se déclencher pendant que bluemux est down, donc tout état en vol pourrait devenir périmé. La règle de récupération est conservatrice :
-
-- Un `busy` persisté devient `unknown` et est revérifié : si Claude ne tourne plus, l'onglet bascule silencieusement en idle ; si le JSONL se termine proprement, il devient review.
-- Tous les autres états — `idle`, `needs-input`, `ready-for-review` — vous laissent la balle, donc ils persistent intacts.
-
-Aucun changement d'état automatique pendant la récupération ne déclenche de notifications push. Vous n'êtes pinguété que quand un *nouveau* travail bascule en needs-input ou review.
+Une session qui s'est terminée pendant que bluemux était arrêté apparaît comme **à examiner**. Rien de ce qui s'est passé entre-temps n'envoie de push ; vous n'êtes prévenu que des *nouveaux* événements.
 
 ## Où l'état apparaît
 
-- Point sur la ligne de session de la barre latérale
-- Point dans la barre d'onglets de chaque volet
-- Point d'espace de travail (état le plus prioritaire de l'espace)
+- Espace de travail dans la barre latérale, en toutes lettres ; surligné en orange tant que quelque chose vous attend, sauf si c'est l'espace ouvert
+- Point sur chaque onglet
 - Compteurs sur l'icône cloche et feuille de notifications
 - Titre de l'onglet du navigateur (compte les éléments demandant attention)
 - Notifications Web Push et desktop pour `needs-input` et `ready-for-review`
 
 ## Pour aller plus loin
 
-- **[Invites de permission](/bluemux/fr/docs/permission-prompts/)** — le workflow derrière l'état **needs-input**.
-- **[Vue de session en direct](/bluemux/fr/docs/live-session-view/)** — ce que la timeline montre quand un onglet est `busy`.
+- **[Invites de permission](/bluemux/fr/docs/permission-prompts/)** — que faire quand une session vous attend.
+- **[Vue de session en direct](/bluemux/fr/docs/live-session-view/)** — comment Claude et Codex apparaissent dans un onglet.
 - **[Première session](/bluemux/fr/docs/first-session/)** — la visite du tableau de bord, en contexte.

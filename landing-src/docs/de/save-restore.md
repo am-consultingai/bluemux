@@ -14,7 +14,7 @@ Alles, was du in einem Workspace siehst:
 
 - Tabs und ihre Reihenfolge
 - Panel-Splits und ihre Verhältnisse
-- Panel-Typ jedes Tabs — Terminal, Claude, Diff, Web Browser
+- Was jeder Tab zeigt — Terminal, Codex, Diff, Web Browser
 - Arbeitsverzeichnis jeder Shell
 - Workspace-Gruppen, Namen und Reihenfolge
 
@@ -38,7 +38,7 @@ Ein Reboot tötet die tmux-Prozesse — sie sind nur OS-Prozesse. bluemux behand
 
 1. **Layout lesen** — `workspaces.json` beschreibt jeden Workspace, jedes Panel und jeden Tab.
 2. **Sessions parallel neu erstellen** — für jeden Tab wird eine neue tmux-Session in seinem gespeicherten Arbeitsverzeichnis gestartet.
-3. **Claude automatisch wieder aufnehmen** — Tabs, in denen eine Claude-Session lief, werden mit `claude --resume {sessionId}` neu gestartet, sodass die Konversation dort weitergeht, wo sie aufgehört hat.
+3. **Claude wieder öffnen** — aus bluemux gestartete Konversationen gehen mit `claude --resume {sessionId}` weiter, jede in ihrem eigenen Ordner. Eine, die du vor dem Reboot verlassen hattest, bleibt geschlossen, und ein selbst eingetipptes `claude` wird nicht wieder geöffnet.
 
 Das „parallel" ist wichtig: Wenn du zehn Tabs hattest, kommen alle zehn tmux-Sessions gleichzeitig hoch statt nacheinander. Wenn du den Browser öffnest, ist das Layout schon da.
 
@@ -47,7 +47,6 @@ Das „parallel" ist wichtig: Wenn du zehn Tabs hattest, kommen alle zehn tmux-S
 Eine Handvoll Dinge lässt sich nicht persistieren:
 
 - **In-Memory-Shell-State** — Umgebungsvariablen, die du gesetzt hast, Background-Jobs, REPLs mitten im Gedanken.
-- **Berechtigungs-Prompts in Flight** — wenn Claude beim Server-Tod auf eine Berechtigungsentscheidung wartete, siehst du den Prompt beim Resume erneut.
 - **Vordergrundprozesse außer `claude`** — `vim`-Buffer, `htop`, `docker logs -f`. Die Shell ist im selben Verzeichnis zurück; der Prozess nicht.
 
 Das ist der Standard-tmux-Vertrag: Die Shell überlebt, Prozesse darin nicht zwingend.

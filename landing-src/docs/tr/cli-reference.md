@@ -68,7 +68,9 @@ Belirtilmedikçe çıktı JSON'dur. `--workspace` ve `-w` birbirinin yerine kull
 | Değer | Panel |
 |---|---|
 | `terminal` | Düz shell |
-| `claude-code` | `claude` zaten çalışıyor olan shell |
+| `claude-code` | `claude` zaten çalışır durumda olan terminal sekmesi |
+| `codex-cli` | Codex sekmesi |
+| `agent-sessions` | Son Claude ve Codex oturumlarının listesi |
 | `web-browser` | Gömülü tarayıcı (yalnızca Electron) |
 | `diff` | Git diff paneli |
 
@@ -92,7 +94,7 @@ Bunlar yalnızca sekmenin panel türü `web-browser` olduğunda ve yalnızca mac
 # Çalışma alanınızı bulun
 bluemux workspaces
 
-# ws-MMKl07 çalışma alanında bir Claude sekmesi oluşturun
+# ws-MMKl07 çalışma alanının yeni bir sekmesinde Claude'u başlatın
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Ona bir prompt gönderin (TAB_ID `tab list`'ten gelir)

@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | Компонент | Библиотека | Назначение |
 |---|---|---|
 | Панель терминала | `xterm.js` | Рендерит байты с `/api/terminal`. Эмитит keystroke, события resize и смены заголовка (`onTitleChange`). |
-| Таймлайн сессии | React + `useTimeline` | Рендерит ходы Claude из `/api/timeline`. Без вычисления `cliState` на клиенте — оно полностью на сервере. |
+| Таймлайн сессии | React + `useTimeline` | Рендерит чат вкладок Codex из `/api/timeline`. Без вычисления `cliState` на клиенте — оно полностью на сервере. |
 | Индикаторы статуса | Zustand `useTabStore` | Бейджи вкладок, точки в боковой панели, счётчики уведомлений, управляемые сообщениями `/api/status`. |
 | Multi-device sync | `useSyncClient` | Наблюдает за правками рабочих пространств / раскладок с других устройств через `/api/sync`. |
 
@@ -46,7 +47,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | Путь | Хендлер | Направление | Использование |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | двунаправленный, бинарный | I/O терминала через `node-pty`, привязанный к tmux-сессии |
-| `/api/timeline` | `timeline-server.ts` | сервер → клиент | Стримит записи сессии Claude, распарсенные из JSONL |
+| `/api/timeline` | `timeline-server.ts` | сервер → клиент | Стримит записи сессии Codex, распарсенные из JSONL |
 | `/api/status` | `status-server.ts` | двунаправленный, JSON | `status:sync` / `status:update` / `status:hook-event` от сервера, `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` от клиента |
 | `/api/sync` | `sync-server.ts` | двунаправленный, JSON | Состояние рабочего пространства между устройствами |
 
@@ -69,7 +70,7 @@ Backpressure: `pty.pause` при `bufferedAmount > 1 МБ` у WS, возобно
 
 ### Status manager
 
-`src/lib/status-manager.ts` — единственный источник истины для `cliState`. События хуков идут через `/api/status/hook` (POST с токеном), секвенсятся (`eventSeq` на вкладку) и сводятся в `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` через `deriveStateFromEvent`. JSONL-watcher обновляет только метаданные, кроме одного синтетического события `interrupt`.
+`src/lib/status-manager.ts` — единственный источник истины для `cliState`. Для Claude состояние берётся из его файлов сессий в `~/.claude/sessions/`; хуки используются для Codex и для старых версий Claude. События хуков идут через `/api/status/hook` (POST с токеном), секвенсятся (`eventSeq` на вкладку) и сводятся в `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` через `deriveStateFromEvent`. JSONL-watcher обновляет только метаданные, кроме одного синтетического события `interrupt`.
 
 Полную машину состояний см. в [Статусе сессии (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md).
 
@@ -92,10 +93,11 @@ tmux socket: purple
 
 ## Интеграция с Claude CLI
 
-bluemux не форкает и не оборачивает Claude — бинарь `claude` тот, что у вас установлен. Добавляются две вещи:
+bluemux не форкает и не оборачивает Claude — бинарь `claude` тот, что у вас установлен. Добавляются три вещи:
 
-1. **Hook settings** — на старте `ensureHookSettings()` пишет `~/.bluemux/hooks.json`, `status-hook.sh` и `statusline.sh`. Каждая вкладка Claude запускается с `--settings ~/.bluemux/hooks.json`, поэтому `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` все POST'ятся обратно на сервер.
-2. **Чтение JSONL** — `~/.claude/projects/**/*.jsonl` парсится `timeline-server.ts` для живого вида разговора и наблюдается `session-detection.ts`, чтобы определять запущенный процесс Claude через PID-файлы в `~/.claude/sessions/`.
+1. **Hook settings** — на старте `ensureHookSettings()` пишет `~/.bluemux/hooks.json`, `status-hook.sh` и `statusline.sh`. Claude, запущенный из bluemux, получает `--settings ~/.bluemux/hooks.json`, поэтому `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` все POST'ятся обратно на сервер.
+2. **Файлы сессий** — из `~/.claude/sessions/*.json` модуль `live-sessions.ts` узнаёт, какой Claude работает в какой вкладке терминала и какой у него статус. Это касается и `claude`, запущенного вами вручную.
+3. **Чтение JSONL** — `~/.claude/projects/**/*.jsonl` читается для списка сессий, статистики, промпта в уведомлениях и чтобы понять, ответил ли Claude.
 
 Скрипты хуков читают `~/.bluemux/port` и `~/.bluemux/cli-token` и POST'ят с `x-pmux-token`. Они тихо проваливаются, если сервер выключен, поэтому закрытие bluemux при работающем Claude ничего не ломает.
 

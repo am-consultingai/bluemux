@@ -65,9 +65,9 @@ Every workspace gets its own folder, named after the generated workspace ID.
 
 | File | Contents |
 |---|---|
-| `layout.json` | Recursive pane/tab tree: leaf `pane` nodes with `tabs[]`, `split` nodes with `children[]` and a `ratio`. Each tab carries its tmux session name (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, `claudeSessionId`, last resume command. |
-| `message-history.json` | Per-workspace Claude input history. Capped at 500 entries. |
-| `claude-prompt.md` | The `--append-system-prompt-file` content passed to every Claude tab in this workspace. Regenerated on workspace create / rename / directory change. |
+| `layout.json` | Recursive pane/tab tree: leaf `pane` nodes with `tabs[]`, `split` nodes with `children[]` and a `ratio`. Each tab carries its tmux session name (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, and the Claude conversation to reopen after a reboot. |
+| `message-history.json` | Per-workspace history of the input bar in Codex tabs. Capped at 500 entries. |
+| `claude-prompt.md` | The `--append-system-prompt-file` content passed to every Claude that bluemux starts in this workspace. Regenerated on workspace create / rename / directory change. |
 
 Delete a single `workspaces/{wsId}/layout.json` to reset that workspace's layout to a default pane without touching the others.
 

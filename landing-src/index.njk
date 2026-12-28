@@ -269,19 +269,14 @@ isRoot: true
         </div>
         <div class="feature-card green">
           <div class="feature-shot">
-            <div class="mockup mockup-timeline">
-              <div class="msg user"><div class="bubble">Refactor auth module</div></div>
-              <div class="row"><span class="type">read</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="row"><span class="type">edit</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="status-row">
-                <span class="spinner"></span>
-                <span class="elapsed">00:24</span>
-              </div>
+            <div class="mockup mockup-terminal">
+              <div class="term-line"><span class="t-user">~/dev</span><span class="t-sym">❯</span><span class="t-cmd">claude</span></div>
+              <div class="term-line"><span class="t-sym">&gt;</span><span class="t-cmd">Refactor auth module<span class="t-caret"></span></span></div>
             </div>
           </div>
           <div class="feature-body">
-            <div class="feature-title">Live session view</div>
-            <div class="feature-desc">Progress laid out as a timeline — no more scrolling CLI logs.</div>
+            <div class="feature-title">Claude in any terminal</div>
+            <div class="feature-desc">Type <strong>claude</strong> as usual — bluemux shows its status and tells you when it needs you.</div>
           </div>
         </div>
         <div class="feature-card blue">
@@ -618,18 +613,16 @@ isRoot: true
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code integration</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Claude Code & Codex</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Real-time status</strong><span class="sub">In progress / needs input, instant transitions</span></li>
           <li><strong>Sidebar session mode</strong><span class="sub">Workspace ↔ Sessions toggle, status-grouped views</span></li>
-          <li><strong>Live session view</strong><span class="sub">Messages · tool calls · tasks · permission prompts</span></li>
+          <li><strong>Claude in any terminal</strong><span class="sub">Status and notifications, however you start it</span></li>
           <li><strong>One-click resume</strong><span class="sub">Pick up interrupted sessions right from the browser</span></li>
-          <li><strong>Auto restore</strong><span class="sub">Recovers previous sessions on server restart</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Register favorites, run with one click</span></li>
-          <li><strong>Attachments</strong><span class="sub">Drop images · attach files · mobile-friendly</span></li>
-          <li><strong>Message history</strong><span class="sub">Reuse previous messages</span></li>
+          <li><strong>Auto restore</strong><span class="sub">Reopens conversations started from bluemux after a reboot</span></li>
+          <li><strong>Codex tabs</strong><span class="sub">Chat view · quick prompts · attachments · message history</span></li>
           <li><strong>Usage analytics</strong><span class="sub">Tokens · cost · per project · daily reports</span></li>
           <li><strong>Rate limit countdown</strong><span class="sub">5h / 7d remaining · time to reset</span></li>
           <li><strong>Limit usage warnings</strong><span class="sub">Sidebar bar shifts to amber / red at 50% / 80%</span></li>
@@ -642,7 +635,7 @@ isRoot: true
           <span class="category-count">7</span>
         </div>
         <ul class="category-list">
-          <li><strong>Responsive UI</strong><span class="sub">Terminal · timeline on phones and tablets</span></li>
+          <li><strong>Responsive UI</strong><span class="sub">The full terminal on phones and tablets</span></li>
           <li><strong>PWA</strong><span class="sub">Add to home screen · native-app feel</span></li>
           <li><strong>Web Push</strong><span class="sub">Notifications even after closing the tab</span></li>
           <li><strong>Multi-device sync</strong><span class="sub">Workspace changes reflected in real time</span></li>
@@ -677,7 +670,7 @@ isRoot: true
       <h2>Browser ↔ Node.js ↔ tmux · Claude Code.</h2>
       <p class="lead">
         xterm.js connects to node-pty over WebSocket, and node-pty attaches to a tmux session on the dedicated <code>purple</code> socket.
-        State is tracked by Claude Code hooks and a JSONL log watcher together.
+        Status comes from Claude Code's session files and, for Codex, from hooks.
       </p>
 
       <div class="arch-diagram">
@@ -692,8 +685,8 @@ isRoot: true
               <div class="arch-comp-sub">Terminal</div>
             </div>
             <div class="arch-comp">
-              <div class="arch-comp-name">Timeline</div>
-              <div class="arch-comp-sub">events</div>
+              <div class="arch-comp-name">Chat view</div>
+              <div class="arch-comp-sub">Codex</div>
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status</div>
@@ -732,12 +725,12 @@ isRoot: true
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status Manager</div>
-              <div class="arch-comp-sub">process tree + JSONL tail</div>
+              <div class="arch-comp-sub">session files + hooks</div>
             </div>
             <div class="arch-highlights">
               <span class="arch-hl">Binary PTY · binary stdin/out</span>
-              <span class="arch-hl">Hooks + 5–15s polling</span>
-              <span class="arch-hl">Permission prompt intercept</span>
+              <span class="arch-hl">Claude session files · Codex hooks</span>
+              <span class="arch-hl">Push when input is needed</span>
               <span class="arch-hl">1MB backpressure · 10 queue</span>
             </div>
           </div>
@@ -897,15 +890,15 @@ isRoot: true
 
         <details>
           <summary>Can I approve permission prompts from my phone?</summary>
-          <p>Yes. bluemux intercepts Claude Code permission dialogs from the terminal and forwards them to the dashboard and mobile notifications.
-            Approve from anywhere — no more stalled tasks.</p>
+          <p>Yes. When Claude Code needs your permission, your phone gets a notification. Tap it to open that terminal and answer there.
+            No more stalled tasks.</p>
         </details>
 
         <details>
           <summary>If my system crashes, do I lose my sessions?</summary>
           <p>Closing the browser or losing the network is fine — tmux keeps the sessions alive.
-            Even after a full reboot, bluemux scans the workspace layout and <strong>recovers previous Claude sessions in parallel</strong>.
-            No manual restore required.</p>
+            After a full reboot, bluemux restores your layout and <strong>reopens the Claude conversations started from it</strong>.
+            A <code>claude</code> you typed yourself isn't reopened.</p>
         </details>
 
         <details>

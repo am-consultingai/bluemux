@@ -1,65 +1,34 @@
 ---
 title: Permission prompts
-description: How bluemux intercepts Claude Code's "may I run this?" dialogs and lets you approve from the dashboard, the keyboard, or your phone.
-eyebrow: Claude Code
+description: bluemux tells you on every device when Claude Code or Codex waits for your permission, so no task stalls unnoticed.
+eyebrow: Claude Code & Codex
 permalink: /docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Claude Code blocks on permission dialogs by default — for tool calls, file writes, and similar. bluemux catches those dialogs the moment they appear and routes them to whatever device you happen to be near.
+Claude Code and Codex stop and wait when they need your permission, for example to run a command or write a file. bluemux makes sure you notice.
 
-## What gets intercepted
+## How you're told
 
-Claude Code fires a `Notification` hook for several reasons. bluemux only treats two notification types as permission prompts:
+- The tab and its workspace switch to **needs input** (amber), and the workspace shows "1 needs you".
+- With notifications on, your devices get a push, even if the browser is closed. Tapping it opens the tab that's waiting. While you have bluemux open in front of you on any device, no push is sent.
 
-- `permission_prompt` — the standard "Allow this tool to run?" dialog
-- `worker_permission_prompt` — the same thing from a sub-agent
+## Answering Claude
 
-Anything else (idle reminders, etc.) is ignored on the status side and won't flip the tab to **needs-input** or send a push.
+Claude asks in its terminal, so you answer there: with the number keys, or the arrow keys and <kbd>Enter</kbd>. On a phone, use the key bar below the terminal.
 
-## What happens when one fires
+Once you've answered, the status goes back to **busy** by itself.
 
-1. Claude Code emits a `Notification` hook. The shell script at `~/.bluemux/status-hook.sh` POSTs the event and notification type to the local server.
-2. The server flips the tab's state to **needs-input** (amber pulse) and broadcasts the change over the status WebSocket.
-3. The dashboard renders the prompt **inline in the timeline**, with the same options Claude offered — no modal, no context switch.
-4. If you've granted notification permission, a Web Push and / or desktop notification fires for `needs-input`.
+## Answering Codex
 
-The Claude CLI itself is still waiting on stdin. bluemux is reading the prompt's options from tmux and forwarding your choice back when you pick one.
+In a Codex tab the prompt appears in the chat view. Click an option to answer. If the options can't be read, switch the tab to **Terminal** and answer there.
 
-## How to answer
-
-Three equivalent ways:
-
-- **Click** the option in the timeline.
-- **Press the number** — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> — matching the option index.
-- **Tap the push** on your phone, which deep-links straight to the prompt; pick from there.
-
-Once you select, bluemux sends the input to tmux, the tab transitions back to **busy**, and Claude resumes mid-stream. You don't need to acknowledge anything else — the click *is* the acknowledgement.
-
-{% call callout('tip', 'Consecutive prompts re-fetch automatically') %}
-If Claude asks several questions in a row, the inline prompt re-renders with the new options as soon as the next `Notification` arrives. You don't need to dismiss the previous one.
+{% call callout('tip', 'Approve from your phone') %}
+Set up [Tailscale + PWA](/bluemux/docs/quickstart/#reach-it-from-your-phone) to get the push and answer away from your desk.
 {% endcall %}
-
-## Mobile flow
-
-With the PWA installed and notifications granted, Web Push fires whether the browser tab is open, in the background, or closed:
-
-- The notification reads "Input Required" and identifies the session.
-- Tapping it opens bluemux focused on that tab.
-- The inline prompt is already rendered; pick an option with one tap.
-
-This is the main reason to set up [Tailscale + PWA](/bluemux/docs/quickstart/#reach-it-from-your-phone) — it lets approvals follow you off the desk.
-
-## When the options can't be parsed
-
-In rare cases (a prompt that scrolled out of the tmux scrollback before bluemux could read it), the options list comes back empty. The timeline shows a "couldn't read the prompt" card and retries up to four times with backoff. If it still fails, switch to the **Terminal** mode for that tab and answer in the raw CLI — the underlying Claude process is still waiting.
-
-## What about idle nudges?
-
-Claude's other notification types — for example, idle reminders — still arrive at the hook endpoint. The server logs them but does not change tab state, send a push, or surface a UI prompt. This is intentional: only events that *block* Claude need your attention.
 
 ## What's next
 
-- **[Session status](/bluemux/docs/session-status/)** — what the **needs-input** state means and how it's detected.
-- **[Live session view](/bluemux/docs/live-session-view/)** — where the inline prompt is rendered.
+- **[Session status](/bluemux/docs/session-status/)** — what **needs input** means and how it's detected.
+- **[Web Push notifications](/bluemux/docs/web-push/)** — turn on alerts for each device.
 - **[Browser support](/bluemux/docs/browser-support/)** — Web Push requirements (especially iOS Safari 16.4+).
