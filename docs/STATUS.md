@@ -109,6 +109,8 @@ When the user selects an option on a permission prompt, Claude resumes work but 
 | `inactive` | `idle` | None |
 | `cancelled` | (component-specific) | — |
 
+**Workspace badges**: in the workspace list, `needs-input`, `busy` and `ready-for-review` are counted and written out ("1 needs you, 2 working, 1 finished") instead of drawn as one dot per tab. `getReportedStatus` (`src/lib/reported-status.ts`) decides which tabs count; all others keep their small icon. A workspace with `needs-input` is highlighted unless it is the active one, and a collapsed group shows the badges of its workspaces. The tabs come from the layout, because the status store can still hold tabs closed while it was disconnected.
+
 ### Session View (`TSessionView`)
 
 Stored directly in the tab state (not derived). Decides which screen the Claude panel shows.
@@ -567,7 +569,7 @@ With `hooks=debug` you see, for example:
 | File | Role |
 | --- | --- |
 | `src/components/features/workspace/tab-status-indicator.tsx` | Tab-bar indicator |
-| `src/components/features/workspace/workspace-status-indicator.tsx` | Sidebar workspace dot |
+| `src/components/features/workspace/workspace-status-indicator.tsx` | Sidebar workspace badges and icons |
 | `src/components/features/mobile/mobile-workspace-tab-bar.tsx` | Mobile tab bar |
 | `src/components/features/timeline/permission-prompt-item.tsx` | Permission prompt UI (`lastEvent.seq` subscriber) |
 | `src/components/features/workspace/notification-sheet.tsx` | Notification sheet + `useNotificationCount` |
