@@ -121,7 +121,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       await continueWithSecret(req, res, secret);
     } else {
       delete updates.authPassword;
-      // Whoever came in without a password doesn't stay
+      // Sessions given out without a password end here
       const isEndingPasswordless = updates.signIn === 'password' && isPasswordless();
       const secret = isEndingPasswordless ? generateSecret() : undefined;
       await updateConfig({ ...(updates as Partial<Omit<IConfigData, 'updatedAt'>>), ...(secret ? { authSecret: secret } : {}) });
