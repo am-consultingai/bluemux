@@ -34,12 +34,26 @@ bluemux를 재시작하면 (`pnpm start`, `npx bluemux@latest` 등 평소 실행
 
 이 작업은 같은 파일에 저장된 다른 설정(테마, 언어, 폰트 크기, 알림 토글 등)도 함께 초기화합니다. 워크스페이스와 탭은 `workspaces.json`과 `workspaces/` 디렉토리에 들어 있으니 레이아웃은 영향받지 않습니다.
 
+## 다른 사이트에서 온 요청
+
+같은 컴퓨터의 다른 포트에 있는 페이지가 bluemux를 호출할 때도 브라우저는 세션 쿠키를 함께 보냅니다. 그래서 bluemux는 요청이 어디서 왔는지 확인합니다. WebSocket과 무언가를 변경하는 요청은 bluemux 자체 페이지에서 온 것만 받아들입니다. CLI와 훅은 대신 토큰을 사용합니다.
+
+다른 사이트가 자기 페이지 안에(프레임으로) bluemux를 표시할 수도 없습니다.
+
+nginx의 `$host`처럼 리버스 프록시가 호스트를 포트 없이 전달하면 이름만 비교하므로, 같은 이름을 쓰는 다른 서비스의 요청이 통과할 수 있습니다. `$http_host`를 사용하세요.
+
+첫 비밀번호를 설정하기 전에는 `localhost`, IP 주소 또는 `.ts.net` 이름으로 bluemux를 열었을 때만 초기 설정을 할 수 있습니다. `INIT_PASSWORD`로 시작한 서버에서는 그 비밀번호로 로그인하면 어떤 주소에서든 초기 설정을 할 수 있습니다.
+
+## 터미널에서 여는 파일
+
+터미널에 출력되는 내용은 믿을 수 없습니다. 그래서 <kbd>Ctrl</kbd> + 클릭은 정해진 종류의 파일만 열고, 실행될 수 있는 파일은 폴더에서 보여 주기만 합니다. 웹 페이지(`html`)는 열 수 있는 종류에 들어 있으며, 그 안의 스크립트는 다운로드한 여느 페이지와 마찬가지로 브라우저에서 실행됩니다. [에디터 연동](/bluemux/ko/docs/editor-integration/) 참고.
+
 ## 외부 접속에는 HTTPS
 
 기본 바인드는 `localhost`이고 평문 HTTP로 서빙됩니다. 같은 머신에서 쓸 때는 문제가 없지만, 다른 기기에서 접근하는 순간부터는 HTTPS가 기본입니다.
 
 - **Tailscale Serve** 권장 — WireGuard 암호화에 Let's Encrypt 인증서 자동 발급. [Tailscale 접속](/bluemux/ko/docs/tailscale/) 참고.
-- **리버스 프록시** (Nginx, Caddy 등)도 가능 — WebSocket의 `Upgrade`, `Connection` 헤더를 반드시 포워딩해야 합니다.
+- **리버스 프록시** (Nginx, Caddy 등)도 가능 — WebSocket의 `Upgrade`, `Connection` 헤더와 원래 `Host`를 반드시 포워딩해야 합니다.
 
 iOS Safari는 PWA 설치와 Web Push 등록에 HTTPS를 추가로 요구합니다. [PWA 설정](/bluemux/ko/docs/pwa-setup/), [웹 푸시](/bluemux/ko/docs/web-push/) 참고.
 

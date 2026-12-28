@@ -4,6 +4,7 @@ import * as pty from 'node-pty';
 import os from 'os';
 import { needsSetup } from '@/lib/config-store';
 import { verifyRequestSession } from '@/lib/auth';
+import { isOwnAddress } from '@/lib/request-origin';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
 import { MSG_STDIN, MSG_RESIZE, encodeStdout, textDecoder } from '@/lib/terminal-protocol';
@@ -76,10 +77,15 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
       ws.close(1008, 'Command only available during onboarding');
       return;
     }
-    if (!(await verifyRequestSession(request.headers.cookie))) {
-      ws.close(1008, 'Unauthorized');
-      return;
-    }
+  }
+  // INIT_PASSWORD is for servers that others can reach, so there the first visitor has to sign in too
+  if ((!isOnboarding || process.env.INIT_PASSWORD) && !(await verifyRequestSession(request.headers.cookie))) {
+    ws.close(1008, 'Unauthorized');
+    return;
+  }
+  if (isOnboarding && !process.env.INIT_PASSWORD && !isOwnAddress(request.headers.host)) {
+    ws.close(1008, 'Open bluemux by its IP address or localhost for the setup');
+    return;
   }
 
   if (activeConn) {

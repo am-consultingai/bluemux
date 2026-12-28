@@ -164,5 +164,13 @@
       "folder-missing": "其文件夹已不存在"
     }
   },
-  "restoreFailed": "无法恢复这些对话"
+  "restoreFailed": "无法恢复这些对话",
+  "fileLink": {
+    "open": "{key}+单击：打开",
+    "editor": "{key}+单击：在编辑器中打开",
+    "show": "{key}+单击：在文件夹中显示",
+    "blocked": "无法从这里打开此路径"
+  },
+  "fileOpenFailed": "无法打开该文件",
+  "fileOpenBlocked": "路径中包含逗号或其他特殊字符的文件无法从这里打开"
 }

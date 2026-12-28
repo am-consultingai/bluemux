@@ -164,5 +164,13 @@
       "folder-missing": "Su carpeta ya no existe"
     }
   },
-  "restoreFailed": "No se pudieron restaurar las conversaciones"
+  "restoreFailed": "No se pudieron restaurar las conversaciones",
+  "fileLink": {
+    "open": "{key}+clic: abrir",
+    "editor": "{key}+clic: abrir en el editor",
+    "show": "{key}+clic: mostrar en su carpeta",
+    "blocked": "Esta ruta no se puede abrir desde aquí"
+  },
+  "fileOpenFailed": "No se pudo abrir el archivo",
+  "fileOpenBlocked": "Los archivos con comas u otros caracteres especiales en la ruta no se pueden abrir desde aquí"
 }

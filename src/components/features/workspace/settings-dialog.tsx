@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { requestTmuxReset } from '@/lib/tmux-reset-request';
 import { cn } from '@/lib/utils';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
 import useConfigStore from '@/hooks/use-config-store';
@@ -505,6 +506,8 @@ const EditorTab = () => {
   const tc = useTranslations('common');
   const editorUrl = useConfigStore((state) => state.editorUrl);
   const editorPreset = useConfigStore((state) => state.editorPreset);
+  const fileLinksEnabled = useConfigStore((state) => state.fileLinksEnabled);
+  const setFileLinksEnabled = useConfigStore((state) => state.setFileLinksEnabled);
   const setEditorUrl = useConfigStore((state) => state.setEditorUrl);
   const setEditorPreset = useConfigStore((state) => state.setEditorPreset);
   const [localEditorUrl, setLocalEditorUrl] = useState(editorUrl);
@@ -650,6 +653,16 @@ const EditorTab = () => {
         <Button disabled={!isDirty} onClick={handleSave}>
           {tc('save')}
         </Button>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
+        <div className="space-y-0.5">
+          <Label htmlFor="file-links" className="text-sm font-medium">
+            {t('fileLinks')}
+          </Label>
+          <p className="text-sm text-muted-foreground">{t('fileLinksDescription')}</p>
+        </div>
+        <Switch id="file-links" checked={fileLinksEnabled} onCheckedChange={setFileLinksEnabled} />
       </div>
     </div>
   );
@@ -1227,7 +1240,7 @@ const SystemTab = () => {
   };
 
   const handleReset = () => {
-    window.location.href = '/reset';
+    requestTmuxReset();
   };
 
   return (

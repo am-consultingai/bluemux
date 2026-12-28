@@ -11,6 +11,7 @@ import type { ITerminalThemeColors } from "@/lib/terminal-themes";
 import { createMultilineUrlLinkProvider } from "@/lib/multiline-url-link-provider";
 import { copyToClipboard } from "@/lib/clipboard";
 import { DEFAULT_LINE_HEIGHT } from "@/lib/terminal-line-height";
+import { attachTerminalFileLinks, type IFileLinkHandlers } from "@/lib/terminal-file-links";
 import { attachTerminalHangulInput } from "@/lib/terminal-hangul-input";
 import isElectron from "@/hooks/use-is-electron";
 
@@ -21,6 +22,7 @@ interface IUseTerminalOptions {
   onInput?: (data: string) => void;
   onResize?: (cols: number, rows: number) => void;
   onTitleChange?: (title: string) => void;
+  fileLinks?: IFileLinkHandlers;
   customKeyEventHandler?: (event: KeyboardEvent) => boolean;
 }
 
@@ -40,7 +42,7 @@ const openExternalUrl = (uri: string) => {
   if (isElectron) {
     (window as unknown as Record<string, { openExternal: (url: string) => void }>).electronAPI.openExternal(uri);
   } else {
-    window.open(uri, '_blank');
+    window.open(uri, '_blank', 'noopener,noreferrer');
   }
 };
 
@@ -70,7 +72,7 @@ const loadFonts = () => {
   return fontLoadPromise;
 };
 
-const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT_LINE_HEIGHT, onInput, onResize, onTitleChange, customKeyEventHandler }: IUseTerminalOptions = {}) => {
+const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT_LINE_HEIGHT, onInput, onResize, onTitleChange, customKeyEventHandler, fileLinks }: IUseTerminalOptions = {}) => {
   const [containerNode, setContainerNode] = useState<HTMLDivElement | null>(null);
   const terminalRef = useCallback((node: HTMLDivElement | null) => {
     setContainerNode(node);
@@ -83,11 +85,11 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
   const [isReady, setIsReady] = useState(false);
   const t = useTranslations('terminal');
 
-  const callbacksRef = useRef({ theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t });
+  const callbacksRef = useRef({ theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, fileLinks, t });
 
   useEffect(() => {
-    callbacksRef.current = { theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t };
-  }, [theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t]);
+    callbacksRef.current = { theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, fileLinks, t };
+  }, [theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, fileLinks, t]);
 
   const write = useCallback((data: Uint8Array) => {
     writeQueueRef.current.push(data);
@@ -216,6 +218,13 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
 
       terminal.open(containerNode);
       hangulInputRef.current = attachTerminalHangulInput(terminal);
+      // Last, because its answers come from the server and web links shouldn't wait for them
+      attachTerminalFileLinks(terminal, {
+        isEnabled: () => callbacksRef.current.fileLinks?.isEnabled() ?? false,
+        check: async (paths) => callbacksRef.current.fileLinks?.check(paths) ?? new Map(),
+        open: (link) => callbacksRef.current.fileLinks?.open(link),
+        onHover: (link) => callbacksRef.current.fileLinks?.onHover(link),
+      });
 
       terminalInstance.current = terminal;
       fitAddonRef.current = fitAddon;

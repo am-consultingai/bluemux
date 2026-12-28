@@ -75,6 +75,18 @@ https://my.coder.example/workspace?dir={folderEncoded}
 
 **Disabled**를 선택하면 워크스페이스 헤더에서 EDITOR 버튼이 사라집니다.
 
+## 터미널에서 파일 열기
+
+<kbd>Ctrl</kbd>(Mac에서는 <kbd>⌘</kbd>)를 누른 채 프로그램이 출력한 `src/app.ts:12`나 `~/report.pdf` 같은 경로를 클릭하세요. 경로에 마우스를 올리면 클릭했을 때 어떻게 되는지 아래쪽에 표시됩니다.
+
+- **코드와 텍스트**는 에디터가 VS Code, VS Code Insiders, Cursor, Windsurf, Zed(WSL 제외) 중 하나이면 해당 줄에서 열립니다.
+- **문서, 이미지, 웹 페이지**(`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`)는 기본 앱에서 열립니다.
+- **그 밖의 파일**은 폴더에서 보여 주기만 합니다. 스크립트나 프로그램은 열면 실행되기 때문입니다.
+
+실제로 있는 경로만 링크가 됩니다. 링크는 bluemux가 실행 중인 컴퓨터의 브라우저에서만 작동하고, 다른 기기에서는 작동하지 않습니다. WSL에서는 파일이 Windows에서 열립니다. 이때 경로에 쉼표나 다른 특수 문자가 있으면 bluemux가 파일을 열지 않습니다.
+
+끄려면 **설정 → 에디터 → Ctrl+클릭으로 파일 열기**를 사용하세요.
+
 ## 다음으로
 
 - **[사이드바 & Claude 옵션](/bluemux/ko/docs/sidebar-options/)** — 사이드바 정렬, Claude 플래그 토글

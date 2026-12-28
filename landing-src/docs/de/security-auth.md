@@ -34,12 +34,26 @@ Starte bluemux neu (`pnpm start`, `npx bluemux@latest` oder wie auch immer du es
 
 Das löscht andere Einstellungen aus derselben Datei (Theme, Locale, Schriftgröße, Notifications-Toggle usw.). Deine Workspaces und Tabs leben in `workspaces.json` und dem `workspaces/`-Verzeichnis, Layouts bleiben also unberührt.
 
+## Anfragen von anderen Websites
+
+Dein Browser schickt den Session-Cookie auch dann mit, wenn eine Seite auf einem anderen Port desselben Rechners bluemux aufruft. Deshalb prüft bluemux, woher eine Anfrage kommt: WebSockets und alles, was etwas ändert, werden nur von bluemux' eigenen Seiten angenommen. Die CLI und die Hooks nutzen stattdessen ein Token.
+
+Andere Websites können bluemux auch nicht in ihre eigenen Seiten einbetten (in einem Frame).
+
+Wenn ein Reverse-Proxy den Host ohne Port weitergibt, wie es `$host` in nginx tut, werden nur die Namen verglichen, und andere Dienste unter demselben Namen können durchkommen. Nimm `$http_host`.
+
+Solange noch kein Passwort gesetzt ist, funktioniert die Einrichtung nur, wenn du bluemux über `localhost`, eine IP-Adresse oder einen `.ts.net`-Namen öffnest. Auf einem Server, der mit `INIT_PASSWORD` gestartet wurde, funktioniert sie unter jeder Adresse, nachdem du dich mit diesem Passwort angemeldet hast.
+
+## Aus dem Terminal geöffnete Dateien
+
+Was ein Terminal ausgibt, ist nicht vertrauenswürdig. Deshalb öffnet <kbd>Ctrl</kbd> + Klick nur Dateitypen aus einer festen Liste; alles, was ausgeführt werden könnte, wird nur in seinem Ordner angezeigt. Webseiten (`html`) stehen auf der Liste, und ihre Skripte laufen in deinem Browser wie die jeder anderen heruntergeladenen Seite. Siehe [Editor-Integration](/bluemux/de/docs/editor-integration/).
+
 ## HTTPS für externen Zugriff
 
 Der Default-Bind ist `localhost`, ausgeliefert über plain HTTP. Auf derselben Maschine ist das okay — aber sobald du bluemux von einem anderen Gerät aus erreichst, solltest du auf HTTPS sein.
 
 - **Tailscale Serve** ist der empfohlene Pfad: WireGuard-Verschlüsselung plus automatische Let's-Encrypt-Zertifikate. Siehe [Tailscale-Zugriff](/bluemux/de/docs/tailscale/).
-- **Reverse-Proxy** (Nginx, Caddy usw.) funktioniert auch, solange du die WebSocket-`Upgrade`- und `Connection`-Header forwardest.
+- **Reverse-Proxy** (Nginx, Caddy usw.) funktioniert auch, solange du die WebSocket-`Upgrade`- und `Connection`-Header sowie den ursprünglichen `Host` forwardest.
 
 iOS Safari verlangt zusätzlich HTTPS für PWA-Installation und Web-Push-Registrierung. Siehe [PWA-Setup](/bluemux/de/docs/pwa-setup/) und [Web Push](/bluemux/de/docs/web-push/).
 
