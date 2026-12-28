@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 컴포넌트 | 라이브러리 | 역할 |
 |---|---|---|
 | 터미널 pane | `xterm.js` | `/api/terminal`에서 받은 바이트 렌더링. 키 입력, 리사이즈, 타이틀 변경(`onTitleChange`) emit. |
-| 세션 타임라인 | React + `useTimeline` | `/api/timeline`에서 Claude 턴 렌더링. `cliState` 도출은 안 함 — 모두 서버 사이드. |
+| 세션 타임라인 | React + `useTimeline` | `/api/timeline`에서 Codex 탭의 채팅 뷰 렌더링. `cliState` 도출은 안 함 — 모두 서버 사이드. |
 | 상태 인디케이터 | Zustand `useTabStore` | `/api/status` 메시지로 탭 배지, 사이드바 점, 알림 카운트 구동. |
 | 멀티 디바이스 동기화 | `useSyncClient` | 다른 디바이스에서 일어난 워크스페이스/레이아웃 편집을 `/api/sync`로 감시. |
 
@@ -46,7 +47,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 경로 | 핸들러 | 방향 | 용도 |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | 양방향, binary | tmux 세션에 attach된 `node-pty`로 터미널 I/O |
-| `/api/timeline` | `timeline-server.ts` | server → client | JSONL에서 파싱한 Claude 세션 entry 스트리밍 |
+| `/api/timeline` | `timeline-server.ts` | server → client | JSONL에서 파싱한 Codex 세션 entry 스트리밍 |
 | `/api/status` | `status-server.ts` | 양방향, JSON | 서버: `status:sync` / `status:update` / `status:hook-event`, 클라이언트: `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` |
 | `/api/sync` | `sync-server.ts` | 양방향, JSON | 디바이스 간 워크스페이스 상태 |
 
@@ -69,7 +70,7 @@ Backpressure: WS `bufferedAmount > 1 MB`이면 `pty.pause`, `256 KB` 미만이�
 
 ### 상태 매니저
 
-`src/lib/status-manager.ts`는 `cliState`의 단일 출처입니다. 훅 이벤트가 토큰 인증된 `/api/status/hook` POST로 들어와 탭별 `eventSeq`로 시퀀싱되고, `deriveStateFromEvent`로 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` 중 하나로 reduce됩니다. JSONL watcher는 `interrupt` 합성 이벤트 하나를 제외하면 메타데이터만 갱신합니다.
+`src/lib/status-manager.ts`는 `cliState`의 단일 출처입니다. Claude의 상태는 `~/.claude/sessions/` 아래의 세션 파일에서 가져오고, 훅은 Codex와 구버전 Claude에 사용합니다. 훅 이벤트가 토큰 인증된 `/api/status/hook` POST로 들어와 탭별 `eventSeq`로 시퀀싱되고, `deriveStateFromEvent`로 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` 중 하나로 reduce됩니다. JSONL watcher는 `interrupt` 합성 이벤트 하나를 제외하면 메타데이터만 갱신합니다.
 
 전체 상태 머신은 [세션 상태 (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md) 참고.
 
@@ -92,10 +93,11 @@ tmux socket: purple
 
 ## Claude CLI 통합
 
-bluemux는 Claude를 fork하거나 wrap하지 않습니다 — `claude` 바이너리는 사용자가 설치한 것 그대로 씁니다. 다음 두 가지가 추가됩니다:
+bluemux는 Claude를 fork하거나 wrap하지 않습니다 — `claude` 바이너리는 사용자가 설치한 것 그대로 씁니다. 다음 세 가지가 추가됩니다:
 
-1. **훅 설정** — 시작 시 `ensureHookSettings()`가 `~/.bluemux/hooks.json`, `status-hook.sh`, `statusline.sh`를 작성합니다. 모든 Claude 탭은 `--settings ~/.bluemux/hooks.json`으로 실행되어 `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact`가 모두 서버로 POST됩니다.
-2. **JSONL 읽기** — `~/.claude/projects/**/*.jsonl`을 `timeline-server.ts`가 라이브 대화 뷰용으로 파싱하고, `session-detection.ts`가 `~/.claude/sessions/`의 PID 파일을 통해 실행 중인 Claude 프로세스를 감지하기 위해 watch합니다.
+1. **훅 설정** — 시작 시 `ensureHookSettings()`가 `~/.bluemux/hooks.json`, `status-hook.sh`, `statusline.sh`를 작성합니다. bluemux에서 시작한 Claude에는 `--settings ~/.bluemux/hooks.json`이 붙어 `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact`가 모두 서버로 POST됩니다.
+2. **세션 파일** — `live-sessions.ts`는 `~/.claude/sessions/*.json`을 보고 어떤 Claude가 어느 터미널 탭에서 실행 중인지와 그 상태를 파악합니다. 직접 입력한 `claude`도 포함됩니다.
+3. **JSONL 읽기** — `~/.claude/projects/**/*.jsonl`은 세션 목록, 통계, 알림에 표시되는 프롬프트, 그리고 Claude가 답변했는지 판단하는 데 사용합니다.
 
 훅 스크립트는 `~/.bluemux/port`와 `~/.bluemux/cli-token`을 읽고 `x-pmux-token`을 붙여 POST합니다. 서버가 죽어 있으면 조용히 실패하므로 Claude 동작 중에 bluemux를 닫아도 아무 것도 깨지지 않습니다.
 

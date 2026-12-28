@@ -6,7 +6,7 @@ permalink: /es/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-El panel de Git es un tipo de pestaña, igual que una terminal. Ábrelo junto a una sesión de Claude y podrás leer cambios, recorrer el historial y hacer push sin salir del panel. Cuando git se porta mal, "Preguntar a Claude" entrega el problema a una sesión con un solo clic.
+El panel de Git es un tipo de pestaña, igual que una terminal. Ábrelo junto a una sesión de Claude y podrás leer cambios, recorrer el historial y hacer push sin salir del panel. Cuando git se porta mal, "Ask Claude" prepara un prompt para Claude con un solo clic.
 
 ## Abrir el panel
 
@@ -53,11 +53,11 @@ Fallos comunes que el panel reporta con claridad:
 - **Rejected** — push rechazado por no-fast-forward.
 {% endcall %}
 
-## Preguntar a Claude
+## Ask Claude
 
-Cuando la sincronización falla, el aviso de error ofrece un botón **Preguntar a Claude**. Al hacer clic, canaliza el contexto del fallo — el tipo de error, la salida relevante de `git` y el estado de la rama actual — a la pestaña de Claude del mismo espacio en forma de prompt. Claude entonces guía la recuperación: rebase, resolución de conflictos, configurar un upstream, lo que el error pidiera.
+Cuando la sincronización falla, el aviso de error ofrece un botón **Ask Claude**. Al hacer clic, coloca el contexto del fallo — el tipo de error, la salida relevante de `git` y el estado de la rama actual — en el prompt de Claude, para que lo revises y lo envíes. Si Claude no está en marcha en la pestaña actual, o está esperando una respuesta, se abre una pestaña nueva con Claude. Cuando lo envías, Claude se encarga de la recuperación: rebase, resolución de conflictos, configurar un upstream, lo que el error pidiera.
 
-Esa es la apuesta principal del panel: utilidades para el caso común, un LLM para la cola larga. No cambias de contexto; el prompt llega a la sesión que ya ibas a usar.
+Esa es la apuesta principal del panel: utilidades para el caso común, un LLM para la cola larga. No cambias de contexto ni copias mensajes de error.
 
 ## Siguientes pasos
 

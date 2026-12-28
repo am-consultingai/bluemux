@@ -269,19 +269,14 @@ isRoot: false
         </div>
         <div class="feature-card green">
           <div class="feature-shot">
-            <div class="mockup mockup-timeline">
-              <div class="msg user"><div class="bubble">Refactor auth module</div></div>
-              <div class="row"><span class="type">read</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="row"><span class="type">edit</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="status-row">
-                <span class="spinner"></span>
-                <span class="elapsed">00:24</span>
-              </div>
+            <div class="mockup mockup-terminal">
+              <div class="term-line"><span class="t-user">~/dev</span><span class="t-sym">❯</span><span class="t-cmd">claude</span></div>
+              <div class="term-line"><span class="t-sym">&gt;</span><span class="t-cmd">Refactor auth module<span class="t-caret"></span></span></div>
             </div>
           </div>
           <div class="feature-body">
-            <div class="feature-title">Canlı oturum görünümü</div>
-            <div class="feature-desc">İlerleme bir zaman çizelgesinde — CLI loglarını artık kaydırmaya gerek yok.</div>
+            <div class="feature-title">Her terminalde Claude</div>
+            <div class="feature-desc">Her zamanki gibi <strong>claude</strong> yazın — bluemux, Claude'un durumunu gösterir ve Claude size ihtiyaç duyduğunda haber verir.</div>
           </div>
         </div>
         <div class="feature-card blue">
@@ -618,18 +613,16 @@ isRoot: false
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code entegrasyonu</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Claude Code & Codex</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Gerçek zamanlı durum</strong><span class="sub">In progress / needs input, anlık geçişler</span></li>
           <li><strong>Sidebar oturum modu</strong><span class="sub">Workspace ↔ Sessions geçişi, duruma göre görünümler</span></li>
-          <li><strong>Canlı oturum görünümü</strong><span class="sub">Mesajlar · araç çağrıları · görevler · izin istekleri</span></li>
+          <li><strong>Her terminalde Claude</strong><span class="sub">Nasıl başlatırsanız başlatın, durum ve bildirimler</span></li>
           <li><strong>Tek tıkla sürdür</strong><span class="sub">Kesilmiş oturumları doğrudan tarayıcıdan devam ettirin</span></li>
-          <li><strong>Otomatik restore</strong><span class="sub">Sunucu yeniden başladığında eski oturumları kurtarır</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Favori promptları kaydedin, tek tıkla çalıştırın</span></li>
-          <li><strong>Ekler</strong><span class="sub">Görselleri bırakın · dosya ekleyin · mobilde de çalışır</span></li>
-          <li><strong>Mesaj geçmişi</strong><span class="sub">Eski mesajları yeniden kullanın</span></li>
+          <li><strong>Otomatik restore</strong><span class="sub">Makine yeniden başlayınca bluemux'tan başlatılan konuşmaları tekrar açar</span></li>
+          <li><strong>Codex sekmeleri</strong><span class="sub">Sohbet görünümü · hızlı promptlar · ekler · mesaj geçmişi</span></li>
           <li><strong>Kullanım analizleri</strong><span class="sub">Token · maliyet · projeye göre · günlük raporlar</span></li>
           <li><strong>Rate limit geri sayımı</strong><span class="sub">5s / 7g kalan · reset'e kadar süre</span></li>
           <li><strong>Limit kullanım uyarıları</strong><span class="sub">Sidebar çubuğu %50 / %80'de amber / red olur</span></li>
@@ -642,7 +635,7 @@ isRoot: false
           <span class="category-count">7</span>
         </div>
         <ul class="category-list">
-          <li><strong>Duyarlı UI</strong><span class="sub">Telefon · tablette terminal · zaman çizelgesi</span></li>
+          <li><strong>Duyarlı UI</strong><span class="sub">Telefon ve tablette eksiksiz terminal</span></li>
           <li><strong>PWA</strong><span class="sub">Ana ekrana ekle · yerel uygulama hissi</span></li>
           <li><strong>Web Push</strong><span class="sub">Sekme kapalıyken bile bildirimler</span></li>
           <li><strong>Çoklu cihaz senkronu</strong><span class="sub">Workspace değişiklikleri gerçek zamanlı yansır</span></li>
@@ -677,7 +670,7 @@ isRoot: false
       <h2>Tarayıcı ↔ Node.js ↔ tmux · Claude Code.</h2>
       <p class="lead">
         xterm.js, WebSocket üzerinden node-pty'ye bağlanır; node-pty de özel <code>purple</code> socket'indeki bir tmux oturumuna bağlanır.
-        Durum, Claude Code hook'ları ve bir JSONL log watcher tarafından birlikte izlenir.
+        Durum, Claude Code'un oturum dosyalarından, Codex için ise hook'lardan gelir.
       </p>
 
       <div class="arch-diagram">
@@ -692,8 +685,8 @@ isRoot: false
               <div class="arch-comp-sub">Terminal</div>
             </div>
             <div class="arch-comp">
-              <div class="arch-comp-name">Timeline</div>
-              <div class="arch-comp-sub">events</div>
+              <div class="arch-comp-name">Chat view</div>
+              <div class="arch-comp-sub">Codex</div>
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status</div>
@@ -732,12 +725,12 @@ isRoot: false
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status Manager</div>
-              <div class="arch-comp-sub">process tree + JSONL tail</div>
+              <div class="arch-comp-sub">session files + hooks</div>
             </div>
             <div class="arch-highlights">
               <span class="arch-hl">Binary PTY · ikili stdin/out</span>
-              <span class="arch-hl">Hook'lar + 5–15s polling</span>
-              <span class="arch-hl">Permission prompt yakalama</span>
+              <span class="arch-hl">Claude oturum dosyaları · Codex hook'ları</span>
+              <span class="arch-hl">Girdi gerektiğinde push</span>
               <span class="arch-hl">1MB backpressure · 10 queue</span>
             </div>
           </div>
@@ -897,15 +890,15 @@ isRoot: false
 
         <details>
           <summary>İzin istemlerini telefondan onaylayabilir miyim?</summary>
-          <p>Evet. bluemux, Claude Code'un terminalde gösterdiği izin diyaloglarını yakalar ve panoya ile mobil bildirimlere iletir.
-            Her yerden anında onaylayın — bekleyen görev kalmaz.</p>
+          <p>Evet. Claude Code izninize ihtiyaç duyduğunda telefonunuza bildirim gelir. Dokununca ilgili terminal açılır, orada yanıtlarsınız.
+            Bekleyen görev kalmaz.</p>
         </details>
 
         <details>
           <summary>Sistem çökerse oturumları kaybeder miyim?</summary>
           <p>Tarayıcıyı kapatmak veya ağı kaybetmek sorun değil — tmux oturumları canlı tutar.
-            Tam bir yeniden başlatmadan sonra bile bluemux workspace düzenini tarar ve <strong>önceki Claude oturumlarını paralel olarak kurtarır</strong>.
-            Elle kurtarma gerekmez.</p>
+            Makine tamamen yeniden başlatıldıktan sonra bluemux düzeninizi geri yükler ve <strong>kendisinden başlatılan Claude konuşmalarını tekrar açar</strong>.
+            Kendiniz yazıp başlattığınız <code>claude</code> tekrar açılmaz.</p>
         </details>
 
         <details>

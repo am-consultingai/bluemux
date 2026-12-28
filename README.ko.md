@@ -28,7 +28,7 @@ npx bluemux@latest
 - **Rate Limit 모니터링** — 5시간/7일 잔여량과 리셋 카운트다운 표시
 - **푸시 알림** — 작업 완료나 입력이 필요하면 데스크탑/모바일 알림
 - **모바일 & 멀티 디바이스** — 폰, 태블릿, 다른 데스크탑 어디서든 같은 세션에 접속
-- **라이브 세션 뷰** — CLI 출력을 스크롤할 필요 없이, 진행 상황을 타임라인으로 정리해서 표시
+- **쓰던 Claude 그대로** — 아무 터미널 탭에서나 `claude`를 입력하면 bluemux가 상태를 표시하고 알림을 보냄
 
 그리고
 
@@ -51,25 +51,23 @@ npx bluemux@latest
 - **워크스페이스 & 그룹** — 패널 레이아웃, 탭, 작업 디렉토리를 워크스페이스 단위로 저장/복원. 드래그 앤 드롭으로 워크스페이스를 그룹으로 묶어 관리
 - **Git 워크플로** — Side-by-side / Line-by-line 뷰 전환과 Syntax highlighting, 인라인 hunk 펼치기, 페이지네이션 히스토리 탭. 패널에서 바로 fetch / pull / push (ahead/behind 표시) — 동기화 실패(dirty worktree, 충돌)는 원클릭으로 Claude 또는 Codex에게 질문
 - **웹 브라우저 패널** — 터미널 옆 내장 브라우저로 개발 결과 확인 (Electron). `bluemux` CLI로 제어하고, 내장 디바이스 에뮬레이터로 뷰포트 전환
-- **에이전트 탭** — 새 탭 메뉴에서 Claude, Codex 또는 통합 세션 목록 시작
+- **에이전트** — 새 탭 메뉴에서 Claude, Codex 또는 통합 세션 목록 시작
 
 ### Claude Code와 Codex 연동
 
 - **실시간 상태** — 작업중/사용자 요청 상태 표시, 세션 간 전환
-- **라이브 세션 뷰** — 메시지, 도구 호출, 태스크, 권한 요청, thinking 블록
-- **Codex 탭** — Claude와 동일한 tmux 기반 지속성으로 Codex CLI 세션 실행
+- **터미널 탭의 Claude** — Claude 고유의 화면 그대로. 어떻게 시작하든 탭과 워크스페이스에 상태 표시
+- **Codex 탭** — 같은 터미널 위에 메시지, 도구 호출, 권한 요청을 보여주는 채팅 뷰
 - **세션 목록** — 최근 Claude와 Codex 세션을 하나의 통합 뷰에서 탐색하고 재개
 - **원클릭 Resume** — 중단된 Claude 또는 Codex 세션을 브라우저에서 바로 재개
-- **자동 Resume** — 서버 시작 시 이전 Claude 세션 자동 복구
-- **빠른 프롬프트** — 자주 쓰는 프롬프트 등록, 원클릭 전송
-- **첨부** — 채팅 입력에 이미지 드롭, 파일 첨부 시 경로 자동 삽입. 모바일에서도 동작
-- **메시지 히스토리** — 이전 메시지 재사용
+- **자동 Resume** — bluemux에서 시작한 대화를 재부팅 후 다시 열기
+- **Codex 입력 바** — 빠른 프롬프트, 첨부, 메시지 히스토리
 - **사용량 통계** — Claude + Codex 토큰, 비용, 프로젝트별 분석, 일별 AI 리포트
 - **Rate Limit** — 지원되는 에이전트의 5시간/7일 잔여량, 리셋 카운트다운
 
 ### 모바일 & 접근성
 
-- **반응형 UI** — 폰/태블릿에서 터미널과 타임라인 사용
+- **반응형 UI** — 폰/태블릿에서도 터미널을 온전히 사용
 - **PWA** — 홈 화면 추가, 네이티브 앱 느낌
 - **Web Push** — 탭을 닫아도 알림 수신
 - **멀티 디바이스 동기화** — 워크스페이스 변경사항 실시간 반영
@@ -93,7 +91,7 @@ npx bluemux@latest
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Claude 탭에 필요합니다. Claude Code를 설치하고 Claude 탭을 시작하기 전에 로그인하세요:
+Claude에 필요합니다. Claude Code를 설치하고 시작하기 전에 로그인하세요:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ tailscale serve --bg off 28022
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ tailscale serve --bg off 28022
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ tailscale serve --bg off 28022
 
 **터미널 I/O** — xterm.js가 WebSocket으로 node-pty에 연결되고, node-pty는 tmux 세션에 연결됩니다. 이진 프로토콜로 stdin/stdout/resize를 처리하며 백프레셔를 제어합니다.
 
-**상태 감지** — 에이전트 이벤트 훅이 HTTP POST로 즉시 업데이트를 전달합니다. Claude Code는 `SessionStart`, `Stop`, `Notification`을 사용하고, Codex는 `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `PermissionRequest`를 사용합니다. 5–15초마다 프로세스 트리를 확인하고 JSONL 파일의 마지막 8KB를 분석합니다.
+**상태 감지** — Claude의 경우 Claude Code가 `~/.claude/sessions/` 아래에 기록하는 세션 파일을 읽으므로, 직접 입력한 `claude`도 인식합니다. Codex와 구버전 Claude는 훅으로 상태를 알립니다. 30–60초마다 실행되는 점검이 놓친 변경을 바로잡습니다.
 
-**타임라인** — `~/.claude/projects/`와 `~/.codex/sessions/` 아래 JSONL 세션 로그를 감시하여 변경 시 새 줄을 파싱하고 구조화된 항목을 브라우저에 스트리밍합니다.
+**Codex 채팅 뷰** — `~/.codex/sessions/` 아래 JSONL 세션 로그를 감시하여 변경 시 새 줄을 파싱하고 구조화된 항목을 브라우저에 스트리밍합니다.
 
 **tmux 격리** — 전용 `purple` 소켓을 사용하여 기존 tmux와 완전히 분리됩니다. prefix 키 없음, status bar 없음.
 
-**자동 복구** — 서버 시작 시 `claude --resume {sessionId}`로 이전 Claude 세션을 복원합니다. Codex 세션은 세션 목록 또는 `codex resume {sessionId}`로 재개할 수 있습니다.
+**자동 복구** — 재부팅 후 bluemux에서 시작한 Claude 대화를 `claude --resume {sessionId}`로 다시 엽니다. Codex 세션은 세션 목록 또는 `codex resume {sessionId}`로 재개할 수 있습니다.
 
 ## License
 

@@ -65,9 +65,9 @@ Cada espacio tiene su propia carpeta, nombrada con el ID generado.
 
 | Archivo | Contenido |
 |---|---|
-| `layout.json` | árbol recursivo de paneles/pestañas: nodos hoja `pane` con `tabs[]`, nodos `split` con `children[]` y un `ratio`. Cada pestaña lleva su nombre de sesión tmux (`pt-{wsId}-{paneId}-{tabId}`), `cliState` cacheado, `claudeSessionId`, último comando de resume. |
-| `message-history.json` | historial de input de Claude por espacio. Limitado a 500 entradas. |
-| `claude-prompt.md` | contenido `--append-system-prompt-file` pasado a cada pestaña de Claude de este espacio. Se regenera al crear/renombrar el espacio o cambiar de directorio. |
+| `layout.json` | árbol recursivo de paneles/pestañas: nodos hoja `pane` con `tabs[]`, nodos `split` con `children[]` y un `ratio`. Cada pestaña lleva su nombre de sesión tmux (`pt-{wsId}-{paneId}-{tabId}`), `cliState` cacheado y la conversación de Claude que se volverá a abrir tras un reinicio del equipo. |
+| `message-history.json` | historial por espacio de la barra de entrada de las pestañas Codex. Limitado a 500 entradas. |
+| `claude-prompt.md` | contenido `--append-system-prompt-file` pasado a cada Claude que bluemux inicia en este espacio. Se regenera al crear/renombrar el espacio o cambiar de directorio. |
 
 Borra un solo `workspaces/{wsId}/layout.json` para resetear la disposición de ese espacio a un panel por defecto sin tocar los otros.
 

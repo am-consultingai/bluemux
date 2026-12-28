@@ -28,7 +28,7 @@ Yerel bir uygulama mı tercih edersiniz? macOS Electron sürümünü [en son sü
 - **Rate limit takibi** — 5 saat / 7 gün kalan kullanım ve sıfırlama geri sayımı
 - **Push bildirimleri** — Görev bitince veya giriş gerektiğinde masaüstü ve mobil uyarılar
 - **Mobil ve çoklu cihaz** — Aynı oturuma telefonunuzdan, tabletinizden veya başka bir masaüstünden erişin
-- **Canlı oturum görünümü** — CLI çıktısını kaydırmaya son: ilerleme bir zaman tüneli olarak düzenlenir
+- **Zaten kullandığınız Claude ile çalışır** — Herhangi bir terminal sekmesinde `claude` yazın; bluemux, Claude'un durumunu gösterir ve size bildirim gönderir
 
 Ayrıca
 
@@ -51,25 +51,23 @@ Ayrıca
 - **Çalışma alanları & gruplar** — Panel düzenini, sekmeleri ve çalışma dizinlerini çalışma alanı bazında kaydedin ve geri yükleyin. Çalışma alanlarını sürükle-bırak ile gruplara ayırarak yönetin
 - **Git iş akışı** — Side-by-side / Line-by-line geçişi ve sözdizimi vurgulamasıyla birlikte satır içi hunk genişletme ve sayfalandırılmış geçmiş sekmesi. Panelden doğrudan fetch / pull / push (ahead/behind göstergeleriyle) — sync başarısız olursa (dirty worktree, çakışma) tek tıkla Ask Claude veya Codex
 - **Web tarayıcı paneli** — Geliştirme çıktısını kontrol etmek için terminalin yanında gömülü tarayıcı (Electron). `bluemux` CLI'dan kontrol edin ve dahili cihaz öykünücüsüyle viewport'u değiştirin
-- **Ajan sekmeleri** — Yeni sekme menüsünden Claude, Codex veya birleşik oturum listesini başlatın
+- **Ajanlar** — Yeni sekme menüsünden Claude, Codex veya birleşik oturum listesini başlatın
 
 ### Claude Code ve Codex entegrasyonu
 
 - **Gerçek zamanlı durum** — Çalışıyor / giriş bekliyor göstergeleri ve oturumlar arası geçiş
-- **Canlı oturum görünümü** — Mesajlar, araç çağrıları, görevler, izin istekleri ve thinking blokları
-- **Codex sekmeleri** — Claude ile aynı tmux tabanlı kalıcılıkla Codex CLI oturumları başlatın
+- **Terminal sekmelerinde Claude** — Kendi arayüzüyle çalışır; nasıl başlatırsanız başlatın, durumu sekmelerde ve çalışma alanlarında görünür
+- **Codex sekmeleri** — Aynı terminalin üzerinde mesajları, araç çağrılarını ve izin isteklerini gösteren bir sohbet görünümü
 - **Oturum listesi** — Yakın tarihli Claude ve Codex oturumlarını tek birleşik görünümden inceleyin ve devam ettirin
 - **Tek tıkla Resume** — Duraklatılmış Claude veya Codex oturumunu doğrudan tarayıcıdan devam ettirin
-- **Otomatik Resume** — Sunucu başlatıldığında önceki Claude oturumlarını otomatik olarak kurtarır
-- **Hızlı prompt'lar** — Sık kullanılan prompt'ları kaydedin ve tek tıkla gönderin
-- **Ekler** — Sohbet alanına görseller bırakın veya dosya ekleyerek yolunu otomatik ekletin. Mobilde de çalışır
-- **Mesaj geçmişi** — Önceki mesajları tekrar kullanın
+- **Otomatik Resume** — bluemux'tan başlatılan konuşmalar, makine yeniden başlatıldıktan sonra tekrar açılır
+- **Codex için giriş çubuğu** — Hızlı prompt'lar, ekler ve mesaj geçmişi
 - **Kullanım istatistikleri** — Claude + Codex token'ları, maliyet, proje bazlı kırılım, günlük AI raporları
 - **Rate limit** — Desteklenen sağlayıcılar için 5 saat / 7 gün kalan kullanım ve sıfırlama geri sayımı
 
 ### Mobil ve erişilebilirlik
 
-- **Duyarlı arayüz** — Telefon ve tablette terminal ile zaman tüneli
+- **Duyarlı arayüz** — Telefon ve tablette eksiksiz terminal
 - **PWA** — Ana ekrana ekleyin, yerel uygulama hissi yaşayın
 - **Web Push** — Sekme kapalıyken bile bildirim alın
 - **Çoklu cihaz senkronizasyonu** — Çalışma alanı değişiklikleri gerçek zamanlı yansır
@@ -93,7 +91,7 @@ Ayrıca
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Claude sekmeleri için gereklidir. Claude Code'u kurun ve Claude sekmesi başlatmadan önce giriş yapın:
+Claude için gereklidir. Claude Code'u kurun ve başlatmadan önce giriş yapın:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ Varsayılan protokol HTTP'dir. Dışarı açarken mutlaka HTTPS kullanın:
 
 **Terminal G/Ç** — xterm.js, node-pty'ye WebSocket üzerinden bağlanır; node-pty ise tmux oturumlarına iliştirilir. İkili bir protokol stdin/stdout/resize işlemlerini backpressure kontrolüyle yürütür.
 
-**Durum algılama** — Ajan olay hook'ları HTTP POST ile anında güncelleme gönderir. Claude Code `SessionStart`, `Stop` ve `Notification` kullanır; Codex `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop` ve `PermissionRequest` kullanır. Her 5–15 sn'de bir süreç ağacı kontrol edilir ve JSONL dosyalarının son 8 KB'si analiz edilir.
+**Durum algılama** — bluemux, Claude için Claude Code'un `~/.claude/sessions/` altına yazdığı oturum dosyalarını okur; böylece kendiniz yazıp başlattığınız `claude`'u da görür. Codex ve eski Claude sürümleri, durumlarını hook'larla bildirir. Her 30–60 saniyede bir yapılan kontrol, kaçırılan değişiklikleri düzeltir.
 
-**Zaman tüneli** — `~/.claude/projects/` ve `~/.codex/sessions/` altındaki JSONL oturum loglarını izler, değişiklikte yeni satırları ayrıştırır ve yapılandırılmış girişleri tarayıcıya akıtır.
+**Codex sohbet görünümü** — `~/.codex/sessions/` altındaki JSONL oturum loglarını izler, değişiklikte yeni satırları ayrıştırır ve yapılandırılmış girişleri tarayıcıya akıtır.
 
 **tmux izolasyonu** — Mevcut tmux'unuzdan tamamen ayrı, özel bir `purple` soketi kullanır. Prefix tuşu yok, durum çubuğu yok.
 
-**Otomatik kurtarma** — Sunucu başlatıldığında önceki Claude oturumları `claude --resume {sessionId}` ile geri yüklenir. Codex oturumları oturum listesinden veya `codex resume {sessionId}` ile devam ettirilebilir.
+**Otomatik kurtarma** — Makine yeniden başlatıldıktan sonra, bluemux'tan başlatılan Claude konuşmaları `claude --resume {sessionId}` ile tekrar açılır. Codex oturumları oturum listesinden veya `codex resume {sessionId}` ile devam ettirilebilir.
 
 ## License
 

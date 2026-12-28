@@ -20,10 +20,10 @@ permalink: /zh-CN/docs/tabs-panes/index.html
 | 下一个标签页 | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | 跳到标签页 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-在标签栏中拖动标签页可以重新排序。标签栏末尾的 **+** 按钮和 <kbd>⌘T</kbd> 一样会打开模板选择器。
+在标签栏中拖动标签页可以重新排序。标签栏末尾的 **+** 按钮和 <kbd>⌘T</kbd> 一样会打开新标签菜单。
 
-{% call callout('tip', '不止 Terminal 模板') %}
-新标签菜单允许选择 **Terminal**、**Claude**、**Diff** 或 **Web 浏览器** 作为面板类型。它们都是标签页 — 你可以在同一个窗格里混用,并用上面的快捷键切换。
+{% call callout('tip', '不止是终端') %}
+新标签菜单允许选择 **Claude**、**Codex**、**会话列表**、**Terminal** 或 **Web Browser**。它们都是标签页 — 你可以在同一个窗格里混用,并用上面的快捷键切换。
 {% endcall %}
 
 ## 分割窗格

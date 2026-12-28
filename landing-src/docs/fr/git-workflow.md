@@ -6,7 +6,7 @@ permalink: /fr/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Le panneau Git est un type d'onglet, comme un terminal. Ouvrez-le à côté d'une session Claude et vous pouvez lire les changements, parcourir l'historique et pousser sans quitter le tableau de bord. Quand git lui-même râle, « Demander à Claude » transmet le problème à une session en un clic.
+Le panneau Git est un type d'onglet, comme un terminal. Ouvrez-le à côté d'une session Claude et vous pouvez lire les changements, parcourir l'historique et pousser sans quitter le tableau de bord. Quand git lui-même râle, « Ask Claude » prépare un prompt pour Claude en un clic.
 
 ## Ouvrir le panneau
 
@@ -53,11 +53,11 @@ Sync est volontairement étroit. Il refuse tout ce qui demande une décision —
 - **Rejeté** — push rejeté pour non fast-forward.
 {% endcall %}
 
-## Demander à Claude
+## Ask Claude
 
-Quand sync échoue, le toast d'erreur propose un bouton **Demander à Claude**. Un clic envoie le contexte de l'échec — le type d'erreur, la sortie `git` pertinente et l'état courant de la branche — dans l'onglet Claude du même espace, sous forme de prompt. Claude vous accompagne ensuite dans la récupération : rebaser, résoudre les conflits, configurer un upstream, quoi que demande l'erreur.
+Quand sync échoue, le toast d'erreur propose un bouton **Ask Claude**. Un clic place le contexte de l'échec — le type d'erreur, la sortie `git` pertinente et l'état courant de la branche — dans la saisie de Claude, pour que vous puissiez le vérifier et l'envoyer. Si Claude ne tourne pas dans l'onglet courant, ou s'il attend une réponse, un nouvel onglet s'ouvre avec Claude. Une fois le prompt envoyé, Claude s'occupe de la récupération : rebaser, résoudre les conflits, configurer un upstream, quoi que demande l'erreur.
 
-C'est le pari principal du panneau : de l'outillage pour le cas courant, un LLM pour la longue traîne. Vous ne changez pas de contexte ; le prompt arrive dans la session que vous alliez utiliser de toute façon.
+C'est le pari principal du panneau : de l'outillage pour le cas courant, un LLM pour la longue traîne. Pas besoin de changer de contexte ni de copier des messages d'erreur.
 
 ## Pour aller plus loin
 

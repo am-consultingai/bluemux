@@ -20,10 +20,10 @@ permalink: /ko/docs/tabs-panes/index.html
 | 다음 탭 | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | 1–9번 탭으로 이동 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-탭 바에서 탭을 드래그하면 순서가 바뀝니다. 탭 바 끝의 **+** 버튼은 <kbd>⌘T</kbd>와 같은 템플릿 선택 메뉴를 엽니다.
+탭 바에서 탭을 드래그하면 순서가 바뀝니다. 탭 바 끝의 **+** 버튼은 <kbd>⌘T</kbd>와 같은 새 탭 메뉴를 엽니다.
 
-{% call callout('tip', 'Terminal 외의 템플릿') %}
-새 탭 메뉴에서는 **Terminal**, **Claude**, **Diff**, **Web browser** 중 패널 타입을 고를 수 있습니다. 모두 탭이므로 한 창 안에 섞어두고 위 단축키로 자유롭게 전환할 수 있습니다.
+{% call callout('tip', '터미널만 있는 것이 아닙니다') %}
+새 탭 메뉴에서는 **Claude**, **Codex**, **세션 목록**, **Terminal**, **Web Browser** 중에서 고를 수 있습니다. 모두 탭이므로 한 창 안에 섞어두고 위 단축키로 자유롭게 전환할 수 있습니다.
 {% endcall %}
 
 ## 창 분할

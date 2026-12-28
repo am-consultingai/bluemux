@@ -6,7 +6,7 @@ permalink: /fr/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-La barre latérale et la barre de saisie sont composées de petites listes que vous pouvez remodeler — liens raccourcis en bas de la barre latérale, boutons de prompt au-dessus de la saisie. L'onglet Claude dans Paramètres contient les bascules au niveau CLI pour les sessions que vous lancez depuis le tableau de bord.
+La barre latérale et la barre de saisie sont composées de petites listes que vous pouvez remodeler — liens raccourcis en bas de la barre latérale, boutons de prompt sous la barre de saisie des onglets Codex. L'onglet Claude dans Paramètres contient les bascules au niveau CLI pour les sessions que vous lancez depuis le tableau de bord.
 
 ## Éléments de la barre latérale
 
@@ -36,7 +36,7 @@ Les éléments intégrés (ceux que bluemux livre) n'ont qu'un interrupteur et u
 
 ## Prompts rapides
 
-Paramètres → onglet **Prompts rapides**. Ce sont les boutons qui s'asseyent au-dessus du champ de saisie Claude — clic unique pour envoyer un message pré-écrit.
+Paramètres → onglet **Prompts rapides**. Ce sont les boutons situés sous la barre de saisie des onglets Codex — un clic place le texte enregistré dans la saisie.
 
 Même schéma que les éléments de barre latérale :
 
@@ -57,13 +57,9 @@ Ajoute `--dangerously-skip-permissions` à la commande `claude`. Claude exécute
 
 C'est le même flag que la CLI officielle expose — bluemux n'allège aucune sécurité par-dessus. Lisez la [documentation d'Anthropic](https://docs.anthropic.com/en/docs/claude-code/cli-reference) avant de l'activer. À traiter comme opt-in pour des espaces de travail de confiance uniquement.
 
-### Show Terminal with Claude
+### Afficher le terminal avec l'agent
 
-Quand **on** (par défaut) : un onglet Claude affiche la vue de session en direct *et* le volet terminal sous-jacent côte à côte, donc vous pouvez plonger dans le shell quand vous voulez.
-
-Quand **off** : les nouveaux onglets Claude s'ouvrent avec le terminal replié. La vue de session remplit tout le volet. Vous pouvez toujours étendre le terminal manuellement par onglet ; ceci ne change que le défaut pour les onglets nouvellement créés.
-
-Utilisez le réglage off si vous pilotez surtout Claude via la timeline et voulez un défaut plus propre.
+Ce réglage concerne les **onglets Codex**. Quand il est **activé** (par défaut), ils affichent le terminal sous la vue de chat. Quand il est **désactivé**, les nouveaux onglets Codex s'ouvrent avec le terminal replié ; vous pouvez toujours le déplier par onglet.
 
 ## Pour aller plus loin
 

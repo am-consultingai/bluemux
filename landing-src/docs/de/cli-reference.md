@@ -68,7 +68,9 @@ Das `-t` / `--type`-Flag wählt den Panel-Typ. Gültige Werte:
 | Wert | Panel |
 |---|---|
 | `terminal` | Plain-Shell |
-| `claude-code` | Shell mit bereits laufendem `claude` |
+| `claude-code` | Terminal-Tab mit bereits laufendem `claude` |
+| `codex-cli` | Codex-Tab |
+| `agent-sessions` | Liste der letzten Claude- und Codex-Sessions |
 | `web-browser` | Eingebetteter Browser (nur Electron) |
 | `diff` | Git-Diff-Panel |
 
@@ -92,7 +94,7 @@ Diese funktionieren nur, wenn der Panel-Typ des Tabs `web-browser` ist, und nur 
 # Finde deinen Workspace
 bluemux workspaces
 
-# Erstelle einen Claude-Tab im Workspace ws-MMKl07
+# Starte Claude in einem neuen Tab im Workspace ws-MMKl07
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Schick einen Prompt (TAB_ID kommt aus `tab list`)

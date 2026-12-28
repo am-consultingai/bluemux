@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-O painel de Git é um tipo de aba, igual a um terminal. Abra ao lado de uma sessão Claude e você consegue ler mudanças, percorrer o histórico e dar push sem sair do painel. Quando o próprio git complica, o "Pergunte ao Claude" entrega o problema a uma sessão em um clique.
+O painel de Git é um tipo de aba, igual a um terminal. Abra ao lado de uma sessão Claude e você consegue ler mudanças, percorrer o histórico e dar push sem sair do painel. Quando o próprio git complica, o "Ask Claude" prepara um prompt para o Claude em um clique.
 
 ## Abrindo o painel
 
@@ -53,11 +53,11 @@ Falhas comuns que o painel reporta com clareza:
 - **Rejeitado** — push rejeitado por não ser fast-forward.
 {% endcall %}
 
-## Pergunte ao Claude
+## Ask Claude
 
-Quando o sync falha, o toast de erro oferece um botão **Pergunte ao Claude**. Ao clicar, ele encaminha o contexto da falha — o tipo de erro, o output relevante do `git` e o estado atual do branch — para a aba Claude do mesmo workspace, como prompt. O Claude então conduz a recuperação: rebase, resolução de conflitos, configuração do upstream, o que o erro pediu.
+Quando o sync falha, o toast de erro oferece um botão **Ask Claude**. Ao clicar, ele coloca o contexto da falha — o tipo de erro, o output relevante do `git` e o estado atual do branch — no prompt do Claude, para você conferir e enviar. Se o Claude não estiver rodando na aba atual, ou estiver esperando uma resposta, uma nova aba com o Claude se abre. Depois que você envia, o Claude conduz a recuperação: rebase, resolução de conflitos, configuração do upstream, o que o erro pediu.
 
-Essa é a aposta principal do painel: ferramentas para o caso comum, um LLM para a cauda longa. Você não troca de contexto; o prompt chega exatamente na sessão que você ia usar de qualquer forma.
+Essa é a aposta principal do painel: ferramentas para o caso comum, um LLM para a cauda longa. Você não troca de contexto nem copia mensagens de erro.
 
 ## Próximos passos
 

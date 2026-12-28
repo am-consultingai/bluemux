@@ -65,9 +65,9 @@ Cada workspace ganha sua pasta, nomeada pelo ID gerado.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `layout.json` | árvore recursiva de painéis/abas: nós folha `pane` com `tabs[]`, nós `split` com `children[]` e `ratio`. Cada aba carrega seu nome de sessão tmux (`pt-{wsId}-{paneId}-{tabId}`), `cliState` em cache, `claudeSessionId`, último comando de resume. |
-| `message-history.json` | histórico de input do Claude por workspace. Limitado a 500 entradas. |
-| `claude-prompt.md` | o conteúdo do `--append-system-prompt-file` passado a cada aba Claude desse workspace. Regerado em criar/renomear/mudança de diretório. |
+| `layout.json` | árvore recursiva de painéis/abas: nós folha `pane` com `tabs[]`, nós `split` com `children[]` e `ratio`. Cada aba carrega seu nome de sessão tmux (`pt-{wsId}-{paneId}-{tabId}`), `cliState` em cache e a conversa do Claude a reabrir depois de um reboot. |
+| `message-history.json` | histórico, por workspace, da barra de input das abas Codex. Limitado a 500 entradas. |
+| `claude-prompt.md` | o conteúdo do `--append-system-prompt-file` passado a cada Claude que o bluemux inicia nesse workspace. Regerado em criar/renomear/mudança de diretório. |
 
 Apagar um único `workspaces/{wsId}/layout.json` reseta o layout daquele workspace para um painel padrão sem mexer nos outros.
 

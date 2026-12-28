@@ -28,7 +28,7 @@ Lieber eine native App? Hol dir den macOS-Electron-Build aus dem [neuesten Relea
 - **Rate-Limit-Überwachung** — Restkontingent für 5 Stunden / 7 Tage samt Reset-Countdown
 - **Push-Benachrichtigungen** — Desktop- und Mobile-Hinweise, wenn eine Aufgabe fertig ist oder Eingaben nötig sind
 - **Mobil & geräteübergreifend** — Dieselbe Session vom Handy, Tablet oder einem anderen Desktop aus erreichen
-- **Live-Session-Ansicht** — Kein Scrollen durch CLI-Ausgaben mehr. Der Fortschritt wird als Timeline aufbereitet
+- **Funktioniert mit dem Claude, das du schon nutzt** — Tippe `claude` in einem beliebigen Terminal-Tab, und bluemux zeigt den Status an und benachrichtigt dich
 
 Außerdem
 
@@ -51,25 +51,23 @@ Außerdem
 - **Workspaces & Gruppen** — Panel-Layouts, Tabs und Arbeitsverzeichnisse pro Workspace speichern und wiederherstellen. Workspaces per Drag-and-Drop in Gruppen organisieren
 - **Git-Workflow** — Side-by-side / Line-by-line mit Syntax-Highlighting, Inline-Hunk-Erweiterung und ein paginierter Verlaufs-Tab. Fetch / Pull / Push direkt aus dem Panel (mit Ahead/Behind-Anzeige) — schlägt der Sync fehl (dirty worktree, Konflikte), per Klick Claude oder Codex fragen
 - **Webbrowser-Panel** — Eingebetteter Browser neben dem Terminal zum Prüfen der Entwicklungsausgabe (Electron). Über die `bluemux`-CLI steuerbar, mit eingebautem Geräte-Emulator zum Umschalten der Viewports
-- **Agent-Tabs** — Starte Claude, Codex oder eine kombinierte Session-Liste über das Neuer-Tab-Menü
+- **Agenten** — Starte Claude, Codex oder eine kombinierte Session-Liste über das Neuer-Tab-Menü
 
 ### Claude-Code- und Codex-Integration
 
 - **Echtzeit-Status** — „Arbeitet / wartet auf Eingabe"-Anzeigen, Wechsel zwischen Sessions
-- **Live-Session-Ansicht** — Nachrichten, Tool-Aufrufe, Tasks, Berechtigungsanfragen, Thinking-Blöcke
-- **Codex-Tabs** — Starte Codex-CLI-Sessions mit derselben tmux-basierten Persistenz wie Claude
+- **Claude in Terminal-Tabs** — Die eigene Oberfläche von Claude, mit Status an Tabs und Workspaces, egal wie du es startest
+- **Codex-Tabs** — Eine Chat-Ansicht mit Nachrichten, Tool-Aufrufen und Berechtigungsanfragen, auf Basis desselben Terminals
 - **Session-Liste** — Durchsuche und setze aktuelle Claude- und Codex-Sessions in einer kombinierten Ansicht fort
 - **Ein-Klick-Resume** — Unterbrochene Claude- oder Codex-Sessions direkt im Browser wieder aufnehmen
-- **Auto-Resume** — Stellt beim Serverstart vorherige Claude-Sessions automatisch wieder her
-- **Schnell-Prompts** — Häufig genutzte Prompts hinterlegen und mit einem Klick senden
-- **Anhänge** — Bilder direkt in die Chat-Eingabe ziehen oder Dateien anhängen, deren Pfad automatisch eingefügt wird. Funktioniert auch mobil
-- **Nachrichtenverlauf** — Frühere Nachrichten wiederverwenden
+- **Auto-Resume** — Aus bluemux gestartete Konversationen werden nach einem Reboot wieder geöffnet
+- **Eingabeleiste für Codex** — Schnell-Prompts, Anhänge und Nachrichtenverlauf
 - **Nutzungsstatistik** — Claude + Codex Tokens, Kosten, Auswertung pro Projekt, tägliche KI-Berichte
 - **Rate-Limits** — Restkontingent 5 Stunden / 7 Tage mit Reset-Countdown für unterstützte Provider
 
 ### Mobil & Zugänglichkeit
 
-- **Responsive UI** — Terminal und Timeline auf Handys und Tablets
+- **Responsive UI** — Das vollständige Terminal auf Handys und Tablets
 - **PWA** — Zum Home-Bildschirm hinzufügen für ein natives App-Gefühl
 - **Web Push** — Benachrichtigungen auch dann, wenn der Tab geschlossen ist
 - **Multi-Device-Sync** — Workspace-Änderungen werden in Echtzeit übernommen
@@ -93,7 +91,7 @@ Außerdem
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Erforderlich für Claude-Tabs. Installiere Claude Code und melde dich an, bevor du einen Claude-Tab startest:
+Erforderlich für Claude. Installiere Claude Code und melde dich an, bevor du es startest:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ Standard ist HTTP. Bei externer Erreichbarkeit unbedingt HTTPS verwenden:
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ Standard ist HTTP. Bei externer Erreichbarkeit unbedingt HTTPS verwenden:
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ Standard ist HTTP. Bei externer Erreichbarkeit unbedingt HTTPS verwenden:
 
 **Terminal-I/O** — xterm.js verbindet sich über WebSocket mit node-pty; node-pty hängt an tmux-Sessions. Ein Binärprotokoll übernimmt stdin/stdout/resize mit Backpressure-Kontrolle.
 
-**Statuserkennung** — Agent-Event-Hooks liefern sofortige Updates per HTTP POST. Claude Code nutzt `SessionStart`, `Stop` und `Notification`; Codex nutzt `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop` und `PermissionRequest`. Alle 5–15 s werden Prozessbäume geprüft und die letzten 8 KB der JSONL-Dateien analysiert.
+**Statuserkennung** — Bei Claude liest bluemux die Session-Dateien, die Claude Code unter `~/.claude/sessions/` schreibt, und sieht so auch ein `claude`, das du selbst eingetippt hast. Ältere Versionen und Codex melden sich über Hooks. Eine Prüfung alle 30–60 Sekunden holt verpasste Änderungen nach.
 
-**Timeline** — Überwacht JSONL-Session-Logs unter `~/.claude/projects/` und `~/.codex/sessions/`, parst bei Änderungen neue Zeilen und streamt strukturierte Einträge an den Browser.
+**Codex-Chat-Ansicht** — Überwacht die JSONL-Session-Logs unter `~/.codex/sessions/`, parst bei Änderungen neue Zeilen und streamt strukturierte Einträge an den Browser.
 
 **tmux-Isolation** — Nutzt einen eigenen `purple`-Socket, vollständig getrennt von deinem bestehenden tmux. Kein Prefix-Key, keine Statusleiste.
 
-**Auto-Recovery** — Beim Serverstart werden vorherige Claude-Sessions via `claude --resume {sessionId}` wiederhergestellt. Codex-Sessions lassen sich über die Session-Liste oder mit `codex resume {sessionId}` fortsetzen.
+**Auto-Recovery** — Nach einem Reboot werden die aus bluemux gestarteten Claude-Konversationen via `claude --resume {sessionId}` wieder geöffnet. Codex-Sessions lassen sich über die Session-Liste oder mit `codex resume {sessionId}` fortsetzen.
 
 ## License
 

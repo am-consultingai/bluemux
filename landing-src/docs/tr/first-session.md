@@ -34,37 +34,31 @@ Kenar çubuğunu istediğiniz zaman <kbd>⌘B</kbd> ile açıp kapatın. Kenar �
 
 Çalışma alanı boş başlar. <kbd>⌘T</kbd> veya sekme çubuğundaki **+** düğmesi ile bir sekme ekleyin.
 
-Bir **şablon** seçin:
+Sekmede ne çalışacağını seçin:
 
 - **Terminal** — boş bir shell. `vim`, `docker`, betikler için iyidir.
-- **Claude** — shell'de `claude` zaten çalışır halde başlar.
+- **Claude** — `claude` zaten çalışır halde bir terminal.
 
-{% call callout('tip', 'Şablonlar yalnızca kısayollardır') %}
-Altta her sekme normal bir shell'dir. Claude şablonu yalnızca "bir terminal aç ve `claude` çalıştır" demektir. Sonradan bir Terminal sekmesinde elle `claude` çalıştırırsanız bluemux fark eder ve aynı şekilde durumu yüzeye çıkarır.
+{% call callout('tip', 'Kendiniz claude yazmanız da yeterli') %}
+Bir Terminal sekmesinde `claude`'u kendiniz çalıştırırsanız bluemux fark eder ve durumunu aynı şekilde gösterir.
 {% endcall %}
 
 ## Oturum durumunu okuyun
 
-Sekmeniz için **kenar çubuğu oturum satırına** bakın. Şu göstergelerden birini görürsünüz:
+**Kenar çubuğunda** çalışma alanınıza bakın. Kaç oturumun sizi beklediğini, çalıştığını veya bittiğini yazar. Her sekmede şunlardan biri görünür:
 
 | Durum | Anlamı |
 |---|---|
-| **Boşta** (gri) | Claude girdinizi bekliyor. |
-| **Meşgul** (mor spinner) | Claude çalışıyor — dosya okuyor, araç çalıştırıyor. |
+| **Boşta** (nokta yok; kenar çubuğunda gri halka) | Claude girdinizi bekliyor. |
+| **Meşgul** (spinner) | Claude çalışıyor — dosya okuyor, araç çalıştırıyor. |
 | **Girdi gerekiyor** (sarı) | Claude izin istemine takıldı veya soru sordu. |
-| **İnceleme** (mavi) | İş bitti, Claude durdu; kontrol etmeniz gereken bir şey var. |
+| **İnceleme** (mor) | İş bitti, Claude durdu; kontrol etmeniz gereken bir şey var. |
 
 Geçişler neredeyse anlıktır. Bunun nasıl tespit edildiği için [Oturum durumu](/bluemux/tr/docs/session-status/) sayfasına bakın.
 
 ## Bir izin istemine yanıt verin
 
-Claude bir aracı çalıştırmak veya dosya düzenlemek istediğinde, bluemux **istemi yakalar** ve oturum görünümünde satır içi gösterir. Şunları yapabilirsiniz:
-
-- **1 · Evet** / **2 · Evet, hep** / **3 · Hayır**'a tıklayın, ya da
-- Klavyede sayı tuşlarına basın, ya da
-- Yok sayın ve telefonunuzdan yanıtlayın — mobil Web Push aynı uyarıyı tetikler.
-
-Claude CLI yakalanan istemde gerçekte bloklanmaz; bluemux sizin yanıtınızı geri iletir.
+Claude bir aracı çalıştırmak veya dosya düzenlemek istediğinde, sekme ve çalışma alanı sarıya döner. Bildirimleri açtıysanız ve bluemux hiçbir ekranda açık değilse telefonunuz haber verir. Claude'un terminalinde sayı tuşlarıyla yanıtlayın. Daha fazlası için [İzin istemleri](/bluemux/tr/docs/permission-prompts/) sayfasına bakın.
 
 ## Bölün ve geçiş yapın
 
@@ -81,7 +75,7 @@ Tam liste [Klavye kısayolları](/bluemux/tr/docs/keyboard-shortcuts/) sayfasın
 
 Tarayıcıyı kapatın. Sekmeleriniz hiçbir yere gitmiyor — tmux onları sunucuda açık tutar. Bir saat (veya bir hafta) sonra yenileyin; bluemux bölme oranları ve çalışma dizinleri dahil tam düzeni geri yükler.
 
-Sunucu yeniden başlatması bile geri kazanılabilir: yeniden başlangıçta bluemux kayıtlı düzeni `~/.bluemux/workspaces.json`'dan okur, shell'leri doğru dizinlerde tekrar başlatır ve mümkünse Claude oturumlarını yeniden bağlar.
+Sunucu yeniden başlatması bile geri kazanılabilir: yeniden başlangıçta bluemux kayıtlı düzeni `~/.bluemux/workspaces.json`'dan okur, shell'leri doğru dizinlerde tekrar başlatır ve kendisinden başlatılan Claude konuşmalarını yeniden açar. Kendiniz yazıp başlattığınız `claude` tekrar açılmaz.
 
 ## Telefonunuzdan erişin
 

@@ -6,7 +6,7 @@ permalink: /docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-The Git panel is a tab type, just like a terminal. Open it next to a Claude session and you can read changes, walk history, and push without leaving the dashboard. When git itself misbehaves, "Ask Claude" hands the problem to a session in one click.
+The Git panel is a tab type, just like a terminal. Open it next to a Claude session and you can read changes, walk history, and push without leaving the dashboard. When git itself misbehaves, "Ask Claude" prepares a prompt for Claude in one click.
 
 ## Open the panel
 
@@ -55,9 +55,9 @@ Common failures the panel reports clearly:
 
 ## Ask Claude
 
-When sync fails, the error toast offers an **Ask Claude** button. Clicking it pipes the failure context — the error kind, the relevant `git` output, and the current branch state — into the Claude tab in the same workspace as a prompt. Claude then walks the recovery: rebasing, resolving conflicts, configuring an upstream, whatever the error called for.
+When sync fails, the error toast offers an **Ask Claude** button. Clicking it puts the failure context — the error kind, the relevant `git` output, and the current branch state — at Claude's prompt, for you to check and send. If Claude isn't running in the current tab, or is waiting for an answer, a new tab with Claude opens. Once you send it, Claude works through the recovery: rebasing, resolving conflicts, configuring an upstream, whatever the error called for.
 
-This is the panel's main bet: tooling for the common case, an LLM for the long tail. You don't switch contexts; the prompt arrives in the session you were already going to use.
+This is the panel's main bet: tooling for the common case, an LLM for the long tail. You don't switch contexts or copy error messages.
 
 ## What's next
 

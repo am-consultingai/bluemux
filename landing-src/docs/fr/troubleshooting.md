@@ -81,7 +81,7 @@ Si tmux dit « no server running », l'hôte a redémarré ou quelque chose a tu
 
 ### Une session Claude ne reprend pas
 
-`autoResumeOnStartup` réexécute le `claude --resume <uuid>` sauvegardé pour chaque onglet, mais si le `~/.claude/projects/.../sessionId.jsonl` correspondant n'existe plus (supprimé, archivé ou projet déplacé), la reprise échoue. Ouvrez l'onglet et démarrez une nouvelle conversation.
+Après un redémarrage de la machine, bluemux rouvre les conversations qu'il a lancées, pas un `claude` que vous avez tapé vous-même. Il ne rouvre pas non plus une conversation que vous aviez quittée avant. Si le `~/.claude/projects/.../sessionId.jsonl` correspondant n'existe plus (supprimé, archivé ou projet déplacé), la reprise échoue ; démarrez une nouvelle conversation.
 
 ### Mes onglets affichent tous « unknown »
 
@@ -172,7 +172,7 @@ Supprimez `~/.bluemux/config.json` et redémarrez. L'onboarding repart. Espaces,
 
 ### Indicateur d'onglet coincé sur « busy » à jamais
 
-Le `busy stuck safety net` bascule un onglet silencieusement à `idle` après dix minutes si le processus Claude est mort. Si vous préférez ne pas attendre, fermez et rouvrez l'onglet — ça réinitialise l'état local et le prochain événement de hook reprend depuis un état propre. Pour investigation, lancez avec `LOG_LEVELS=hooks=debug,status=debug`.
+Si Claude a été tué, bluemux le remarque en une minute environ et efface le statut. Dans un onglet Codex, cela peut parfois prendre jusqu'à dix minutes ; si vous préférez ne pas attendre, fermez l'onglet et ouvrez-en un nouveau. Pour investigation, lancez avec `LOG_LEVELS=hooks=debug,status=debug`.
 
 ### Ça entre en conflit avec ma config tmux existante ?
 

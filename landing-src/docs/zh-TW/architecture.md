@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 元件 | 函式庫 | 用途 |
 |---|---|---|
 | 終端機窗格 | `xterm.js` | 渲染來自 `/api/terminal` 的位元組。送出按鍵、調整大小事件、標題變化（`onTitleChange`）。 |
-| 工作階段時間軸 | React + `useTimeline` | 渲染來自 `/api/timeline` 的 Claude 回合。沒有 `cliState` 衍生 — 那都在伺服器端。 |
+| 工作階段時間軸 | React + `useTimeline` | 渲染來自 `/api/timeline` 的 Codex 分頁聊天檢視。沒有 `cliState` 衍生 — 那都在伺服器端。 |
 | 狀態指示器 | Zustand `useTabStore` | 由 `/api/status` 訊息驅動的分頁徽章、側邊欄圓點、通知計數。 |
 | 多裝置同步 | `useSyncClient` | 透過 `/api/sync` 監看其他裝置上對工作區 / 版面所做的編輯。 |
 
@@ -46,7 +47,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 路徑 | 處理者 | 方向 | 用途 |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | 雙向、二進位 | 透過 `node-pty` 連到 tmux 工作階段的終端機 I/O |
-| `/api/timeline` | `timeline-server.ts` | 伺服器 → 客戶端 | 串流從 JSONL 解析的 Claude 工作階段條目 |
+| `/api/timeline` | `timeline-server.ts` | 伺服器 → 客戶端 | 串流從 JSONL 解析的 Codex 工作階段條目 |
 | `/api/status` | `status-server.ts` | 雙向、JSON | 伺服器送出 `status:sync` / `status:update` / `status:hook-event`，客戶端送出 `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` |
 | `/api/sync` | `sync-server.ts` | 雙向、JSON | 跨裝置工作區狀態 |
 
@@ -69,7 +70,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 
 ### 狀態管理器
 
-`src/lib/status-manager.ts` 是 `cliState` 的單一真實來源。Hook 事件透過 `/api/status/hook`（以 token 認證的 POST）流入、依分頁排序（`eventSeq`），並由 `deriveStateFromEvent` 縮減為 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown`。JSONL 監看器只更新 metadata，但會發出一個合成的 `interrupt` 事件。
+`src/lib/status-manager.ts` 是 `cliState` 的單一真實來源。Claude 的狀態來自 `~/.claude/sessions/` 下的工作階段檔案；hooks 用於 Codex 與較舊的 Claude 版本。Hook 事件透過 `/api/status/hook`（以 token 認證的 POST）流入、依分頁排序（`eventSeq`），並由 `deriveStateFromEvent` 縮減為 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown`。JSONL 監看器只更新 metadata，但會發出一個合成的 `interrupt` 事件。
 
 完整狀態機請見 [Session status (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md)。
 
@@ -92,10 +93,11 @@ tmux socket: purple
 
 ## Claude CLI 整合
 
-bluemux 並不 fork 或包裝 Claude — `claude` 二進位就是你已經安裝的那一個。新增的兩件事是：
+bluemux 並不 fork 或包裝 Claude — `claude` 二進位就是你已經安裝的那一個。新增的三件事是：
 
-1. **Hook settings** — 啟動時，`ensureHookSettings()` 寫入 `~/.bluemux/hooks.json`、`status-hook.sh` 與 `statusline.sh`。每個 Claude 分頁都以 `--settings ~/.bluemux/hooks.json` 啟動，因此 `SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` 都會 POST 回伺服器。
-2. **JSONL 讀取** — `~/.claude/projects/**/*.jsonl` 由 `timeline-server.ts` 解析以呈現即時對話檢視，並由 `session-detection.ts` 監看，透過 `~/.claude/sessions/` 下的 PID 檔來偵測正在執行的 Claude 程序。
+1. **Hook settings** — 啟動時，`ensureHookSettings()` 寫入 `~/.bluemux/hooks.json`、`status-hook.sh` 與 `statusline.sh`。從 bluemux 啟動的 Claude 會帶上 `--settings ~/.bluemux/hooks.json`，因此 `SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` 都會 POST 回伺服器。
+2. **工作階段檔案** — `~/.claude/sessions/*.json` 告訴 `live-sessions.ts` 哪個 Claude 在哪個終端機分頁中執行，以及它的狀態。你自己輸入的 `claude` 也涵蓋在內。
+3. **JSONL 讀取** — 讀取 `~/.claude/projects/**/*.jsonl`，用於工作階段列表、統計、通知中顯示的 prompt，以及判斷 Claude 是否已回覆。
 
 Hook 指令稿讀取 `~/.bluemux/port` 與 `~/.bluemux/cli-token`，並以 `x-pmux-token` POST。在伺服器離線時它們會靜默失敗，所以在 Claude 執行中關閉 bluemux 不會崩潰。
 

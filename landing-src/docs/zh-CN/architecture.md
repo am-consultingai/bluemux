@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──reads── ~/.claude/sessions/*.json
                                   JSONL watcher ──reads── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 组件 | 库 | 作用 |
 |---|---|---|
 | 终端窗格 | `xterm.js` | 渲染来自 `/api/terminal` 的字节。发送按键、resize、标题变更(`onTitleChange`)。 |
-| 会话时间线 | React + `useTimeline` | 渲染来自 `/api/timeline` 的 Claude 轮次。不在客户端推导 `cliState` — 全在服务端。 |
+| 会话时间线 | React + `useTimeline` | 渲染来自 `/api/timeline` 的 Codex 标签聊天视图。不在客户端推导 `cliState` — 全在服务端。 |
 | 状态指示 | Zustand `useTabStore` | 标签徽章、侧边栏圆点、通知计数,由 `/api/status` 消息驱动。 |
 | 多设备同步 | `useSyncClient` | 通过 `/api/sync` 关注另一台设备做的工作区 / 布局编辑。 |
 
@@ -46,7 +47,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 | 路径 | 处理器 | 方向 | 用途 |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | 双向,二进制 | 终端 I/O,通过 `node-pty` 挂到 tmux 会话 |
-| `/api/timeline` | `timeline-server.ts` | 服务 → 客户端 | 把 JSONL 解析后的 Claude 会话条目流送过去 |
+| `/api/timeline` | `timeline-server.ts` | 服务 → 客户端 | 把 JSONL 解析后的 Codex 会话条目流送过去 |
 | `/api/status` | `status-server.ts` | 双向,JSON | 服务端发出 `status:sync` / `status:update` / `status:hook-event`,客户端发出 `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` |
 | `/api/sync` | `sync-server.ts` | 双向,JSON | 跨设备工作区状态 |
 
@@ -69,7 +70,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 
 ### 状态管理器
 
-`src/lib/status-manager.ts` 是 `cliState` 的唯一真相源。Hook 事件经过 `/api/status/hook`(token 鉴权 POST),按标签 `eventSeq` 排序,由 `deriveStateFromEvent` 归并为 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown`。JSONL 监视器只更新元数据,例外是合成的 `interrupt` 事件。
+`src/lib/status-manager.ts` 是 `cliState` 的唯一真相源。Claude 的状态来自 `~/.claude/sessions/` 下的会话文件;hook 用于 Codex 和较旧的 Claude 版本。Hook 事件经过 `/api/status/hook`(token 鉴权 POST),按标签 `eventSeq` 排序,由 `deriveStateFromEvent` 归并为 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown`。JSONL 监视器只更新元数据,例外是合成的 `interrupt` 事件。
 
 完整状态机见 [会话状态(STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md)。
 
@@ -92,10 +93,11 @@ tmux socket: purple
 
 ## Claude CLI 集成
 
-bluemux 不 fork 也不包装 Claude — `claude` 二进制就是你装的那个。只追加两件事:
+bluemux 不 fork 也不包装 Claude — `claude` 二进制就是你装的那个。只追加三件事:
 
-1. **Hook 设置** — 启动时,`ensureHookSettings()` 写出 `~/.bluemux/hooks.json`、`status-hook.sh` 和 `statusline.sh`。每个 Claude 标签都以 `--settings ~/.bluemux/hooks.json` 启动,这样 `SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` 都会 POST 回服务。
-2. **JSONL 读取** — `~/.claude/projects/**/*.jsonl` 由 `timeline-server.ts` 解析以提供实时对话视图,由 `session-detection.ts` 监视以通过 `~/.claude/sessions/` 下的 PID 文件检测正在运行的 Claude 进程。
+1. **Hook 设置** — 启动时,`ensureHookSettings()` 写出 `~/.bluemux/hooks.json`、`status-hook.sh` 和 `statusline.sh`。从 bluemux 启动的 Claude 会带上 `--settings ~/.bluemux/hooks.json`,这样 `SessionStart`、`UserPromptSubmit`、`Notification`、`Stop`、`PreCompact`、`PostCompact` 都会 POST 回服务。
+2. **会话文件** — `~/.claude/sessions/*.json` 告诉 `live-sessions.ts` 哪个 Claude 在哪个终端标签里运行,以及它的状态。你自己输入的 `claude` 也包括在内。
+3. **JSONL 读取** — 读取 `~/.claude/projects/**/*.jsonl`,用于会话列表、统计、通知中显示的提示,以及判断 Claude 是否已回复。
 
 Hook 脚本读 `~/.bluemux/port` 和 `~/.bluemux/cli-token`,带 `x-pmux-token` 发起 POST。服务下线时它们静默失败,因此 Claude 运行中关闭 bluemux 不会让任何东西崩。
 

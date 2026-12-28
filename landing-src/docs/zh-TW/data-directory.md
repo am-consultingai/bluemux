@@ -65,9 +65,9 @@ bluemux 保留的每一片持久狀態 — 設定、版面、工作階段歷史�
 
 | 檔案 | 內容 |
 |---|---|
-| `layout.json` | 遞迴式的窗格/分頁樹：葉節點 `pane` 含 `tabs[]`，`split` 節點含 `children[]` 與 `ratio`。每個分頁攜帶其 tmux 工作階段名稱（`pt-{wsId}-{paneId}-{tabId}`）、快取的 `cliState`、`claudeSessionId`、最近一次 resume 指令。 |
-| `message-history.json` | 每工作區的 Claude 輸入歷史。上限 500 筆。 |
-| `claude-prompt.md` | 此工作區每個 Claude 分頁所用的 `--append-system-prompt-file` 內容。在工作區建立 / 重新命名 / 目錄變更時重新產生。 |
+| `layout.json` | 遞迴式的窗格/分頁樹：葉節點 `pane` 含 `tabs[]`，`split` 節點含 `children[]` 與 `ratio`。每個分頁攜帶其 tmux 工作階段名稱（`pt-{wsId}-{paneId}-{tabId}`）、快取的 `cliState`，以及重新開機後要重新開啟的 Claude 對話。 |
+| `message-history.json` | 各工作區中 Codex 分頁輸入列的歷史紀錄。上限 500 筆。 |
+| `claude-prompt.md` | bluemux 在此工作區啟動的每個 Claude 所用的 `--append-system-prompt-file` 內容。在工作區建立 / 重新命名 / 目錄變更時重新產生。 |
 
 刪除單一 `workspaces/{wsId}/layout.json` 即可把該工作區的版面重設為預設窗格，而不影響其他工作區。
 

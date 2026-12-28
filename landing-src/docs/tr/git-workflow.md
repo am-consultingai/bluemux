@@ -6,7 +6,7 @@ permalink: /tr/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Git paneli, terminal gibi bir sekme türüdür. Onu Claude oturumunun yanına açın; panelden ayrılmadan değişiklikleri okuyabilir, geçmişi gezebilir ve push'layabilirsiniz. git'in kendisi yanlış davrandığında "Claude'a sor" sorunu tek tıkla bir oturuma devreder.
+Git paneli, terminal gibi bir sekme türüdür. Onu Claude oturumunun yanına açın; panelden ayrılmadan değişiklikleri okuyabilir, geçmişi gezebilir ve push'layabilirsiniz. git'in kendisi yanlış davrandığında "Ask Claude" tek tıkla Claude için bir prompt hazırlar.
 
 ## Paneli açma
 
@@ -53,11 +53,11 @@ Panelin açıkça raporladığı yaygın hatalar:
 - **Reddedildi** — non-fast-forward için push reddedildi.
 {% endcall %}
 
-## Claude'a sor
+## Ask Claude
 
-Senkronizasyon başarısız olduğunda, hata bildirimi bir **Claude'a sor** düğmesi sunar. Tıklamak başarısızlık bağlamını — hata türü, ilgili `git` çıktısı ve geçerli dal durumu — aynı çalışma alanındaki Claude sekmesine bir prompt olarak iletir. Claude sonrasında kurtarmayı yürütür: rebase, çakışma çözümü, upstream yapılandırma, hata ne çağırdıysa.
+Senkronizasyon başarısız olduğunda, hata bildirimi bir **Ask Claude** düğmesi sunar. Tıkladığınızda başarısızlık bağlamı — hata türü, ilgili `git` çıktısı ve geçerli dal durumu — kontrol edip göndermeniz için Claude'un girdi satırına yazılır. Geçerli sekmede Claude çalışmıyorsa veya bir yanıt bekliyorsa, Claude ile yeni bir sekme açılır. Siz gönderdikten sonra Claude kurtarmayı yürütür: rebase, çakışma çözümü, upstream yapılandırma, hata ne gerektiriyorsa.
 
-Bu, panelin temel bahsi: yaygın durum için aletler, uzun kuyruk için bir LLM. Bağlam değiştirmiyorsunuz; prompt zaten kullanacağınız oturuma geliyor.
+Bu, panelin temel bahsi: yaygın durum için aletler, uzun kuyruk için bir LLM. Bağlam değiştirmiyor, hata mesajı kopyalamıyorsunuz.
 
 ## Sıradaki adımlar
 

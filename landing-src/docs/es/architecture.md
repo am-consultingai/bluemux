@@ -19,6 +19,7 @@ Status    ◀──ws /api/status────▶  status-server.ts              
 Sync      ◀──ws /api/sync──────▶  sync-server.ts
                                   status-manager.ts ◀──POST /api/status/hook── status-hook.sh
                                   rate-limits-watcher.ts ◀──POST /api/status/statusline── statusline.sh
+                                  live-sessions.ts ──lee── ~/.claude/sessions/*.json
                                   JSONL watcher ──lee── ~/.claude/projects/**/*.jsonl
 ```
 
@@ -31,7 +32,7 @@ El front-end es una app Next.js (Pages Router). Las piezas que hablan con el ser
 | Componente | Librería | Propósito |
 |---|---|---|
 | Panel de terminal | `xterm.js` | Renderiza bytes de `/api/terminal`. Emite pulsaciones, eventos de redimensionado, cambios de título (`onTitleChange`). |
-| Línea de tiempo de sesión | React + `useTimeline` | Renderiza turnos de Claude desde `/api/timeline`. Sin derivación de `cliState` — eso es todo del lado del servidor. |
+| Línea de tiempo de sesión | React + `useTimeline` | Renderiza la vista de chat de las pestañas Codex desde `/api/timeline`. Sin derivación de `cliState` — eso es todo del lado del servidor. |
 | Indicadores de estado | Zustand `useTabStore` | Insignias de pestaña, puntos de barra lateral, conteos de notificaciones dirigidos por mensajes de `/api/status`. |
 | Sincronización multi-dispositivo | `useSyncClient` | Vigila ediciones de espacio/disposición hechas en otro dispositivo vía `/api/sync`. |
 
@@ -46,7 +47,7 @@ Los títulos de pestaña y el proceso en primer plano vienen del evento `onTitle
 | Ruta | Handler | Dirección | Uso |
 |---|---|---|---|
 | `/api/terminal` | `terminal-server.ts` | bidireccional, binario | E/S de terminal vía `node-pty` adjuntado a una sesión tmux |
-| `/api/timeline` | `timeline-server.ts` | servidor → cliente | Stream de entradas de sesión Claude parseadas desde JSONL |
+| `/api/timeline` | `timeline-server.ts` | servidor → cliente | Stream de entradas de sesión Codex parseadas desde JSONL |
 | `/api/status` | `status-server.ts` | bidireccional, JSON | `status:sync` / `status:update` / `status:hook-event` desde el servidor, `status:tab-dismissed` / `status:ack-notification` / `status:request-sync` desde el cliente |
 | `/api/sync` | `sync-server.ts` | bidireccional, JSON | Estado de espacio de trabajo entre dispositivos |
 
@@ -69,7 +70,7 @@ Backpressure: `pty.pause` cuando el `bufferedAmount` del WS > 1 MB, reanudar baj
 
 ### Status manager
 
-`src/lib/status-manager.ts` es la fuente única de verdad para `cliState`. Los eventos de hook fluyen por `/api/status/hook` (POST autenticado por token), se secuencian (`eventSeq` por pestaña) y se reducen a `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` por `deriveStateFromEvent`. El watcher JSONL solo actualiza metadatos excepto por un evento sintético `interrupt`.
+`src/lib/status-manager.ts` es la fuente única de verdad para `cliState`. Para Claude, el estado viene de sus archivos de sesión en `~/.claude/sessions/`; los hooks se usan para Codex y para versiones anteriores de Claude. Los eventos de hook fluyen por `/api/status/hook` (POST autenticado por token), se secuencian (`eventSeq` por pestaña) y se reducen a `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` por `deriveStateFromEvent`. El watcher JSONL solo actualiza metadatos excepto por un evento sintético `interrupt`.
 
 Para la máquina de estados completa consulta [Estado de la sesión (STATUS.md)](https://github.com/am-consultingai/bluemux/blob/main/docs/STATUS.md).
 
@@ -92,10 +93,11 @@ Para la configuración tmux completa, el wrapper de comandos y los detalles de d
 
 ## Integración con el CLI de Claude
 
-bluemux no hace fork ni envuelve a Claude — el binario `claude` es el que tengas instalado. Se añaden dos cosas:
+bluemux no hace fork ni envuelve a Claude — el binario `claude` es el que tengas instalado. Se añaden tres cosas:
 
-1. **Configuración de hook** — al arrancar, `ensureHookSettings()` escribe `~/.bluemux/hooks.json`, `status-hook.sh` y `statusline.sh`. Cada pestaña Claude se lanza con `--settings ~/.bluemux/hooks.json`, así `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` POSTean al servidor.
-2. **Lecturas de JSONL** — `~/.claude/projects/**/*.jsonl` lo parsea `timeline-server.ts` para la vista de conversación en directo, y lo observa `session-detection.ts` para detectar un proceso Claude en marcha vía los archivos PID en `~/.claude/sessions/`.
+1. **Configuración de hook** — al arrancar, `ensureHookSettings()` escribe `~/.bluemux/hooks.json`, `status-hook.sh` y `statusline.sh`. El Claude iniciado desde bluemux recibe `--settings ~/.bluemux/hooks.json`, así `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` POSTean al servidor.
+2. **Archivos de sesión** — `~/.claude/sessions/*.json` le dice a `live-sessions.ts` qué Claude corre en qué pestaña de terminal, y su estado. Esto cubre también un `claude` que hayas escrito tú.
+3. **Lecturas de JSONL** — `~/.claude/projects/**/*.jsonl` se lee para la lista de sesiones, las estadísticas, el prompt que aparece en las notificaciones y para saber si Claude ha respondido.
 
 Los scripts de hook leen `~/.bluemux/port` y `~/.bluemux/cli-token` y POSTean con `x-pmux-token`. Fallan en silencio si el servidor está caído, así que cerrar bluemux mientras Claude corre no rompe nada.
 
