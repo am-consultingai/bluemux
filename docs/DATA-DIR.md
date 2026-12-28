@@ -78,6 +78,7 @@ Workspace index and sidebar state. Per-workspace tab/pane tree lives under `work
     { "id": "ws-MMKl07", "name": "bluemux", "directories": ["/path"], "order": 0 }
   ],
   "activeWorkspaceId": "ws-MMKl07",
+  "recentDirectories": ["/path"],  // last 10 folders chosen for a workspace, newest first
   "sidebarCollapsed": false,
   "sidebarWidth": 285,
   "updatedAt": "2026-04-18T15:31:48.741Z"

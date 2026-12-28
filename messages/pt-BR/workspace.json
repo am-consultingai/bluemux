@@ -1,15 +1,20 @@
 {
-  "add": "Adicionar Workspace",
+  "newTitle": "Novo workspace",
+  "folder": "Pasta",
+  "folderHint": "Tab completa o nome, Enter abre o Claude nela.",
+  "folderHintTouch": "Toque em uma pasta para entrar nela.",
+  "folderMissing": "Esta pasta não existe",
+  "folderNoMatch": "Nenhuma pasta começa assim",
+  "folderUnreachable": "Não é possível acessar a pasta agora",
+  "folderMore": "Mais pastas correspondem. Continue digitando.",
+  "recent": "Recente",
+  "openTerminal": "Abrir terminal",
+  "openClaude": "Abrir Claude",
   "editTitle": "Editar workspace",
   "namePlaceholder": "Digite o nome do workspace",
-  "projectDirectory": "Diretorio do projeto",
-  "directoryPlaceholder": "Digite o caminho do diretorio",
-  "validating": "Validando...",
-  "addButton": "Adicionar",
   "fetchError": "Falha ao carregar workspaces",
   "createFailed": "Falha ao criar workspace",
   "deleteFailed": "Falha ao excluir",
   "renameFailed": "Falha ao renomear",
-  "reorderFailed": "Falha ao reordenar",
-  "validateFailed": "Falha ao validar"
+  "reorderFailed": "Falha ao reordenar"
 }

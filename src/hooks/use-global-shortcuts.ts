@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useSelectWorkspace } from '@/hooks/use-sidebar-actions';
 import useKeybindingsStore from '@/hooks/use-keybindings-store';
@@ -56,11 +57,7 @@ const useGlobalShortcuts = () => {
 
   useBoundHotkey(
     'workspace.new',
-    async () => {
-      const store = useWorkspaceStore.getState();
-      const ws = await store.createWorkspace('');
-      if (ws) selectWorkspace(ws.id);
-    },
+    openNewWorkspaceDialog,
     enabled,
   );
 

@@ -28,6 +28,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import type { ITab, IWorkspace, IWorkspaceGroup } from '@/types/terminal';
+import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import WorkspaceItem from '@/components/features/workspace/workspace-item';
 import GroupStatusBadges from '@/components/features/workspace/group-status-badges';
@@ -112,7 +113,6 @@ const Sidebar = () => {
     return () => window.removeEventListener('open-settings', handler);
   }, [setSettingsOpen]);
 
-  const [isCreating, setIsCreating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<IWorkspace | null>(null);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [fadingOutIds, setFadingOutIds] = useState<Set<string>>(new Set());
@@ -163,18 +163,6 @@ const Sidebar = () => {
     },
     [width],
   );
-
-  const handleCreateWorkspace = useCallback(async () => {
-    setIsCreating(true);
-    try {
-      const ws = await useWorkspaceStore.getState().createWorkspace('');
-      if (ws) {
-        selectWorkspace(ws.id);
-      }
-    } finally {
-      setIsCreating(false);
-    }
-  }, [selectWorkspace]);
 
   const handleCreateGroup = useCallback(async () => {
     const defaultName = t('defaultGroupName');
@@ -607,8 +595,7 @@ const Sidebar = () => {
             <div className="relative flex h-9 items-stretch">
               <button
                 className="flex flex-1 items-center gap-2 px-3 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent disabled:opacity-50"
-                onClick={handleCreateWorkspace}
-                disabled={isCreating}
+                onClick={openNewWorkspaceDialog}
                 aria-label={t('addWorkspace')}
               >
                 <Plus className="h-3.5 w-3.5" />

@@ -1,15 +1,20 @@
 {
-  "add": "Add Workspace",
+  "newTitle": "New workspace",
+  "folder": "Folder",
+  "folderHint": "Tab completes the name, Enter opens Claude there.",
+  "folderHintTouch": "Tap a folder to go into it.",
+  "folderMissing": "This folder does not exist",
+  "folderNoMatch": "No folder begins like this",
+  "folderUnreachable": "The folder cannot be reached right now",
+  "folderMore": "More folders match. Keep typing.",
+  "recent": "Recent",
+  "openTerminal": "Open terminal",
+  "openClaude": "Open Claude",
   "editTitle": "Edit Workspace",
   "namePlaceholder": "Enter workspace name",
-  "projectDirectory": "Project directory",
-  "directoryPlaceholder": "Enter directory path",
-  "validating": "Validating...",
-  "addButton": "Add",
   "fetchError": "Failed to load workspaces",
   "createFailed": "Failed to create workspace",
   "deleteFailed": "Failed to delete",
   "renameFailed": "Failed to rename",
-  "reorderFailed": "Failed to reorder",
-  "validateFailed": "Failed to validate"
+  "reorderFailed": "Failed to reorder"
 }

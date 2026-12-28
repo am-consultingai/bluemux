@@ -9,12 +9,6 @@ const reorderToVisual = (
   groups: IWorkspaceGroup[],
 ): IWorkspace[] => getVisuallyOrderedWorkspaces(workspaces, groups);
 
-interface IValidateResponse {
-  valid: boolean;
-  error?: string;
-  suggestedName?: string;
-}
-
 export interface IWorkspaceInitialData {
   workspaces: IWorkspace[];
   groups?: IWorkspaceGroup[];
@@ -39,7 +33,7 @@ interface IWorkspaceState {
   hydrate: (data: IWorkspaceInitialData) => void;
   fetchWorkspaces: () => Promise<void>;
   syncWorkspaces: () => Promise<void>;
-  createWorkspace: (directory: string, name?: string, resumeSessionId?: string, panelType?: TPanelType) => Promise<IWorkspace | null>;
+  createWorkspace: (directory: string, name?: string, resumeSessionId?: string, panelType?: TPanelType, startsClaude?: boolean) => Promise<IWorkspace | null>;
   deleteWorkspace: (workspaceId: string) => Promise<boolean>;
   removeWorkspace: (workspaceId: string) => void;
   markPendingDelete: (workspaceId: string) => void;
@@ -59,7 +53,6 @@ interface IWorkspaceState {
   setSidebarTab: (tab: 'workspace' | 'sessions') => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setCheatSheetOpen: (open: boolean) => void;
-  validateDirectory: (directory: string) => Promise<IValidateResponse>;
 }
 
 const getInitialSidebar = (): { sidebarWidth: number; sidebarCollapsed: boolean; sidebarTab: 'workspace' | 'sessions' } => {
@@ -229,12 +222,12 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
     }
   },
 
-  createWorkspace: async (directory, name?, resumeSessionId?, panelType?) => {
+  createWorkspace: async (directory, name?, resumeSessionId?, panelType?, startsClaude?) => {
     try {
       const res = await fetch('/api/workspace', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ directory, name, resumeSessionId, panelType }),
+        body: JSON.stringify({ directory, name, resumeSessionId, panelType, startsClaude }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -514,18 +507,6 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
 
   setCheatSheetOpen: (open) => {
     set({ isCheatSheetOpen: open });
-  },
-
-  validateDirectory: async (directory) => {
-    try {
-      const res = await fetch(
-        `/api/workspace/validate?directory=${encodeURIComponent(directory)}`,
-      );
-      if (!res.ok) throw new Error();
-      return await res.json();
-    } catch {
-      return { valid: false, error: t('workspace', 'validateFailed') };
-    }
   },
 }));
 
