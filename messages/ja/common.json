@@ -23,5 +23,7 @@
   "error": "エラーが発生しました",
   "next": "次へ",
   "back": "戻る",
-  "refresh": "更新"
+  "refresh": "更新",
+  "apiEquivalent": "API 換算",
+  "apiEquivalentHint": "この使用量を API 料金で計算した場合の金額です。サブスクリプションの支払額ではありません。"
 }

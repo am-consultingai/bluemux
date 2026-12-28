@@ -23,5 +23,7 @@
   "error": "Bir hata oluştu",
   "next": "İleri",
   "back": "Geri",
-  "refresh": "Yenile"
+  "refresh": "Yenile",
+  "apiEquivalent": "API karşılığı",
+  "apiEquivalentHint": "Bu kullanımın API fiyatlarıyla maliyeti. Abonelikte ödediğiniz tutar değildir."
 }

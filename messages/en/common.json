@@ -23,5 +23,7 @@
   "error": "An error occurred",
   "next": "Next",
   "back": "Back",
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "apiEquivalent": "API-equivalent",
+  "apiEquivalentHint": "What this usage would cost at API prices. Not what you pay on a subscription."
 }

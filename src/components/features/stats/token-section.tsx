@@ -15,6 +15,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import type { ChartConfig } from '@/components/ui/chart';
 import type { IOverviewResponse } from '@/types/stats';
 import { formatNumber, formatNumberWithComma, formatDate, formatAxisTick, formatCostWithComma } from '@/components/features/stats/stats-utils';
+import ApiCostLabel from '@/components/features/stats/api-cost-label';
 import { formatModelDisplayName, normalizeModelName } from '@/lib/claude-tokens';
 
 const pct = (value: number, total: number): string =>
@@ -25,6 +26,13 @@ interface ITokenSectionProps {
 }
 
 const MODEL_COLOR_MAP: Record<string, string> = {
+  'claude-fable-5-2': 'var(--ui-gray)',
+  'claude-opus-5-6': 'var(--ui-blue)',
+  'claude-opus-5-5': 'var(--ui-purple)',
+  'claude-opus-5': 'var(--ui-pink)',
+  'claude-sonnet-5-6': 'var(--ui-coral)',
+  'claude-sonnet-5-5': 'var(--ui-amber)',
+  'claude-haiku-5-5': 'var(--ui-teal)',
   'claude-opus-4-8': 'var(--ui-blue)',
   'claude-opus-4-7': 'var(--ui-purple)',
   'claude-opus-4-6': 'var(--ui-pink)',
@@ -160,7 +168,10 @@ const TokenSection = ({ data }: ITokenSectionProps) => {
                   </div>
                 ))}
                 <div className="flex items-center justify-between gap-4 border-t border-foreground/5 pt-1.5 text-xs font-medium">
-                  <span className="text-muted-foreground">{t('total')}</span>
+                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                    {t('total')}
+                    <ApiCostLabel />
+                  </span>
                   <span className="tabular-nums">{formatCostWithComma(totalCost)}</span>
                 </div>
               </div>
