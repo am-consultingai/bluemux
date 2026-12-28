@@ -95,6 +95,21 @@ describe('typeRename', () => {
     expect([h.prompt, h.sent]).toEqual(['/rename xplease fix', []]);
   });
 
+  it('keeps the order of what a closed page left behind', async () => {
+    const waits = [40, 5, 20, 0];
+    const renaming = typeRename('s', 'x');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    ['f', 'i', 'x', '\r'].forEach((key, i) => passInput('s', key, () => {
+      void takeTurn('s', async () => {
+        await new Promise((resolve) => setTimeout(resolve, waits[i]));
+        type(key);
+      });
+    }));
+    expect(await renaming).toBe('sent');
+    await takeTurn('s', async () => {});
+    expect(h.sent).toEqual(['/rename x', 'fix']);
+  });
+
   it('goes on after a turn that failed', async () => {
     await expect(takeTurn('s', async () => { throw new Error('tmux'); })).rejects.toThrow('tmux');
     expect(await typeRename('s', 'x')).toBe('sent');

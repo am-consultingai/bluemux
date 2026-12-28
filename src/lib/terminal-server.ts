@@ -12,7 +12,7 @@ import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
 import { encodeStdout } from '@/lib/terminal-protocol';
 import { reconcileTabCwd } from '@/lib/layout-store';
-import { passInput } from '@/lib/terminal-input-gate';
+import { passInput, takeTurn } from '@/lib/terminal-input-gate';
 import { TerminalOutputHold } from '@/lib/terminal-output-hold';
 import { createLogger } from '@/lib/logger';
 
@@ -265,7 +265,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       return;
     }
     // The page went away while its input was held
-    typeText(sessionName, data).catch((err) => log.warn({ err }, 'held input could not be typed'));
+    takeTurn(sessionName, () => typeText(sessionName, data)).catch((err) => log.warn({ err }, 'held input could not be typed'));
   };
 
   const handleMessage = (raw: Buffer | ArrayBuffer) => {
