@@ -515,3 +515,44 @@ describe('the folder of a tab', () => {
     expect(h.folders).toEqual([{ tab: '/w/sub' }]);
   });
 });
+
+describe('the context', () => {
+  const reply = (id: string, tokens: number) => ({
+    type: 'assistant', timestamp: new Date().toISOString(),
+    message: { id, model: 'claude-opus-5-6', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: tokens, output_tokens: 1 } },
+  });
+  const shows = (tokens: number | null) => vi.waitFor(() => expect(tab().context?.tokens ?? null).toBe(tokens), 7000);
+
+  it('follows the replies, also one that comes just after a read', async () => {
+    see(session('busy'));
+    await settle(200);
+    append(prompt('p'), reply('a', 100_000));
+    await shows(100_000);
+    append(reply('b', 400_000));
+    await shows(400_000);
+  }, 15_000);
+
+  it('is read at once when Claude asks something', async () => {
+    see(session('busy'));
+    await settle(200);
+    append(prompt('p'), reply('a', 100_000));
+    await shows(100_000);
+    append(reply('b', 300_000));
+    see(session('waiting'));
+    await vi.waitFor(() => expect(tab().context?.tokens).toBe(300_000), 1500);
+  });
+
+  it('goes away with Claude, and when the tab becomes a Codex tab', async () => {
+    append(prompt('p'), reply('a', 100_000));
+    see(session('idle'));
+    await shows(100_000);
+    see(null);
+    await shows(null);
+    see(session('idle', { pid: 77 }));
+    await shows(100_000);
+    h.tab.panelType = 'codex-cli';
+    await manager.poll();
+    expect(tab().context ?? null).toBeNull();
+    h.tab.panelType = 'terminal';
+  });
+});

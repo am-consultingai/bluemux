@@ -85,6 +85,8 @@
     "skipPermissionsDescription": "运行 Claude 和 Codex 智能体时跳过权限确认。",
     "showTerminal": "在智能体中一同显示终端",
     "showTerminalDescription": "在智能体标签页旁显示终端区域。关闭时，新的智能体标签页将以折叠的终端打开。",
+    "showContextSize": "显示上下文大小",
+    "showContextSizeDescription": "在标签页和工作区上显示 Claude 上下文的占用情况。",
     "restoreSessions": "重启后的对话",
     "restoreSessionsDescription": "计算机或 tmux 停止时仍打开的 Claude 对话如何处理。",
     "restoreSessionsOptions": {

@@ -41,6 +41,16 @@ permalink: /zh-CN/docs/session-status/index.html
 - 浏览器标签页标题(计入需关注项)
 - 针对 `needs-input` 和 `ready-for-review` 的 Web Push 与桌面通知
 
+## Claude 的上下文用了多少
+
+标签上类似 `312K` 的数字表示 Claude 的上下文里有多少 token,从 10% 起显示。用到一半时变为琥珀色,到 80% 时变为红色。工作区显示其中上下文占用最高的那个 Claude,例如 `312K / 1M`。
+
+把鼠标悬停在标签的数字上可以查看详情:上下文的占用情况,以及该会话到目前为止的用量(**输入** 是新的输入,包括缓存写入;**缓存** 是从缓存中再次读取的输入)。压缩之后,数字会消失,直到 Claude 下一次回复。在手机上,点按标签列表中的数字。
+
+如果用 `/autocompact`(或 `~/.claude/settings.json` 中的 `autoCompactWindow`)限制了上下文,颜色和百分比会按这个上限计算。在其他地方(例如环境变量)设置的上限,bluemux 看不到。如果 Claude 没有报告上下文窗口的大小,bluemux 会根据模型来判断。
+
+可以在 **设置 → 智能体 → 显示上下文大小** 中关闭这些数字。
+
 ## 下一步
 
 - **[权限提示](/bluemux/zh-CN/docs/permission-prompts/)** — 会话需要你时该怎么做。

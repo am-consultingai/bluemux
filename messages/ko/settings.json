@@ -85,6 +85,8 @@
     "skipPermissionsDescription": "Claude와 Codex 에이전트 실행 시 권한 확인을 건너뜁니다.",
     "showTerminal": "에이전트에서 터미널 같이 보기",
     "showTerminalDescription": "에이전트 화면과 함께 터미널 영역을 표시합니다. 끄면 새 에이전트 탭이 터미널이 닫힌 상태로 시작됩니다.",
+    "showContextSize": "컨텍스트 크기 표시",
+    "showContextSizeDescription": "Claude의 컨텍스트가 얼마나 찼는지 탭과 Workspace에 표시합니다.",
     "restoreSessions": "재부팅 후 대화",
     "restoreSessionsDescription": "컴퓨터나 tmux가 종료될 때 열려 있던 Claude 대화를 어떻게 처리할지 선택합니다.",
     "restoreSessionsOptions": {

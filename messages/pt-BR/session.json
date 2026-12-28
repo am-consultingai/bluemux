@@ -32,5 +32,10 @@
     "session": "Sessao",
     "contextHintAmber": "Contexto passou da metade",
     "contextHintRed": "Perto do limite — considere /compact ou uma nova sessao"
+  },
+  "context": {
+    "fill": "{used} / {window} ({percent}%)",
+    "compactsAt": "compacta em {limit}",
+    "used": "entrada {input} · saída {output} · cache {cache}"
   }
 }

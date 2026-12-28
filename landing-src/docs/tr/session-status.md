@@ -41,6 +41,16 @@ bluemux kapalıyken biten bir oturum **inceleme** olarak görünür. Bu arada ol
 - Tarayıcı sekme başlığı (dikkat öğelerini sayar)
 - `needs-input` ve `ready-for-review` için Web Push ve masaüstü bildirimleri
 
+## Claude'un bağlamı ne kadar dolu
+
+Bir sekmedeki `312K` gibi bir sayı, Claude'un bağlamında kaç token olduğunu gösterir. Sayı %10'dan itibaren görünür, bağlamın yarısı dolunca sarıya, %80'de kırmızıya döner. Çalışma alanı, içindeki Claude'lardan bağlamı en dolu olanı gösterir, örneğin `312K / 1M`.
+
+Ayrıntılar için fareyle sekmedeki sayının üzerine gelin: bağlamı ve oturumun şimdiye kadar ne kullandığını görürsünüz (**giriş**, önbelleğe yazılanlar dahil yeni girdidir; **önbellek**, önbellekten yeniden okunan girdidir). Bağlam sıkıştırıldıktan sonra sayı, Claude'un bir sonraki yanıtına kadar görünmez. Telefonda, sekme listesindeki sayıya dokunun.
+
+Bağlamı `/autocompact` ile (ya da `~/.claude/settings.json` içinde `autoCompactWindow` ile) sınırladıysanız renkler ve yüzde bu sınıra göre hesaplanır. bluemux, başka bir yerde, örneğin bir ortam değişkeninde ayarlanan sınırı görmez. Claude bağlam penceresinin boyutunu bildirmezse bluemux modeli esas alır.
+
+Sayıları **Ayarlar → Ajan → Bağlam boyutunu göster** bölümünden kapatabilirsiniz.
+
 ## Sıradaki adımlar
 
 - **[İzin istemleri](/bluemux/tr/docs/permission-prompts/)** — bir oturum sizi beklediğinde ne yapmalı.
