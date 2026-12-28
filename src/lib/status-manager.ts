@@ -8,7 +8,10 @@ import { detectAnyActiveSession } from '@/lib/providers/session-scan';
 import type { IAgentProvider } from '@/lib/providers/types';
 import type { IAgentHookMetaPatch, TAgentWorkStateEvent } from '@/lib/providers/types';
 import { deriveAgentCliState } from '@/lib/agent-state-transition';
-import { cwdToProjectPath } from '@/lib/session-list';
+import { cwdToProjectPath, findClaudeTranscript } from '@/lib/session-list';
+import { claudeProvider } from '@/lib/providers/claude';
+import { readLastPrompt } from '@/lib/providers/claude/last-prompt';
+import { LiveClaudeSessions, type ILiveClaudeSession } from '@/lib/providers/claude/live-sessions';
 import { formatTabTitle } from '@/lib/tab-title';
 import { createRateLimitsWatcher } from '@/lib/rate-limits-watcher';
 import { createLogger } from '@/lib/logger';
@@ -19,7 +22,7 @@ import { findCodexSessionById } from '@/lib/providers/codex/session-detection';
 import { cacheCodexRateLimitsFromJsonl } from '@/lib/codex-rate-limits-cache';
 import { parsePermissionOptions } from '@/lib/permission-prompt';
 import type { IPaneInfo } from '@/lib/tmux';
-import type { ITab } from '@/types/terminal';
+import type { ITab, TPanelType } from '@/types/terminal';
 import type { TCliState } from '@/types/timeline';
 import type { ICurrentAction, TTerminalStatus, ITabStatusEntry, IClientTabStatusEntry, IStatusUpdateMessage, IRateLimitsCache, TEventName, ILastEvent } from '@/types/status';
 import type { ISessionHistoryEntry } from '@/types/session-history';
@@ -66,9 +69,30 @@ const AGENT_GUARDED_STATES: Set<TCliState> = new Set(['busy', 'idle', 'needs-inp
 const SHELL_TITLE_RE = /^[^|]+\|[^|]+$/;
 const PROCESS_RETRY_COUNT = 3;
 const JSONL_WATCH_DEBOUNCE_MS = 100;
+const UNFINISHED_STATES: Set<TCliState> = new Set(['busy', 'needs-input', 'unknown']);
+const TURN_END_READ_ATTEMPTS = 3;
+const PROMPT_READ_ATTEMPTS = 5;
+const TRANSCRIPT_READ_DELAY_MS = 300;
+// A prompt is stamped when it is sent, just before Claude reports being busy
+const PROMPT_LEAD_MS = 5_000;
 const LAUNCH_READY_POLL_DELAYS_MS = [700, 1_500, 3_000, 5_000, 8_000] as const;
 
 const g = globalThis as unknown as { __ptStatusManager?: StatusManager };
+
+/** What was last seen of a Claude that was started by hand in a terminal tab. */
+interface ILiveTab {
+  session: ILiveClaudeSession;
+  turnStartedAt: number;
+  /** Observations are handled one after another, because some wait for the transcript. */
+  queue: Promise<void>;
+}
+
+const isTerminalPanel = (panelType: TPanelType | undefined): boolean => !panelType || panelType === 'terminal';
+
+const providerOf = (entry: ITabStatusEntry): IAgentProvider | null =>
+  getProviderByPanelType(entry.panelType) ?? (entry.liveAgent ? claudeProvider : null);
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 class StatusManager {
   private tabs = new Map<string, ITabStatusEntry>();
@@ -80,6 +104,11 @@ class StatusManager {
   private lastRateLimits: IRateLimitsCache | null = null;
   private jsonlWatchers = new Map<string, { watcher: FSWatcher; jsonlPath: string; debounceTimer: ReturnType<typeof setTimeout> | null }>();
   private compactStaleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private liveTabs = new Map<string, ILiveTab>();
+  private liveSessions = new LiveClaudeSessions((tmuxSession, session) => {
+    const tabId = this.findTabIdBySession(tmuxSession);
+    if (tabId) this.observeLiveSession(tabId, session);
+  });
 
   async init(): Promise<void> {
     if (this.initialized) return;
@@ -97,11 +126,13 @@ class StatusManager {
 
   private async scanAll(): Promise<void> {
     const { workspaces } = await getWorkspaces();
+    await this.liveSessions.refresh();
     const panesInfo = await getAllPanesInfo();
     for (const tabId of [...this.jsonlWatchers.keys()]) {
       this.stopJsonlWatch(tabId);
     }
     this.tabs.clear();
+    this.liveTabs.clear();
 
     for (const ws of workspaces) {
       const layout = await readLayoutFile(resolveLayoutFile(ws.id));
@@ -149,11 +180,228 @@ class StatusManager {
         if ((cliState === 'needs-input' || cliState === 'unknown') && detected.jsonlPath) {
           this.startJsonlWatch(tab.id, detected.jsonlPath);
         }
-        if (cliState === 'unknown') {
+        if (isTerminalPanel(tab.panelType)) {
+          await this.restoreTerminalTab(tab.id);
+        } else if (cliState === 'unknown') {
           this.resolveUnknown(tab.id).catch((err) => log.warn('resolveUnknown failed: %s', err));
         }
       }
     }
+  }
+
+  getLiveAgent(tabId: string): { providerId: string; sessionId: string } | null {
+    const live = this.liveTabs.get(tabId);
+    return live ? { providerId: claudeProvider.id, sessionId: live.session.sessionId } : null;
+  }
+
+  // --- Claude started by hand in a terminal tab ---
+
+  /** A Claude that has our hooks reports its state itself, and sooner than its session file does. */
+  private hasHooks(entry: ITabStatusEntry, session: ILiveClaudeSession): boolean {
+    return (entry.lastHookAt ?? 0) >= session.startedAt;
+  }
+
+  private attachLiveSession(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): ILiveTab {
+    const live: ILiveTab = { session, turnStartedAt: session.statusUpdatedAt, queue: Promise.resolve() };
+    this.liveTabs.set(tabId, live);
+    entry.liveAgent = true;
+    entry.agentProviderId = claudeProvider.id;
+    entry.agentSessionId = session.sessionId;
+    return live;
+  }
+
+  /** For sessions whose last change nobody saw, as after a server start: sets the state without notifications. */
+  private async restoreTerminalTab(tabId: string): Promise<void> {
+    const entry = this.tabs.get(tabId);
+    if (!entry) return;
+    const savedState = entry.cliState;
+    const session = this.liveSessions.get(entry.tmuxSession);
+
+    if (session) {
+      const live = this.attachLiveSession(tabId, entry, session);
+      live.queue = this.restoreLiveState(tabId, entry, session)
+        .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
+      await live.queue;
+    } else if (savedState !== 'idle') {
+      entry.cliState = 'inactive';
+    }
+    entry.readyForReviewAt = entry.cliState === 'ready-for-review' ? Date.now() : null;
+    if (entry.cliState !== savedState) this.persistToLayout(entry);
+  }
+
+  private async restoreLiveState(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): Promise<void> {
+    entry.jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
+    if (this.hasHooks(entry, session)) return;
+    if (session.status === 'busy') {
+      entry.cliState = 'busy';
+      entry.busySince = session.statusUpdatedAt || Date.now();
+    } else if (session.status === 'waiting') {
+      entry.cliState = 'needs-input';
+      entry.lastEvent ??= { name: 'notification', at: Date.now(), seq: 0 };
+    } else if (UNFINISHED_STATES.has(entry.cliState)) {
+      const snapshot = entry.jsonlPath ? await claudeProvider.readRuntimeSnapshot(entry.jsonlPath) : null;
+      const hasReply = snapshot?.idle && !snapshot.stale && !snapshot.interrupted && snapshot.lastAssistantSnippet;
+      entry.cliState = hasReply ? 'ready-for-review' : 'idle';
+    } else if (entry.cliState !== 'ready-for-review') {
+      entry.cliState = 'idle';
+    }
+    if (entry.jsonlPath && (entry.cliState === 'busy' || entry.cliState === 'needs-input')) {
+      this.startJsonlWatch(tabId, entry.jsonlPath);
+    }
+  }
+
+  private observeLiveSession(tabId: string, session: ILiveClaudeSession | null): void {
+    const entry = this.tabs.get(tabId);
+    if (!entry || !isTerminalPanel(entry.panelType)) return;
+
+    const known = this.liveTabs.get(tabId);
+    if (!session) {
+      if (known) this.detachLiveSession(tabId, entry);
+      return;
+    }
+
+    const previous = known?.session;
+    const live = known ?? this.attachLiveSession(tabId, entry, session);
+    live.session = session;
+    live.queue = live.queue
+      .then(() => this.applyLiveSession(tabId, entry, live, session, previous))
+      .catch((err) => log.warn({ err, tabId }, 'live session update failed'));
+  }
+
+  private detachLiveSession(tabId: string, entry: ITabStatusEntry): void {
+    this.liveTabs.delete(tabId);
+    this.applyCliState(tabId, entry, 'inactive', { silent: true });
+    this.stopJsonlWatch(tabId);
+    entry.liveAgent = false;
+    entry.agentProviderId = undefined;
+    this.clearAgentSession(entry);
+    this.persistToLayout(entry);
+    this.broadcastUpdate(tabId, entry);
+  }
+
+  private clearAgentSession(entry: ITabStatusEntry): void {
+    entry.agentSessionId = null;
+    entry.jsonlPath = null;
+    entry.agentSummary = null;
+    entry.lastUserMessage = null;
+    entry.lastAssistantMessage = null;
+    entry.currentAction = null;
+  }
+
+  private async applyLiveSession(
+    tabId: string,
+    entry: ITabStatusEntry,
+    live: ILiveTab,
+    session: ILiveClaudeSession,
+    previous: ILiveClaudeSession | undefined,
+  ): Promise<void> {
+    const isAttached = (): boolean => this.liveTabs.get(tabId) === live && this.tabs.get(tabId) === entry;
+    if (!isAttached()) return;
+
+    const isNewSession = previous?.pid !== session.pid || previous.sessionId !== session.sessionId;
+    const hasHooks = this.hasHooks(entry, session);
+    if (isNewSession) {
+      this.stopJsonlWatch(tabId);
+      if (hasHooks) entry.jsonlPath = null;
+      else this.clearAgentSession(entry);
+      entry.agentSessionId = session.sessionId;
+    }
+    if (!entry.jsonlPath) {
+      const jsonlPath = await findClaudeTranscript(session.cwd, session.sessionId);
+      if (!isAttached()) return;
+      entry.jsonlPath = jsonlPath;
+    }
+
+    if (hasHooks) {
+      if (isNewSession) this.broadcastUpdate(tabId, entry);
+      return;
+    }
+
+    if (isNewSession) {
+      this.updateTabFromHook(entry.tmuxSession, 'session-start');
+      this.broadcastUpdate(tabId, entry);
+    }
+
+    const wasInTurn = !isNewSession && (previous?.status === 'busy' || previous?.status === 'waiting');
+    if ((session.status === 'busy' || session.status === 'waiting') && !wasInTurn) {
+      live.turnStartedAt = session.statusUpdatedAt || Date.now();
+      entry.lastUserMessage = null;
+      this.showLivePrompt(tabId, entry, live).catch((err) => log.debug({ err, tabId }, 'prompt read failed'));
+    }
+
+    if (session.status === 'busy' && entry.cliState !== 'busy') {
+      this.updateTabFromHook(entry.tmuxSession, 'prompt-submit');
+    } else if (session.status === 'waiting' && entry.cliState !== 'needs-input') {
+      this.updateTabFromHook(entry.tmuxSession, 'notification');
+    } else if (session.status === 'idle' && UNFINISHED_STATES.has(entry.cliState)) {
+      await this.finishLiveTurn(tabId, entry, live, session);
+    }
+  }
+
+  /** The prompt reaches the transcript around the time Claude becomes busy, sometimes slightly later. */
+  private async showLivePrompt(tabId: string, entry: ITabStatusEntry, live: ILiveTab): Promise<void> {
+    const { turnStartedAt } = live;
+    const isSameTurn = (): boolean => this.liveTabs.get(tabId) === live && live.turnStartedAt === turnStartedAt;
+
+    for (let attempt = 1; attempt <= PROMPT_READ_ATTEMPTS; attempt++) {
+      await sleep(TRANSCRIPT_READ_DELAY_MS);
+      // Claude creates the transcript with the first prompt
+      const { cwd, sessionId } = live.session;
+      const jsonlPath = entry.jsonlPath ?? await findClaudeTranscript(cwd, sessionId);
+      const prompt = jsonlPath ? await readLastPrompt(jsonlPath, turnStartedAt - PROMPT_LEAD_MS) : null;
+      if (!isSameTurn() || live.session.sessionId !== sessionId) return;
+
+      if (jsonlPath && !entry.jsonlPath) {
+        entry.jsonlPath = jsonlPath;
+        if (entry.cliState === 'busy') this.startJsonlWatch(tabId, jsonlPath);
+      }
+      if (prompt) {
+        if (entry.lastUserMessage === prompt) return;
+        entry.lastUserMessage = prompt;
+        this.broadcastUpdate(tabId, entry);
+        return;
+      }
+    }
+  }
+
+  /**
+   * Claude also becomes idle after Esc and after commands that have no reply. Only a reply written during this
+   * turn counts as finished work; it can reach the transcript slightly later than the session file.
+   */
+  private async finishLiveTurn(
+    tabId: string,
+    entry: ITabStatusEntry,
+    live: ILiveTab,
+    session: ILiveClaudeSession,
+  ): Promise<void> {
+    const hasMovedOn = (): boolean =>
+      this.liveTabs.get(tabId) !== live
+      || live.session !== session
+      || !UNFINISHED_STATES.has(entry.cliState);
+
+    for (let attempt = 1; attempt <= TURN_END_READ_ATTEMPTS && entry.jsonlPath; attempt++) {
+      const [stats, snapshot] = await Promise.all([
+        claudeProvider.readSessionHistoryStats(entry.jsonlPath),
+        claudeProvider.readRuntimeSnapshot(entry.jsonlPath, { force: true }),
+      ]);
+      if (hasMovedOn()) return;
+      if (snapshot.interrupted) break;
+
+      const hasReply = (stats.lastAssistantTs ?? 0) >= live.turnStartedAt;
+      const isComplete = snapshot.idle && !snapshot.stale;
+      if (hasReply && (isComplete || attempt === TURN_END_READ_ATTEMPTS)) {
+        entry.lastUserMessage ??= await readLastPrompt(entry.jsonlPath, live.turnStartedAt - PROMPT_LEAD_MS);
+        if (hasMovedOn()) return;
+        this.updateTabFromHook(entry.tmuxSession, 'stop');
+        return;
+      }
+      await sleep(TRANSCRIPT_READ_DELAY_MS);
+      if (hasMovedOn()) return;
+    }
+
+    this.applyCliState(tabId, entry, 'idle', { silent: true });
+    this.persistToLayout(entry);
+    this.broadcastUpdate(tabId, entry);
   }
 
   private async resolveUnknown(tabId: string): Promise<void> {
@@ -269,6 +517,7 @@ class StatusManager {
 
   async poll(): Promise<void> {
     const { workspaces } = await getWorkspaces();
+    await this.liveSessions.refresh();
     const panesInfo = await getAllPanesInfo();
     const knownTabIds = new Set<string>();
     const tabsBeforePoll = new Set(this.tabs.keys());
@@ -319,28 +568,43 @@ class StatusManager {
             eventSeq: 0,
           };
           this.tabs.set(tab.id, entry);
+          if (isTerminalPanel(tab.panelType)) await this.restoreTerminalTab(tab.id);
           this.persistToLayout(entry);
           this.broadcastUpdate(tab.id, entry);
-          if (initialState === 'unknown') {
+          if (entry.cliState === 'unknown') {
             this.resolveUnknown(tab.id).catch((err) => log.warn('resolveUnknown failed: %s', err));
           }
           continue;
         }
 
         const processChanged = existing.currentProcess !== currentProcess;
-        const messageChanged = existing.lastUserMessage !== tab.lastUserMessage;
         const panelTypeChanged = existing.panelType !== tab.panelType;
+        if (isTerminalPanel(tab.panelType)) {
+          existing.panelType = tab.panelType;
+          const session = this.liveSessions.get(tab.sessionName);
+          if (session && !this.liveTabs.has(tab.id)) {
+            await this.restoreTerminalTab(tab.id);
+            this.broadcastUpdate(tab.id, existing);
+          }
+        } else if (existing.liveAgent) {
+          this.liveTabs.delete(tab.id);
+          existing.liveAgent = false;
+        }
+        const isLive = existing.liveAgent === true;
+        const messageChanged = !isLive && existing.lastUserMessage !== tab.lastUserMessage;
         const refreshed = await this.readTabMetadata(paneInfo, provider, tab);
         existing.tabName = tab.name || (newPaneTitle ? formatTabTitle(newPaneTitle, tab.panelType) : '');
         existing.currentProcess = currentProcess;
         existing.paneTitle = newPaneTitle;
         existing.workspaceId = ws.id;
         existing.panelType = tab.panelType;
-        existing.agentProviderId = provider?.id;
-        existing.agentSessionId = provider?.sessionIdFromJsonlPath(refreshed.jsonlPath)
-          ?? provider?.readSessionId(tab) ?? null;
-        existing.jsonlPath = refreshed.jsonlPath ?? existing.jsonlPath;
-        existing.lastUserMessage = tab.lastUserMessage;
+        if (!isLive) {
+          existing.agentProviderId = provider?.id;
+          existing.agentSessionId = provider?.sessionIdFromJsonlPath(refreshed.jsonlPath)
+            ?? provider?.readSessionId(tab) ?? null;
+          existing.jsonlPath = refreshed.jsonlPath ?? existing.jsonlPath;
+          existing.lastUserMessage = tab.lastUserMessage;
+        }
 
         if (processChanged) {
           existing.processRetries = PROCESS_RETRY_COUNT;
@@ -361,7 +625,13 @@ class StatusManager {
 
         let summaryChanged = false;
         const tabSummary = provider ? provider.readSummary(tab) : null;
-        if (existing.cliState === 'busy' || existing.cliState === 'needs-input') {
+        if (isLive) {
+          const summary = claudeProvider.parsePaneTitle(await getPaneTitle(tab.sessionName));
+          if (summary && summary !== existing.agentSummary) {
+            existing.agentSummary = summary;
+            summaryChanged = true;
+          }
+        } else if (existing.cliState === 'busy' || existing.cliState === 'needs-input') {
           const paneTitle = await getPaneTitle(tab.sessionName);
           const liveSummary = provider?.parsePaneTitle(paneTitle) ?? null;
           const nextSummary = liveSummary ?? tabSummary;
@@ -391,7 +661,7 @@ class StatusManager {
           return agentRunningCache;
         };
 
-        if (existing.cliState === 'busy' && existing.lastEvent
+        if (!isLive && existing.cliState === 'busy' && existing.lastEvent
             && now - existing.lastEvent.at > BUSY_STUCK_MS) {
           if (!(await checkAgentRunning())) {
             log.info({ tabId: tab.id }, 'busy stuck — agent process gone, forcing idle');
@@ -436,6 +706,7 @@ class StatusManager {
       if (!knownTabIds.has(tabId) && this.tabs.has(tabId)) {
         this.stopJsonlWatch(tabId);
         this.tabs.delete(tabId);
+        this.liveTabs.delete(tabId);
         this.broadcastRemove(tabId);
       }
     }
@@ -467,6 +738,7 @@ class StatusManager {
         busySince: entry.busySince,
         dismissedAt: entry.dismissedAt,
         agentSessionId: entry.agentSessionId,
+        liveAgent: entry.liveAgent,
         compactingSince: entry.compactingSince,
         permissionRequest: entry.permissionRequest,
         lastEvent: entry.lastEvent,
@@ -686,15 +958,15 @@ class StatusManager {
       this.broadcastUpdate(tabId, entry);
     }
 
-    if ((newState === 'busy' || newState === 'needs-input') && !entry.jsonlPath) {
+    if ((newState === 'busy' || newState === 'needs-input') && !entry.jsonlPath && !entry.liveAgent) {
       this.resolveAndWatchJsonl(tabId, tmuxSession).catch(() => {});
     }
 
     if (eventName === 'stop' && entry.jsonlPath) {
       const refreshSnippet = (force = false) => {
-        const provider = getProviderByPanelType(entry.panelType);
-        if (!provider) return;
-        provider.readRuntimeSnapshot(entry.jsonlPath!, { force }).then(({ currentAction, lastAssistantSnippet, reset }) => {
+        const provider = providerOf(entry);
+        if (!provider || !entry.jsonlPath) return;
+        provider.readRuntimeSnapshot(entry.jsonlPath, { force }).then(({ currentAction, lastAssistantSnippet, reset }) => {
           let updated = false;
           if (reset) {
             if (entry.currentAction !== null) { entry.currentAction = null; updated = true; }
@@ -738,6 +1010,7 @@ class StatusManager {
       );
       return false;
     }
+    if (providerId === claudeProvider.id) entry.lastHookAt = Date.now();
     this.handleTabWorkStateEvent(tabId, event);
     return true;
   }
@@ -851,6 +1124,7 @@ class StatusManager {
       this.compactStaleTimers.delete(tabId);
     }
     this.tabs.delete(tabId);
+    this.liveTabs.delete(tabId);
     this.broadcastRemove(tabId);
   }
 
@@ -981,6 +1255,7 @@ class StatusManager {
       busySince: entry.busySince,
       dismissedAt: entry.dismissedAt,
       agentSessionId: entry.agentSessionId,
+      liveAgent: entry.liveAgent,
       compactingSince: entry.compactingSince,
       permissionRequest: entry.permissionRequest,
       lastEvent: entry.lastEvent,
@@ -1113,7 +1388,7 @@ class StatusManager {
       return;
     }
 
-    const provider = getProviderByPanelType(entry.panelType);
+    const provider = providerOf(entry);
     if (!provider) return;
     const { currentAction, lastAssistantSnippet, reset, interrupted, lastEntryTs } = await provider.readRuntimeSnapshot(jsonlPath);
     if (entry.agentProviderId === CODEX_PROVIDER_ID || entry.panelType === 'codex-cli') {
@@ -1156,6 +1431,7 @@ class StatusManager {
   shutdown(): void {
     this.stopPolling();
     this.rateLimitsWatcher?.stop();
+    this.liveSessions.stop();
     for (const tabId of [...this.jsonlWatchers.keys()]) {
       this.stopJsonlWatch(tabId);
     }
