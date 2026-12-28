@@ -563,11 +563,31 @@ describe('the context', () => {
 describe('one name for the tab and its Claude', () => {
   const named = (name: string | null, extra: object = {}) => session('idle', { name, nameSince: Date.now(), ...extra });
   const last = () => h.followed.at(-1);
+  const NAME_SETTLES = 1_100;
+
+  it('takes the name of a resumed conversation, which comes a moment later, only as an offer', async () => {
+    see(named(null));
+    await settle();
+    see(named('alpha', { nameSince: 1 }));
+    await settle();
+    expect(last()).toEqual({ sessionId: 'one', name: 'alpha', isNew: false });
+  });
+
+  it('types the old name again when the tab gets it back before Claude answered', async () => {
+    see(named('x'));
+    await settle();
+    await manager.renameLiveClaude('tab', 'y');
+    await settle();
+    await manager.renameLiveClaude('tab', 'x');
+    await settle();
+    expect(h.typed).toEqual(['y', 'x']);
+  });
 
   it('follows Claude: at the start as an offer, on /rename at once', async () => {
     see(named('fix'));
     await settle();
     expect(last()).toEqual({ sessionId: 'one', name: 'fix', isNew: false });
+    await settle(NAME_SETTLES);
     see(named('better'));
     await settle();
     expect(last()).toEqual({ sessionId: 'one', name: 'better', isNew: true });
@@ -587,6 +607,7 @@ describe('one name for the tab and its Claude', () => {
     see(named('mine-cut'));
     await settle();
     expect(h.followed).toHaveLength(before);
+    await settle(NAME_SETTLES);
     see(named('by hand'));
     await settle();
     expect(last()).toMatchObject({ name: 'by hand', isNew: true });
@@ -625,7 +646,7 @@ describe('one name for the tab and its Claude', () => {
     ['Claude has it already', async () => { see(named('same')); await settle(); await manager.renameLiveClaude('tab', 'same'); }],
     ['it is switched off', async () => { h.syncTabNames = false; await manager.renameLiveClaude('tab', 'x'); }],
     ['another conversation started', async () => { see(session('busy')); await settle(); await manager.renameLiveClaude('tab', 'x'); see(named(null, { sessionId: 'two' })); }],
-    ['Claude got a newer name', async () => { see(session('busy')); await settle(); await manager.renameLiveClaude('tab', 'x'); await settle(5); see(session('busy', { name: 'newer', nameSince: Date.now() + 5 })); await settle(); see(named('newer')); }],
+    ['Claude got a newer name', async () => { see(session('busy')); await settle(); await manager.renameLiveClaude('tab', 'x'); await settle(NAME_SETTLES); see(session('busy', { name: 'newer', nameSince: Date.now() + 5 })); await settle(); see(named('newer')); }],
   ])('types nothing when %s', async (_, act) => {
     see(named(null));
     await settle();

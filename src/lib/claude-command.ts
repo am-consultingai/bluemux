@@ -1,6 +1,7 @@
 import { getDangerouslySkipPermissions } from '@/lib/config-store';
 import { HOOK_SETTINGS_PATH } from '@/lib/hook-settings';
 import { getClaudePromptPath } from '@/lib/claude-prompt';
+import { quoteForShell } from '@/lib/providers/claude/client';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,8 +17,6 @@ export const buildClaudeFlags = async (workspaceId?: string): Promise<string> =>
   if (skipPerms) parts.push('--dangerously-skip-permissions');
   return parts.join(' ');
 };
-
-const quoteForShell = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
 
 export const buildResumeCommand = async (sessionId: string, workspaceId?: string, name?: string): Promise<string> => {
   if (!isValidSessionId(sessionId)) {

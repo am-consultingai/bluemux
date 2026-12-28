@@ -6,7 +6,7 @@ import {
   createSession,
   killSession,
   defaultSessionName,
-  exitCopyMode,
+  exitCopyMode, typeText,
 } from './tmux';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
@@ -259,6 +259,15 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     return { type: data[0], payload: data.slice(1) };
   };
 
+  const write = (data: string) => {
+    if (!conn?.cleaned) {
+      ptyProcess?.write(data);
+      return;
+    }
+    // The page went away while its input was held
+    typeText(sessionName, data).catch((err) => log.warn({ err }, 'held input could not be typed'));
+  };
+
   const handleMessage = (raw: Buffer | ArrayBuffer) => {
     const msg = parseMessage(raw);
     if (!msg) return;
@@ -274,7 +283,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     switch (msg.type) {
       case MSG_STDIN: {
         const data = textDecoder.decode(msg.payload);
-        passInput(sessionName, data, () => { ptyProcess?.write(data); });
+        passInput(sessionName, data, () => write(data));
         break;
       }
       case MSG_WEB_STDIN: {
@@ -282,7 +291,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
         webStdinQueue = webStdinQueue
           .then(() => exitCopyMode(sessionName))
           .catch(() => {})
-          .then(() => passInput(sessionName, data, () => { ptyProcess?.write(data); }));
+          .then(() => passInput(sessionName, data, () => write(data)));
         break;
       }
       case MSG_RESIZE: {

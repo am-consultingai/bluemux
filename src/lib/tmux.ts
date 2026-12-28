@@ -423,6 +423,15 @@ export const sendRawKeys = async (
   );
 };
 
+/** Exactly as from a keyboard; names of keys aren't looked for. */
+export const typeText = async (sessionName: string, text: string): Promise<void> => {
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', '--', text],
+    { timeout: CMD_TIMEOUT },
+  );
+};
+
 /**
  * Puts text at the prompt of the program in front, without sending it. Goes through a tmux buffer, because a
  * diff can be longer than a command line may be.

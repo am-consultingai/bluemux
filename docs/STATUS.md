@@ -332,9 +332,9 @@ A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field
 
 ### One name for the tab and Claude
 
-- **Claude → tab** (`followName`): the session file has `name`, `nameSource` and `nameSince`. Only `nameSource: user` counts; `auto`, `derived` and `collision` are Claude's own. A rename while bluemux watches always renames the tab; at the start of a conversation only a tab without a name of its own takes it. `nameFrom` in the layout tells from which conversation a tab's name came, so that it goes with the next one.
+- **Claude → tab** (`followName`): the session file has `name`, `nameSource` and `nameSince`. Only `nameSource: user` counts; `auto`, `derived` and `collision` are Claude's own. A rename while bluemux watches always renames the tab; at the start of a conversation, and in the first second of it, only a tab without a name of its own takes it. `nameFrom` in the layout tells from which conversation a tab's name came, so that it goes with the next one.
 - **Tab → Claude** (`renameLiveClaude`, `claude-rename.ts`): `/rename` is pasted without Enter once Claude is idle, the prompt row is empty, the terminal isn't scrolled back and no key was pressed for 3 seconds. Enter follows when the row holds exactly the command. If it doesn't within a second, the text is removed again, one Backspace per character as seen.
-- Meanwhile input from pages is held (`terminal-input-gate.ts`) and passed on afterwards.
+- Meanwhile input from pages is held (`terminal-input-gate.ts`) and passed on afterwards. What the server types itself (`tab send`, "Ask Claude") takes turns with it: use `giveToTerminal` for that.
 - The first name within 10 seconds after our Enter is the answer to it and changes nothing. Otherwise the later one wins.
 - A conversation resumed in a tab the user named is started with `--name`.
 

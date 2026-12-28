@@ -109,6 +109,7 @@ describe('followClaudeName', () => {
     ['a tab named by an older conversation', { name: 'old', nameFrom: 'o' }, { name: 'fix', isNew: false }, ['fix', 's']],
     ['the same, for a conversation without a name', { name: 'old', nameFrom: 'o' }, { name: null, isNew: false }, ['', undefined]],
     ['a tab the user named, for one without a name', { name: 'mine' }, { name: null, isNew: false }, ['mine', undefined]],
+    ['a tab named by it before it was renamed elsewhere', { name: 'old', nameFrom: 's' }, { name: 'fix', isNew: false }, ['fix', 's']],
     ['its own name again', { name: 'fix', nameFrom: 's' }, { name: 'fix', isNew: false }, ['fix', 's']],
     ['the name the user already gave the tab', { name: 'fix' }, { name: 'fix', isNew: true }, ['fix', undefined]],
   ])('%s', async (_, tab, claude, expected) => {

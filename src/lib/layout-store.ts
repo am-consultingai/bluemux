@@ -590,7 +590,7 @@ interface IClaudeName {
   isNew: boolean;
 }
 
-/** A name the user gave the tab stays; one that came from another conversation doesn't. */
+/** A name the user gave the tab stays; one that came from Claude doesn't. */
 export const followClaudeName = (sessionName: string, { sessionId, name, isNew }: IClaudeName): Promise<void> =>
   mutateTab(sessionName, (tab) => {
     const isFromAnother = !!tab.nameFrom && tab.nameFrom !== sessionId;
@@ -600,7 +600,7 @@ export const followClaudeName = (sessionName: string, { sessionId, name, isNew }
       delete tab.nameFrom;
       return true;
     }
-    if (!isNew && tab.name && !isFromAnother) return false;
+    if (!isNew && tab.name && !tab.nameFrom) return false;
     if (tab.name === name && (!tab.nameFrom || tab.nameFrom === sessionId)) return false;
     tab.name = name;
     tab.nameFrom = sessionId;
