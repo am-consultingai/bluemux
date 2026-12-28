@@ -35,7 +35,7 @@
   },
   "context": {
     "fill": "{used} / {window} ({percent} %)",
-    "compactsAt": "komprimiert bei {limit}",
-    "used": "ein {input} · aus {output} · Cache {cache}"
+    "compactsAt": "wird bei {limit} komprimiert",
+    "used": "Eingabe {input} · Ausgabe {output} · Cache {cache}"
   }
 }

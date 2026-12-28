@@ -16,6 +16,7 @@ import type { ITab, IWorkspace } from '@/types/terminal';
 import useTabStore, { selectWorkspacePortsLabel } from '@/hooks/use-tab-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useInlineEdit from '@/hooks/use-inline-edit';
+import { WorkspaceContextSize } from '@/components/features/workspace/context-size';
 import WorkspaceStatusIndicator from '@/components/features/workspace/workspace-status-indicator';
 
 interface IWorkspaceItemProps {
@@ -131,8 +132,9 @@ const WorkspaceItem = ({
           </span>
         )}
         {displayDirs.map((dir, i) => (
-          <span key={dir} className={cn('truncate text-xs leading-tight text-muted-foreground/70', i === 0 && 'mt-1')}>
-            {dir}
+          <span key={dir} className={cn('flex items-baseline gap-2 text-xs leading-tight text-muted-foreground/70', i === 0 && 'mt-1')}>
+            <span className="min-w-0 flex-1 truncate">{dir}</span>
+            {i === 0 && <WorkspaceContextSize workspaceId={workspace.id} tabs={tabs} />}
           </span>
         ))}
         {portsLabel && (

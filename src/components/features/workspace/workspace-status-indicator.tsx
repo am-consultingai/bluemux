@@ -2,7 +2,6 @@ import { memo, useMemo } from 'react';
 import { GitCompareArrows, Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
-import { WorkspaceContextSize } from '@/components/features/workspace/context-size';
 import ProcessIcon from '@/components/icons/process-icon';
 import WorkspaceStatusBadges from '@/components/features/workspace/workspace-status-badges';
 import { countReportedStatuses, getTabReportedStatus, listWorkspaceTabs } from '@/lib/reported-status';
@@ -56,7 +55,6 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
 
   if (wsConnected && tabEntries.length === 0) return null;
 
-  const names = new Map(layoutTabs?.map((tab) => [tab.id, tab.name]));
   const quietTabs = tabEntries.filter((tab) => !getTabReportedStatus(tab));
 
   return (
@@ -83,9 +81,6 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
             ))}
           </span>
         )}
-        <WorkspaceContextSize
-          tabs={tabEntries.map(({ tabId, state }) => ({ tabId, name: names.get(tabId) ?? '', context: state?.context }))}
-        />
       </span>
     </>
   );

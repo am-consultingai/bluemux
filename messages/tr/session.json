@@ -35,7 +35,7 @@
   },
   "context": {
     "fill": "{used} / {window} (%{percent})",
-    "compactsAt": "{limit} dolunca sıkıştırır",
+    "compactsAt": "{limit} dolunca sıkıştırılır",
     "used": "giriş {input} · çıkış {output} · önbellek {cache}"
   }
 }

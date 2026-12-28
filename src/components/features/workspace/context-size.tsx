@@ -5,8 +5,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import useConfigStore from '@/hooks/use-config-store';
 import useTabStore from '@/hooks/use-tab-store';
 import { formatTokens, getContextColor, getContextPercent, isWorthShowing } from '@/lib/context-display';
+import { listWorkspaceTabs } from '@/lib/reported-status';
 import { cn } from '@/lib/utils';
 import type { IContextUsage, ISessionUsage } from '@/types/context-usage';
+import type { ITab } from '@/types/terminal';
 
 const TOOLTIP_DELAY_MS = 300;
 
@@ -33,7 +35,7 @@ const SessionTokens = ({ tabId }: { tabId: string }) => {
     fetch(`/api/status/usage?tabId=${encodeURIComponent(tabId)}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then(setUsage)
-      .catch(() => {});
+      .catch(() => { if (!controller.signal.aborted) setUsage(null); });
     return () => controller.abort();
   }, [tabId]);
 
@@ -58,7 +60,7 @@ export const TabContextSize = ({ tabId }: { tabId: string }) => {
 
   return (
     <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-      <Tooltip>
+      <Tooltip disableHoverablePopup>
         <TooltipTrigger
           render={<span />}
           data-context-size={tabId}
@@ -75,24 +77,57 @@ export const TabContextSize = ({ tabId }: { tabId: string }) => {
   );
 };
 
+/** In the phone's list of tabs, where nothing can be pointed at: a tap shows the details below. */
+export const TouchContextSize = ({ tabId }: { tabId: string }) => {
+  const isShown = useConfigStore((s) => s.showContextSize);
+  const context = useTabStore((s) => s.tabs[tabId]?.context);
+  const [isOpen, setIsOpen] = useState(false);
+  if (!isShown || !isWorthShowing(context)) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        data-context-size={tabId}
+        aria-expanded={isOpen}
+        className={cn('flex min-h-10 shrink-0 items-center px-4 text-xs tabular-nums', getContextColor(context))}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {formatTokens(context.tokens)}
+      </button>
+      {isOpen && (
+        <div className="flex basis-full flex-col gap-0.5 pr-4 pb-2.5 pl-10 text-xs text-muted-foreground">
+          <span><ContextText context={context} /></span>
+          <SessionTokens tabId={tabId} />
+        </div>
+      )}
+    </>
+  );
+};
+
 interface IWorkspaceContextSizeProps {
-  tabs: { tabId: string; name: string; context: IContextUsage | null | undefined }[];
+  workspaceId: string;
+  tabs?: ITab[];
 }
 
 /** On a workspace: the fullest of its Claudes. */
-export const WorkspaceContextSize = ({ tabs }: IWorkspaceContextSizeProps) => {
+export const WorkspaceContextSize = ({ workspaceId, tabs: layoutTabs }: IWorkspaceContextSizeProps) => {
   const isShown = useConfigStore((s) => s.showContextSize);
-  const known = tabs.flatMap(({ context, ...tab }) => (context ? [{ ...tab, context }] : []))
+  const tabs = useTabStore((s) => s.tabs);
+  const tabOrder = useTabStore((s) => s.tabOrders[workspaceId]);
+  const names = new Map(layoutTabs?.map((tab) => [tab.id, tab.name]));
+  const known = listWorkspaceTabs(tabs, workspaceId, layoutTabs, tabOrder)
+    .flatMap(({ tabId, state }) => (state?.context ? [{ tabId, name: names.get(tabId), context: state.context }] : []))
     .sort((a, b) => getContextPercent(b.context) - getContextPercent(a.context));
   const fullest = known[0]?.context;
   if (!isShown || !isWorthShowing(fullest)) return null;
 
   return (
     <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-      <Tooltip>
+      <Tooltip disableHoverablePopup>
         <TooltipTrigger
           render={<span />}
-          className={cn('ml-auto text-[11px] leading-4 tabular-nums', getContextColor(fullest))}
+          className={cn('shrink-0 text-[11px] tabular-nums', getContextColor(fullest))}
         >
           {formatTokens(fullest.tokens)} / {formatTokens(fullest.window)}
         </TooltipTrigger>

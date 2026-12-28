@@ -326,7 +326,7 @@ A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field
 ### Context and tokens
 
 - **`context`** (`tokens`, `window`, `compactsAt`) comes from the last reply in the transcript: input + cache writes + cache reads (`context-usage.ts`). Only the end of the file is read, when a turn ends and at most every 5 seconds during one. After a `compact_boundary` it is null until the next reply, because `postTokens` leaves out the system prompt and tools.
-- **Window**: from Claude's status line if bluemux gets it, else by model. `compactsAt` is `autoCompactWindow` of the user's settings if that is smaller.
+- **Window**: from Claude's status line if bluemux gets it, else by model. The status line's size counts only if it came with the last reply. `compactsAt` is `autoCompactWindow` of the user's settings if that is smaller; `/autocompact` saves it per model, and that goes first.
 - It is sent only when the displayed number changes, and not saved.
 - **Tokens of a session** are summed only when the tooltip opens (`GET /api/status/usage`, `session-usage.ts`). Claude writes a reply in several lines with the same message id, so each id counts once, with its last usage. The position in the file is remembered for the next time.
 

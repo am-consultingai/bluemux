@@ -41,6 +41,16 @@ Uma sessão que terminou enquanto o bluemux estava fora aparece como **review**.
 - Título da aba do navegador (conta itens que pedem atenção)
 - Notificações Web Push e de desktop para `needs-input` e `ready-for-review`
 
+## Quanto do contexto do Claude está ocupado
+
+Um número como `312K` em uma aba diz quantos tokens há no contexto do Claude. Ele aparece a partir de 10%, fica âmbar quando o contexto chega à metade e vermelho em 80%. Um workspace mostra o Claude com o contexto mais cheio, por exemplo `312K / 1M`.
+
+Passe o mouse sobre o número em uma aba para ver os detalhes: o contexto e o que a sessão já usou até agora (**entrada** é a entrada nova, incluindo as gravações em cache; **cache** é a entrada lida de novo do cache). Depois de compactar, o número some até a próxima resposta do Claude. No celular, toque no número na lista de abas.
+
+Se você limitou o contexto com `/autocompact` (ou `autoCompactWindow` em `~/.claude/settings.json`), as cores e a porcentagem são calculadas sobre esse limite. O bluemux não enxerga um limite definido em outro lugar, por exemplo em uma variável de ambiente. Se o Claude não informa o tamanho da janela de contexto, o bluemux se baseia no modelo.
+
+Você pode desativar os números em **Configurações → Agente → Mostrar tamanho do contexto**.
+
 ## Próximos passos
 
 - **[Prompts de permissão](/bluemux/pt-BR/docs/permission-prompts/)** — o que fazer quando uma sessão precisa de você.

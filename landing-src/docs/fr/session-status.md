@@ -41,6 +41,16 @@ Une session qui s'est terminée pendant que bluemux était arrêté apparaît co
 - Titre de l'onglet du navigateur (compte les éléments demandant attention)
 - Notifications Web Push et desktop pour `needs-input` et `ready-for-review`
 
+## Le remplissage du contexte de Claude
+
+Un nombre comme `312K` sur un onglet indique combien de tokens contient le contexte de Claude. Il apparaît à partir de 10 %, passe à l'orange quand le contexte est à moitié plein et au rouge à 80 %. Un espace de travail affiche celui de ses Claude dont le contexte est le plus rempli, par exemple `312K / 1M`.
+
+Survolez le nombre sur un onglet pour voir les détails : le contexte, et ce que la session a consommé jusqu'ici (**entrée** correspond aux nouvelles entrées, écritures en cache comprises, **cache** aux entrées relues depuis le cache). Après un compactage, le nombre disparaît jusqu'à la prochaine réponse de Claude. Sur téléphone, touchez le nombre dans la liste des onglets.
+
+Si vous avez limité le contexte avec `/autocompact` (ou `autoCompactWindow` dans `~/.claude/settings.json`), les couleurs et le pourcentage se calculent par rapport à cette limite. bluemux ne voit pas une limite définie ailleurs, par exemple dans une variable d'environnement. Si Claude n'indique pas la taille de la fenêtre de contexte, bluemux se base sur le modèle.
+
+Vous pouvez désactiver ces nombres dans **Paramètres → Agent → Afficher la taille du contexte**.
+
 ## Pour aller plus loin
 
 - **[Invites de permission](/bluemux/fr/docs/permission-prompts/)** — que faire quand une session vous attend.

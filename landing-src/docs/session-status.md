@@ -45,9 +45,9 @@ A session that finished while bluemux was down shows up as **review**. Nothing t
 
 A number such as `312K` on a tab says how many tokens Claude's context holds, from 10% on. It turns amber at half full and red at 80%. A workspace shows its fullest Claude, for example `312K / 1M`.
 
-Point at the number on a tab for the details: the context, and what the session has used so far (**in** is new input including cache writes, **cache** is input read again from the cache). After compacting, the number is gone until Claude's next reply.
+Point at the number on a tab for the details: the context, and what the session has used so far (**in** is new input including cache writes, **cache** is input read again from the cache). After compacting, the number is gone until Claude's next reply. On the phone, tap the number in the list of tabs.
 
-If `autoCompactWindow` is set in `~/.claude/settings.json`, colours and percentage count towards that limit. bluemux doesn't see a limit set elsewhere, for example in an environment variable. If Claude doesn't report the size of the context window, bluemux goes by the model.
+If you have limited the context with `/autocompact` (or `autoCompactWindow` in `~/.claude/settings.json`), colours and percentage count towards that limit. bluemux doesn't see a limit set elsewhere, for example in an environment variable. If Claude doesn't report the size of the context window, bluemux goes by the model.
 
 You can turn the numbers off in **Settings → Agent → Show Context Size**.
 

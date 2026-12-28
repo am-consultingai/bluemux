@@ -41,6 +41,16 @@ Eine Session, die fertig wurde, während bluemux nicht lief, erscheint als **Rev
 - Browser-Tab-Titel (zählt Aufmerksamkeitsitems)
 - Web Push und Desktop-Benachrichtigungen für `needs-input` und `ready-for-review`
 
+## Wie voll der Kontext von Claude ist
+
+Eine Zahl wie `312K` an einem Tab sagt dir, wie viele Tokens der Kontext von Claude enthält. Sie erscheint ab 10 %, wird gelb, wenn der Kontext halb voll ist, und rot ab 80 %. Ein Workspace zeigt den Claude mit dem vollsten Kontext, zum Beispiel `312K / 1M`.
+
+Zeig mit der Maus auf die Zahl an einem Tab, um die Details zu sehen: den Kontext und was die Session bisher verbraucht hat (**Eingabe** ist neuer Input einschließlich Cache-Writes, **Cache** ist Input, der erneut aus dem Cache gelesen wurde). Nach dem Komprimieren verschwindet die Zahl bis zur nächsten Antwort von Claude. Auf dem Smartphone tippst du in der Tab-Liste auf die Zahl.
+
+Hast du den Kontext mit `/autocompact` begrenzt (oder mit `autoCompactWindow` in `~/.claude/settings.json`), beziehen sich Farben und Prozentwert auf dieses Limit. Ein Limit, das anderswo gesetzt ist, etwa in einer Umgebungsvariable, sieht bluemux nicht. Meldet Claude die Größe des Kontextfensters nicht, richtet sich bluemux nach dem Modell.
+
+Ausschalten kannst du die Zahlen unter **Einstellungen → Agent → Kontextgröße anzeigen**.
+
 ## Wie es weitergeht
 
 - **[Berechtigungs-Prompts](/bluemux/de/docs/permission-prompts/)** — was zu tun ist, wenn eine Session dich braucht.
