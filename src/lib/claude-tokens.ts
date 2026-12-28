@@ -1,5 +1,5 @@
 // USD per million tokens
-// https://docs.anthropic.com/en/docs/about-claude/pricing
+// https://platform.claude.com/docs/en/about-claude/pricing
 interface IModelPricing {
   input: number;
   output: number;
@@ -8,54 +8,77 @@ interface IModelPricing {
   cacheRead: number;
 }
 
+export interface ITokenCounts {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheCreation5m: number;
+  cacheCreation1h: number;
+}
+
+// Newest first within each family: unlisted versions are priced like the first match of their family.
 const MODEL_PRICING: Record<string, IModelPricing> = {
+  'fable-5-2': { input: 8, output: 40, cacheWrite5m: 10, cacheWrite1h: 16, cacheRead: 0.2 },
+  'fable-5-1': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 0.25 },
+  'fable-5': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 1 },
+  'mythos-5-2': { input: 8, output: 40, cacheWrite5m: 10, cacheWrite1h: 16, cacheRead: 0.2 },
+  'mythos-5-1': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 0.25 },
+  'mythos-5': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 1 },
+  'opus-5-6': { input: 4, output: 20, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2 },
+  'opus-5-5': { input: 4, output: 20, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2 },
+  'opus-5': { input: 5, output: 25, cacheWrite5m: 6.25, cacheWrite1h: 10, cacheRead: 0.5 },
   'opus-4-8': { input: 5, output: 25, cacheWrite5m: 6.25, cacheWrite1h: 10, cacheRead: 0.5 },
   'opus-4-7': { input: 5, output: 25, cacheWrite5m: 6.25, cacheWrite1h: 10, cacheRead: 0.5 },
   'opus-4-6': { input: 5, output: 25, cacheWrite5m: 6.25, cacheWrite1h: 10, cacheRead: 0.5 },
   'opus-4-5': { input: 5, output: 25, cacheWrite5m: 6.25, cacheWrite1h: 10, cacheRead: 0.5 },
   'opus-4-1': { input: 15, output: 75, cacheWrite5m: 18.75, cacheWrite1h: 30, cacheRead: 1.5 },
   'opus-4': { input: 15, output: 75, cacheWrite5m: 18.75, cacheWrite1h: 30, cacheRead: 1.5 },
+  'opus-3': { input: 15, output: 75, cacheWrite5m: 18.75, cacheWrite1h: 30, cacheRead: 1.5 },
+  'sonnet-5-6': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.1 },
+  'sonnet-5-5': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.1 },
+  'sonnet-5': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2 },
   'sonnet-4-6': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
   'sonnet-4-5': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
   'sonnet-4': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
   'sonnet-3-7': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
   'sonnet-3-5': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
+  'haiku-5-5': { input: 0.1, output: 0.5, cacheWrite5m: 0.125, cacheWrite1h: 0.2, cacheRead: 0.01 },
   'haiku-4-5': { input: 1, output: 5, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.1 },
   'haiku-3-5': { input: 0.8, output: 4, cacheWrite5m: 1, cacheWrite1h: 1.6, cacheRead: 0.08 },
   'haiku-3': { input: 0.25, output: 1.25, cacheWrite5m: 0.3, cacheWrite1h: 0.5, cacheRead: 0.03 },
-  'opus-3': { input: 15, output: 75, cacheWrite5m: 18.75, cacheWrite1h: 30, cacheRead: 1.5 },
 };
 
-// Fast-mode rates per model. cacheWrite5m/1h/cacheRead follow 1.25x / 2x / 0.1x of input.
+// Cache rates keep the model's normal ratio to its input price.
 const FAST_PRICING: Record<string, IModelPricing> = {
+  'fable-5-2': { input: 16, output: 80, cacheWrite5m: 20, cacheWrite1h: 32, cacheRead: 0.4 },
+  'mythos-5-2': { input: 16, output: 80, cacheWrite5m: 20, cacheWrite1h: 32, cacheRead: 0.4 },
+  'opus-5-6': { input: 8, output: 40, cacheWrite5m: 10, cacheWrite1h: 16, cacheRead: 0.4 },
+  'opus-5-5': { input: 8, output: 40, cacheWrite5m: 10, cacheWrite1h: 16, cacheRead: 0.4 },
+  'opus-5': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 1 },
   'opus-4-8': { input: 10, output: 50, cacheWrite5m: 12.5, cacheWrite1h: 20, cacheRead: 1 },
   'opus-4-6': { input: 30, output: 150, cacheWrite5m: 37.5, cacheWrite1h: 60, cacheRead: 3 },
 };
 
-const MODEL_DISPLAY_NAMES: Record<string, string> = {
-  'opus-4-8': 'Opus 4.8',
-  'opus-4-7': 'Opus 4.7',
-  'opus-4-6': 'Opus 4.6',
-  'opus-4-5': 'Opus 4.5',
-  'opus-4-1': 'Opus 4.1',
-  'opus-4': 'Opus 4',
-  'sonnet-4-6': 'Sonnet 4.6',
-  'sonnet-4-5': 'Sonnet 4.5',
-  'sonnet-4': 'Sonnet 4',
-  'sonnet-3-7': 'Sonnet 3.7',
-  'sonnet-3-5': 'Sonnet 3.5',
-  'haiku-4-5': 'Haiku 4.5',
-  'haiku-3-5': 'Haiku 3.5',
-  'haiku-3': 'Haiku 3',
-  'opus-3': 'Opus 3',
+const LONG_PROMPT_THRESHOLD = 100_000;
+const LONG_PROMPT_PRICING: Record<string, IModelPricing> = {
+  'haiku-5-5': { input: 0.5, output: 2.5, cacheWrite5m: 0.625, cacheWrite1h: 1, cacheRead: 0.05 },
 };
+
+const US_INFERENCE_MULTIPLIER = 1.1;
+const DEFAULT_FAMILY = 'sonnet';
 
 // --- Model key extraction ---
 
 const extractModelKey = (modelId: string): string | null => {
-  const cleaned = modelId.replace(/\[.*?\]$/, '');
-  const match = cleaned.match(/claude-(\w+-[\d]+(?:-[\d]+)*)(?:-\d{8}|-v\d)?(?:\:\d)?$/);
-  return match ? match[1] : null;
+  const cleaned = modelId
+    .replace(/\[.*?\]$/, '')
+    .replace(/-v\d+(?::\d+)?$/, '')
+    .replace(/[-@]\d{8}$/, '');
+  const match = cleaned.match(/claude-([a-z]+(?:-\d+)+)$/);
+  if (match) return match[1];
+  // Claude 3 ids put the version before the family: claude-3-5-sonnet
+  const legacy = cleaned.match(/claude-(\d+(?:-\d+)*)-([a-z]+)$/);
+  return legacy ? `${legacy[2]}-${legacy[1]}` : null;
 };
 
 export const normalizeModelName = (modelId: string): string => {
@@ -63,75 +86,68 @@ export const normalizeModelName = (modelId: string): string => {
   return key ? `claude-${key}` : modelId;
 };
 
+const capitalize = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
 export const formatModelDisplayName = (modelId: string): string => {
   const key = extractModelKey(modelId);
-  if (key && MODEL_DISPLAY_NAMES[key]) return MODEL_DISPLAY_NAMES[key];
+  if (key) {
+    const [family, ...version] = key.split('-');
+    return `${capitalize(family)} ${version.join('.')}`;
+  }
   const match = modelId.match(/claude-(\w+)/);
-  return match ? match[1].charAt(0).toUpperCase() + match[1].slice(1) : modelId;
+  return match ? capitalize(match[1]) : modelId;
 };
 
 // --- Cost calculation ---
 
-const computeCost = (pricing: IModelPricing, input: number, output: number, cache5m: number, cache1h: number, cacheRead: number): number => {
-  const mtok = 1_000_000;
-  return (
-    (input / mtok) * pricing.input +
-    (cache5m / mtok) * pricing.cacheWrite5m +
-    (cache1h / mtok) * pricing.cacheWrite1h +
-    (cacheRead / mtok) * pricing.cacheRead +
-    (output / mtok) * pricing.output
-  );
-};
-
-export const calculateCost = (
-  modelId: string,
-  inputTokens: number,
-  outputTokens: number,
-  cacheCreation5mTokens: number,
-  cacheCreation1hTokens: number,
-  cacheReadTokens: number,
-  isFastMode = false,
-): number | null => {
+const findPricedKey = (modelId: string): string => {
   const key = extractModelKey(modelId);
-  if (!key) return null;
-
-  const pricing = (isFastMode && FAST_PRICING[key])
-    ? FAST_PRICING[key]
-    : MODEL_PRICING[key];
-  if (!pricing) return null;
-
-  return computeCost(pricing, inputTokens, outputTokens, cacheCreation5mTokens, cacheCreation1hTokens, cacheReadTokens);
+  if (key && MODEL_PRICING[key]) return key;
+  const lower = modelId.toLowerCase();
+  const keys = Object.keys(MODEL_PRICING);
+  return keys.find((k) => lower.includes(k.split('-')[0]))
+    ?? keys.find((k) => k.startsWith(DEFAULT_FAMILY))!;
 };
+
+const BUCKET_SEPARATOR = '#';
 
 /**
- * Full model ID (e.g. "claude-opus-4-6") 기반 비용 계산.
- * 모델 키 추출 실패 시에는 이름 기반 fallback 요율을 적용해 대략치를 반환.
+ * Groups requests that share the same rates: the model id plus whatever changes its price. Keeping tokens
+ * per bucket, instead of costs, lets prices change without reading the history again.
  */
-export const calculateCostByFullId = (
-  fullModelId: string,
-  inputTokens: number,
-  outputTokens: number,
-  cacheCreation5mTokens: number,
-  cacheCreation1hTokens: number,
-  cacheReadTokens: number,
-): number => {
-  const cost = calculateCost(
-    fullModelId,
-    inputTokens,
-    outputTokens,
-    cacheCreation5mTokens,
-    cacheCreation1hTokens,
-    cacheReadTokens,
-  );
-  if (cost !== null) return cost;
+export const priceBucketFor = (
+  modelId: string,
+  tokens: ITokenCounts,
+  request: { speed?: unknown; inferenceGeo?: unknown } = {},
+): string => {
+  const key = findPricedKey(modelId);
+  const promptTokens = tokens.input + tokens.cacheRead + tokens.cacheCreation5m + tokens.cacheCreation1h;
+  const flags: string[] = [];
+  if (LONG_PROMPT_PRICING[key] && promptTokens > LONG_PROMPT_THRESHOLD) flags.push('long');
+  if (request.speed === 'fast') flags.push('fast');
+  if (request.inferenceGeo === 'us') flags.push('us');
+  return flags.length > 0 ? `${modelId}${BUCKET_SEPARATOR}${flags.join(',')}` : modelId;
+};
 
-  const lower = fullModelId.toLowerCase();
-  let pricing: IModelPricing;
-  if (lower.includes('opus')) pricing = MODEL_PRICING['opus-4-6']!;
-  else if (lower.includes('haiku')) pricing = MODEL_PRICING['haiku-4-5']!;
-  else pricing = MODEL_PRICING['sonnet-4-6']!;
+const parseBucket = (bucket: string): { modelId: string; flags: string[] } => {
+  const [modelId, flags] = bucket.split(BUCKET_SEPARATOR);
+  return { modelId, flags: flags?.split(',') ?? [] };
+};
 
-  return computeCost(pricing, inputTokens, outputTokens, cacheCreation5mTokens, cacheCreation1hTokens, cacheReadTokens);
+export const modelOfPriceBucket = (bucket: string): string => parseBucket(bucket).modelId;
+
+export const calculateBucketCost = (bucket: string, tokens: ITokenCounts): number => {
+  const { modelId, flags } = parseBucket(bucket);
+  const key = findPricedKey(modelId);
+  const pricing = (flags.includes('fast') && FAST_PRICING[key])
+    || (flags.includes('long') && LONG_PROMPT_PRICING[key])
+    || MODEL_PRICING[key];
+  const cost = tokens.input * pricing.input
+    + tokens.cacheCreation5m * pricing.cacheWrite5m
+    + tokens.cacheCreation1h * pricing.cacheWrite1h
+    + tokens.cacheRead * pricing.cacheRead
+    + tokens.output * pricing.output;
+  return (cost / 1_000_000) * (flags.includes('us') ? US_INFERENCE_MULTIPLIER : 1);
 };
 
 // --- Token formatting ---

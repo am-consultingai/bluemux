@@ -20,6 +20,7 @@ export interface ITokenBreakdown {
   cacheCreation: number;
   cacheCreation5m: number;
   cacheCreation1h: number;
+  cost: number;
 }
 
 export interface IStatsCacheDailyTokens {
@@ -48,7 +49,6 @@ export interface IStatsCacheLongestSession {
 }
 
 export interface IStatsCache {
-  version: number;
   lastComputedDate: string;
   dailyActivity: IStatsCacheDailyActivity[];
   dailyModelTokens: IStatsCacheDailyTokens[];

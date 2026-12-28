@@ -261,33 +261,44 @@ export interface IPaneInfo {
   windowActivity: number;
 }
 
-export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> => {
+const isNoServerError = (err: unknown): boolean => {
+  const stderr = String((err as { stderr?: unknown }).stderr ?? '');
+  return /no server running on|error connecting to .*\(No such file or directory\)/.test(stderr);
+};
+
+/** Unlike getAllPanesInfo, throws when tmux can't be asked. No tmux server means no panes. */
+export const queryAllPanes = async (): Promise<Map<string, IPaneInfo>> => {
+  const result = new Map<string, IPaneInfo>();
+  let stdout: string;
   try {
-    const { stdout } = await execFile(
+    ({ stdout } = await execFile(
       'tmux',
       ['-L', TMUX_SOCKET, 'list-panes', '-a', '-F', '#{session_name}\t#{pane_current_command}\t#{pane_current_path}\t#{pane_pid}\t#{window_activity}'],
       { timeout: CMD_TIMEOUT },
-    );
-    const result = new Map<string, IPaneInfo>();
-    for (const line of stdout.trim().split('\n')) {
-      if (!line) continue;
-      const [session, command, path, pidStr, activityStr] = line.split('\t');
-      if (session && command) {
-        const pid = parseInt(pidStr, 10);
-        const windowActivity = parseInt(activityStr, 10);
-        result.set(session, {
-          command,
-          path: path || '',
-          pid: Number.isNaN(pid) ? 0 : pid,
-          windowActivity: Number.isNaN(windowActivity) ? 0 : windowActivity,
-        });
-      }
-    }
-    return result;
-  } catch {
-    return new Map();
+    ));
+  } catch (err) {
+    if (isNoServerError(err)) return result;
+    throw err;
   }
+  for (const line of stdout.trim().split('\n')) {
+    if (!line) continue;
+    const [session, command, path, pidStr, activityStr] = line.split('\t');
+    if (session && command) {
+      const pid = parseInt(pidStr, 10);
+      const windowActivity = parseInt(activityStr, 10);
+      result.set(session, {
+        command,
+        path: path || '',
+        pid: Number.isNaN(pid) ? 0 : pid,
+        windowActivity: Number.isNaN(windowActivity) ? 0 : windowActivity,
+      });
+    }
+  }
+  return result;
 };
+
+export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> =>
+  queryAllPanes().catch(() => new Map());
 
 export const SAFE_SHELLS = new Set(['bash', 'zsh', 'fish', 'sh', 'dash']);
 

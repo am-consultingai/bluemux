@@ -100,15 +100,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Reiner Cache. Abgeleitet aus `~/.claude/projects/**/*.jsonl` — bluemux liest dieses Verzeichnis nur.
+Abgeleitet aus `~/.claude/projects/**/*.jsonl` — bluemux liest dieses Verzeichnis nur.
 
 | Datei | Inhalt |
 |---|---|
-| `cache.json` | Pro-Tag-Aggregate: Nachrichten, Sessions, Tool-Calls, stündliche Counts, pro-Modell-Token-Nutzung |
-| `uptime-cache.json` | Pro-Tag-Uptime / Aktiv-Minuten-Roll-up |
+| `index/*.json` | Kleine Einträge pro Unterhaltung: Zeiten, IDs, Tool-Calls und Token-Nutzung, nie Text. Dadurch liest die nächste Anfrage nur Neues |
+| `legacy-days.json` | Tagessummen aus der Zeit vor `index/` für bereits gelöschte Unterhaltungen |
 | `daily-reports/{YYYY-MM-DD}.json` | AI-generiertes Daily-Briefing |
 
-Lösch den ganzen Ordner, um beim nächsten Statistik-Request eine Neuberechnung zu erzwingen.
+Löschst du den Ordner, wird neu berechnet, aber die Statistiken von Unterhaltungen, die Claude Code inzwischen gelöscht hat, gehen verloren.
 
 ## Reset-Matrix
 

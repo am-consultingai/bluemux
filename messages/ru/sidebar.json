@@ -4,6 +4,8 @@
   "noWorkspaces": "Нет рабочих пространств",
   "deleteWorkspace": "Удалить рабочее пространство",
   "deleteWorkspaceConfirm": "Закрыть рабочее пространство ''{name}''?",
+  "closeWorkspace": "Закрыть рабочее пространство {name}",
+  "stillRunning": "Ещё выполняется: {names}",
   "notes": "Заметки",
   "stats": "Статистика использования",
   "collapseSidebar": "Свернуть боковую панель",

@@ -49,6 +49,7 @@ asar: true
 asarUnpack:
   - "**/node-pty/**"
   - ".next/standalone/**"
+  - "dist/stats-worker.js"
   - "src/config/tmux.conf"
 
 afterPack: "./scripts/after-pack.js"
