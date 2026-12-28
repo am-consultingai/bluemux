@@ -70,6 +70,10 @@ Igualar es la forma más rápida de reiniciar una disposición que se ha desplaz
 |---|---|---|
 | Limpiar pantalla | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Pegar
+
+<kbd>Ctrl+V</kbd> pega texto en Linux y Windows. Si el portapapeles no contiene texto, por ejemplo solo una imagen, la tecla llega al programa, de modo que Claude Code puede leer la imagen por sí mismo. En vim, usa <kbd>Ctrl+Q</kbd> para iniciar una selección en bloque.
+
 ## Las pestañas sobreviven a todo
 
 Cerrar una pestaña mata su sesión de tmux. Cerrar el *navegador*, refrescar o perder la red, no — todas las pestañas siguen corriendo en el servidor. Vuelve a abrir y los mismos paneles, divisiones y pestañas regresan.

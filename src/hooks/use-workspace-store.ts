@@ -40,6 +40,7 @@ interface IWorkspaceState {
   fetchWorkspaces: () => Promise<void>;
   syncWorkspaces: () => Promise<void>;
   createWorkspace: (directory: string, name?: string, resumeSessionId?: string, panelType?: TPanelType) => Promise<IWorkspace | null>;
+  fetchRunningProcesses: (workspaceId: string) => Promise<string[] | null>;
   deleteWorkspace: (workspaceId: string) => Promise<boolean>;
   removeWorkspace: (workspaceId: string) => void;
   markPendingDelete: (workspaceId: string) => void;
@@ -61,6 +62,8 @@ interface IWorkspaceState {
   setCheatSheetOpen: (open: boolean) => void;
   validateDirectory: (directory: string) => Promise<IValidateResponse>;
 }
+
+const RUNNING_CHECK_TIMEOUT_MS = 3000;
 
 const getInitialSidebar = (): { sidebarWidth: number; sidebarCollapsed: boolean; sidebarTab: 'workspace' | 'sessions' } => {
   if (typeof window !== 'undefined') {
@@ -255,6 +258,18 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
     }
   },
 
+  fetchRunningProcesses: async (workspaceId) => {
+    try {
+      const res = await fetch(`/api/workspace/${workspaceId}/running`, {
+        signal: AbortSignal.timeout(RUNNING_CHECK_TIMEOUT_MS),
+      });
+      if (!res.ok) return null;
+      return ((await res.json()) as { processes: string[] }).processes;
+    } catch {
+      return null;
+    }
+  },
+
   deleteWorkspace: async (workspaceId) => {
     try {
       const res = await fetch(`/api/workspace/${workspaceId}`, { method: 'DELETE' });
@@ -271,7 +286,7 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
     set((state) => {
       const remaining = state.workspaces.filter((w) => w.id !== workspaceId);
       const needSwitch = state.activeWorkspaceId === workspaceId;
-      const activeWorkspaceId = needSwitch ? (remaining[0]?.id ?? null) : state.activeWorkspaceId;
+      const activeWorkspaceId = needSwitch ? (remaining.find((w) => !state.pendingDeleteIds.has(w.id))?.id ?? null) : state.activeWorkspaceId;
       if (needSwitch) {
         setStoredActiveWorkspaceId(activeWorkspaceId);
         if (activeWorkspaceId) saveActiveWorkspaceIdToServer(activeWorkspaceId);

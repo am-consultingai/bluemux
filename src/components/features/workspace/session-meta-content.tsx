@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import { GitBranch, GitCommit, CircleDot, FilePen, FileQuestion, ArrowUp, ArrowDown, Archive, Copy, Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import ApiCostLabel from '@/components/features/stats/api-cost-label';
 import { formatTokenCount, formatTokenDetail, formatCost } from '@/lib/claude-tokens';
 import { copyToClipboard } from '@/lib/clipboard';
 import type { IGitStatus } from '@/lib/git-status';
@@ -304,6 +305,7 @@ export const MetaDetail = ({
             <span className="font-mono text-xs text-muted-foreground">
               {formatCost(totalCost)}
             </span>
+            <ApiCostLabel />
           </div>
         )}
 
