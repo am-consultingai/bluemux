@@ -70,6 +70,10 @@ Eşitleme, kullanılamaz uçlara doğru kaymış bir düzeni sıfırlamanın en 
 |---|---|---|
 | Ekranı temizle | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Yapıştırma
+
+<kbd>Ctrl+V</kbd>, Linux ve Windows'ta metin yapıştırır. Panoda metin yoksa, örneğin yalnızca bir görsel varsa, tuş programa iletilir; böylece Claude Code görseli kendisi alabilir. vim'de blok seçimi başlatmak için <kbd>Ctrl+Q</kbd> kullanın.
+
 ## Sekmeler her şeye dayanır
 
 Bir sekmeyi kapatmak tmux oturumunu sonlandırır. *Tarayıcıyı* kapatmak, yenilemek veya ağı kaybetmek bunu yapmaz — her sekme sunucuda çalışmaya devam eder. Yeniden açın, aynı paneller, bölmeler ve sekmeler geri gelir.

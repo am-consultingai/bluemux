@@ -211,6 +211,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
 
 const NewWorkspaceDialog = () => {
   const isOpen = useNewWorkspaceDialog((s) => s.isOpen);
+  const openings = useNewWorkspaceDialog((s) => s.openings);
   const setOpen = useNewWorkspaceDialog((s) => s.setOpen);
   const isMobile = useIsMobile();
   const { ensureAgentInstalled, installDialogs } = useAgentInstallCheck();
@@ -224,7 +225,7 @@ const NewWorkspaceDialog = () => {
           style={area ? { top: area.top + area.height / 2, maxHeight: area.height - DIALOG_MARGIN } : undefined}
           {...(isMobile ? { initialFocus: false as const } : {})}
         >
-          <NewWorkspaceForm ensureAgentInstalled={ensureAgentInstalled} />
+          <NewWorkspaceForm key={openings} ensureAgentInstalled={ensureAgentInstalled} />
         </DialogContent>
       </Dialog>
       {installDialogs}

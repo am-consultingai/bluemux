@@ -70,6 +70,10 @@ permalink: /zh-TW/docs/tabs-panes/index.html
 |---|---|---|
 | 清除畫面 | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## 貼上
+
+在 Linux 和 Windows 上，<kbd>Ctrl+V</kbd> 會貼上文字。如果剪貼簿裡沒有文字，例如只有一張圖片，按鍵會直接傳給程式，Claude Code 就能自行讀取圖片。在 vim 中，請用 <kbd>Ctrl+Q</kbd> 開始區塊選取。
+
 ## 分頁能撐過任何情況
 
 關閉分頁會終止它對應的 tmux 工作階段。但是關閉 *瀏覽器*、重新整理、網路斷線都不會 — 每個分頁會繼續在伺服器上運作。重新打開後，相同的窗格、分割與分頁都會回來。

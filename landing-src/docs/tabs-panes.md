@@ -70,6 +70,10 @@ Equalize is the fastest way to reset a layout that's drifted toward unusable ext
 |---|---|---|
 | Clear screen | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Paste
+
+<kbd>Ctrl+V</kbd> pastes text on Linux and Windows. If the clipboard holds no text, for example only an image, the key goes to the program instead, so Claude Code can pick up the image itself. In vim, use <kbd>Ctrl+Q</kbd> to start a block selection.
+
 ## Tabs survive everything
 
 Closing a tab kills its tmux session. Closing the *browser*, refreshing, or losing the network does not — every tab keeps running on the server. Reopen and the same panes, splits, and tabs come back.

@@ -13,6 +13,8 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { DEFAULT_LINE_HEIGHT } from "@/lib/terminal-line-height";
 import { attachTerminalFileLinks, type IFileLinkHandlers } from "@/lib/terminal-file-links";
 import { attachTerminalHangulInput } from "@/lib/terminal-hangul-input";
+import { isMac } from "@/lib/keyboard-shortcuts";
+import { isPasteShortcut, RAW_PASTE_KEY, shouldSendRawPasteKey } from "@/lib/terminal-paste";
 import isElectron from "@/hooks/use-is-electron";
 
 interface IUseTerminalOptions {
@@ -238,7 +240,10 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
         callbacksRef.current.onTitleChange?.(title);
       });
 
+      let isShortcutPaste = false;
+
       terminal.attachCustomKeyEventHandler((event) => {
+        if (event.type === 'keydown') isShortcutPaste = false;
         // IME 조합 단계의 keydown(keyCode 229)은 가로채지 않는다. 같은 키가 조합용으로 한 번,
         // 실제 키로 한 번 들어오므로 실제 키만 처리해 중복 전송(단어 2칸 이동 등)을 막는다.
         if (event.isComposing || event.keyCode === 229) return true;
@@ -258,8 +263,24 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
             return false;
           }
         }
-        return callbacksRef.current.customKeyEventHandler?.(event) ?? true;
+        if (callbacksRef.current.customKeyEventHandler?.(event) === false) return false;
+        // Not handled here and not cancelled: the browser then fires a paste event, which xterm.js handles.
+        if (isPasteShortcut(event, isMac)) {
+          if (event.type === 'keydown') isShortcutPaste = true;
+          return false;
+        }
+        return true;
       });
+
+      // Capture runs before xterm.js's own paste listeners.
+      terminal.element?.addEventListener('paste', (event) => {
+        const shouldIntercept = isShortcutPaste && shouldSendRawPasteKey(event.clipboardData);
+        isShortcutPaste = false;
+        if (!shouldIntercept) return;
+        event.preventDefault();
+        event.stopPropagation();
+        terminal.input(RAW_PASTE_KEY, true);
+      }, true);
 
       const doFit = () => {
         fitAddon.fit();
