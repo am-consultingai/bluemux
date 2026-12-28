@@ -27,7 +27,7 @@ const store = g.__ptSessionUsage;
 
 const add = ({ replies, usage }: IProgress, line: Buffer): void => {
   const reply = readUsageLine(line);
-  if (!reply || reply === 'compacted') return;
+  if (reply?.kind !== 'reply') return;
   const before = replies.get(reply.id);
   for (const key of ['input', 'cacheRead', 'output'] as const) usage[key] += reply[key] - (before?.[key] ?? 0);
   replies.set(reply.id, reply);

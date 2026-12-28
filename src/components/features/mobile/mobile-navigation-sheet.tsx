@@ -30,7 +30,7 @@ import useTabStore, { selectWorkspacePortsLabel } from '@/hooks/use-tab-store';
 import { isAgentTab } from '@/lib/is-agent-tab';
 import { formatTabTitle } from '@/lib/tab-title';
 import ProcessIcon from '@/components/icons/process-icon';
-import { TabContextSize } from '@/components/features/workspace/context-size';
+import { TouchContextSize } from '@/components/features/workspace/context-size';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import WorkspaceStatusIndicator from '@/components/features/workspace/workspace-status-indicator';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
@@ -187,14 +187,18 @@ const MobileNavigationSheet = ({
     const agentSummary = getTabAgentSummary(tab, panelType);
 
     return (
-      <div key={tab.id} className="relative flex items-center">
+      <div
+        key={tab.id}
+        className={cn(
+          'relative flex flex-wrap items-center transition-colors',
+          isTabActive ? 'bg-accent' : 'hover:bg-accent/50',
+        )}
+      >
         <button
           className={cn(
-            'flex w-full items-center gap-2 py-2.5 pr-4 text-left text-sm transition-colors',
+            'flex min-w-0 flex-1 items-center gap-2 py-2.5 pr-4 text-left text-sm',
             indent,
-            isTabActive
-              ? 'bg-accent font-medium text-foreground'
-              : 'text-muted-foreground hover:bg-accent/50',
+            isTabActive ? 'font-medium text-foreground' : 'text-muted-foreground',
           )}
           onClick={() => {
             if (longPressTabId) {
@@ -234,8 +238,8 @@ const MobileNavigationSheet = ({
               </span>
             )}
           </div>
-          <TabContextSize tabId={tab.id} />
         </button>
+        <TouchContextSize tabId={tab.id} />
       </div>
     );
   };

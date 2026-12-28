@@ -96,6 +96,8 @@ interface ILiveTab {
   turnStartedAt: number;
   contextReadAt: number;
   contextReadId: number;
+  /** The read put off because the last one was a moment ago. */
+  contextTimer: ReturnType<typeof setTimeout> | null;
   /** Observations are handled one after another, because some wait for the transcript. */
   queue: Promise<void>;
 }
@@ -291,6 +293,7 @@ class StatusManager {
       turnStartedAt: session.statusUpdatedAt,
       contextReadAt: 0,
       contextReadId: 0,
+      contextTimer: null,
       queue: Promise.resolve(),
     };
     this.liveTabs.set(tabId, live);
@@ -429,12 +432,19 @@ class StatusManager {
     const live = this.liveTabs.get(tabId);
     const { jsonlPath, agentSessionId } = entry;
     if (!live || !jsonlPath || !agentSessionId) return;
-    if (!options.force && Date.now() - live.contextReadAt < CONTEXT_READ_INTERVAL_MS) return;
+    const wait = live.contextReadAt + CONTEXT_READ_INTERVAL_MS - Date.now();
+    if (!options.force && wait > 0) {
+      live.contextTimer ??= setTimeout(() => {
+        live.contextTimer = null;
+        this.showContext(tabId, entry);
+      }, wait);
+      return;
+    }
     live.contextReadAt = Date.now();
     const readId = ++live.contextReadId;
 
     const stats = await readSessionStats(agentSessionId);
-    const context = await readContextUsage(jsonlPath, stats?.contextWindowSize);
+    const context = await readContextUsage(jsonlPath, { size: stats?.contextWindowSize, receivedAt: stats?.receivedAt });
     const isOutdated = this.liveTabs.get(tabId) !== live || entry.jsonlPath !== jsonlPath || live.contextReadId !== readId;
     if (isOutdated || isSameContext(entry.context, context)) return;
     entry.context = context;
@@ -492,7 +502,7 @@ class StatusManager {
     } else if (session.status === 'idle' && UNFINISHED_STATES.has(entry.cliState)) {
       await this.finishLiveTurn(tabId, entry, live, session);
     }
-    if (session.status === 'idle') this.showContext(tabId, entry);
+    if (session.status === 'idle' || session.status === 'waiting') this.showContext(tabId, entry);
     this.deliverPendingInput(tabId);
   }
 
@@ -760,6 +770,7 @@ class StatusManager {
         } else if (existing.liveAgent) {
           this.liveTabs.delete(tab.id);
           existing.liveAgent = false;
+          existing.context = null;
         }
         const isLive = existing.liveAgent === true;
         const keepsAgentFields = isLive || this.isResuming(tab.id);
@@ -1380,6 +1391,7 @@ class StatusManager {
       entry.lastUserMessage = null;
       entry.lastAssistantMessage = null;
       entry.currentAction = null;
+      entry.context = null;
       entry.permissionRequest = null;
       const existingWatcher = this.jsonlWatchers.get(tabId);
       if (existingWatcher) {
