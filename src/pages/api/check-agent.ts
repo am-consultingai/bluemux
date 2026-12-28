@@ -38,7 +38,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       resumable: !!info.jsonlPath,
       providerId: provider.id,
       providerDisplayName: provider.displayName,
-      providerPanelType: provider.panelType,
     });
   }
 

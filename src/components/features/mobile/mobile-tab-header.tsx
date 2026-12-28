@@ -13,7 +13,7 @@ import useGitStatusStore, {
   getGitStatusIndicators,
 } from '@/hooks/use-git-status-store';
 import type { TGitStatusIndicatorTone } from '@/hooks/use-git-status-store';
-import { getAgentPanelTypeFromProvider, isAgentPanel, tryAgentSwitch } from '@/lib/agent-switch-lock';
+import { isAgentPanel, tryAgentSwitch } from '@/lib/agent-switch-lock';
 import {
   Drawer,
   DrawerContent,
@@ -120,13 +120,13 @@ const MobileTabHeader = ({
     return () => window.clearInterval(timer);
   }, [cwdKey, fetchGitStatusForTarget, resetGitStatusForTarget, sessionName]);
   const switchable = canSwitchMode(panelType);
-  const runtimeAgentPanelType = getAgentPanelTypeFromProvider(tabEntry?.agentProviderId);
-  const hasDetectedAgent = !!runtimeAgentPanelType
-    && (tabEntry?.agentProcess === true || processMatchesAgent(runtimeAgentPanelType, tabEntry?.currentProcess));
+  const runningProviderId = tabEntry?.agentProviderId;
+  const hasDetectedCodex = runningProviderId === 'codex'
+    && (tabEntry?.agentProcess === true || processMatchesAgent('codex-cli', tabEntry?.currentProcess));
   const visibleAgentPanelType = isAgentPanel(panelType)
     ? panelType
-    : hasDetectedAgent && runtimeAgentPanelType === 'codex-cli'
-      ? runtimeAgentPanelType
+    : hasDetectedCodex
+      ? 'codex-cli'
       : undefined;
   const modeButtons: TModeButton[] = [
     { type: 'terminal', label: 'Terminal' },
@@ -175,7 +175,7 @@ const MobileTabHeader = ({
       target: mode.type,
       cliState: tabEntry?.cliState,
       agentProcess: tabEntry?.agentProcess,
-      runningAgentPanelType: runtimeAgentPanelType,
+      runningProviderId,
     })) return;
     setModeDrawerOpen(false);
     if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import useTabStore from '@/hooks/use-tab-store';
-import { getAgentPanelTypeFromProvider, isAgentPanel, isAgentRunning, tryAgentSwitch } from '@/lib/agent-switch-lock';
+import { getPanelProvider, isAgentPanel, isAgentRunning, tryAgentSwitch } from '@/lib/agent-switch-lock';
 import { applyAgentCheckResult, type IAgentCheckResponse } from '@/lib/agent-check';
 import { cn } from '@/lib/utils';
 import type { TPanelType } from '@/types/terminal';
@@ -36,12 +36,6 @@ const processMatchesAgent = (panelType: TPanelType | undefined, process: string 
   return false;
 };
 
-const providerForPanelType = (panelType: TPanelType): 'claude' | 'codex' | undefined => {
-  if (panelType === 'claude-code') return 'claude';
-  if (panelType === 'codex-cli') return 'codex';
-  return undefined;
-};
-
 const getCurrentMode = (panelType: TPanelType): TModeButton => {
   if (panelType === 'claude-code' || panelType === 'codex-cli') {
     return { type: panelType, label: getAgentLabel(panelType) };
@@ -58,17 +52,17 @@ const AgentModeSwitcher = ({
 }: IAgentModeSwitcherProps) => {
   const [open, setOpen] = useState(false);
   const tabEntry = useTabStore((s) => s.tabs[tabId]);
-  const runtimeAgentPanelType = getAgentPanelTypeFromProvider(tabEntry?.agentProviderId);
-  const hasDetectedAgent = !!runtimeAgentPanelType
+  const runningProviderId = tabEntry?.agentProviderId;
+  const hasDetectedCodex = runningProviderId === 'codex'
     && (
       tabEntry?.agentProcess === true
       || isAgentRunning(tabEntry?.cliState)
-      || processMatchesAgent(runtimeAgentPanelType, tabEntry?.currentProcess)
+      || processMatchesAgent('codex-cli', tabEntry?.currentProcess)
     );
   const visibleAgentPanelType = isAgentPanel(panelType)
     ? panelType
-    : hasDetectedAgent && runtimeAgentPanelType === 'codex-cli'
-      ? runtimeAgentPanelType
+    : hasDetectedCodex
+      ? 'codex-cli'
       : undefined;
   const currentMode = getCurrentMode(panelType);
   const modeButtons: TModeButton[] = [
@@ -114,14 +108,13 @@ const AgentModeSwitcher = ({
       target: mode.type,
       cliState: tabEntry?.cliState,
       agentProcess: tabEntry?.agentProcess,
-      runningAgentPanelType: runtimeAgentPanelType,
+      runningProviderId,
     })) return;
     setOpen(false);
     if (mode.type === 'terminal' && isAgentPanel(panelType)) {
       useTabStore.getState().setDetectedAgent(tabId, {
         running: true,
-        providerId: providerForPanelType(panelType),
-        panelType,
+        providerId: getPanelProvider(panelType),
       });
     }
     if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
