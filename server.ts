@@ -31,6 +31,7 @@ import { initShellPath } from './src/lib/preflight';
 import { cleanupExpiredUploads } from './src/lib/uploads-store';
 import { cleanupOrphanSessionStats } from './src/lib/session-stats';
 import { createLogger } from './src/lib/logger';
+import { initStatsWorker } from './src/lib/stats/register-stats-worker';
 import pkg from './package.json';
 
 const log = createLogger('server');
@@ -339,6 +340,7 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 
   await acquireLock(port);
   registerLockCleanup();
+  initStatsWorker();
 
   await Promise.all([initConfigStore(), initShellPath()]);
 

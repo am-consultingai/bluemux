@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { parseHistory } from '@/lib/stats/history-parser';
+import { runStatsQuery } from '@/lib/stats/stats-client';
 import { parsePeriod } from '@/lib/stats/period-filter';
 import { getCached, setCached } from '@/lib/stats/cache';
 import type { IHistoryResponse } from '@/types/stats';
@@ -17,7 +17,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const cached = getCached<IHistoryResponse>(cacheKey);
   if (cached) return res.status(200).json(cached);
 
-  const response = await parseHistory(period, limit);
+  const response = await runStatsQuery('history', period, limit);
 
   setCached(cacheKey, response);
   return res.status(200).json(response);

@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['server.ts'],
+  entry: { server: 'server.ts', 'stats-worker': 'src/lib/stats/stats-worker.ts' },
   format: ['cjs'],
   target: 'node20',
   outDir: 'dist',

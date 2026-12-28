@@ -100,15 +100,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-纯缓存。从 `~/.claude/projects/**/*.jsonl` 派生 — bluemux 只读取该目录。
+从 `~/.claude/projects/**/*.jsonl` 派生 — bluemux 只读取该目录。
 
 | 文件 | 内容 |
 |---|---|
-| `cache.json` | 每日聚合:消息数、会话数、工具调用数、按小时计数、按模型 token 用量 |
-| `uptime-cache.json` | 每日运行时长 / 活跃分钟统计 |
+| `index/*.json` | 每个对话的小型记录:时间、ID、工具调用和 token 用量,不含文本。下次请求只需读取新增内容 |
+| `legacy-days.json` | `index/` 出现之前就已删除的对话的每日汇总 |
 | `daily-reports/{YYYY-MM-DD}.json` | AI 生成的每日简报 |
 
-整个文件夹删除可强制下次统计请求时重算。
+删除该文件夹会强制重算,但 Claude Code 此后删除的对话的统计会丢失。
 
 ## 重置矩阵
 
