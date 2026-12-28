@@ -38,6 +38,8 @@ Bu, aynı dosyada saklanan diğer ayarları (tema, yerel, font boyutu, bildirim 
 
 Aynı bilgisayarın başka bir portundaki bir sayfa bluemux'a istek gönderdiğinde tarayıcınız oturum çerezini de gönderir. Bu yüzden bluemux isteğin nereden geldiğini denetler: WebSocket'ler ve bir şeyi değiştiren her istek yalnızca bluemux'ın kendi sayfalarından kabul edilir. CLI ve hook'lar bunun yerine bir token kullanır.
 
+Diğer siteler bluemux'u kendi sayfalarının içinde (çerçevede) de gösteremez.
+
 Ters proxy, nginx'teki `$host` gibi, host'u portu olmadan iletirse yalnızca adlar karşılaştırılır ve aynı ad altındaki başka servisler bu denetimden geçebilir. `$http_host` kullanın.
 
 İlk parola belirlenene kadar kurulum yalnızca bluemux'ı `localhost`, bir IP adresi veya bir `.ts.net` adı üzerinden açtığınızda çalışır. `INIT_PASSWORD` ile başlatılmış bir sunucuda ise o parolayla oturum açtıktan sonra her adreste çalışır.

@@ -38,6 +38,8 @@ rm ~/.bluemux/config.json
 
 同一台电脑上其他端口的页面调用 bluemux 时,浏览器也会带上会话 cookie。所以 bluemux 会检查请求来自哪里:WebSocket 连接和所有会改动内容的请求,只接受来自 bluemux 自己页面的。CLI 和 hook 则使用 token。
 
+其他网站也无法在自己的页面中(以框架形式)嵌入 bluemux。
+
 如果反向代理转发主机名时不带端口(nginx 的 `$host` 就是这样),就只会比较名称,同一名称下的其他服务可能会被放行。请使用 `$http_host`。
 
 设置第一个密码之前,只有通过 `localhost`、IP 地址或 `.ts.net` 名称打开 bluemux 才能完成初始设置。如果服务器启动时带有 `INIT_PASSWORD`,用该密码登录后,在任何地址都可以完成设置。
