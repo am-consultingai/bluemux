@@ -88,24 +88,25 @@ See [Ports & env vars](/bluemux/docs/ports-env-vars/) for the full list.
 If you use the macOS app, enable **Settings → General → Launch at login**. No scripts to write.
 {% endcall %}
 
-For a CLI install, wrap it in launchd (macOS) or systemd (Linux). A minimal systemd unit looks like:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+On Linux with systemd, and in WSL, one command does it. It needs a global install, not `npx`. In a checkout, run `pnpm build` first and use `node bin/bluemux.js` instead of `bluemux`:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+bluemux then starts with the computer and keeps running after you log out. `PORT` and `HOST` are saved if they are set when you run the command. Restarting or stopping the service leaves your terminals running.
+
+In WSL the command also puts a small script, `bluemux-<distribution>.vbs`, in the Windows Startup folder. It opens WSL in the background when you log in to Windows, because WSL doesn't start or stay open by itself.
+
+| Command | What it does |
+|---|---|
+| `bluemux service status` | Says whether it is installed and running |
+| `bluemux service uninstall` | Undoes the installation; terminals and data stay |
+| `systemctl --user restart bluemux` | Restarts bluemux |
+
+Run `bluemux service install` again after upgrading bluemux or switching to another Node.js version. It restarts bluemux and keeps the saved `PORT` and `HOST`. After `wsl --shutdown`, open the script in the Startup folder or log in to Windows again.
+
+On macOS without the app, wrap `bluemux` in launchd.
 
 ## Updating
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## Uninstall
 
 ```bash
+bluemux service uninstall         # if it starts with the computer
 npm uninstall -g bluemux          # or pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # wipes settings and session data
 ```

@@ -44,7 +44,7 @@ HOST=all bluemux     # どこからでもバインド
 
 ## サブコマンド
 
-すべてのサブコマンドは実行中のサーバを必要とします。ポートは `~/.bluemux/port` から、認証トークンは `~/.bluemux/cli-token` から読み、いずれもサーバ起動時に自動で書き込まれます。
+`service` を除くすべてのサブコマンドは実行中のサーバを必要とします。ポートは `~/.bluemux/port` から、認証トークンは `~/.bluemux/cli-token` から読み、いずれもサーバ起動時に自動で書き込まれます。
 
 | コマンド | 目的 |
 |---|---|
@@ -57,6 +57,7 @@ HOST=all bluemux     # どこからでもバインド
 | `bluemux tab close -w WS TAB_ID` | タブを閉じる |
 | `bluemux tab browser ...` | `web-browser` タブを操作 (Electron のみ) |
 | `bluemux api-guide` | 完全な HTTP API リファレンスを表示 |
+| `bluemux service install \| uninstall \| status` | [コンピュータの起動時に bluemux を開始する](/bluemux/ja/docs/installation/#起動時に開始する) (systemd を使う Linux、WSL) |
 | `bluemux help` | 使い方を表示 |
 
 特に明記がなければ出力は JSON です。`--workspace` と `-w` は同義です。

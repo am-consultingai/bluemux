@@ -88,24 +88,25 @@ Siehe [Ports & Umgebungsvariablen](/bluemux/de/docs/ports-env-vars/) für die vo
 Wenn du die macOS-App nutzt, aktiviere **Einstellungen → Allgemein → Beim Login starten**. Keine Skripte nötig.
 {% endcall %}
 
-Bei einer CLI-Installation packst du den Start in launchd (macOS) oder systemd (Linux). Eine minimale systemd-Unit sieht so aus:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+Unter Linux mit systemd und in WSL genügt ein Befehl. Er braucht eine globale Installation, `npx` reicht nicht. In einem ausgecheckten Repository führst du zuerst `pnpm build` aus und nimmst `node bin/bluemux.js` statt `bluemux`:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+bluemux startet dann mit dem Computer und läuft weiter, wenn du dich abmeldest. `PORT` und `HOST` werden gespeichert, wenn sie beim Ausführen des Befehls gesetzt sind. Deine Terminals laufen weiter, auch wenn du den Dienst neu startest oder stoppst.
+
+In WSL legt der Befehl außerdem ein kleines Skript, `bluemux-<Distribution>.vbs`, im Autostart-Ordner von Windows ab. Es öffnet WSL im Hintergrund, wenn du dich bei Windows anmeldest, denn WSL startet nicht von selbst und bleibt auch nicht von selbst offen.
+
+| Befehl | Was er macht |
+|---|---|
+| `bluemux service status` | Zeigt, ob der Dienst installiert ist und läuft |
+| `bluemux service uninstall` | Macht die Installation rückgängig; Terminals und Daten bleiben erhalten |
+| `systemctl --user restart bluemux` | Startet bluemux neu |
+
+Führe `bluemux service install` erneut aus, wenn du bluemux aktualisiert oder auf eine andere Node.js-Version gewechselt hast. Der Befehl startet bluemux neu und behält die gespeicherten Werte von `PORT` und `HOST` bei. Nach `wsl --shutdown` öffnest du das Skript im Autostart-Ordner oder meldest dich neu bei Windows an.
+
+Unter macOS ohne die App packst du `bluemux` in launchd.
 
 ## Updates
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## Deinstallation
 
 ```bash
+bluemux service uninstall         # wenn es mit dem Computer startet
 npm uninstall -g bluemux          # oder pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # löscht Einstellungen und Session-Daten
 ```

@@ -5,7 +5,7 @@
     return text
       .toLowerCase()
       .trim()
-      .replace(/[^\w\s-]/g, '')
+      .replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
   }
@@ -26,6 +26,9 @@
       list.appendChild(a);
       items.push({ id: h.id, el: h, link: a });
     });
+    // The browser looked for the heading before it had an id
+    var current = items.find(function (i) { return i.link.hash === location.hash; });
+    if (current) current.el.scrollIntoView();
     return items;
   }
 

@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-Для постоянной установки задавайте это в блоке `Environment=` вашего launchd / systemd юнита. См. [Установка](/bluemux/ru/docs/installation/#avtozapusk-pri-zagruzke) для примера юнит-файла.
+Для постоянной установки `PORT=9000 bluemux service install` сохраняет `PORT` и `HOST`; остальные переменные задавайте через `systemctl --user edit bluemux` (`[Service]`, `Environment=`) или в вашем launchd plist. См. [Установка](/bluemux/ru/docs/installation/#автозапуск-при-загрузке).
 {% endcall %}
 
 ## Что дальше

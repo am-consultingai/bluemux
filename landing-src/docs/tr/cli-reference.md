@@ -44,7 +44,7 @@ Sunucu bağlandığı URL'leri, modu ve auth durumunu yazdırır:
 
 ## Alt komutlar
 
-Tüm alt komutlar çalışan bir sunucu gerektirir. Portu `~/.bluemux/port`'tan ve auth tokenini `~/.bluemux/cli-token`'dan okurlar; ikisi de sunucu başlangıcında otomatik yazılır.
+`service` dışındaki tüm alt komutlar çalışan bir sunucu gerektirir. Portu `~/.bluemux/port`'tan ve auth tokenini `~/.bluemux/cli-token`'dan okurlar; ikisi de sunucu başlangıcında otomatik yazılır.
 
 | Komut | Amaç |
 |---|---|
@@ -57,6 +57,7 @@ Tüm alt komutlar çalışan bir sunucu gerektirir. Portu `~/.bluemux/port`'tan 
 | `bluemux tab close -w WS TAB_ID` | Sekmeyi kapat |
 | `bluemux tab browser ...` | Bir `web-browser` sekmesini sür (yalnızca Electron) |
 | `bluemux api-guide` | Tam HTTP API referansını yazdır |
+| `bluemux service install \| uninstall \| status` | [bluemux'u bilgisayarla birlikte başlat](/bluemux/tr/docs/installation/#açılışta-başlatma) (systemd kullanan Linux, WSL) |
 | `bluemux help` | Kullanımı göster |
 
 Belirtilmedikçe çıktı JSON'dur. `--workspace` ve `-w` birbirinin yerine kullanılabilir.
