@@ -14,7 +14,7 @@ Anything you can see in a workspace:
 
 - Tabs and their order
 - Pane splits and their ratios
-- Each tab's panel type — Terminal, Claude, Diff, Web browser
+- What each tab shows — Terminal, Codex, Diff, Web browser
 - Working directory of every shell
 - Workspace groups, names, and order
 
@@ -38,7 +38,7 @@ A reboot does kill the tmux processes — they're just OS processes. bluemux han
 
 1. **Read the layout** — `workspaces.json` describes every workspace, pane, and tab.
 2. **Recreate sessions in parallel** — for each tab, a new tmux session is spawned in its saved working directory.
-3. **Auto-resume Claude** — tabs that had a Claude session running are restarted with `claude --resume {sessionId}` so the conversation picks up where it left off.
+3. **Reopen Claude** — conversations started from bluemux continue with `claude --resume {sessionId}`, in their own folder. One you had left before the reboot stays closed, and a `claude` you typed yourself isn't reopened.
 
 The "parallel" part matters: if you had ten tabs, all ten tmux sessions come up at once instead of one after another. By the time you open the browser, the layout is already there.
 
@@ -47,7 +47,6 @@ The "parallel" part matters: if you had ten tabs, all ten tmux sessions come up 
 A handful of things can't be persisted:
 
 - **In-memory shell state** — environment variables you set, background jobs, REPLs in the middle of a thought.
-- **Permission prompts in flight** — if Claude was waiting on a permission decision when the server died, you'll see the prompt again on resume.
 - **Foreground processes other than `claude`** — `vim` buffers, `htop`, `docker logs -f`. The shell is back in the same directory; the process is not.
 
 This is the standard tmux contract: the shell survives, processes inside it don't necessarily.

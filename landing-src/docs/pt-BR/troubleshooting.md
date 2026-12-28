@@ -81,7 +81,7 @@ Se o tmux disser "no server running", o host reiniciou ou algo matou o tmux. As 
 
 ### Uma sessão Claude não dá resume
 
-`autoResumeOnStartup` re-executa o `claude --resume <uuid>` salvo para cada aba, mas se o `~/.claude/projects/.../sessionId.jsonl` correspondente não existe mais (deletado, arquivado ou o projeto foi movido) o resume falha. Abra a aba e inicie uma nova conversa.
+Depois de um reboot, o bluemux reabre as conversas que ele iniciou, não um `claude` que você mesmo digitou. Ele também não reabre uma conversa da qual você já tinha saído. Se o `~/.claude/projects/.../sessionId.jsonl` correspondente não existe mais (deletado, arquivado ou o projeto foi movido), o resume falha; inicie uma nova conversa.
 
 ### Minhas abas estão todas em "unknown"
 
@@ -172,7 +172,7 @@ Apague `~/.bluemux/config.json` e reinicie. O onboarding recomeça. Workspaces, 
 
 ### Indicador da aba travado em "busy" para sempre
 
-A `rede de segurança de busy travado` vira a aba silenciosamente para `idle` depois de dez minutos se o processo Claude morreu. Se você não quer esperar, feche e reabra a aba — isso reseta o estado local e o próximo evento de hook continua de uma base limpa. Para investigação de causa raiz, rode com `LOG_LEVELS=hooks=debug,status=debug`.
+Se o processo do Claude foi morto, o bluemux percebe em cerca de um minuto e limpa o status. Em uma aba Codex isso às vezes pode levar até dez minutos; se você não quer esperar, feche a aba e abra uma nova. Para investigação de causa raiz, rode com `LOG_LEVELS=hooks=debug,status=debug`.
 
 ### Conflita com a minha config tmux existente?
 

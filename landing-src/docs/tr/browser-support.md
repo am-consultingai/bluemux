@@ -17,7 +17,7 @@ bluemux bir web uygulamasıdır; yani deneyim açtığınız tarayıcıya bağl�
 | Safari | 17+ | macOS Sonoma+ üzerinde tam PWA. Web Push, macOS 13+ ve kurulu bir PWA gerektirir. |
 | Firefox | 115+ ESR | İyi çalışır. PWA kurulumu manueldir (kurulum istemi yok). |
 
-Tüm özellikler — xterm.js terminal, canlı zaman tüneli, Claude oturum görünümü, Git diff paneli — bu motorlarda aynı şekilde çalışır.
+Tüm özellikler — xterm.js terminal, oturum durumu, Codex sohbet görünümü, Git diff paneli — bu motorlarda aynı şekilde çalışır.
 
 ## Mobil
 

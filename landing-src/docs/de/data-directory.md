@@ -65,9 +65,9 @@ Jeder Workspace hat seinen eigenen Ordner, benannt nach der generierten Workspac
 
 | Datei | Inhalt |
 |---|---|
-| `layout.json` | Rekursiver Panel-/Tab-Tree: Leaf-`pane`-Knoten mit `tabs[]`, `split`-Knoten mit `children[]` und einem `ratio`. Jeder Tab trägt seinen tmux-Session-Namen (`pt-{wsId}-{paneId}-{tabId}`), den gecachten `cliState`, `claudeSessionId` und den letzten Resume-Befehl. |
-| `message-history.json` | Pro-Workspace-Claude-Eingabe-History. Auf 500 Einträge gekappt. |
-| `claude-prompt.md` | Der `--append-system-prompt-file`-Inhalt, der jedem Claude-Tab in diesem Workspace übergeben wird. Wird bei Workspace-Erstellung/Umbenennung/Verzeichniswechsel regeneriert. |
+| `layout.json` | Rekursiver Panel-/Tab-Tree: Leaf-`pane`-Knoten mit `tabs[]`, `split`-Knoten mit `children[]` und einem `ratio`. Jeder Tab trägt seinen tmux-Session-Namen (`pt-{wsId}-{paneId}-{tabId}`), den gecachten `cliState` und die Claude-Konversation, die nach einem Reboot wieder geöffnet wird. |
+| `message-history.json` | Pro-Workspace-History der Eingabeleiste in Codex-Tabs. Auf 500 Einträge gekappt. |
+| `claude-prompt.md` | Der `--append-system-prompt-file`-Inhalt, der jedem Claude übergeben wird, das bluemux in diesem Workspace startet. Wird bei Workspace-Erstellung/Umbenennung/Verzeichniswechsel regeneriert. |
 
 Lösch ein einzelnes `workspaces/{wsId}/layout.json`, um das Layout dieses Workspaces auf ein Default-Panel zurückzusetzen, ohne die anderen anzufassen.
 

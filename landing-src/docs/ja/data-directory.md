@@ -65,9 +65,9 @@ bluemux が「すでに実行中」と言って起動を拒否するのにプロ
 
 | ファイル | 内容 |
 |---|---|
-| `layout.json` | 再帰的なペイン / タブツリー: リーフ `pane` ノードは `tabs[]` を、`split` ノードは `children[]` と `ratio` を持ちます。各タブは tmux セッション名 (`pt-{wsId}-{paneId}-{tabId}`)、キャッシュされた `cliState`、`claudeSessionId`、最後の resume コマンドを保持。 |
-| `message-history.json` | ワークスペース別の Claude 入力履歴。500 件まで。 |
-| `claude-prompt.md` | このワークスペース内のすべての Claude タブに渡される `--append-system-prompt-file` の内容。ワークスペース作成 / 名前変更 / ディレクトリ変更時に再生成。 |
+| `layout.json` | 再帰的なペイン / タブツリー: リーフ `pane` ノードは `tabs[]` を、`split` ノードは `children[]` と `ratio` を持ちます。各タブは tmux セッション名 (`pt-{wsId}-{paneId}-{tabId}`)、キャッシュされた `cliState`、マシンの再起動後に開き直す Claude の会話を保持。 |
+| `message-history.json` | Codex タブの入力バーのワークスペース別履歴。500 件まで。 |
+| `claude-prompt.md` | このワークスペースで bluemux が起動するすべての Claude に渡される `--append-system-prompt-file` の内容。ワークスペース作成 / 名前変更 / ディレクトリ変更時に再生成。 |
 
 単一の `workspaces/{wsId}/layout.json` を削除すると、他に影響を与えずにそのワークスペースのレイアウトをデフォルトのペインにリセットできます。
 

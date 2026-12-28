@@ -6,7 +6,7 @@ permalink: /es/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-La barra lateral y la barra de entrada están hechas de pequeñas listas que puedes reformar — enlaces de atajos en el pie de la barra lateral, botones de prompt encima del input. La pestaña Claude en Configuración tiene los interruptores a nivel de CLI para las sesiones que lances desde el panel.
+La barra lateral y la barra de entrada están hechas de pequeñas listas que puedes reformar — enlaces de atajos en el pie de la barra lateral, botones de prompt debajo de la barra de entrada de las pestañas Codex. La pestaña Claude en Configuración tiene los interruptores a nivel de CLI para las sesiones que lances desde el panel.
 
 ## Elementos de la barra lateral
 
@@ -36,7 +36,7 @@ Los elementos integrados (los que trae bluemux) solo tienen interruptor y asa �
 
 ## Prompts rápidos
 
-Configuración → pestaña **Prompts rápidos**. Son los botones que viven encima del campo de input de Claude — un solo clic envía un mensaje pre-armado.
+Configuración → pestaña **Prompts rápidos**. Son los botones que hay debajo de la barra de entrada de las pestañas Codex — un clic pone el texto guardado en el input.
 
 Mismo patrón que los elementos de la barra lateral:
 
@@ -57,13 +57,9 @@ Añade `--dangerously-skip-permissions` al comando `claude`. Claude ejecutará h
 
 Es el mismo flag que expone el CLI oficial — bluemux no relaja ninguna seguridad sobre él. Lee la [documentación de Anthropic](https://docs.anthropic.com/en/docs/claude-code/cli-reference) antes de activarlo. Trátalo como opt-in solo para espacios de trabajo de confianza.
 
-### Mostrar terminal con Claude
+### Mostrar terminal con el agente
 
-Cuando está **on** (por defecto): una pestaña de Claude muestra la vista de sesión en directo *y* el panel de terminal subyacente lado a lado, así puedes saltar al shell cuando quieras.
-
-Cuando está **off**: las pestañas nuevas de Claude se abren con la terminal colapsada. La vista de sesión llena todo el panel. Aún puedes expandir la terminal manualmente por pestaña; esto solo cambia el por defecto para pestañas recién creadas.
-
-Usa el ajuste off si manejas Claude principalmente por la línea de tiempo y quieres un por defecto más limpio.
+Esta opción es para las **pestañas Codex**. Cuando está **on** (por defecto), muestran la terminal debajo de la vista de chat. Cuando está **off**, las pestañas Codex nuevas se abren con la terminal colapsada; aún puedes expandirla en cada pestaña.
 
 ## Siguientes pasos
 

@@ -17,7 +17,7 @@ bluemux 是網頁應用程式，使用體驗會取決於開啟它的瀏覽器。
 | Safari | 17+ | 在 macOS Sonoma+ 完整支援 PWA。Web Push 需 macOS 13+ 並安裝為 PWA。 |
 | Firefox | 115+ ESR | 運作良好。PWA 安裝需手動進行（沒有自動安裝提示）。 |
 
-所有功能 — xterm.js 終端機、即時時間軸、Claude 工作階段檢視、Git diff 面板 — 在這些引擎上都能一致運作。
+所有功能 — xterm.js 終端機、工作階段狀態、Codex 聊天檢視、Git diff 面板 — 在這些引擎上都能一致運作。
 
 ## 行動裝置
 

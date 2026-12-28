@@ -18,7 +18,7 @@ bluemux is a web app, so the experience depends on the browser you open it in. T
 | Safari | 17+ | Full PWA on macOS Sonoma+. Web Push requires macOS 13+ and an installed PWA. |
 | Firefox | 115+ ESR | Works well. PWA install is manual (no install prompt). |
 
-All features — xterm.js terminal, live timeline, Claude session view, Git diff panel — work identically across these engines.
+All features — xterm.js terminal, session status, the Codex chat view, Git diff panel — work identically across these engines.
 
 ## Mobile
 

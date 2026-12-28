@@ -68,7 +68,9 @@ HOST=all bluemux     # привязка везде
 | Значение | Панель |
 |---|---|
 | `terminal` | Обычный шелл |
-| `claude-code` | Шелл с уже запущенным `claude` |
+| `claude-code` | Вкладка терминала с уже запущенным `claude` |
+| `codex-cli` | Вкладка Codex |
+| `agent-sessions` | Список недавних сессий Claude и Codex |
 | `web-browser` | Встроенный браузер (только в Electron) |
 | `diff` | Панель Git diff |
 
@@ -92,7 +94,7 @@ HOST=all bluemux     # привязка везде
 # Найти своё рабочее пространство
 bluemux workspaces
 
-# Создать вкладку Claude в рабочем пространстве ws-MMKl07
+# Запустить Claude в новой вкладке рабочего пространства ws-MMKl07
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Отправить в неё промпт (TAB_ID берётся из `tab list`)

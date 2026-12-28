@@ -44,10 +44,10 @@ Kalıcı kurulum mu istiyorsunuz? `pnpm add -g bluemux && bluemux` aynı şekild
 Panelden:
 
 1. Herhangi bir çalışma alanında **Yeni sekme**'ye tıklayın.
-2. **Claude** şablonunu seçin (veya basitçe sade bir terminalde `claude` çalıştırın).
-3. bluemux çalışan Claude CLI'yi algılar; durumu, canlı zaman tüneli ve izin istemlerini yüzeye çıkarmaya başlar.
+2. **Claude**'u seçin (veya basitçe sade bir terminalde `claude` çalıştırın).
+3. bluemux, Claude'un durumunu sekmede ve çalışma alanında gösterir; Claude bitirdiğinde veya size ihtiyaç duyduğunda bildirim gönderir.
 
-Tarayıcıyı kapatsanız bile oturum yaşar — tmux süreci sunucuda canlı tutar.
+Tarayıcıyı kapatsanız bile oturum yaşar — tmux süreci sunucuda canlı tutar. Makine yeniden başlatıldıktan sonra menüden başlatılan konuşmalar tekrar açılır; kendiniz yazıp başlattığınız `claude` açılmaz.
 
 ## Telefonunuzdan erişin
 

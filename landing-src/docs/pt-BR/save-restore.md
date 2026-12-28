@@ -14,7 +14,7 @@ Tudo que você consegue ver em um workspace:
 
 - Abas e a ordem delas
 - Divisões de painéis e suas proporções
-- Tipo do painel de cada aba — Terminal, Claude, Diff, Navegador web
+- O que cada aba mostra — Terminal, Codex, Diff, Navegador web
 - Diretório de trabalho de cada shell
 - Grupos, nomes e ordem dos workspaces
 
@@ -38,7 +38,7 @@ Um reboot mata os processos tmux — eles são apenas processos do SO. O bluemux
 
 1. **Lê o layout** — `workspaces.json` descreve cada workspace, painel e aba.
 2. **Recria sessões em paralelo** — para cada aba, uma nova sessão tmux é criada no diretório de trabalho salvo.
-3. **Auto-resume do Claude** — abas que tinham uma sessão Claude rodando são reiniciadas com `claude --resume {sessionId}` para que a conversa continue de onde parou.
+3. **Reabre o Claude** — conversas iniciadas pelo bluemux continuam com `claude --resume {sessionId}`, cada uma na própria pasta. Se você já tinha saído de uma antes do reboot, ela continua fechada, e um `claude` que você mesmo digitou não é reaberto.
 
 A parte do "paralelo" importa: se você tinha dez abas, todas as dez sessões tmux sobem ao mesmo tempo, em vez de uma após a outra. Quando você abre o navegador, o layout já está pronto.
 
@@ -47,7 +47,6 @@ A parte do "paralelo" importa: se você tinha dez abas, todas as dez sessões tm
 Algumas coisas não conseguem ser persistidas:
 
 - **Estado em memória do shell** — variáveis de ambiente que você definiu, jobs em background, REPLs no meio de uma execução.
-- **Prompts de permissão em andamento** — se o Claude estava aguardando uma decisão de permissão quando o servidor caiu, o prompt aparece de novo no resume.
 - **Processos em primeiro plano que não sejam `claude`** — buffers do `vim`, `htop`, `docker logs -f`. O shell volta no mesmo diretório; o processo, não.
 
 Esse é o contrato padrão do tmux: o shell sobrevive, mas os processos dentro dele não necessariamente.

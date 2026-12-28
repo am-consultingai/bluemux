@@ -28,7 +28,7 @@ npx bluemux@latest
 - **レート制限モニタリング** — 5 時間 / 7 日の残量とリセットまでのカウントダウンを表示
 - **プッシュ通知** — タスク完了や入力要求をデスクトップ / モバイルへ通知
 - **モバイル & マルチデバイス** — スマホ、タブレット、別のデスクトップからも同じセッションへ
-- **ライブセッションビュー** — CLI 出力をスクロールする必要なし。進捗をタイムラインで整理して表示
+- **いつもの Claude がそのまま使える** — どのターミナルタブでも `claude` と入力するだけで、bluemux がステータスを表示し、通知します
 
 さらに
 
@@ -51,25 +51,23 @@ npx bluemux@latest
 - **ワークスペース & グループ** — ペインレイアウト、タブ、作業ディレクトリをワークスペース単位で保存 / 復元。ドラッグ & ドロップでワークスペースをグループ化して管理
 - **Git ワークフロー** — Side-by-side / Line-by-line 切り替えとシンタックスハイライトに加え、インライン hunk 展開、ページネーション付き履歴タブ。パネルから直接 fetch / pull / push (ahead/behind 表示) — 同期失敗 (dirty worktree、コンフリクト) はワンクリックで Claude または Codex に質問
 - **Web ブラウザペイン** — ターミナル隣の組み込みブラウザで開発結果を確認 (Electron)。`bluemux` CLI から操作でき、内蔵のデバイスエミュレータでビューポートを切り替え
-- **エージェントタブ** — 新規タブメニューから Claude、Codex、または統合セッション一覧を開始
+- **エージェント** — 新規タブメニューから Claude、Codex、または統合セッション一覧を開始
 
 ### Claude Code と Codex 連携
 
 - **リアルタイムステータス** — 作業中 / 入力待ちインジケーター、セッション間の切り替え
-- **ライブセッションビュー** — メッセージ、ツール呼び出し、タスク、権限リクエスト、thinking ブロック
-- **Codex タブ** — Claude と同じ tmux ベースの永続性で Codex CLI セッションを起動
+- **ターミナルタブの Claude** — Claude 自身の画面のまま動作。起動方法を問わず、タブとワークスペースにステータスを表示
+- **Codex タブ** — 同じターミナルの上に、メッセージ、ツール呼び出し、権限リクエストを表示するチャットビュー
 - **セッション一覧** — 最近の Claude と Codex セッションを 1 つの統合ビューで参照・再開
 - **ワンクリック Resume** — 中断した Claude または Codex セッションをブラウザからそのまま再開
-- **自動 Resume** — サーバー起動時に以前の Claude セッションを自動復元
-- **クイックプロンプト** — よく使うプロンプトを登録してワンクリック送信
-- **添付** — チャット入力に画像をドロップ、またはファイル添付でパスを自動挿入。モバイルでも動作
-- **メッセージ履歴** — 過去のメッセージを再利用
+- **自動 Resume** — bluemux から始めた会話をマシンの再起動後に開き直し
+- **Codex 用入力バー** — クイックプロンプト、添付、メッセージ履歴
 - **使用量分析** — Claude + Codex のトークン、コスト、プロジェクト別分析、日次 AI レポート
 - **レート制限** — 対応プロバイダーの 5 時間 / 7 日の残量、リセットまでのカウントダウン
 
 ### モバイル & アクセシビリティ
 
-- **レスポンシブ UI** — スマホ / タブレットでもターミナルとタイムラインを利用可能
+- **レスポンシブ UI** — スマホ / タブレットでもターミナルをフル機能で利用可能
 - **PWA** — ホーム画面に追加してネイティブアプリのように
 - **Web Push** — タブを閉じても通知を受信
 - **マルチデバイス同期** — ワークスペースの変更をリアルタイムで反映
@@ -93,7 +91,7 @@ npx bluemux@latest
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Claude タブに必要です。Claude Code をインストールし、Claude タブを開始する前にログインしてください:
+Claude に必要です。Claude Code をインストールし、起動する前にログインしてください:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ tailscale serve --bg off 28022
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ tailscale serve --bg off 28022
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ tailscale serve --bg off 28022
 
 **ターミナル I/O** — xterm.js は WebSocket 経由で node-pty に接続し、node-pty は tmux セッションにアタッチされます。バイナリプロトコルで stdin / stdout / resize を処理し、バックプレッシャーを制御します。
 
-**ステータス検出** — エージェントイベントフックが HTTP POST で即時更新を配信します。Claude Code は `SessionStart`、`Stop`、`Notification` を使用し、Codex は `SessionStart`、`UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`Stop`、`PermissionRequest` を使用します。5〜15 秒ごとにプロセスツリーを確認し、JSONL ファイル末尾 8KB を解析します。
+**ステータス検出** — Claude については、Claude Code が `~/.claude/sessions/` に書き込むセッションファイルを bluemux が読み取るため、自分で入力した `claude` も認識します。Codex と古いバージョンの Claude はフックで状態を報告します。30〜60 秒ごとのチェックで、見逃した変化を補正します。
 
-**タイムライン** — `~/.claude/projects/` と `~/.codex/sessions/` 配下の JSONL セッションログを監視し、変更時に新しい行をパースして構造化エントリをブラウザへストリーミングします。
+**Codex チャットビュー** — `~/.codex/sessions/` 配下の JSONL セッションログを監視し、変更時に新しい行をパースして構造化エントリをブラウザへストリーミングします。
 
 **tmux 分離** — 専用の `purple` ソケットを使用し、既存の tmux と完全に分離されています。prefix キーなし、ステータスバーなし。
 
-**自動復旧** — サーバー起動時に `claude --resume {sessionId}` で以前の Claude セッションを復元します。Codex セッションはセッション一覧または `codex resume {sessionId}` で再開できます。
+**自動復旧** — マシンの再起動後、bluemux から始めた Claude の会話を `claude --resume {sessionId}` で開き直します。Codex セッションはセッション一覧または `codex resume {sessionId}` で再開できます。
 
 ## License
 

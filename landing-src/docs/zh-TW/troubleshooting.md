@@ -81,7 +81,7 @@ PORT=9000 bluemux
 
 ### Claude 工作階段無法 resume
 
-`autoResumeOnStartup` 會為每個分頁重新執行儲存的 `claude --resume <uuid>`，但若對應的 `~/.claude/projects/.../sessionId.jsonl` 已不存在（被刪、封存，或專案搬走），resume 會失敗。打開分頁開始一個新對話即可。
+重新開機後，bluemux 會重新開啟由它啟動的對話，但不會重新開啟你自己輸入的 `claude`。你先前已經離開的對話也不會重新開啟。若對應的 `~/.claude/projects/.../sessionId.jsonl` 已不存在（被刪、封存，或專案搬走），resume 會失敗；開始一個新對話即可。
 
 ### 我的分頁全部顯示「unknown」
 
@@ -172,7 +172,7 @@ Caddy：WebSocket 轉送是預設的；只要 `reverse_proxy 127.0.0.1:28022` �
 
 ### 分頁指示燈永遠卡在「busy」
 
-在 Claude 程序已死的情況下，`busy stuck safety net` 會在十分鐘後悄悄把分頁翻成 `idle`。如果你不想等，關閉再重新打開分頁 — 這會重設本機狀態，下個 hook 事件會從乾淨的狀態開始。要進行根因調查，請以 `LOG_LEVELS=hooks=debug,status=debug` 執行。
+如果 Claude 被強制終止，bluemux 會在大約一分鐘內發現並清除狀態。在 Codex 分頁中，偶爾可能需要長達十分鐘；如果你不想等，請關閉分頁再開一個新的。要進行根因調查，請以 `LOG_LEVELS=hooks=debug,status=debug` 執行。
 
 ### 它會與我現有的 tmux 設定衝突嗎？
 

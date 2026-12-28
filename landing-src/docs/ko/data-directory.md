@@ -65,9 +65,9 @@ bluemux가 "already running"이라며 시작을 거부하지만 실제 프로세
 
 | 파일 | 내용 |
 |---|---|
-| `layout.json` | 재귀적 pane/tab 트리: leaf `pane`은 `tabs[]`, `split`은 `ratio`와 `children[]`. 각 탭은 tmux 세션 이름(`pt-{wsId}-{paneId}-{tabId}`), 캐시된 `cliState`, `claudeSessionId`, 마지막 resume 커맨드를 보관 |
-| `message-history.json` | 워크스페이스별 Claude 입력 히스토리. 최대 500건 |
-| `claude-prompt.md` | 해당 워크스페이스의 모든 Claude 탭에 전달되는 `--append-system-prompt-file` 내용. 워크스페이스 생성/이름변경/디렉토리 변경 시 재생성 |
+| `layout.json` | 재귀적 pane/tab 트리: leaf `pane`은 `tabs[]`, `split`은 `ratio`와 `children[]`. 각 탭은 tmux 세션 이름(`pt-{wsId}-{paneId}-{tabId}`), 캐시된 `cliState`, 재부팅 후 다시 열 Claude 대화를 보관 |
+| `message-history.json` | 워크스페이스별 Codex 탭 입력 바 히스토리. 최대 500건 |
+| `claude-prompt.md` | 해당 워크스페이스에서 bluemux가 시작하는 모든 Claude에 전달되는 `--append-system-prompt-file` 내용. 워크스페이스 생성/이름변경/디렉토리 변경 시 재생성 |
 
 특정 워크스페이스의 레이아웃만 초기화하려면 다른 워크스페이스를 건드리지 않고 `workspaces/{wsId}/layout.json`만 삭제하면 됩니다 (기본 pane으로 복원).
 

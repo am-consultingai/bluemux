@@ -65,9 +65,9 @@ Chaque espace a son propre dossier, nommé d'après l'ID d'espace généré.
 
 | Fichier | Contenu |
 |---|---|
-| `layout.json` | Arbre récursif volet/onglet : nœuds feuille `pane` avec `tabs[]`, nœuds `split` avec `children[]` et un `ratio`. Chaque onglet porte son nom de session tmux (`pt-{wsId}-{paneId}-{tabId}`), un `cliState` en cache, un `claudeSessionId`, la dernière commande de reprise. |
-| `message-history.json` | Historique de saisie Claude par espace. Plafonné à 500 entrées. |
-| `claude-prompt.md` | Le contenu `--append-system-prompt-file` passé à chaque onglet Claude dans cet espace. Régénéré à création / renommage / changement de répertoire d'espace. |
+| `layout.json` | Arbre récursif volet/onglet : nœuds feuille `pane` avec `tabs[]`, nœuds `split` avec `children[]` et un `ratio`. Chaque onglet porte son nom de session tmux (`pt-{wsId}-{paneId}-{tabId}`), un `cliState` en cache et la conversation Claude à rouvrir après un redémarrage de la machine. |
+| `message-history.json` | Historique par espace de la barre de saisie des onglets Codex. Plafonné à 500 entrées. |
+| `claude-prompt.md` | Le contenu `--append-system-prompt-file` passé à chaque Claude que bluemux lance dans cet espace. Régénéré à création / renommage / changement de répertoire d'espace. |
 
 Supprimez un seul `workspaces/{wsId}/layout.json` pour réinitialiser la mise en page de cet espace à un volet par défaut sans toucher aux autres.
 

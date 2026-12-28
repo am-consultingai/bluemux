@@ -269,19 +269,14 @@ isRoot: false
         </div>
         <div class="feature-card green">
           <div class="feature-shot">
-            <div class="mockup mockup-timeline">
-              <div class="msg user"><div class="bubble">Refactor auth module</div></div>
-              <div class="row"><span class="type">read</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="row"><span class="type">edit</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="status-row">
-                <span class="spinner"></span>
-                <span class="elapsed">00:24</span>
-              </div>
+            <div class="mockup mockup-terminal">
+              <div class="term-line"><span class="t-user">~/dev</span><span class="t-sym">❯</span><span class="t-cmd">claude</span></div>
+              <div class="term-line"><span class="t-sym">&gt;</span><span class="t-cmd">Refactor auth module<span class="t-caret"></span></span></div>
             </div>
           </div>
           <div class="feature-body">
-            <div class="feature-title">라이브 세션 뷰</div>
-            <div class="feature-desc">CLI 로그를 스크롤할 필요 없이 타임라인으로 정리된 진행 상황.</div>
+            <div class="feature-title">어느 터미널에서나 Claude</div>
+            <div class="feature-desc">평소처럼 <strong>claude</strong>를 입력하세요. bluemux가 상태를 보여주고 입력이 필요할 때 알려줍니다.</div>
           </div>
         </div>
         <div class="feature-card blue">
@@ -618,18 +613,16 @@ isRoot: false
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code 통합</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Claude Code & Codex</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>실시간 상태</strong><span class="sub">작업 중 / 입력 필요, 즉시 전환</span></li>
           <li><strong>사이드바 세션 모드</strong><span class="sub">Workspace ↔ Sessions 전환, 상태별 세션 집합 뷰</span></li>
-          <li><strong>라이브 세션 뷰</strong><span class="sub">메시지 · 툴콜 · 태스크 · 권한 프롬프트</span></li>
+          <li><strong>어느 터미널에서나 Claude</strong><span class="sub">어떻게 시작하든 상태 표시와 알림</span></li>
           <li><strong>원클릭 재개</strong><span class="sub">중단된 세션을 브라우저에서 바로 이어서</span></li>
-          <li><strong>자동 복원</strong><span class="sub">서버 재시작 시 이전 세션 복구</span></li>
-          <li><strong>퀵 프롬프트</strong><span class="sub">자주 쓰는 프롬프트 등록 후 원클릭</span></li>
-          <li><strong>첨부</strong><span class="sub">이미지 드롭 · 파일 첨부 · 모바일 지원</span></li>
-          <li><strong>메시지 히스토리</strong><span class="sub">이전 메시지 재사용</span></li>
+          <li><strong>자동 복원</strong><span class="sub">bluemux에서 시작한 대화를 재부팅 후 다시 열기</span></li>
+          <li><strong>Codex 탭</strong><span class="sub">채팅 뷰 · 빠른 프롬프트 · 첨부 · 메시지 히스토리</span></li>
           <li><strong>사용량 분석</strong><span class="sub">토큰 · 비용 · 프로젝트별 · 일간 리포트</span></li>
           <li><strong>레이트 리밋 카운트다운</strong><span class="sub">5시간 / 7일 잔여 · 리셋까지 시간</span></li>
           <li><strong>Limit 사용량 경고</strong><span class="sub">사이드바 바가 50% · 80%에서 amber · red로 색 변화</span></li>
@@ -642,7 +635,7 @@ isRoot: false
           <span class="category-count">7</span>
         </div>
         <ul class="category-list">
-          <li><strong>반응형 UI</strong><span class="sub">폰 · 태블릿에서 터미널 · 타임라인</span></li>
+          <li><strong>반응형 UI</strong><span class="sub">폰 · 태블릿에서도 온전한 터미널</span></li>
           <li><strong>PWA</strong><span class="sub">홈 화면 추가 · 네이티브 앱 느낌</span></li>
           <li><strong>Web Push</strong><span class="sub">탭을 닫아도 알림 수신</span></li>
           <li><strong>멀티 디바이스 동기화</strong><span class="sub">워크스페이스 변경 실시간 반영</span></li>
@@ -677,7 +670,7 @@ isRoot: false
       <h2>브라우저 ↔ Node.js ↔ tmux · Claude Code.</h2>
       <p class="lead">
         xterm.js는 WebSocket으로 node-pty에 연결되고, node-pty는 전용 <code>purple</code> 소켓의 tmux 세션에 붙습니다.
-        상태는 Claude Code 훅과 JSONL 로그 워처가 함께 감지합니다.
+        상태는 Claude Code의 세션 파일에서, Codex의 경우 훅에서 가져옵니다.
       </p>
 
       <div class="arch-diagram">
@@ -692,8 +685,8 @@ isRoot: false
               <div class="arch-comp-sub">Terminal</div>
             </div>
             <div class="arch-comp">
-              <div class="arch-comp-name">Timeline</div>
-              <div class="arch-comp-sub">events</div>
+              <div class="arch-comp-name">Chat view</div>
+              <div class="arch-comp-sub">Codex</div>
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status</div>
@@ -732,12 +725,12 @@ isRoot: false
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status Manager</div>
-              <div class="arch-comp-sub">process tree + JSONL tail</div>
+              <div class="arch-comp-sub">session files + hooks</div>
             </div>
             <div class="arch-highlights">
               <span class="arch-hl">Binary PTY · 이진 stdin/out</span>
-              <span class="arch-hl">훅 + 5–15s 폴링</span>
-              <span class="arch-hl">권한 프롬프트 인터셉트</span>
+              <span class="arch-hl">Claude 세션 파일 · Codex 훅</span>
+              <span class="arch-hl">입력이 필요할 때 푸시</span>
               <span class="arch-hl">1MB 백프레셔 · 10 큐</span>
             </div>
           </div>
@@ -897,15 +890,15 @@ isRoot: false
 
         <details>
           <summary>권한 프롬프트가 뜨면 모바일에서도 승인할 수 있나요?</summary>
-          <p>가능합니다. Claude Code가 터미널에 띄우는 권한 대화를 bluemux가 감지해 대시보드와 모바일 알림으로 전달합니다.
-            어디서든 즉시 승인할 수 있어, 작업이 방치되는 일이 없습니다.</p>
+          <p>가능합니다. Claude Code에 권한이 필요하면 휴대폰으로 알림이 옵니다. 알림을 탭하면 해당 터미널이 열리고, 그곳에서 응답하면 됩니다.
+            작업이 방치되는 일이 없습니다.</p>
         </details>
 
         <details>
           <summary>시스템이 크래시되면 세션이 날아가나요?</summary>
           <p>브라우저를 닫거나 네트워크가 끊겨도 tmux가 세션을 유지합니다.
-            시스템이 완전히 재부팅된 경우에도 bluemux가 워크스페이스 레이아웃을 스캔해
-            이전 Claude 세션들을 <strong>병렬로 복구</strong>합니다. 수동 복원 불필요.</p>
+            시스템이 완전히 재부팅된 경우에는 bluemux가 레이아웃을 복원하고 <strong>bluemux에서 시작한 Claude 대화를 다시 엽니다</strong>.
+            직접 입력한 <code>claude</code>는 다시 열리지 않습니다.</p>
         </details>
 
         <details>

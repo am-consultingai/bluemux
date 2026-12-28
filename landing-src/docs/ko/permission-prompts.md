@@ -1,65 +1,34 @@
 ---
 title: 권한 프롬프트
-description: bluemux가 Claude Code의 "이거 실행해도 됩니까?" 다이얼로그를 가로채서, 대시보드·키보드·휴대폰 어디서든 승인할 수 있게 합니다.
-eyebrow: Claude Code
+description: Claude Code나 Codex가 권한 승인을 기다리면 bluemux가 모든 디바이스에서 알려주므로, 모르는 사이에 작업이 멈춰 있는 일이 없습니다.
+eyebrow: Claude Code & Codex
 permalink: /ko/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Claude Code는 기본적으로 권한 다이얼로그에서 멈춥니다 — 툴 호출, 파일 쓰기 등에서. bluemux는 이런 다이얼로그가 뜨는 순간 가로채서, 사용자가 어떤 디바이스 앞에 있든 그쪽으로 라우팅합니다.
+Claude Code와 Codex는 명령 실행이나 파일 쓰기처럼 권한이 필요한 순간에 멈추고 기다립니다. bluemux는 사용자가 이를 놓치지 않게 해줍니다.
 
-## 무엇이 가로채지는가
+## 알림을 받는 방식
 
-Claude Code는 여러 이유로 `Notification` hook을 fire합니다. bluemux는 다음 두 가지 notification type만 권한 프롬프트로 취급합니다:
+- 탭과 해당 워크스페이스가 **needs input**(호박색)으로 전환되고, 워크스페이스에 "1개 입력 필요"가 표시됩니다.
+- 알림을 켜두면 브라우저가 닫혀 있어도 디바이스로 푸시가 옵니다. 푸시를 탭하면 기다리고 있는 탭이 열립니다. 어느 디바이스에서든 bluemux를 화면에 띄워 보고 있는 동안에는 푸시를 보내지 않습니다.
 
-- `permission_prompt` — 표준 "이 툴 실행을 허용할까요?" 다이얼로그
-- `worker_permission_prompt` — 서브 에이전트에서 오는 같은 종류
+## Claude에 응답하기
 
-그 외(idle 알림 등)는 상태 측에서 무시되며 **needs-input**으로 전환되거나 푸시를 보내지 않습니다.
+Claude는 터미널 안에서 질문하므로 응답도 그곳에서 합니다. 숫자 키를 누르거나, 화살표 키와 <kbd>Enter</kbd>를 사용하세요. 휴대폰에서는 터미널 아래의 키 바를 사용합니다.
 
-## 어떤 일이 일어나는가
+응답하면 상태는 자동으로 **busy**로 돌아갑니다.
 
-1. Claude Code가 `Notification` hook을 emit합니다. `~/.bluemux/status-hook.sh` 스크립트가 이벤트와 notification type을 로컬 서버로 POST합니다.
-2. 서버가 탭 상태를 **needs-input** (호박색 펄스)으로 전환하고 status WebSocket으로 변경을 broadcast합니다.
-3. 대시보드는 Claude가 제시한 옵션을 그대로 가지고 **타임라인 인라인**으로 프롬프트를 렌더링합니다 — 모달도, 컨텍스트 전환도 없습니다.
-4. 알림 권한을 허용한 상태라면 `needs-input`에 대한 Web Push 또는 데스크탑 알림이 fire됩니다.
+## Codex에 응답하기
 
-Claude CLI 자체는 여전히 stdin을 기다리고 있습니다. bluemux가 tmux에서 프롬프트의 옵션을 읽고, 사용자가 선택한 값을 다시 전달해주는 구조입니다.
+Codex 탭에서는 프롬프트가 채팅 뷰에 나타납니다. 옵션을 클릭해 응답하세요. 옵션을 읽을 수 없는 경우에는 탭을 **Terminal**로 전환해 그곳에서 응답하면 됩니다.
 
-## 응답하는 방법
-
-세 가지 방법 모두 동등합니다:
-
-- 타임라인의 옵션을 **클릭**
-- 옵션 인덱스에 해당하는 **숫자 키** — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>
-- 휴대폰에서 **푸시 탭** — 해당 탭으로 deep-link되며, 거기서 한 번 탭으로 선택
-
-선택하면 bluemux가 입력을 tmux로 보내고, 탭은 다시 **busy**로 돌아가고, Claude는 멈췄던 지점에서 재개합니다. 별도의 acknowledgement는 필요 없습니다 — 클릭이 곧 ack입니다.
-
-{% call callout('tip', '연속 프롬프트는 자동 갱신') %}
-Claude가 연속해서 여러 질문을 하면, 다음 `Notification`이 도착하는 즉시 인라인 프롬프트가 새 옵션으로 다시 렌더링됩니다. 이전 것을 dismiss할 필요가 없습니다.
+{% call callout('tip', '휴대폰에서 승인하기') %}
+[Tailscale + PWA](/bluemux/ko/docs/quickstart/)를 설정하면 책상을 떠나 있어도 푸시를 받고 응답할 수 있습니다.
 {% endcall %}
-
-## 모바일 흐름
-
-PWA가 설치되어 있고 알림 권한이 허용되어 있으면, 브라우저 탭이 열려 있든 백그라운드든 닫혀 있든 Web Push가 fire됩니다:
-
-- 알림 내용은 "Input Required"이며 어떤 세션인지 식별됩니다
-- 탭하면 해당 탭에 포커스된 상태로 bluemux가 열립니다
-- 인라인 프롬프트가 이미 렌더링되어 있어 한 번 탭으로 선택 가능
-
-이것이 [Tailscale + PWA](/bluemux/ko/docs/quickstart/#휴대폰에서-접근) 설정의 가장 큰 이유입니다 — 책상을 떠나 있어도 승인이 따라옵니다.
-
-## 옵션을 파싱하지 못한 경우
-
-드물게 (bluemux가 읽기 전에 프롬프트가 tmux 스크롤백 밖으로 밀려난 경우) 옵션 목록이 비어서 돌아옵니다. 타임라인은 "프롬프트를 읽지 못함" 카드를 보여주며 백오프를 두고 4번까지 재시도합니다. 그래도 실패하면 해당 탭을 **Terminal** 모드로 전환해서 raw CLI에서 응답하세요 — Claude 프로세스는 여전히 기다리고 있습니다.
-
-## idle 알림은?
-
-Claude의 다른 notification type — 예를 들어 idle 리마인더 — 은 hook 엔드포인트에 그대로 도착합니다. 서버는 이를 로깅만 하며, 탭 상태를 바꾸거나 푸시를 보내거나 UI 프롬프트를 띄우지 않습니다. 의도된 동작입니다: **Claude를 멈추는** 이벤트만 사용자의 주의를 끌 가치가 있습니다.
 
 ## 다음으로
 
-- **[세션 상태](/bluemux/ko/docs/session-status/)** — **needs-input** 상태의 의미와 감지 방식
-- **[라이브 세션 뷰](/bluemux/ko/docs/live-session-view/)** — 인라인 프롬프트가 렌더링되는 곳
+- **[세션 상태](/bluemux/ko/docs/session-status/)** — **needs input**의 의미와 감지 방식
+- **[웹 푸시 알림](/bluemux/ko/docs/web-push/)** — 디바이스별로 알림 켜기
 - **[브라우저 지원](/bluemux/ko/docs/browser-support/)** — Web Push 요구사항 (특히 iOS Safari 16.4+)

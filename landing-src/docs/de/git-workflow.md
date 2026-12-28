@@ -6,7 +6,7 @@ permalink: /de/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Das Git-Panel ist ein Tab-Typ, genau wie ein Terminal. Öffne es neben einer Claude-Session, und du kannst Änderungen lesen, durch die History wandern und ohne das Dashboard zu verlassen pushen. Wenn Git selbst schiefgeht, übergibt „Frag Claude" das Problem mit einem Klick an eine Session.
+Das Git-Panel ist ein Tab-Typ, genau wie ein Terminal. Öffne es neben einer Claude-Session, und du kannst Änderungen lesen, durch die History wandern und ohne das Dashboard zu verlassen pushen. Wenn Git selbst schiefgeht, bereitet „Ask Claude" mit einem Klick einen Prompt für Claude vor.
 
 ## Das Panel öffnen
 
@@ -53,11 +53,11 @@ Häufige Fehler, die das Panel klar meldet:
 - **Rejected** — Push wegen Non-Fast-Forward abgewiesen.
 {% endcall %}
 
-## Frag Claude
+## Ask Claude
 
-Wenn Sync fehlschlägt, bietet der Fehler-Toast einen **Frag Claude**-Button. Ein Klick darauf pipet den Fehler-Kontext — Fehlerart, relevanter `git`-Output und der aktuelle Branch-Zustand — als Prompt in den Claude-Tab im selben Workspace. Claude geht dann die Recovery durch: rebasen, Konflikte lösen, Upstream konfigurieren — was der Fehler eben verlangt.
+Wenn Sync fehlschlägt, bietet der Fehler-Toast einen **Ask Claude**-Button. Ein Klick darauf schreibt den Fehler-Kontext — Fehlerart, relevanter `git`-Output und der aktuelle Branch-Zustand — in Claudes Eingabe, damit du ihn prüfen und abschicken kannst. Läuft Claude im aktuellen Tab nicht oder wartet es gerade auf eine Antwort, öffnet sich ein neuer Tab mit Claude. Sobald du den Prompt abschickst, geht Claude die Recovery durch: rebasen, Konflikte lösen, Upstream konfigurieren — was der Fehler eben verlangt.
 
-Das ist der Hauptansatz des Panels: Tooling für den Standardfall, ein LLM für den Long Tail. Du wechselst nicht den Kontext; der Prompt landet in der Session, die du sowieso nutzen wolltest.
+Das ist der Hauptansatz des Panels: Tooling für den Standardfall, ein LLM für den Long Tail. Du musst weder den Kontext wechseln noch Fehlermeldungen kopieren.
 
 ## Wie es weitergeht
 

@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-侧边栏和输入栏由若干你可以重塑的小列表组成 — 侧边栏底部的快捷方式、输入栏上方的提示按钮。设置中的 Claude 标签页则承载从仪表盘启动的会话相关的 CLI 级别开关。
+侧边栏和输入栏由若干你可以重塑的小列表组成 — 侧边栏底部的快捷方式、Codex 标签输入栏下方的提示按钮。设置中的 Claude 标签页则承载从仪表盘启动的会话相关的 CLI 级别开关。
 
 ## 侧边栏条目
 
@@ -36,7 +36,7 @@ permalink: /zh-CN/docs/sidebar-options/index.html
 
 ## 快捷提示
 
-设置 → **快捷提示** 标签页。这些是 Claude 输入框上方的按钮 — 一键发送预设的消息。
+设置 → **快捷提示** 标签页。这些是 Codex 标签输入栏下方的按钮 — 点一下就会把保存的文本填入输入框。
 
 模式与侧边栏条目相同:
 
@@ -57,13 +57,9 @@ permalink: /zh-CN/docs/sidebar-options/index.html
 
 这就是官方 CLI 暴露的同一个标志 — bluemux 没有在它之上再放松什么安全。打开之前请先读 [Anthropic 的文档](https://docs.anthropic.com/en/docs/claude-code/cli-reference)。把它当作只对可信工作区开放的选项。
 
-### 与 Claude 一同显示终端
+### 在智能体中一同显示终端
 
-**开** 时(默认):Claude 标签同时并排显示实时会话视图 *和* 底层终端窗格,你可以随时切到 shell。
-
-**关** 时:新 Claude 标签以折叠的终端打开,会话视图占满整个窗格。你仍可以按需手动展开终端;此项只改变新建标签的默认行为。
-
-如果你主要靠时间线视图驱动 Claude 并希望默认更整洁,选择关闭。
+此项针对 **Codex 标签**。**开** 时(默认),终端显示在聊天视图下方。**关** 时,新的 Codex 标签以折叠的终端打开;你仍可以按标签单独展开。
 
 ## 下一步
 

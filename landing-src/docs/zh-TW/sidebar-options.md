@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-側邊欄與輸入列由幾個你可以重塑的小清單組成 — 側邊欄底部的捷徑連結、輸入列上方的 prompt 按鈕。設定中的 Claude 分頁則放著針對從儀表板啟動的工作階段的 CLI 級切換。
+側邊欄與輸入列由幾個你可以重塑的小清單組成 — 側邊欄底部的捷徑連結、Codex 分頁輸入列下方的 prompt 按鈕。設定中的 Claude 分頁則放著針對從儀表板啟動的工作階段的 CLI 級切換。
 
 ## 側邊欄項目
 
@@ -34,9 +34,9 @@ permalink: /zh-TW/docs/sidebar-options/index.html
 內建項目（bluemux 出廠就有的）只有切換鈕與抓取握把 — 沒有編輯或刪除。它們會一直在那兒以防你改變主意。自訂項目則有完整功能。
 {% endcall %}
 
-## 快速 prompts
+## 快速提示
 
-設定 → **快速 Prompts** 分頁。這些是位於 Claude 輸入欄上方的按鈕 — 一鍵送出預先寫好的訊息。
+設定 → **快速提示** 分頁。這些是位於 Codex 分頁輸入列下方的按鈕 — 點一下就會把儲存的文字填入輸入框。
 
 模式與側邊欄項目相同：
 
@@ -57,13 +57,9 @@ permalink: /zh-TW/docs/sidebar-options/index.html
 
 這是官方 CLI 公開的同一旗標 — bluemux 不會在它之上放鬆任何安全性。打開前請先閱讀 [Anthropic 的文件](https://docs.anthropic.com/en/docs/claude-code/cli-reference)。把它當作只在受信任工作區才啟用的選項。
 
-### Show Terminal with Claude
+### 在代理中一同顯示終端機
 
-當設為 **開**（預設）：Claude 分頁會在同一視窗中並排顯示即時工作階段檢視 *與* 底層終端機窗格，這樣你想跳進 shell 隨時都行。
-
-當設為 **關**：新的 Claude 分頁會以摺疊終端機的形式打開。工作階段檢視會占滿整個窗格。你仍可逐分頁手動展開終端機；這只變更新建分頁的預設值。
-
-如果你大多透過時間軸檢視操作 Claude，並想要更乾淨的預設，就把它關掉。
+這項設定針對 **Codex 分頁**。設為 **開**（預設）時，終端機會顯示在聊天檢視下方。設為 **關** 時，新的 Codex 分頁會以收合終端機的形式打開；你仍可逐分頁展開。
 
 ## 下一步
 

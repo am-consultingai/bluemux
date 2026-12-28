@@ -14,7 +14,7 @@ Cualquier cosa visible en un espacio de trabajo:
 
 - Las pestañas y su orden
 - Las divisiones de paneles y sus proporciones
-- El tipo de panel de cada pestaña — Terminal, Claude, Diff, Navegador web
+- Lo que muestra cada pestaña — Terminal, Codex, Diff, Navegador web
 - El directorio de trabajo de cada shell
 - Los grupos, nombres y orden de espacios de trabajo
 
@@ -38,7 +38,7 @@ Un reinicio sí mata los procesos de tmux — son procesos del sistema operativo
 
 1. **Lee la disposición** — `workspaces.json` describe cada espacio, panel y pestaña.
 2. **Recrea sesiones en paralelo** — para cada pestaña se lanza una nueva sesión de tmux en su directorio de trabajo guardado.
-3. **Auto-resume de Claude** — las pestañas que tenían una sesión de Claude se relanzan con `claude --resume {sessionId}` para continuar la conversación donde quedó.
+3. **Vuelve a abrir Claude** — las conversaciones iniciadas desde bluemux continúan con `claude --resume {sessionId}`, cada una en su propia carpeta. Si habías salido de una antes del reinicio, sigue cerrada, y un `claude` que hayas escrito tú no se vuelve a abrir.
 
 La parte "en paralelo" importa: si tenías diez pestañas, las diez sesiones de tmux suben a la vez en lugar de una tras otra. Cuando abras el navegador, la disposición ya está ahí.
 
@@ -47,7 +47,6 @@ La parte "en paralelo" importa: si tenías diez pestañas, las diez sesiones de 
 Hay algunas cosas que no se pueden persistir:
 
 - **Estado en memoria del shell** — variables de entorno que hayas establecido, jobs en segundo plano, REPLs a medio pensar.
-- **Avisos de permisos en curso** — si Claude estaba esperando una decisión de permiso cuando murió el servidor, verás el aviso de nuevo al reanudar.
 - **Procesos en primer plano distintos de `claude`** — buffers de `vim`, `htop`, `docker logs -f`. El shell vuelve al mismo directorio; el proceso no.
 
 Es el contrato estándar de tmux: el shell sobrevive, los procesos dentro de él no necesariamente.

@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-A barra lateral e a barra de input são feitas de pequenas listas que você pode remodelar — links de atalho no fim da barra lateral, botões de prompt acima do input. A aba Claude nas Configurações guarda toggles em nível de CLI para sessões iniciadas pelo painel.
+A barra lateral e a barra de input são feitas de pequenas listas que você pode remodelar — links de atalho no fim da barra lateral, botões de prompt abaixo da barra de input das abas Codex. A aba Claude nas Configurações guarda toggles em nível de CLI para sessões iniciadas pelo painel.
 
 ## Itens da barra lateral
 
@@ -36,7 +36,7 @@ Itens built-in (os que o bluemux entrega) só têm switch e alça — sem editar
 
 ## Quick prompts
 
-Configurações → aba **Quick Prompts**. São os botões que ficam acima do campo de input do Claude — clique único envia uma mensagem pré-definida.
+Configurações → aba **Prompts Rapidos**. São os botões abaixo da barra de input das abas Codex — um clique coloca o texto salvo no input.
 
 Mesmo padrão dos itens da barra lateral:
 
@@ -57,13 +57,9 @@ Adiciona `--dangerously-skip-permissions` ao comando `claude`. O Claude vai roda
 
 Essa é a mesma flag que o CLI oficial expõe — o bluemux não afrouxa nenhuma segurança em cima dela. Leia a [documentação da Anthropic](https://docs.anthropic.com/en/docs/claude-code/cli-reference) antes de ligar. Trate como opt-in apenas para workspaces confiáveis.
 
-### Mostrar terminal junto com o Claude
+### Mostrar Terminal com o agente
 
-Quando **ligado** (padrão): uma aba Claude mostra a visualização de sessão ao vivo *e* o painel de terminal por baixo, lado a lado, para você poder cair no shell quando quiser.
-
-Quando **desligado**: novas abas Claude abrem com o terminal recolhido. A visualização de sessão ocupa todo o painel. Você ainda pode expandir o terminal manualmente por aba; isso só muda o padrão para abas recém-criadas.
-
-Use desligado se você dirige o Claude principalmente pela timeline e quer um padrão mais limpo.
+Esta opção vale para as **abas Codex**. Quando **ligado** (padrão), elas mostram o terminal abaixo da visualização de chat. Quando **desligado**, novas abas Codex abrem com o terminal recolhido; você ainda pode expandi-lo em cada aba.
 
 ## Próximos passos
 

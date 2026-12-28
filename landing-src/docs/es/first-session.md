@@ -34,37 +34,31 @@ Puedes reordenar y renombrar espacios después arrastrándolos en la barra later
 
 Un espacio de trabajo arranca vacío. Añade una pestaña con <kbd>⌘T</kbd> o el botón **+** de la barra de pestañas.
 
-Elige una **plantilla**:
+Elige qué debe ejecutar:
 
 - **Terminal** — un shell vacío. Perfecto para `vim`, `docker`, scripts.
-- **Claude** — arranca con `claude` ya en marcha en el shell.
+- **Claude** — una terminal con `claude` ya en marcha.
 
-{% call callout('tip', 'Las plantillas son solo atajos') %}
-Por dentro, cada pestaña es un shell normal. La plantilla Claude es solo "abre una terminal y ejecuta `claude`". Si más tarde ejecutas `claude` manualmente en una pestaña Terminal, bluemux lo nota y empieza a mostrar su estado igual.
+{% call callout('tip', 'También puedes escribir claude') %}
+Si ejecutas `claude` tú mismo en una pestaña Terminal, bluemux lo nota y muestra su estado igual.
 {% endcall %}
 
 ## Lee el estado de la sesión
 
-Mira la **fila de sesión en la barra lateral** de tu pestaña. Verás uno de estos indicadores:
+Mira tu espacio de trabajo en la **barra lateral**. Indica cuántas sesiones te necesitan, están trabajando o han terminado. Cada pestaña muestra uno de estos estados:
 
 | Estado | Significado |
 |---|---|
-| **Inactivo** (gris) | Claude espera tu siguiente entrada. |
-| **Ocupado** (spinner morado) | Claude está trabajando — leyendo archivos, ejecutando herramientas. |
+| **Inactivo** (sin punto; un anillo gris en la barra lateral) | Claude espera tu siguiente entrada. |
+| **Ocupado** (spinner) | Claude está trabajando — leyendo archivos, ejecutando herramientas. |
 | **Necesita entrada** (ámbar) | Claude llegó a un aviso de permisos o hizo una pregunta. |
-| **Revisión** (azul) | Trabajo terminado, Claude se detuvo; hay algo que revisar. |
+| **Revisión** (morado) | Trabajo terminado, Claude se detuvo; hay algo que revisar. |
 
 Las transiciones son casi instantáneas. Consulta [Estado de la sesión](/bluemux/es/docs/session-status/) para ver cómo se detecta.
 
 ## Responder a un aviso de permisos
 
-Cuando Claude pide ejecutar una herramienta o editar un archivo, bluemux **intercepta el aviso** y lo muestra en línea dentro de la vista de la sesión. Puedes:
-
-- Hacer clic en **1 · Sí** / **2 · Sí, siempre** / **3 · No**, o
-- Pulsar las teclas numéricas, o
-- Ignorarlo y responder desde el móvil — el Web Push móvil dispara la misma alerta.
-
-El CLI de Claude nunca se queda realmente bloqueado en el aviso interceptado; bluemux le devuelve tu respuesta.
+Cuando Claude pide ejecutar una herramienta o editar un archivo, la pestaña y su espacio de trabajo se ponen en ámbar. Si has activado las notificaciones y bluemux no está abierto en ninguna pantalla, te avisa el móvil. Responde en la terminal de Claude con las teclas numéricas. Más información en [Avisos de permisos](/bluemux/es/docs/permission-prompts/).
 
 ## Dividir y cambiar
 
@@ -81,7 +75,7 @@ Lista completa en la página [Atajos de teclado](/bluemux/es/docs/keyboard-short
 
 Cierra el navegador. Tus pestañas no se pierden — tmux las mantiene abiertas en el servidor. Refresca dentro de una hora (o de una semana) y bluemux restaurará exactamente la misma disposición, incluyendo las proporciones de las divisiones y los directorios de trabajo.
 
-Incluso un reinicio del servidor es recuperable: al volver a arrancar, bluemux lee la disposición guardada en `~/.bluemux/workspaces.json`, vuelve a lanzar los shells en los directorios correctos y reconecta las sesiones de Claude cuando es posible.
+Incluso un reinicio del servidor es recuperable: al volver a arrancar, bluemux lee la disposición guardada en `~/.bluemux/workspaces.json`, vuelve a lanzar los shells en los directorios correctos y vuelve a abrir las conversaciones de Claude que inició. Un `claude` que hayas escrito tú no se vuelve a abrir.
 
 ## Acceder desde el móvil
 

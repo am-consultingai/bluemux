@@ -1,33 +1,31 @@
 ---
 title: Quick prompts e anexos
-description: Uma biblioteca de prompts salvos, drag-and-drop de imagens, anexos de arquivo e um histórico reutilizável de mensagens — tudo a partir da barra de input no final da timeline.
-eyebrow: Claude Code
+description: Uma biblioteca de prompts salvos, drag-and-drop de imagens, anexos de arquivo e um histórico reutilizável de mensagens — tudo a partir da barra de input das abas Codex.
+eyebrow: Codex
 permalink: /pt-BR/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-A barra de input abaixo da timeline é mais que um textarea. É onde vivem os prompts salvos, os anexos e o histórico de mensagens, para que aquilo que você digita dez vezes ao dia pare de custar dez digitadas por dia.
+Esta página trata das **abas Codex**. O Claude roda em uma aba de terminal e tem o próprio input; no desktop, você pode soltar imagens nesse terminal.
+
+A barra de input abaixo da visualização de chat é mais que um textarea. É onde vivem os prompts salvos, os anexos e o histórico de mensagens, para que aquilo que você digita dez vezes ao dia pare de custar dez digitadas por dia.
 
 ## Quick prompts
 
-Quick prompts são entradas curtas, com nome, armazenadas em `~/.bluemux/quick-prompts.json`. Aparecem como chips acima da barra de input — um clique envia o prompt como se você o tivesse digitado.
+Quick prompts são entradas curtas, com nome, armazenadas em `~/.bluemux/quick-prompts.json`. Aparecem como chips abaixo da barra de input — um clique coloca o prompt no input, pronto para enviar.
 
 Dois built-ins vêm de fábrica e podem ser desabilitados a qualquer hora:
 
-- **Commit** — executa `/commit-commands:commit`
-- **Simplify** — executa `/simplify`
+- **Commit**
+- **Simplify**
 
-Adicione os seus em **Configurações → Quick prompts**:
+Adicione os seus em **Configurações → Prompts Rapidos**:
 
 1. Clique em **Adicionar prompt**.
-2. Dê um nome (rótulo do chip) e um corpo (o que será enviado).
+2. Dê um nome (rótulo do chip) e um corpo (o texto a inserir).
 3. Arraste para reordenar. Desligue para esconder sem deletar.
 
-Tudo que você digita no corpo é enviado verbatim — incluindo slash commands, prompts multilinha ou pedidos templatizados como "Explique o arquivo aberto no editor e sugira uma melhoria".
-
-{% call callout('tip', 'Slash commands valem') %}
-Quick prompts funcionam bem como gatilhos de um clique para slash commands do Claude Code. Um chip "Review this PR" apontando para `/review` economiza algumas teclas toda vez.
-{% endcall %}
+Tudo que você digita no corpo é inserido como está — incluindo prompts multilinha ou pedidos templatizados como "Explique o arquivo aberto no editor e sugira uma melhoria".
 
 ## Drag and drop de imagens
 
@@ -43,9 +41,9 @@ Uma faixa de thumbnails aparece acima do input enquanto há anexos pendentes. Ca
 
 ## Outros tipos de anexo
 
-O mesmo clipe vale para arquivos não-imagem — markdown, JSON, CSV, código-fonte, qualquer coisa. O bluemux os coloca em um diretório temporário e insere o caminho, para que o Claude possa `read` como parte da requisição.
+O mesmo clipe vale para arquivos não-imagem — markdown, JSON, CSV, código-fonte, qualquer coisa. O bluemux os coloca em um diretório temporário e insere o caminho, para que o Codex possa lê-los como parte da requisição.
 
-Esse é o jeito mais fácil de compartilhar algo que o Claude não alcança sozinho, como um stack trace colado de outra máquina ou um arquivo de configuração de outro projeto.
+Esse é o jeito mais fácil de compartilhar algo que o Codex não alcança sozinho, como um stack trace colado de outra máquina ou um arquivo de configuração de outro projeto.
 
 ## Amigável para mobile
 
@@ -55,10 +53,7 @@ A barra de input se reflui para telas estreitas — os chips viram um scroller h
 
 ## Histórico de mensagens
 
-Cada prompt que você enviou em um workspace fica em um histórico por workspace. Para reutilizar:
-
-- Pressione <kbd>↑</kbd> em uma barra de input vazia para percorrer mensagens recentes
-- Ou abra o seletor **Histórico** para uma lista pesquisável
+Cada prompt que você enviou em um workspace fica em um histórico por workspace. Para reutilizar um deles, abra o seletor **Historico de Mensagens**, uma lista pesquisável.
 
 Entradas antigas podem ser apagadas pelo seletor. O histórico é salvo junto aos outros dados do workspace em `~/.bluemux/`, nunca enviado para fora da máquina.
 
@@ -69,11 +64,10 @@ Entradas antigas podem ser apagadas pelo seletor. O histórico é salvo junto ao
 | <kbd>⌘I</kbd> | Focar o input de qualquer lugar da visualização da sessão |
 | <kbd>Enter</kbd> | Enviar |
 | <kbd>⇧Enter</kbd> | Inserir uma quebra de linha |
-| <kbd>Esc</kbd> | Enquanto o Claude está busy, enviar um interrupt |
-| <kbd>↑</kbd> | Voltar pelo histórico de mensagens (quando o input está vazio) |
+| <kbd>Esc</kbd> | Sair da barra de input e focar o terminal |
 
 ## Próximos passos
 
-- **[Visualização de sessão ao vivo](/bluemux/pt-BR/docs/live-session-view/)** — onde seus prompts e as respostas do Claude aparecem.
+- **[Visualização de sessão ao vivo](/bluemux/pt-BR/docs/live-session-view/)** — onde seus prompts e as respostas aparecem.
 - **[Atalhos de teclado](/bluemux/pt-BR/docs/keyboard-shortcuts/)** — a tabela completa.
 - **[Prompts de permissão](/bluemux/pt-BR/docs/permission-prompts/)** — o que acontece depois de enviar uma requisição que precisa de aprovação.

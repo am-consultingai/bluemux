@@ -6,7 +6,7 @@ permalink: /de/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Die Seitenleiste und die Eingabeleiste bestehen aus kleinen Listen, die du umformen kannst — Shortcut-Links unten in der Seitenleiste, Prompt-Buttons über der Eingabe. Der Claude-Tab in den Einstellungen hält CLI-Level-Toggles für Sessions, die du aus dem Dashboard startest.
+Die Seitenleiste und die Eingabeleiste bestehen aus kleinen Listen, die du umformen kannst — Shortcut-Links unten in der Seitenleiste, Prompt-Buttons unter der Eingabeleiste der Codex-Tabs. Der Claude-Tab in den Einstellungen hält CLI-Level-Toggles für Sessions, die du aus dem Dashboard startest.
 
 ## Sidebar-Items
 
@@ -36,7 +36,7 @@ Built-in-Items (die, die bluemux mitbringt) haben nur einen Schalter und einen G
 
 ## Quick-Prompts
 
-Einstellungen → Tab **Quick-Prompts**. Das sind die Buttons über dem Claude-Eingabefeld — Ein-Klick-Senden einer vorgefertigten Nachricht.
+Einstellungen → Tab **Schnellbefehle**. Das sind die Buttons unter der Eingabeleiste der Codex-Tabs — ein Klick setzt den gespeicherten Text in die Eingabe.
 
 Gleiches Muster wie Sidebar-Items:
 
@@ -57,13 +57,9 @@ Fügt `--dangerously-skip-permissions` zum `claude`-Befehl hinzu. Claude führt 
 
 Das ist dasselbe Flag, das die offizielle CLI exponiert — bluemux lockert keine Sicherheit darüber hinaus. Lies [Anthropics Doku](https://docs.anthropic.com/en/docs/claude-code/cli-reference), bevor du es einschaltest. Behandle es als Opt-in nur für vertrauenswürdige Workspaces.
 
-### Terminal mit Claude anzeigen
+### Terminal zusammen mit Agent anzeigen
 
-**An** (Default): Ein Claude-Tab zeigt die Live-Session-Ansicht *und* das zugrundeliegende Terminal-Panel side-by-side, sodass du jederzeit in die Shell springen kannst.
-
-**Aus**: Neue Claude-Tabs öffnen mit eingeklapptem Terminal. Die Session-Ansicht füllt das ganze Panel. Du kannst das Terminal pro Tab manuell ausklappen; das hier ändert nur den Default für neu erstellte Tabs.
-
-Nutz die Aus-Einstellung, wenn du Claude meist über die Timeline-Ansicht bedienst und einen saubereren Default willst.
+Hier geht es um **Codex-Tabs**. **An** (Default): Sie zeigen das Terminal unter der Chat-Ansicht. **Aus**: Neue Codex-Tabs öffnen mit eingeklapptem Terminal; du kannst es pro Tab trotzdem ausklappen.
 
 ## Wie es weitergeht
 

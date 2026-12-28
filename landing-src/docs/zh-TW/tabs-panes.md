@@ -20,10 +20,10 @@ permalink: /zh-TW/docs/tabs-panes/index.html
 | 下一個分頁 | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | 切換到分頁 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-直接在分頁列上拖曳分頁即可重新排序。分頁列尾端的 **+** 按鈕會打開與 <kbd>⌘T</kbd> 相同的範本選擇器。
+直接在分頁列上拖曳分頁即可重新排序。分頁列尾端的 **+** 按鈕會打開與 <kbd>⌘T</kbd> 相同的新分頁選單。
 
-{% call callout('tip', 'Terminal 之外的範本') %}
-新分頁選單可以選擇 **Terminal**、**Claude**、**Diff** 或 **Web browser** 作為面板類型。它們都是分頁 — 可以混用在同一個窗格中，並用上述快速鍵在它們之間切換。
+{% call callout('tip', '不只是終端機') %}
+新分頁選單可以選擇 **Claude**、**Codex**、**工作階段列表**、**Terminal** 或 **Web Browser**。它們都是分頁 — 可以混用在同一個窗格中，並用上述快速鍵在它們之間切換。
 {% endcall %}
 
 ## 分割窗格

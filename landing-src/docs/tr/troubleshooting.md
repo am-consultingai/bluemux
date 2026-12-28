@@ -81,7 +81,7 @@ tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u 
 
 ### Bir Claude oturumu sürdürülmüyor
 
-`autoResumeOnStartup` her sekme için kayıtlı `claude --resume <uuid>`'yu yeniden çalıştırır, ama karşılık gelen `~/.claude/projects/.../sessionId.jsonl` artık yoksa (silindi, arşivlendi veya proje taşındı) sürdürme başarısız olur. Sekmeyi açın ve yeni bir konuşma başlatın.
+Makine yeniden başlatıldıktan sonra bluemux, kendisinden başlatılan konuşmaları tekrar açar; kendiniz yazıp başlattığınız `claude`'u açmaz. Daha önce çıktığınız bir konuşmayı da açmaz. Karşılık gelen `~/.claude/projects/.../sessionId.jsonl` artık yoksa (silindi, arşivlendi veya proje taşındı) sürdürme başarısız olur; yeni bir konuşma başlatın.
 
 ### Sekmelerimin hepsi "unknown" gösteriyor
 
@@ -172,7 +172,7 @@ Her şey yerel olarak `~/.bluemux/` altında. Hiçbir şey makinenizden çıkmaz
 
 ### Sekme göstergesi sürekli "busy"de takılı
 
-`busy stuck safety net`, Claude süreci ölmüşse on dakika sonra bir sekmeyi sessizce `idle`'a çevirir. Beklemek istemezseniz, sekmeyi kapatıp yeniden açın — bu yerel durumu sıfırlar ve bir sonraki hook olayı temiz bir sayfadan devam eder. Kök neden incelemesi için `LOG_LEVELS=hooks=debug,status=debug` ile çalıştırın.
+Claude süreci sonlandırıldıysa bluemux bunu yaklaşık bir dakika içinde fark eder ve durumu temizler. Codex sekmesinde bu bazen on dakikayı bulabilir; beklemek istemezseniz sekmeyi kapatıp yeni bir sekme açın. Kök neden incelemesi için `LOG_LEVELS=hooks=debug,status=debug` ile çalıştırın.
 
 ### Mevcut tmux yapılandırmamla çakışıyor mu?
 

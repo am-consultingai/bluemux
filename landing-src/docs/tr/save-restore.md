@@ -14,7 +14,7 @@ Bir çalışma alanında görebileceğiniz her şey:
 
 - Sekmeler ve sıraları
 - Panel bölmeleri ve oranları
-- Her sekmenin panel türü — Terminal, Claude, Diff, Web tarayıcı
+- Her sekmenin ne gösterdiği — Terminal, Codex, Diff, Web tarayıcı
 - Her shell'in çalışma dizini
 - Çalışma alanı grupları, isimler ve sıra
 
@@ -38,7 +38,7 @@ Yeniden başlatma tmux süreçlerini sonlandırır — sonuçta sıradan OS sür
 
 1. **Düzeni oku** — `workspaces.json` her çalışma alanını, paneli ve sekmeyi tanımlar.
 2. **Oturumları paralel olarak yeniden oluştur** — her sekme için, kayıtlı çalışma dizininde yeni bir tmux oturumu açılır.
-3. **Claude'u otomatik sürdür** — Claude oturumu çalışan sekmeler `claude --resume {sessionId}` ile yeniden başlatılır, böylece konuşma kaldığı yerden devam eder.
+3. **Claude'u yeniden aç** — bluemux'tan başlatılan konuşmalar, kendi klasörlerinde `claude --resume {sessionId}` ile devam eder. Yeniden başlatmadan önce çıktığınız bir konuşma kapalı kalır; kendiniz yazıp başlattığınız `claude` da tekrar açılmaz.
 
 "Paralel" kısmı önemlidir: on sekmeniz varsa, onu ardı ardına değil hepsi birden başlar. Tarayıcıyı açtığınızda düzen zaten orada olur.
 
@@ -47,7 +47,6 @@ Yeniden başlatma tmux süreçlerini sonlandırır — sonuçta sıradan OS sür
 Birkaç şey kalıcılaştırılamaz:
 
 - **Bellekteki shell durumu** — ayarladığınız ortam değişkenleri, arka plan işleri, düşünce ortasında REPL'ler.
-- **Süreçteki izin istemleri** — sunucu öldüğünde Claude bir izin kararını bekliyorduysa, sürdürmede istemi tekrar görürsünüz.
 - **`claude` dışındaki ön plan süreçleri** — `vim` arabellekleri, `htop`, `docker logs -f`. Shell aynı dizinde geri döner; süreç dönmez.
 
 Bu standart tmux sözleşmesidir: shell hayatta kalır, içindeki süreçler her zaman değil.

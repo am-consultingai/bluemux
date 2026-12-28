@@ -20,10 +20,10 @@ Jeder Tab ist eine echte Shell, an eine tmux-Session angebunden. Der Tab-Titel k
 | Nächster Tab | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | Zu Tab 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Zieh einen Tab in der Tab-Leiste, um ihn umzusortieren. Der **+**-Button am Ende der Tab-Leiste öffnet denselben Template-Picker wie <kbd>⌘T</kbd>.
+Zieh einen Tab in der Tab-Leiste, um ihn umzusortieren. Der **+**-Button am Ende der Tab-Leiste öffnet dasselbe Neuer-Tab-Menü wie <kbd>⌘T</kbd>.
 
-{% call callout('tip', 'Templates jenseits von Terminal') %}
-Im Neuer-Tab-Menü kannst du **Terminal**, **Claude**, **Diff** oder **Web Browser** als Panel-Typ wählen. Alles sind Tabs — du kannst sie im selben Panel mischen und mit den Shortcuts oben zwischen ihnen wechseln.
+{% call callout('tip', 'Mehr als Terminals') %}
+Im Neuer-Tab-Menü kannst du **Claude**, **Codex**, **Sitzungsliste**, **Terminal** oder **Web Browser** wählen. Alles sind Tabs — du kannst sie im selben Panel mischen und mit den Shortcuts oben zwischen ihnen wechseln.
 {% endcall %}
 
 ## Panels splitten

@@ -1,33 +1,31 @@
 ---
 title: 快速 prompts 與附件
-description: 已儲存的 prompt 庫、拖放圖片、檔案附件以及可重用的訊息歷史 — 全都從時間軸底部的輸入列提供。
-eyebrow: Claude Code
+description: 已儲存的 prompt 庫、拖放圖片、檔案附件以及可重用的訊息紀錄 — 全都從 Codex 分頁的輸入列提供。
+eyebrow: Codex
 permalink: /zh-TW/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-時間軸下方的輸入列不只是一個 textarea。已儲存的 prompts、附件與訊息歷史都活在這裡，讓你每天打十次的東西不再花你十次的功夫。
+本頁介紹的是 **Codex 分頁**。Claude 在終端機分頁中執行，有自己的輸入框；在桌面上，你可以把圖片拖放到那個終端機。
+
+聊天檢視下方的輸入列不只是一個 textarea。已儲存的 prompts、附件與訊息紀錄都活在這裡，讓你每天打十次的東西不再花你十次的功夫。
 
 ## 快速 prompts
 
-快速 prompts 是儲存在 `~/.bluemux/quick-prompts.json` 中的短小命名條目。它們以晶片狀按鈕出現在輸入列上方 — 點一次就會像你親手打的一樣送出 prompt。
+快速 prompts 是儲存在 `~/.bluemux/quick-prompts.json` 中的短小命名條目。它們以晶片狀按鈕出現在輸入列下方 — 點一下就會把 prompt 填入輸入框，隨時可以送出。
 
 預設內建兩個，可隨時停用：
 
-- **Commit** — 執行 `/commit-commands:commit`
-- **Simplify** — 執行 `/simplify`
+- **Commit**
+- **Simplify**
 
-從 **設定 → 快速 prompts** 加入你自己的：
+從 **設定 → 快速提示** 加入你自己的：
 
-1. 點選 **新增 prompt**。
-2. 給它一個名稱（晶片標籤）與內容（送出的內容）。
+1. 點選 **新增提示**。
+2. 給它一個名稱（晶片標籤）與內容（要插入的文字）。
 3. 拖曳重新排序。停用的不會刪除，只會隱藏。
 
-你寫進內容的東西會原樣送出 — 包含 slash commands、多行 prompt，或像「解釋編輯器中目前打開的檔案，並建議一個改進」這樣的模板化請求。
-
-{% call callout('tip', 'Slash commands 也算') %}
-快速 prompts 很適合作為 Claude Code slash commands 的一鍵觸發。把「Review this PR」晶片指向 `/review` 就能每次省下幾個按鍵。
-{% endcall %}
+你寫進內容的東西會原樣插入 — 包含多行 prompt，或像「解釋編輯器中目前打開的檔案，並建議一個改進」這樣的模板化請求。
 
 ## 拖放圖片
 
@@ -43,9 +41,9 @@ permalink: /zh-TW/docs/quick-prompts-attachments/index.html
 
 ## 其他檔案附件
 
-同一個迴紋針也能用於非圖片檔案 — markdown、JSON、CSV、原始碼，什麼都行。bluemux 會把它們放在暫存目錄並插入路徑，讓 Claude 可以把它們當成請求的一部分 `read`。
+同一個迴紋針也能用於非圖片檔案 — markdown、JSON、CSV、原始碼，什麼都行。bluemux 會把它們放在暫存目錄並插入路徑，讓 Codex 可以把它們當成請求的一部分讀取。
 
-這是分享 Claude 自己拿不到的東西最簡單的方法，例如從另一台機器貼來的 stack trace，或來自其他專案的設定檔。
+這是分享 Codex 自己拿不到的東西最簡單的方法，例如從另一台機器貼來的 stack trace，或來自其他專案的設定檔。
 
 ## 行動裝置友善
 
@@ -53,12 +51,9 @@ permalink: /zh-TW/docs/quick-prompts-attachments/index.html
 
 輸入列會在窄螢幕重新排版 — 晶片變成水平捲動列，textarea 在捲動前會長到五行。
 
-## 訊息歷史
+## 訊息紀錄
 
-你在工作區送出的每個 prompt 都會以工作區為單位保留歷史。要重用其中一個：
-
-- 在空白的輸入列按 <kbd>↑</kbd> 逐步瀏覽最近的訊息
-- 或打開 **歷史** 選擇器查看可搜尋的清單
+你在工作區送出的每個 prompt 都會以工作區為單位保留歷史。要重用其中一個，請打開 **訊息紀錄** 選擇器，從可搜尋的清單中挑選。
 
 舊條目可從選擇器中刪除。歷史與其他工作區資料一起儲存在 `~/.bluemux/` 下，永遠不會送出機外。
 
@@ -69,11 +64,10 @@ permalink: /zh-TW/docs/quick-prompts-attachments/index.html
 | <kbd>⌘I</kbd> | 從工作階段檢視的任何位置聚焦輸入列 |
 | <kbd>Enter</kbd> | 送出 |
 | <kbd>⇧Enter</kbd> | 插入換行 |
-| <kbd>Esc</kbd> | 在 Claude 忙碌時送出 interrupt |
-| <kbd>↑</kbd> | （在輸入列空白時）回到前一則訊息歷史 |
+| <kbd>Esc</kbd> | 離開輸入列並聚焦終端機 |
 
 ## 下一步
 
-- **[即時工作階段檢視](/bluemux/zh-TW/docs/live-session-view/)** — 你的 prompts 與 Claude 回覆呈現的位置。
+- **[即時工作階段檢視](/bluemux/zh-TW/docs/live-session-view/)** — 你的 prompts 與收到的回覆呈現的位置。
 - **[鍵盤快速鍵](/bluemux/zh-TW/docs/keyboard-shortcuts/)** — 完整繫結表。
 - **[權限提示](/bluemux/zh-TW/docs/permission-prompts/)** — 在送出需要核可的請求後會發生什麼事。

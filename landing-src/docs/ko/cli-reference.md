@@ -68,7 +68,9 @@ HOST=all bluemux     # 모든 인터페이스 바인드
 | 값 | 패널 |
 |---|---|
 | `terminal` | 일반 셸 |
-| `claude-code` | `claude`가 이미 실행된 셸 |
+| `claude-code` | `claude`가 이미 실행된 터미널 탭 |
+| `codex-cli` | Codex 탭 |
+| `agent-sessions` | 최근 Claude와 Codex 세션 목록 |
 | `web-browser` | 임베디드 브라우저 (Electron 전용) |
 | `diff` | Git diff 패널 |
 
@@ -92,7 +94,7 @@ HOST=all bluemux     # 모든 인터페이스 바인드
 # 워크스페이스 찾기
 bluemux workspaces
 
-# ws-MMKl07 워크스페이스에 Claude 탭 생성
+# ws-MMKl07 워크스페이스의 새 탭에서 Claude 시작
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # 프롬프트 전송 (TAB_ID는 `tab list`에서)

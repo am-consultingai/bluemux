@@ -34,37 +34,31 @@ permalink: /zh-CN/docs/first-session/index.html
 
 工作区刚开始是空的。按 <kbd>⌘T</kbd> 或点击标签栏上的 **+** 按钮添加标签页。
 
-选择一个 **模板**:
+选择要运行的内容:
 
 - **Terminal** — 一个空白 shell。适合 `vim`、`docker`、脚本。
-- **Claude** — 启动后 shell 里就已经在运行 `claude`。
+- **Claude** — 一个已经在运行 `claude` 的终端。
 
-{% call callout('tip', '模板只是快捷方式') %}
-本质上每个标签页都是一个普通 shell。Claude 模板不过是 "打开一个终端然后运行 `claude`"。如果你之后在 Terminal 标签里手动运行 `claude`,bluemux 也会注意到并以同样的方式开始展示状态。
+{% call callout('tip', '直接输入 claude 也行') %}
+如果你在 Terminal 标签里自己运行 `claude`,bluemux 会注意到并以同样的方式显示它的状态。
 {% endcall %}
 
 ## 阅读会话状态
 
-看一眼 **侧边栏会话行**。你会看到下面其中一个指示:
+在 **侧边栏** 里看一眼你的工作区。它会显示有多少会话在等你、正在运行或已经完成。每个标签页会显示下面其中一种状态:
 
 | 状态 | 含义 |
 |---|---|
-| **Idle**(灰色) | Claude 在等你输入。 |
-| **Busy**(紫色加载中) | Claude 正在工作 — 读文件、运行工具。 |
+| **Idle**(无圆点;侧边栏中为灰色圆环) | Claude 在等你输入。 |
+| **Busy**(加载图标) | Claude 正在工作 — 读文件、运行工具。 |
 | **Needs input**(琥珀色) | Claude 触发了权限提示或在问问题。 |
-| **Review**(蓝色) | 工作完成,Claude 已停下;有东西需要你检查。 |
+| **Review**(紫色) | 工作完成,Claude 已停下;有东西需要你检查。 |
 
 转换几乎是即时的。检测原理见 [会话状态](/bluemux/zh-CN/docs/session-status/)。
 
 ## 响应权限提示
 
-当 Claude 请求运行工具或修改文件时,bluemux **拦截这个提示** 并在会话视图中内联显示。你可以:
-
-- 点击 **1 · Yes** / **2 · Yes, always** / **3 · No**,或者
-- 在键盘上按对应数字键,或者
-- 不管它,在手机上回答 — 移动端 Web Push 会触发同样的提醒。
-
-Claude CLI 实际上不会因为被拦截的提示而阻塞;bluemux 把你的回答传回去。
+当 Claude 请求运行工具或修改文件时,标签页及其工作区会变成琥珀色。如果你开启了通知,而且没有任何屏幕正开着 bluemux,手机会提醒你。在 Claude 的终端里用数字键回答。详见 [权限提示](/bluemux/zh-CN/docs/permission-prompts/)。
 
 ## 分割与切换
 
@@ -81,7 +75,7 @@ Claude CLI 实际上不会因为被拦截的提示而阻塞;bluemux 把你的回
 
 关掉浏览器吧。你的标签页不会消失 — tmux 在服务端保持它们存活。一小时(或一周)之后刷新,bluemux 会恢复完全相同的布局,包括分割比例和工作目录。
 
-即便服务器重启也能恢复:重启时,bluemux 会从 `~/.bluemux/workspaces.json` 读取保存的布局,在正确的目录下重启 shell,并尽可能重新接入 Claude 会话。
+即便服务器重启也能恢复:重启时,bluemux 会从 `~/.bluemux/workspaces.json` 读取保存的布局,在正确的目录下重启 shell,并重新打开由它启动的 Claude 对话。你自己输入的 `claude` 不会重新打开。
 
 ## 从手机上访问
 

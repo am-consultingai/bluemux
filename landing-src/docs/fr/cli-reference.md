@@ -68,7 +68,9 @@ Le flag `-t` / `--type` choisit le type de panneau. Valeurs valides :
 | Valeur | Panneau |
 |---|---|
 | `terminal` | Shell simple |
-| `claude-code` | Shell avec `claude` déjà en cours |
+| `claude-code` | Onglet de terminal avec `claude` déjà en cours |
+| `codex-cli` | Onglet Codex |
+| `agent-sessions` | Liste des sessions Claude et Codex récentes |
 | `web-browser` | Navigateur intégré (Electron uniquement) |
 | `diff` | Panneau Git diff |
 
@@ -92,7 +94,7 @@ Elles ne fonctionnent que quand le type de panneau de l'onglet est `web-browser`
 # Trouver votre espace
 bluemux workspaces
 
-# Créer un onglet Claude dans l'espace ws-MMKl07
+# Lancer Claude dans un nouvel onglet de l'espace ws-MMKl07
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # Lui envoyer un prompt (TAB_ID vient de `tab list`)

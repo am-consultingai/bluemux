@@ -269,19 +269,14 @@ isRoot: false
         </div>
         <div class="feature-card green">
           <div class="feature-shot">
-            <div class="mockup mockup-timeline">
-              <div class="msg user"><div class="bubble">Refactor auth module</div></div>
-              <div class="row"><span class="type">read</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="row"><span class="type">edit</span><span class="text path">src/lib/auth.ts</span></div>
-              <div class="status-row">
-                <span class="spinner"></span>
-                <span class="elapsed">00:24</span>
-              </div>
+            <div class="mockup mockup-terminal">
+              <div class="term-line"><span class="t-user">~/dev</span><span class="t-sym">❯</span><span class="t-cmd">claude</span></div>
+              <div class="term-line"><span class="t-sym">&gt;</span><span class="t-cmd">Refactor auth module<span class="t-caret"></span></span></div>
             </div>
           </div>
           <div class="feature-body">
-            <div class="feature-title">即時工作階段檢視</div>
-            <div class="feature-desc">進度以時間軸呈現 — 不再需要捲動 CLI 記錄。</div>
+            <div class="feature-title">任何終端機裡的 Claude</div>
+            <div class="feature-desc">照常輸入 <strong>claude</strong> — bluemux 會顯示它的狀態,並在它需要你時通知你。</div>
           </div>
         </div>
         <div class="feature-card blue">
@@ -618,18 +613,16 @@ isRoot: false
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code 整合</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Claude Code & Codex</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>即時狀態</strong><span class="sub">進行中 / 待輸入,瞬間切換</span></li>
           <li><strong>側邊欄工作階段模式</strong><span class="sub">Workspace ↔ Sessions 切換,依狀態分組檢視</span></li>
-          <li><strong>即時工作階段檢視</strong><span class="sub">訊息 · 工具呼叫 · 任務 · 權限提示</span></li>
+          <li><strong>任何終端機裡的 Claude</strong><span class="sub">不論如何啟動,都有狀態與通知</span></li>
           <li><strong>一鍵繼續</strong><span class="sub">直接在瀏覽器中接續被中斷的工作階段</span></li>
-          <li><strong>自動還原</strong><span class="sub">伺服器重新啟動後找回之前的工作階段</span></li>
-          <li><strong>快速提示詞</strong><span class="sub">登記常用提示詞,一鍵執行</span></li>
-          <li><strong>附件</strong><span class="sub">拖放圖片 · 附加檔案 · 行動裝置可用</span></li>
-          <li><strong>訊息歷史</strong><span class="sub">重複使用先前訊息</span></li>
+          <li><strong>自動還原</strong><span class="sub">重新開機後重新開啟從 bluemux 啟動的對話</span></li>
+          <li><strong>Codex 分頁</strong><span class="sub">聊天檢視 · 快速提示 · 附件 · 訊息紀錄</span></li>
           <li><strong>使用量分析</strong><span class="sub">token · 費用 · 依專案 · 每日報告</span></li>
           <li><strong>速率限制倒數</strong><span class="sub">5 小時 / 7 天剩餘 · 距離重設時間</span></li>
           <li><strong>額度使用警示</strong><span class="sub">側邊欄進度條在 50% · 80% 變 amber · red</span></li>
@@ -642,7 +635,7 @@ isRoot: false
           <span class="category-count">7</span>
         </div>
         <ul class="category-list">
-          <li><strong>響應式 UI</strong><span class="sub">手機 · 平板也能顯示終端 · 時間軸</span></li>
+          <li><strong>響應式 UI</strong><span class="sub">手機 · 平板上的完整終端機</span></li>
           <li><strong>PWA</strong><span class="sub">加入主畫面 · 接近原生應用</span></li>
           <li><strong>Web Push</strong><span class="sub">關閉分頁也能收到通知</span></li>
           <li><strong>多裝置同步</strong><span class="sub">工作區變更即時同步</span></li>
@@ -677,7 +670,7 @@ isRoot: false
       <h2>瀏覽器 ↔ Node.js ↔ tmux · Claude Code.</h2>
       <p class="lead">
         xterm.js 透過 WebSocket 連接 node-pty,node-pty 接到專用 <code>purple</code> socket 的 tmux 工作階段。
-        狀態由 Claude Code hook 與 JSONL 記錄 watcher 共同追蹤。
+        狀態來自 Claude Code 的工作階段檔案,Codex 則透過 hook 取得。
       </p>
 
       <div class="arch-diagram">
@@ -692,8 +685,8 @@ isRoot: false
               <div class="arch-comp-sub">Terminal</div>
             </div>
             <div class="arch-comp">
-              <div class="arch-comp-name">Timeline</div>
-              <div class="arch-comp-sub">events</div>
+              <div class="arch-comp-name">Chat view</div>
+              <div class="arch-comp-sub">Codex</div>
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status</div>
@@ -732,12 +725,12 @@ isRoot: false
             </div>
             <div class="arch-comp">
               <div class="arch-comp-name">Status Manager</div>
-              <div class="arch-comp-sub">process tree + JSONL tail</div>
+              <div class="arch-comp-sub">session files + hooks</div>
             </div>
             <div class="arch-highlights">
               <span class="arch-hl">Binary PTY · 二進位 stdin/out</span>
-              <span class="arch-hl">Hook + 5–15 秒輪詢</span>
-              <span class="arch-hl">攔截權限提示</span>
+              <span class="arch-hl">Claude 工作階段檔案 · Codex hook</span>
+              <span class="arch-hl">需要輸入時推播通知</span>
               <span class="arch-hl">1MB 背壓 · 10 佇列</span>
             </div>
           </div>
@@ -897,15 +890,15 @@ isRoot: false
 
         <details>
           <summary>權限提示能從手機批准嗎?</summary>
-          <p>可以。bluemux 會從終端攔截 Claude Code 的權限對話框,並推送到儀表板和行動通知。
-            隨時隨地都能批准,任務不會被擱置。</p>
+          <p>可以。Claude Code 需要你授權時,手機會收到通知。點選通知即可開啟那個終端機,直接在裡面回應。
+            任務不會再被擱置。</p>
         </details>
 
         <details>
           <summary>系統當機會丟失工作階段嗎?</summary>
           <p>關閉瀏覽器或斷線都沒問題 — tmux 會保留工作階段。
-            整機重新啟動後,bluemux 也會掃描工作區佈局,<strong>並行還原先前的 Claude 工作階段</strong>。
-            無需手動還原。</p>
+            整機重新開機後,bluemux 會還原你的佈局,並<strong>重新開啟從 bluemux 啟動的 Claude 對話</strong>。
+            你自己輸入的 <code>claude</code> 不會重新開啟。</p>
         </details>
 
         <details>

@@ -1,65 +1,34 @@
 ---
 title: Invites de permission
-description: Comment bluemux intercepte les boîtes de dialogue « puis-je exécuter ceci ? » de Claude Code et vous laisse approuver depuis le tableau de bord, le clavier ou votre téléphone.
-eyebrow: Claude Code
+description: bluemux vous prévient sur tous vos appareils quand Claude Code ou Codex attend votre permission, pour qu'aucune tâche ne reste bloquée sans que vous le sachiez.
+eyebrow: Claude Code & Codex
 permalink: /fr/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Claude Code se bloque par défaut sur les dialogues de permission — pour les appels d'outils, les écritures de fichiers, etc. bluemux attrape ces dialogues dès qu'ils apparaissent et les route vers l'appareil dont vous êtes le plus proche.
+Claude Code et Codex s'arrêtent et attendent quand ils ont besoin de votre permission, par exemple pour exécuter une commande ou écrire un fichier. bluemux fait en sorte que vous le remarquiez.
 
-## Ce qui est intercepté
+## Comment vous êtes prévenu
 
-Claude Code déclenche un hook `Notification` pour plusieurs raisons. bluemux ne traite que deux types de notification comme des invites de permission :
+- L'onglet et son espace de travail passent en **saisie requise** (orange), et l'espace affiche « 1 vous attend ».
+- Avec les notifications activées, vos appareils reçoivent un push, même si le navigateur est fermé. Le toucher ouvre l'onglet qui attend. Tant que bluemux est ouvert devant vous sur un appareil, aucun push n'est envoyé.
 
-- `permission_prompt` — le dialogue standard « Autoriser cet outil ? »
-- `worker_permission_prompt` — la même chose depuis un sous-agent
+## Répondre à Claude
 
-Tout le reste (rappels d'inactivité, etc.) est ignoré côté statut et ne fait pas basculer l'onglet en **needs-input** ni n'envoie de push.
+Claude pose sa question dans son terminal, c'est donc là que vous répondez : avec les touches numériques, ou avec les flèches et <kbd>Enter</kbd>. Sur un téléphone, utilisez la barre de touches sous le terminal.
 
-## Ce qui se passe quand un en déclenche
+Une fois que vous avez répondu, le statut repasse de lui-même à **occupé**.
 
-1. Claude Code émet un hook `Notification`. Le script shell `~/.bluemux/status-hook.sh` POST l'événement et le type de notification au serveur local.
-2. Le serveur bascule l'état de l'onglet en **needs-input** (pulsation orange) et diffuse le changement sur le WebSocket de statut.
-3. Le tableau de bord affiche l'invite **en ligne dans la timeline**, avec les mêmes options que Claude proposait — pas de modale, pas de changement de contexte.
-4. Si vous avez accordé la permission de notifications, un Web Push et / ou une notification desktop se déclenche pour `needs-input`.
+## Répondre à Codex
 
-La CLI Claude elle-même attend toujours sur stdin. bluemux lit les options de l'invite depuis tmux et renvoie votre choix quand vous en sélectionnez un.
+Dans un onglet Codex, l'invite apparaît dans la vue de chat. Cliquez sur une option pour répondre. Si les options ne peuvent pas être lues, passez l'onglet en **Terminal** et répondez-y.
 
-## Comment répondre
-
-Trois moyens équivalents :
-
-- **Cliquer** sur l'option dans la timeline.
-- **Presser le numéro** — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> — correspondant à l'index de l'option.
-- **Toucher la push** sur votre téléphone, qui ouvre directement l'invite ; choisissez-y.
-
-Une fois sélectionné, bluemux envoie l'entrée à tmux, l'onglet retransitionne en **busy**, et Claude reprend en plein flux. Vous n'avez rien d'autre à acquitter — le clic *est* l'acquittement.
-
-{% call callout('tip', 'Les invites consécutives se rechargent automatiquement') %}
-Si Claude pose plusieurs questions à la suite, l'invite en ligne se redessine avec les nouvelles options dès que la prochaine `Notification` arrive. Vous n'avez pas besoin de fermer la précédente.
+{% call callout('tip', 'Approuver depuis votre téléphone') %}
+Mettez en place [Tailscale + PWA](/bluemux/fr/docs/quickstart/) pour recevoir le push et répondre loin de votre bureau.
 {% endcall %}
-
-## Flux mobile
-
-Avec la PWA installée et les notifications accordées, Web Push se déclenche que l'onglet du navigateur soit ouvert, en arrière-plan ou fermé :
-
-- La notification dit « Saisie requise » et identifie la session.
-- Toucher l'ouvre bluemux focalisé sur cet onglet.
-- L'invite en ligne est déjà rendue ; choisissez une option en un toucher.
-
-C'est la principale raison de mettre en place [Tailscale + PWA](/bluemux/fr/docs/quickstart/#y-acceacuteder-depuis-votre-teacuteleacutephone) — ça permet aux approbations de vous suivre hors du bureau.
-
-## Quand les options ne peuvent pas être lues
-
-Dans de rares cas (une invite qui a sorti du scrollback tmux avant que bluemux ne puisse la lire), la liste d'options revient vide. La timeline affiche une carte « impossible de lire l'invite » et réessaie jusqu'à quatre fois avec backoff. Si ça échoue toujours, basculez l'onglet en mode **Terminal** et répondez dans la CLI brute — le processus Claude sous-jacent attend toujours.
-
-## Et les rappels d'inactivité ?
-
-Les autres types de notification de Claude — par exemple les rappels d'inactivité — arrivent quand même à l'endpoint hook. Le serveur les loggue mais ne change pas l'état de l'onglet, n'envoie pas de push et n'affiche pas d'invite UI. C'est intentionnel : seuls les événements qui *bloquent* Claude méritent votre attention.
 
 ## Pour aller plus loin
 
-- **[Statut de session](/bluemux/fr/docs/session-status/)** — ce que signifie l'état **needs-input** et comment il est détecté.
-- **[Vue de session en direct](/bluemux/fr/docs/live-session-view/)** — où l'invite en ligne est rendue.
+- **[Statut de session](/bluemux/fr/docs/session-status/)** — ce que signifie **saisie requise** et comment cet état est détecté.
+- **[Notifications Web Push](/bluemux/fr/docs/web-push/)** — activer les alertes sur chaque appareil.
 - **[Compatibilité navigateur](/bluemux/fr/docs/browser-support/)** — exigences Web Push (notamment iOS Safari 16.4+).
