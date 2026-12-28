@@ -88,7 +88,7 @@
     "showContextSize": "Bağlam boyutunu göster",
     "showContextSizeDescription": "Claude'un bağlamının ne kadar dolu olduğunu sekmelerde ve çalışma alanlarında gösterir.",
     "syncTabNames": "Sekme ve Claude için tek ad",
-    "syncTabNamesDescription": "Bir sekmeyi yeniden adlandırmak içindeki Claude oturumunu da yeniden adlandırır; Claude'daki /rename ise sekmeyi yeniden adlandırır.",
+    "syncTabNamesDescription": "Bir sekmeyi yeniden adlandırdığınızda içindeki Claude oturumunun adı da değişir; Claude'da /rename kullandığınızda ise sekmenin adı değişir.",
     "restoreSessions": "Yeniden başlatma sonrası konuşmalar",
     "restoreSessionsDescription": "Bilgisayar veya tmux kapandığında açık olan Claude konuşmalarına ne olacağı.",
     "restoreSessionsOptions": {
