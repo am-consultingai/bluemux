@@ -23,5 +23,7 @@
   "error": "Ocorreu um erro",
   "next": "Proximo",
   "back": "Voltar",
-  "refresh": "Atualizar"
+  "refresh": "Atualizar",
+  "apiEquivalent": "Equivalente em API",
+  "apiEquivalentHint": "Quanto este uso custaria a preços de API. Não é o que você paga com uma assinatura."
 }

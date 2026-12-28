@@ -20,6 +20,7 @@ export interface ITokenBreakdown {
   cacheCreation: number;
   cacheCreation5m: number;
   cacheCreation1h: number;
+  cost: number;
 }
 
 export interface IStatsCacheDailyTokens {
