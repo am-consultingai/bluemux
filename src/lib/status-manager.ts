@@ -431,7 +431,7 @@ class StatusManager {
   private async refreshContext(tabId: string, entry: ITabStatusEntry, options: { force?: boolean } = {}): Promise<void> {
     const live = this.liveTabs.get(tabId);
     const { jsonlPath, agentSessionId } = entry;
-    if (!live || !jsonlPath || !agentSessionId) return;
+    if (!live || !jsonlPath || !agentSessionId || this.tabs.get(tabId) !== entry) return;
     const wait = live.contextReadAt + CONTEXT_READ_INTERVAL_MS - Date.now();
     if (!options.force && wait > 0) {
       live.contextTimer ??= setTimeout(() => {
