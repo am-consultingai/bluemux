@@ -75,7 +75,7 @@ permalink: /zh-CN/docs/first-session/index.html
 
 关掉浏览器吧。你的标签页不会消失 — tmux 在服务端保持它们存活。一小时(或一周)之后刷新,bluemux 会恢复完全相同的布局,包括分割比例和工作目录。
 
-即便服务器重启也能恢复:重启时,bluemux 会从 `~/.bluemux/workspaces.json` 读取保存的布局,在正确的目录下重启 shell,并重新打开由它启动的 Claude 对话。你自己输入的 `claude` 不会重新打开。
+即便服务器重启也能恢复:重启时,bluemux 会从 `~/.bluemux/workspaces.json` 读取保存的布局,在正确的目录下重启 shell,并询问要恢复哪些之前打开的 Claude 对话。
 
 ## 从手机上访问
 

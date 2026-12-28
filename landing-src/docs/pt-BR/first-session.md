@@ -75,7 +75,7 @@ Lista completa em [Atalhos de teclado](/bluemux/pt-BR/docs/keyboard-shortcuts/).
 
 Feche o navegador. Suas abas não vão a lugar nenhum — o tmux as mantém vivas no servidor. Volte daqui a uma hora (ou uma semana), e o bluemux restaura o layout exato, incluindo proporções de divisão e diretórios de trabalho.
 
-Até um reboot do servidor é recuperável: ao reiniciar, o bluemux lê o layout salvo em `~/.bluemux/workspaces.json`, relança shells nos diretórios certos e reabre as conversas do Claude que ele iniciou. Um `claude` que você mesmo digitou não é reaberto.
+Até um reboot do servidor é recuperável: ao reiniciar, o bluemux lê o layout salvo em `~/.bluemux/workspaces.json`, relança shells nos diretórios certos e pergunta quais das conversas abertas do Claude você quer restaurar.
 
 ## Acesse pelo celular
 

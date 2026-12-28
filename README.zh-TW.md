@@ -60,7 +60,7 @@ npx bluemux@latest
 - **Codex 分頁** — 聊天檢視,包含訊息、工具呼叫與權限請求,底層仍是同一個終端機
 - **工作階段列表** — 在單一整合檢視中瀏覽並恢復最近的 Claude 與 Codex 工作階段
 - **一鍵 Resume** — 直接從瀏覽器恢復已中斷的 Claude 或 Codex 工作階段
-- **自動 Resume** — 重新開機後重新開啟從 bluemux 啟動的對話
+- **重新開機後還原** — 詢問要還原哪些先前開啟的 Claude 對話,可全部還原,也可只還原一部分
 - **Codex 輸入列** — 快速提示、附件與訊息紀錄
 - **使用量統計** — Claude + Codex Token、成本、依專案分析、每日 AI 報告
 - **速率限制** — 支援的提供方的 5 小時 / 7 天剩餘額度,重置倒數
@@ -241,7 +241,7 @@ tailscale serve --bg off 28022
 
 **tmux 隔離** — 使用專屬的 `purple` socket,與現有 tmux 完全隔離。無前置鍵,無狀態列。
 
-**自動還原** — 重新開機後,以 `claude --resume {sessionId}` 重新開啟從 bluemux 啟動的 Claude 對話。Codex 工作階段可從工作階段列表恢復,也可使用 `codex resume {sessionId}`。
+**自動還原** — 重新開機後,詢問要還原哪些先前開啟的 Claude 對話,並以 `claude --resume {sessionId}` 繼續。Codex 工作階段可從工作階段列表恢復,也可使用 `codex resume {sessionId}`。
 
 ## License
 

@@ -85,6 +85,13 @@
     "skipPermissionsDescription": "Claude ve Codex ajanları çalıştırılırken izin istemlerini atlar.",
     "showTerminal": "Terminali ajanla göster",
     "showTerminalDescription": "Terminal alanını ajan sekmeleriyle birlikte gösterir. Kapalıyken yeni ajan sekmeleri terminal kapalı olarak açılır.",
+    "restoreSessions": "Yeniden başlatma sonrası konuşmalar",
+    "restoreSessionsDescription": "Bilgisayar veya tmux kapandığında açık olan Claude konuşmalarına ne olacağı.",
+    "restoreSessionsOptions": {
+      "ask": "Bana sor",
+      "all": "Hepsini yeniden aç",
+      "off": "Hiçbir şey yapma"
+    },
     "gitAskProvider": "Git Help Agent",
     "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
     "gitAskProviderOptions": {

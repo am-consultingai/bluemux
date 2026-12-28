@@ -75,13 +75,13 @@ It shouldn't — tmux holds every shell open on the server. If a refresh doesn't
 
 1. Check that the server is still running (`http://localhost:28022/api/health`).
 2. Check that the tmux sessions exist: `tmux -L bluemux ls`.
-3. Look at `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` for errors during `autoResumeOnStartup`.
+3. Look at `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` for errors from `restore`.
 
 If tmux says "no server running", the host rebooted or something killed tmux. Sessions are gone, but the layout (workspaces, tabs, working directories) is preserved in `~/.bluemux/workspaces/{wsId}/layout.json` and gets re-launched on the next bluemux start.
 
 ### A Claude session won't resume
 
-After a reboot, bluemux reopens the conversations it started, not a `claude` you typed yourself. It also doesn't reopen one you had left before. If the corresponding `~/.claude/projects/.../sessionId.jsonl` no longer exists (deleted, archived, or the project moved), the resume fails; start a new conversation.
+After a reboot, bluemux offers the conversations that were open, not one you had left before. If the corresponding `~/.claude/projects/.../sessionId.jsonl` no longer exists (deleted or archived), the conversation isn't listed; start a new one. A greyed-out entry says why it can't be restored: its folder no longer exists, or it is already running somewhere else.
 
 ### My tabs all show "unknown"
 

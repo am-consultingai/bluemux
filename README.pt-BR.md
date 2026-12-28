@@ -60,7 +60,7 @@ E ainda
 - **Abas Codex** — Uma visualização de chat com mensagens, chamadas de ferramentas e solicitações de permissão, sobre o mesmo terminal
 - **Lista de sessões** — Navegue e retome sessões recentes do Claude e do Codex em uma visualização combinada
 - **Resume em um clique** — Retome sessões pausadas do Claude ou do Codex direto do navegador
-- **Resume automático** — As conversas iniciadas pelo bluemux reabrem depois de um reboot
+- **Restauração após um reboot** — Pergunta quais das conversas abertas do Claude restaurar, todas ou algumas
 - **Barra de entrada para o Codex** — Prompts rápidos, anexos e histórico de mensagens
 - **Estatísticas de uso** — Tokens do Claude + Codex, custo, análise por projeto e relatórios de IA diários
 - **Rate limit** — Saldo de 5 horas / 7 dias com contagem regressiva de reset para provedores compatíveis
@@ -241,7 +241,7 @@ Por padrão, o protocolo é HTTP. Sempre use HTTPS ao expor externamente:
 
 **Isolamento do tmux** — Usa um socket `bluemux` dedicado, completamente separado do seu tmux existente. Sem tecla prefixo nem barra de status.
 
-**Recuperação automática** — Depois de um reboot, reabre as conversas do Claude iniciadas pelo bluemux via `claude --resume {sessionId}`. Sessões do Codex podem ser retomadas pela lista de sessões ou com `codex resume {sessionId}`.
+**Recuperação automática** — Depois de um reboot, pergunta quais das conversas abertas do Claude restaurar e as continua via `claude --resume {sessionId}`. Sessões do Codex podem ser retomadas pela lista de sessões ou com `codex resume {sessionId}`.
 
 ## License
 

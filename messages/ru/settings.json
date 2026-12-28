@@ -85,6 +85,13 @@
     "skipPermissionsDescription": "Пропускает запросы разрешений при запуске агентов Claude и Codex.",
     "showTerminal": "Показывать терминал вместе с агентом",
     "showTerminalDescription": "Отображает область терминала рядом с вкладками агента. Если выключено, новые вкладки агента открываются со свёрнутым терминалом.",
+    "restoreSessions": "Разговоры после перезагрузки",
+    "restoreSessionsDescription": "Что делать с разговорами Claude, которые были открыты, когда остановился компьютер или tmux.",
+    "restoreSessionsOptions": {
+      "ask": "Спрашивать",
+      "all": "Открывать все",
+      "off": "Ничего не делать"
+    },
     "gitAskProvider": "Git Help Agent",
     "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
     "gitAskProviderOptions": {

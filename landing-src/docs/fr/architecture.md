@@ -110,7 +110,7 @@ Les scripts hook lisent `~/.bluemux/port` et `~/.bluemux/cli-token` et POST avec
 3. `initAuthCredentials()` — charge le mot de passe haché en scrypt et le secret HMAC dans l'env
 4. `scanSessions()` + `applyConfig()` — nettoie les sessions tmux mortes, applique `tmux.conf`
 5. `initWorkspaceStore()` — charge `workspaces.json` et les `layout.json` par espace
-6. `autoResumeOnStartup()` — relance les shells dans les répertoires sauvegardés, tente une reprise Claude
+6. `autoResumeOnStartup()` — reprend les onglets Codex ; `findLostTerminals()` et `restoreAfterStart()` — trouvent les conversations Claude à proposer ou à rouvrir
 7. `getStatusManager().init()` — démarre le polling de métadonnées
 8. `app.prepare()` (Next.js dev) ou `require('.next/standalone/server.js')` (prod)
 9. `listenOn()` sur `bindPlan.host:port` (`0.0.0.0` ou `127.0.0.1` selon politique d'accès)

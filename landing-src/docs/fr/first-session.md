@@ -75,7 +75,7 @@ Liste complète sur la page [Raccourcis clavier](/bluemux/fr/docs/keyboard-short
 
 Fermez le navigateur. Vos onglets ne disparaissent pas — tmux les maintient ouverts sur le serveur. Revenez une heure plus tard (ou une semaine) et bluemux restaure exactement la même mise en page, y compris les ratios de division et les répertoires de travail.
 
-Même un redémarrage du serveur est récupérable : au démarrage, bluemux lit la mise en page sauvegardée dans `~/.bluemux/workspaces.json`, relance les shells dans les bons répertoires et rouvre les conversations Claude qu'il a lancées. Un `claude` que vous avez tapé vous-même n'est pas rouvert.
+Même un redémarrage du serveur est récupérable : au démarrage, bluemux lit la mise en page sauvegardée dans `~/.bluemux/workspaces.json`, relance les shells dans les bons répertoires et vous demande lesquelles des conversations Claude ouvertes restaurer.
 
 ## Y accéder depuis votre téléphone
 

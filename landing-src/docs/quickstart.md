@@ -48,7 +48,7 @@ From the dashboard:
 2. Pick **Claude** (or just run `claude` in a plain terminal).
 3. bluemux shows its status on the tab and the workspace, and notifies you when it finishes or needs you.
 
-Your session now persists even if you close the browser — tmux keeps the process alive on the server. After a reboot, conversations started from the menu reopen; a `claude` you typed yourself doesn't.
+Your session now persists even if you close the browser — tmux keeps the process alive on the server. After a reboot, bluemux asks which of the open Claude conversations to restore.
 
 ## Reach it from your phone
 

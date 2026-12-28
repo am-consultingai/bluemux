@@ -47,7 +47,7 @@ Panelden:
 2. **Claude**'u seçin (veya basitçe sade bir terminalde `claude` çalıştırın).
 3. bluemux, Claude'un durumunu sekmede ve çalışma alanında gösterir; Claude bitirdiğinde veya size ihtiyaç duyduğunda bildirim gönderir.
 
-Tarayıcıyı kapatsanız bile oturum yaşar — tmux süreci sunucuda canlı tutar. Makine yeniden başlatıldıktan sonra menüden başlatılan konuşmalar tekrar açılır; kendiniz yazıp başlattığınız `claude` açılmaz.
+Tarayıcıyı kapatsanız bile oturum yaşar — tmux süreci sunucuda canlı tutar. Makine yeniden başlatıldıktan sonra bluemux, açık olan Claude konuşmalarından hangilerinin geri yükleneceğini sorar.
 
 ## Telefonunuzdan erişin
 

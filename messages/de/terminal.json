@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "Letzte Sitzung wiederherstellen?",
+    "description": "Diese Claude-Gespräche waren offen, als bluemux zuletzt lief.",
+    "restore": "Wiederherstellen ({count})",
+    "later": "Nicht jetzt",
+    "forget": "Nicht wiederherstellen",
+    "forgetConfirm": "Alle verwerfen? In der Sitzungsliste bleiben sie erhalten.",
+    "back": "Zurück",
+    "restoreOne": "Gespräch wiederherstellen",
+    "openTerminal": "Normales Terminal öffnen",
+    "restoring": "Gespräch wird wiederhergestellt…",
+    "noPrompt": "Noch keine Eingabe",
+    "blocked": {
+      "running": "Läuft bereits",
+      "folder-missing": "Der Ordner existiert nicht mehr"
+    }
+  },
+  "restoreFailed": "Die Gespräche konnten nicht wiederhergestellt werden"
 }

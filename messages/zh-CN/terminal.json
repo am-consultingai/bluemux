@@ -146,5 +146,23 @@
   "codexUpdateRunning": "Updating Codex...",
   "codexUpdateRunningHint": "This can take a few seconds. Codex will restart when the update finishes.",
   "codexUpdateSuccess": "Update finished. Restarting Codex...",
-  "codexUpdateRestarting": "Restarting Codex"
+  "codexUpdateRestarting": "Restarting Codex",
+  "restore": {
+    "title": "要恢复上次的会话吗？",
+    "description": "这些 Claude 对话在 bluemux 上次运行时处于打开状态。",
+    "restore": "恢复 ({count})",
+    "later": "暂不",
+    "forget": "不恢复",
+    "forgetConfirm": "不再恢复所有这些对话吗？它们仍会保留在会话列表中。",
+    "back": "返回",
+    "restoreOne": "恢复对话",
+    "openTerminal": "打开普通终端",
+    "restoring": "正在恢复对话…",
+    "noPrompt": "还没有提示",
+    "blocked": {
+      "running": "已在运行",
+      "folder-missing": "其文件夹已不存在"
+    }
+  },
+  "restoreFailed": "无法恢复这些对话"
 }

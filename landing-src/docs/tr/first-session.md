@@ -75,7 +75,7 @@ Tam liste [Klavye kısayolları](/bluemux/tr/docs/keyboard-shortcuts/) sayfasın
 
 Tarayıcıyı kapatın. Sekmeleriniz hiçbir yere gitmiyor — tmux onları sunucuda açık tutar. Bir saat (veya bir hafta) sonra yenileyin; bluemux bölme oranları ve çalışma dizinleri dahil tam düzeni geri yükler.
 
-Sunucu yeniden başlatması bile geri kazanılabilir: yeniden başlangıçta bluemux kayıtlı düzeni `~/.bluemux/workspaces.json`'dan okur, shell'leri doğru dizinlerde tekrar başlatır ve kendisinden başlatılan Claude konuşmalarını yeniden açar. Kendiniz yazıp başlattığınız `claude` tekrar açılmaz.
+Sunucu yeniden başlatması bile geri kazanılabilir: yeniden başlangıçta bluemux kayıtlı düzeni `~/.bluemux/workspaces.json`'dan okur, shell'leri doğru dizinlerde tekrar başlatır ve açık olan Claude konuşmalarından hangilerinin geri yükleneceğini sorar.
 
 ## Telefonunuzdan erişin
 

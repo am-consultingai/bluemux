@@ -621,7 +621,7 @@ isRoot: false
           <li><strong>Sidebar session mode</strong><span class="sub">Переключение Workspace ↔ Sessions, виды по статусам</span></li>
           <li><strong>Claude в любом терминале</strong><span class="sub">Статус и уведомления, как бы вы его ни запустили</span></li>
           <li><strong>Возобновление в один клик</strong><span class="sub">Продолжить прерванную сессию прямо из браузера</span></li>
-          <li><strong>Авто-восстановление</strong><span class="sub">После перезагрузки снова открывает разговоры, начатые из bluemux</span></li>
+          <li><strong>Авто-восстановление</strong><span class="sub">После перезагрузки предлагает восстановить открытые разговоры Claude</span></li>
           <li><strong>Вкладки Codex</strong><span class="sub">Чат · быстрые промпты · вложения · история сообщений</span></li>
           <li><strong>Аналитика использования</strong><span class="sub">Токены · стоимость · по проектам · ежедневные отчёты</span></li>
           <li><strong>Отсчёт rate limit</strong><span class="sub">Остаток 5ч / 7д · время до сброса</span></li>
@@ -897,8 +897,7 @@ isRoot: false
         <details>
           <summary>Если система упадёт, я потеряю сессии?</summary>
           <p>Закрыть браузер или потерять сеть — не беда: tmux держит сессии живыми.
-            После полной перезагрузки bluemux восстанавливает раскладку и <strong>снова открывает разговоры Claude, начатые из него</strong>.
-            <code>claude</code>, который вы запустили вручную, заново не открывается.</p>
+            После полной перезагрузки bluemux восстанавливает раскладку и <strong>спрашивает, какие разговоры Claude восстановить</strong>: все или часть.</p>
         </details>
 
         <details>
