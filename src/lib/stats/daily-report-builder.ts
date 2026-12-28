@@ -6,6 +6,7 @@ import readline from 'readline';
 import { execFile } from 'child_process';
 import { getShellPath } from '@/lib/preflight';
 import { getConfig, type TNoteSummaryProvider } from '@/lib/config-store';
+import { toLocalDate } from './local-date';
 import { collectJsonlFiles } from './stats-cache';
 import type { IDailyReportDay } from '@/types/stats';
 
@@ -85,7 +86,7 @@ const extractSessionsForDate = async (targetDate: string): Promise<ISessionData[
         try {
           const entry = JSON.parse(line) as Record<string, unknown>;
           const ts = String(entry.timestamp ?? '');
-          if (!ts.startsWith(targetDate)) continue;
+          if (toLocalDate(ts) !== targetDate) continue;
 
           timestamps.push(ts);
           const type = String(entry.type ?? '');
@@ -206,7 +207,7 @@ const extractCodexSessionsForDate = async (targetDate: string): Promise<ISession
             };
           };
           const ts = String(entry.timestamp ?? '');
-          if (!ts.startsWith(targetDate)) continue;
+          if (toLocalDate(ts) !== targetDate) continue;
           timestamps.push(ts);
 
           if (entry.type === 'session_meta' && typeof entry.payload?.cwd === 'string') {
