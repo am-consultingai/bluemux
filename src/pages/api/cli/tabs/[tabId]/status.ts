@@ -3,6 +3,7 @@ import { verifyCliToken } from '@/lib/cli-token';
 import { findTab } from '@/lib/cli-utils';
 import { hasSession, getPaneCurrentCommand } from '@/lib/tmux';
 import { getProviderByPanelType } from '@/lib/providers';
+import { getStatusManager } from '@/lib/status-manager';
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'GET') {
@@ -23,14 +24,16 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!found) return res.status(404).json({ error: 'Tab not found' });
 
   const provider = getProviderByPanelType(found.tab.panelType);
-  const agentSessionId = provider?.readSessionId(found.tab) ?? null;
+  const live = getStatusManager().getLiveAgent(tabId);
+  const agentProviderId = provider?.id ?? live?.providerId ?? null;
+  const agentSessionId = provider ? provider.readSessionId(found.tab) : live?.sessionId ?? null;
   const alive = await hasSession(found.tab.sessionName);
   if (!alive) {
     return res.status(200).json({
       tabId,
       workspaceId,
       alive: false,
-      agentProviderId: provider?.id ?? null,
+      agentProviderId,
       agentSessionId,
       claudeSessionId: agentSessionId,
     });
@@ -43,7 +46,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     alive: true,
     command,
     cliState: found.tab.cliState ?? null,
-    agentProviderId: provider?.id ?? null,
+    agentProviderId,
     agentSessionId,
     // Response key kept as `claudeSessionId` for back-compat with external CLI consumers.
     claudeSessionId: agentSessionId,

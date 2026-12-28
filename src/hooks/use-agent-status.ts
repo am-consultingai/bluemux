@@ -100,6 +100,7 @@ const useAgentStatus = () => {
                 currentProcess: msg.currentProcess,
                 agentProviderId: msg.agentProviderId,
                 agentSessionId: msg.agentSessionId,
+                liveAgent: msg.liveAgent,
                 agentSummary: msg.agentSummary,
                 lastUserMessage: msg.lastUserMessage,
                 lastAssistantMessage: msg.lastAssistantMessage,

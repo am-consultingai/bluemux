@@ -21,6 +21,27 @@ export const getChildPids = async (parentPid: number): Promise<number[]> => {
   }
 };
 
+/** Fields of /proc/<pid>/stat, counted after the command name because that may contain spaces and parentheses. */
+const readLinuxStatField = async (pid: number, index: number): Promise<string | null> => {
+  try {
+    const stat = await fs.readFile(`/proc/${pid}/stat`, 'utf-8');
+    return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[index] ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/** Clock ticks between boot and the start of the process. Linux only. */
+export const getLinuxProcessStartTicks = (pid: number): Promise<string | null> => readLinuxStatField(pid, 19);
+
+export const getParentPid = async (pid: number): Promise<number | null> => {
+  const raw = isLinux
+    ? await readLinuxStatField(pid, 1)
+    : await execFile('ps', ['-p', String(pid), '-o', 'ppid=']).then(({ stdout }) => stdout.trim(), () => null);
+  const parsed = raw ? parseInt(raw, 10) : NaN;
+  return Number.isNaN(parsed) ? null : parsed;
+};
+
 export const getProcessCwd = async (pid: number): Promise<string | null> => {
   if (isLinux) {
     try {

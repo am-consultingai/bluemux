@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import Spinner from '@/components/ui/spinner';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
+import { isAgentTab } from '@/lib/is-agent-tab';
 import type { TPanelType } from '@/types/terminal';
 
 interface ITabStatusIndicatorProps {
@@ -15,7 +16,9 @@ const TabStatusIndicator = ({ tabId, panelType }: ITabStatusIndicatorProps) => {
     (state) => selectTabDisplayStatus(state.tabs, tabId),
   );
 
-  const isAgent = panelType === 'claude-code' || panelType === 'codex-cli';
+  const liveAgent = useTabStore((state) => state.tabs[tabId]?.liveAgent);
+
+  const isAgent = isAgentTab(panelType, liveAgent);
   const visible = isAgent && status !== 'idle';
 
   return (
