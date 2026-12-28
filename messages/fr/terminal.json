@@ -164,5 +164,13 @@
       "folder-missing": "Son dossier n'existe plus"
     }
   },
-  "restoreFailed": "Les conversations n'ont pas pu être restaurées"
+  "restoreFailed": "Les conversations n'ont pas pu être restaurées",
+  "fileLink": {
+    "open": "{key}+clic : ouvrir",
+    "editor": "{key}+clic : ouvrir dans l'éditeur",
+    "show": "{key}+clic : afficher dans son dossier",
+    "blocked": "Ce chemin ne peut pas être ouvert à partir d'ici"
+  },
+  "fileOpenFailed": "Le fichier n'a pas pu être ouvert",
+  "fileOpenBlocked": "Les fichiers dont le chemin contient des virgules ou d'autres caractères spéciaux ne peuvent pas être ouverts à partir d'ici"
 }

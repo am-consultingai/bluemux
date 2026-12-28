@@ -78,7 +78,9 @@
     "offHint": "ヘッダーからエディタボタンを非表示にします。",
     "preview": "プレビュー (サンプルフォルダ)",
     "errorHttpRequired": "URL は http:// または https:// で始まる必要があります。",
-    "errorCustomTemplate": "テンプレートには {folder} または {folderEncoded} を含める必要があります。"
+    "errorCustomTemplate": "テンプレートには {folder} または {folderEncoded} を含める必要があります。",
+    "fileLinks": "Ctrl+クリックでファイルを開く",
+    "fileLinksDescription": "ターミナルのパスを Ctrl+クリック (Mac では ⌘+クリック) するとファイルが開きます。bluemux を実行しているコンピューターのブラウザでのみ使えます。"
   },
   "claude": {
     "skipPermissions": "権限チェックをスキップ",

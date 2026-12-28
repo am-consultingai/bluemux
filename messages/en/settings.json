@@ -78,7 +78,9 @@
     "offHint": "The editor button will be hidden from the header.",
     "preview": "Preview (with sample folder)",
     "errorHttpRequired": "URL must start with http:// or https://",
-    "errorCustomTemplate": "Template must include {folder} or {folderEncoded}"
+    "errorCustomTemplate": "Template must include {folder} or {folderEncoded}",
+    "fileLinks": "Open Files with Ctrl+Click",
+    "fileLinksDescription": "Ctrl+click (⌘+click on a Mac) on a path in the terminal opens the file. Only in a browser on the computer bluemux runs on."
   },
   "claude": {
     "skipPermissions": "Skip Permission Checks",
