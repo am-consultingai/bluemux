@@ -26,6 +26,17 @@ Drag a tab in the tab bar to reorder it. The **+** button at the end of the tab 
 The new-tab menu lets you pick **Claude**, **Codex**, **Session list**, **Terminal**, or **Web browser**. They're all tabs — you can mix them in the same pane and switch between them with the shortcuts above.
 {% endcall %}
 
+## Rename a tab and its Claude
+
+Double-click a tab to rename it. If Claude runs in it, its session gets the same name, so you find it under that name in the session list and in `claude --resume`. The other way round, `/rename` in Claude renames the tab.
+
+- bluemux types the command into Claude only when Claude is idle, its prompt is empty and you haven't pressed a key for a few seconds. Until then it waits; what you are typing isn't touched.
+- Names Claude thinks up by itself don't rename a tab.
+- A name that came from Claude goes when you start another conversation in the tab. One you gave the tab stays.
+- If two running sessions have the same name, Claude adds something to the second one. The tab keeps your name.
+
+Turn it off in **Settings → Agent → One Name for Tab and Claude**.
+
 ## Splitting panes
 
 Tabs share screen space. To see two things at once, split the pane.

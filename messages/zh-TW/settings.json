@@ -87,6 +87,8 @@
     "showTerminalDescription": "在代理分頁旁顯示終端機區域。關閉時，新的代理分頁將以收合的終端機開啟。",
     "showContextSize": "顯示上下文大小",
     "showContextSizeDescription": "在分頁和工作區上顯示 Claude 上下文的使用量。",
+    "syncTabNames": "分頁與 Claude 使用同一名稱",
+    "syncTabNamesDescription": "重新命名分頁時，其中的 Claude 工作階段也會一併重新命名；在 Claude 中使用 /rename 則會重新命名分頁。",
     "restoreSessions": "重新開機後的對話",
     "restoreSessionsDescription": "電腦或 tmux 停止時仍開啟的 Claude 對話如何處理。",
     "restoreSessionsOptions": {

@@ -330,6 +330,14 @@ A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field
 - It is sent only when the displayed number changes, and not saved.
 - **Tokens of a session** are summed only when the tooltip opens (`GET /api/status/usage`, `session-usage.ts`). Claude writes a reply in several lines with the same message id, so each id counts once, with its last usage. The position in the file is remembered for the next time.
 
+### One name for the tab and Claude
+
+- **Claude → tab** (`followName`): the session file has `name`, `nameSource` and `nameSince`. Only `nameSource: user` counts; `auto`, `derived` and `collision` are Claude's own. A rename while bluemux watches always renames the tab; at the start of a conversation only a tab without a name of its own takes it. `nameFrom` in the layout tells from which conversation a tab's name came, so that it goes with the next one.
+- **Tab → Claude** (`renameLiveClaude`, `claude-rename.ts`): `/rename` is pasted without Enter once Claude is idle, the prompt row is empty, the terminal isn't scrolled back and no key was pressed for 3 seconds. Enter follows when the row holds exactly the command. If it doesn't within a second, the text is removed again, one Backspace per character as seen.
+- Meanwhile input from pages is held (`terminal-input-gate.ts`) and passed on afterwards.
+- The first name within 10 seconds after our Enter is the answer to it and changes nothing. Otherwise the later one wins.
+- A conversation resumed in a tab the user named is started with `--name`.
+
 ## Server Restart Policy
 
 The only state that can be lost across a server restart is `busy` (Claude might fire `stop`/`notification` while the server is down). All other states have "the ball in the user's court", so no automatic transitions occur and the persisted value can stay as-is.

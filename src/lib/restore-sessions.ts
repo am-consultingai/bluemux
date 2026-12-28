@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { sendResumeKeys } from '@/lib/auto-resume';
+import { toClaudeName } from '@/lib/claude-rename';
 import { getConfig } from '@/lib/config-store';
 import {
   addTabToPane,
@@ -33,6 +34,7 @@ const STARTING_MS = 15_000;
 const CLAIM_MS = 60_000;
 /** After a tmux reset the old Claude takes a moment to end. */
 const STILL_RUNNING_MS = 5_000;
+const MAX_NAME_COLS = 120;
 const TRANSCRIPT_HEAD_SIZE = 256 * 1024;
 
 interface IRestoreStore {
@@ -198,7 +200,7 @@ const release = (...tabIds: string[]): void => {
 
 /** The user already works in the terminal of the tab, so the conversation gets a tab of its own. */
 const moveToNewTab = async ({ workspaceId, paneId, tab, resume }: ISavedConversation, cwd: string): Promise<ITab> => {
-  const newTab = await addTabToPane(workspaceId, paneId, tab.name, cwd, 'terminal');
+  const newTab = await addTabToPane(workspaceId, paneId, tab.nameFrom ? '' : tab.name, cwd, 'terminal');
   if (!newTab) throw new Error('the pane is gone');
   store.claims.set(newTab.id, 'started');
   try {
@@ -254,6 +256,7 @@ const startConversation = async (tabId: string): Promise<{ tab: ITab; sessionId:
     sessionId: resume.sessionId,
     provider: claudeProvider,
     isNewSession: true,
+    ...(tab.name && !tab.nameFrom && (await getConfig()).syncTabNames !== false ? { name: toClaudeName(tab.name, MAX_NAME_COLS) } : {}),
   });
   if (!isSent) {
     release(target.id);

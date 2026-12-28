@@ -93,3 +93,32 @@ it('saves a conversation resumed from the session list from the moment it is ask
   await saveResumeTarget(tab, claudeProvider, 's');
   expect(tabs()[0].claudeResume).toEqual({ sessionId: 's', cwd: '/w' });
 });
+
+describe('followClaudeName', () => {
+  const follow = async (tab: object, claude: Parameters<typeof store.followClaudeName>[1]) => {
+    save({ id: 'tab-1', sessionName: NAME, ...tab });
+    await store.followClaudeName(NAME, claude);
+    const { name, nameFrom } = tabs()[0];
+    return [name, nameFrom];
+  };
+
+  it.each([
+    ['a tab without a name', { name: '' }, { name: 'fix', isNew: false }, ['fix', 's']],
+    ['a tab the user named', { name: 'mine' }, { name: 'fix', isNew: false }, ['mine', undefined]],
+    ['a tab the user named, on /rename', { name: 'mine' }, { name: 'fix', isNew: true }, ['fix', 's']],
+    ['a tab named by an older conversation', { name: 'old', nameFrom: 'o' }, { name: 'fix', isNew: false }, ['fix', 's']],
+    ['the same, for a conversation without a name', { name: 'old', nameFrom: 'o' }, { name: null, isNew: false }, ['', undefined]],
+    ['a tab the user named, for one without a name', { name: 'mine' }, { name: null, isNew: false }, ['mine', undefined]],
+    ['its own name again', { name: 'fix', nameFrom: 's' }, { name: 'fix', isNew: false }, ['fix', 's']],
+    ['the name the user already gave the tab', { name: 'fix' }, { name: 'fix', isNew: true }, ['fix', undefined]],
+  ])('%s', async (_, tab, claude, expected) => {
+    expect(await follow(tab, { sessionId: 's', ...claude })).toEqual(expected);
+  });
+
+  it('is the user\'s name again once they rename the tab', async () => {
+    save({ id: 'tab-1', sessionName: NAME, name: 'fix', nameFrom: 's' });
+    await store.patchTab('ws-1', 'pane-1', 'tab-1', { name: 'mine' });
+    expect(tabs()[0]).toMatchObject({ name: 'mine' });
+    expect(tabs()[0]).not.toHaveProperty('nameFrom');
+  });
+});

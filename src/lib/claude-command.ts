@@ -17,10 +17,12 @@ export const buildClaudeFlags = async (workspaceId?: string): Promise<string> =>
   return parts.join(' ');
 };
 
-export const buildResumeCommand = async (sessionId: string, workspaceId?: string): Promise<string> => {
+const quoteForShell = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
+
+export const buildResumeCommand = async (sessionId: string, workspaceId?: string, name?: string): Promise<string> => {
   if (!isValidSessionId(sessionId)) {
     throw new Error(`Invalid session ID format: ${sessionId}`);
   }
   const flags = await buildClaudeFlags(workspaceId);
-  return `claude --resume ${sessionId} ${flags}`;
+  return `claude --resume ${sessionId} ${name ? `--name ${quoteForShell(name)} ` : ''}${flags}`;
 };

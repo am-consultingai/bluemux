@@ -6,7 +6,7 @@ import type { ILiveClaudeSession } from '@/lib/providers/claude/live-sessions';
 
 type TSession = ILiveClaudeSession | null;
 
-const h = vi.hoisted(() => ({ forgotten: [] as [string, string][],
+const h = vi.hoisted(() => ({ followed: [] as object[], typed: [] as string[], typeResult: 'sent', syncTabNames: true, forgotten: [] as [string, string][],
   emit: (_name: string, _session: unknown): void => {},
   live: null as unknown,
   tab: {} as Record<string, unknown>,
@@ -44,6 +44,7 @@ vi.mock('@/lib/layout-store', () => ({
     else delete h.tab.claudeResume;
   },
   forgetWaitingClaude: async (name: string, sessionId: string) => { h.forgotten.push([name, sessionId]); },
+  followClaudeName: async (_: string, claude: object) => { h.followed.push(claude); },
   saveTabFolders: async (_: string, folders: Map<string, string>) => { h.folders.push(Object.fromEntries(folders)); },
   parseSessionName: () => null,
   setLayoutReconciler: () => {},
@@ -58,6 +59,8 @@ vi.mock('@/lib/tmux', () => ({
   getSessionPanePid: async () => h.panePid,
   SAFE_SHELLS: new Set(['bash']),
 }));
+vi.mock('@/lib/claude-rename', () => ({ typeRename: async (_: string, name: string) => { h.typed.push(name); return h.typeResult; } }));
+vi.mock('@/lib/config-store', async (original) => ({ ...(await original<object>()), getConfig: async () => ({ syncTabNames: h.syncTabNames }) }));
 vi.mock('@/lib/process-utils', () => ({ getProcessCwds: async (pids: number[]) => new Map(pids.map((pid) => [pid, h.shellFolder])), getChildPids: async () => [], getProcessArgs: async () => null, getProcessCwd: async () => null, isProcessRunning: async () => false }));
 vi.mock('@/lib/rate-limits-watcher', () => ({ createRateLimitsWatcher: () => ({ start: () => {}, stop: () => {} }) }));
 vi.mock('@/lib/session-history', () => ({
@@ -88,7 +91,7 @@ const start = async () => {
 };
 
 const session = (status: string, extra: object = {}): TSession => ({
-  pid: 9, sessionId: 'one', cwd: '/w', startedAt: 1000, status, statusUpdatedAt: ++clock + Date.now(), ...extra,
+  pid: 9, sessionId: 'one', cwd: '/w', startedAt: 1000, name: null, nameSince: 0, status, statusUpdatedAt: ++clock + Date.now(), ...extra,
 }) as TSession;
 const see = (next: TSession) => { h.live = next; h.emit('pt-tab', next); };
 const tab = () => manager.getAllForClient().tab;
@@ -104,7 +107,7 @@ const esc = { type: 'user', message: { content: [{ type: 'text', text: '[Request
 
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-status-'));
-  Object.assign(h, { forgotten: [], folders: [], shellFolder: '/w', pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
+  Object.assign(h, { followed: [], typed: [], typeResult: 'sent', syncTabNames: true, forgotten: [], folders: [], shellFolder: '/w', pasted: [], panePid: 5, command: 'claude', live: null, transcript: path.join(dir, 'one.jsonl'), push: [], history: [], agentWrites: 0 });
   h.tab = { id: 'tab', sessionName: 'pt-tab', name: 'tab', panelType: 'terminal' };
   fs.writeFileSync(h.transcript!, '');
   manager = await start();
@@ -554,5 +557,90 @@ describe('the context', () => {
     await manager.poll();
     expect(tab().context ?? null).toBeNull();
     h.tab.panelType = 'terminal';
+  });
+});
+
+describe('one name for the tab and its Claude', () => {
+  const named = (name: string | null, extra: object = {}) => session('idle', { name, nameSince: Date.now(), ...extra });
+  const last = () => h.followed.at(-1);
+
+  it('follows Claude: at the start as an offer, on /rename at once', async () => {
+    see(named('fix'));
+    await settle();
+    expect(last()).toEqual({ sessionId: 'one', name: 'fix', isNew: false });
+    see(named('better'));
+    await settle();
+    expect(last()).toEqual({ sessionId: 'one', name: 'better', isNew: true });
+    see(named(null, { sessionId: 'two' }));
+    await settle();
+    expect(last()).toEqual({ sessionId: 'two', name: null, isNew: false });
+    expect(h.typed).toEqual([]);
+  });
+
+  it('passes the name of the tab on, and takes the answer for what it is', async () => {
+    see(named('fix'));
+    await settle();
+    const before = h.followed.length;
+    await manager.renameLiveClaude('tab', 'mine');
+    await settle();
+    expect(h.typed).toEqual(['mine']);
+    see(named('mine-cut'));
+    await settle();
+    expect(h.followed).toHaveLength(before);
+    see(named('by hand'));
+    await settle();
+    expect(last()).toMatchObject({ name: 'by hand', isNew: true });
+  });
+
+  it('waits until Claude is idle, and only the last name counts', async () => {
+    see(session('busy'));
+    await settle();
+    await manager.renameLiveClaude('tab', 'a');
+    await manager.renameLiveClaude('tab', 'b');
+    await settle();
+    expect(h.typed).toEqual([]);
+    see(named(null));
+    await vi.waitFor(() => expect(h.typed).toEqual(['b']), 3000);
+  });
+
+  it('tries again after the next key when it was not possible', async () => {
+    const { passInput } = await import('@/lib/terminal-input-gate');
+    see(named(null));
+    await settle();
+    h.typeResult = 'not-now';
+    await manager.renameLiveClaude('tab', 'a');
+    await settle();
+    h.typeResult = 'sent';
+    passInput('pt-tab', '\x1b[<0;1;1M', () => {});
+    await settle();
+    expect(h.typed).toEqual(['a']);
+    passInput('pt-tab', 'x', () => {});
+    await settle(500);
+    expect(h.typed).toEqual(['a']);
+    await vi.waitFor(() => expect(h.typed).toEqual(['a', 'a']), 4000);
+  }, 8000);
+
+  it.each([
+    ['the name is removed', async () => { await manager.renameLiveClaude('tab', ''); }],
+    ['Claude has it already', async () => { see(named('same')); await settle(); await manager.renameLiveClaude('tab', 'same'); }],
+    ['it is switched off', async () => { h.syncTabNames = false; await manager.renameLiveClaude('tab', 'x'); }],
+    ['another conversation started', async () => { see(session('busy')); await settle(); await manager.renameLiveClaude('tab', 'x'); see(named(null, { sessionId: 'two' })); }],
+    ['Claude got a newer name', async () => { see(session('busy')); await settle(); await manager.renameLiveClaude('tab', 'x'); await settle(5); see(session('busy', { name: 'newer', nameSince: Date.now() + 5 })); await settle(); see(named('newer')); }],
+  ])('types nothing when %s', async (_, act) => {
+    see(named(null));
+    await settle();
+    await act();
+    await settle(150);
+    expect(h.typed).toEqual([]);
+  });
+
+  it('ignores a name from before the tab was renamed', async () => {
+    see(session('busy'));
+    await settle();
+    await manager.renameLiveClaude('tab', 'mine');
+    const before = h.followed.length;
+    see(session('busy', { name: 'older', nameSince: Date.now() - 5000 }));
+    await settle();
+    expect(h.followed).toHaveLength(before);
   });
 });

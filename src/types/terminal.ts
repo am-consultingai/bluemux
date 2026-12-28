@@ -45,6 +45,8 @@ export interface ITab {
   cwd?: string;
   panelType?: TPanelType;
   agentState?: IAgentState;
+  /** The conversation the name comes from. Missing if the user gave it to the tab. */
+  nameFrom?: string;
   /** The Claude that runs, or last ran, in a terminal tab. */
   claudeResume?: IClaudeResume;
   lastUserMessage?: string | null;

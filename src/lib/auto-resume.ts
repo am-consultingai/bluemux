@@ -20,6 +20,8 @@ export interface IAutoResumeTarget {
   sessionId: string;
   provider: IAgentProvider;
   isNewSession?: boolean;
+  /** For the conversation, if the user named the tab. */
+  name?: string;
 }
 
 const findAutoResumeTargets = async (): Promise<IAutoResumeTarget[]> => {
@@ -103,6 +105,7 @@ export const sendResumeKeys = async (target: IAutoResumeTarget): Promise<boolean
 
     const resumeCmd = await target.provider.buildResumeCommand(target.sessionId, {
       workspaceId: target.workspaceId,
+      name: target.name,
     });
     log.debug(`Sending resume: ${target.tmuxSession} → ${target.sessionId}`);
     await sendKeysSeparated(target.tmuxSession, resumeCmd);

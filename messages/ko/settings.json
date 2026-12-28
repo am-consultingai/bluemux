@@ -87,6 +87,8 @@
     "showTerminalDescription": "에이전트 화면과 함께 터미널 영역을 표시합니다. 끄면 새 에이전트 탭이 터미널이 닫힌 상태로 시작됩니다.",
     "showContextSize": "컨텍스트 크기 표시",
     "showContextSizeDescription": "Claude의 컨텍스트가 얼마나 찼는지 탭과 Workspace에 표시합니다.",
+    "syncTabNames": "탭과 Claude에 같은 이름 사용",
+    "syncTabNamesDescription": "탭 이름을 바꾸면 그 안의 Claude 세션 이름도 바뀌고, Claude에서 /rename을 쓰면 탭 이름이 바뀝니다.",
     "restoreSessions": "재부팅 후 대화",
     "restoreSessionsDescription": "컴퓨터나 tmux가 종료될 때 열려 있던 Claude 대화를 어떻게 처리할지 선택합니다.",
     "restoreSessionsOptions": {
