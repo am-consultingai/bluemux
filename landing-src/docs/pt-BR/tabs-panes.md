@@ -26,6 +26,17 @@ Arraste uma aba na barra de abas para reordenar. O botão **+** ao final da barr
 O menu de nova aba permite escolher **Claude**, **Codex**, **Lista de sessoes**, **Terminal** ou **Web Browser**. Todos são abas — você pode misturá-los no mesmo painel e alternar com os atalhos acima.
 {% endcall %}
 
+## Renomear uma aba e o Claude dela
+
+Clique duas vezes em uma aba para renomeá-la. Se o Claude estiver rodando nela, a sessão recebe o mesmo nome, e é com ele que você a encontra na lista de sessões e no `claude --resume`. No sentido inverso, `/rename` no Claude renomeia a aba.
+
+- O bluemux só digita o comando no Claude quando o Claude está ocioso, o campo de entrada dele está vazio e você não pressiona nenhuma tecla há alguns segundos. Até lá, ele espera; o que você estiver digitando não é alterado.
+- Nomes que o Claude inventa por conta própria não renomeiam a aba.
+- Um nome que veio do Claude some quando você inicia outra conversa na aba. Um nome que você deu à aba permanece.
+- Se duas sessões em execução tiverem o mesmo nome, o Claude acrescenta algo ao da segunda. A aba mantém o seu nome.
+
+Para desativar, vá em **Configurações → Agente → Um só nome para a aba e o Claude**.
+
 ## Dividindo painéis
 
 As abas compartilham o mesmo espaço de tela. Para ver duas coisas ao mesmo tempo, divida o painel.
