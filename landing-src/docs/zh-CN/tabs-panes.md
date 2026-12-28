@@ -70,6 +70,10 @@ permalink: /zh-CN/docs/tabs-panes/index.html
 |---|---|---|
 | 清屏 | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## 粘贴
+
+在 Linux 和 Windows 上,<kbd>Ctrl+V</kbd> 粘贴文本。如果剪贴板里没有文本,比如只有一张图片,按键会直接传给程序,Claude Code 就能自己读取图片。在 vim 里,用 <kbd>Ctrl+Q</kbd> 开始块选择。
+
 ## 标签页扛得住一切
 
 关闭标签页会终止其 tmux 会话。关闭 *浏览器*、刷新或断网都不会 — 每个标签页都在服务端继续运行。重新打开时,相同的窗格、分割和标签页都会回来。

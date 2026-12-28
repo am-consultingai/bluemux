@@ -100,15 +100,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Saf önbellek. `~/.claude/projects/**/*.jsonl`'den türetilir — bluemux yalnızca o dizini okur.
+`~/.claude/projects/**/*.jsonl`'den türetilir — bluemux yalnızca o dizini okur.
 
 | Dosya | İçerik |
 |---|---|
-| `cache.json` | Gün başına toplamlar: mesajlar, oturumlar, araç çağrıları, saatlik sayımlar, model başına token kullanımı |
-| `uptime-cache.json` | Gün başına çalışma süresi / aktif dakika toplaması |
+| `index/*.json` | Konuşma başına küçük kayıtlar: zamanlar, kimlikler, araç çağrıları ve token kullanımı; metin asla saklanmaz. Böylece sonraki istek yalnızca yeni olanı okur |
+| `legacy-days.json` | `index/` öncesinde silinmiş konuşmaların günlük toplamları |
 | `daily-reports/{YYYY-MM-DD}.json` | AI tarafından üretilen günlük özet |
 
-Bir sonraki istatistik isteğinde yeniden hesaplamayı zorlamak için tüm klasörü silin.
+Klasörü silmek yeniden hesaplamayı zorlar, ancak Claude Code'un o zamandan beri sildiği konuşmaların istatistikleri kaybolur.
 
 ## Sıfırlama matrisi
 

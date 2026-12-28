@@ -34,6 +34,7 @@ const markdownClass = 'prose prose-sm prose-invert max-w-none text-foreground/80
 
 const DailyReportSection = ({ days, cache, onCacheUpdate, batchActions, onBatchRunningChange }: IDailyReportSectionProps) => {
   const t = useTranslations('stats');
+  const tc = useTranslations('common');
   const locale = useConfigStore((s) => s.locale);
   const noteSummaryProvider = useConfigStore((s) => s.noteSummaryProvider);
   const [generating, setGenerating] = useState<string | null>(null);
@@ -168,7 +169,8 @@ const DailyReportSection = ({ days, cache, onCacheUpdate, batchActions, onBatchR
                   </>
                 )}
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  {t('sessionCount', { count: day.sessionCount })} · {formatCostWithComma(day.cost)}
+                  {t('sessionCount', { count: day.sessionCount })} ·{' '}
+                  <span title={tc('apiEquivalentHint')}>{formatCostWithComma(day.cost)}</span>
                 </span>
               </div>
             </div>
