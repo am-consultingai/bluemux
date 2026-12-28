@@ -1234,7 +1234,7 @@ ipcMain.handle('get-system-resources', () => {
   };
 });
 
-app.on('ready', bootstrap);
+app.on('ready', startApp);
 
 app.on('activate', () => {
   const primary = getPrimaryWindow();
