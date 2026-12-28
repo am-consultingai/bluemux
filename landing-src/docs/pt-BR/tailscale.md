@@ -65,14 +65,14 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
   proxy_read_timeout 86400;
 }
 ```
 
 Caddy é mais simples — `reverse_proxy 127.0.0.1:28022` lida automaticamente com os headers de upgrade.
 
-Sem o forwarding de `Upgrade` / `Connection`, o painel renderiza, mas os terminais nunca conectam e o status fica travado. Se algo parece meio funcionando, suspeite desses headers primeiro.
+Sem o forwarding de `Upgrade` / `Connection`, o painel renderiza, mas os terminais nunca conectam e o status fica travado. Se algo parece meio funcionando, suspeite desses headers primeiro. `Host $http_host` também importa: o bluemux recusa requisições cuja origem não é o endereço que você abriu.
 
 ## Solucionando problemas
 

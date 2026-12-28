@@ -154,9 +154,11 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
 }
 ```
+
+ページは読み込まれるのに、保存、ログイン、ターミナルが **403** で失敗する場合、プロキシがブラウザに表示されているアドレスを渡していません。bluemux は他のサイトからのリクエストを拒否し、両方のアドレスをログに記録します (`refused a request from another site`)。上記の `Host $http_host` で直ります。
 
 Caddy: WebSocket 転送はデフォルトです。`reverse_proxy 127.0.0.1:28022` だけで OK。
 

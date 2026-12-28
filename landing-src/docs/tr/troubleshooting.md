@@ -154,9 +154,11 @@ location / {
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
-  proxy_set_header Host $host;
+  proxy_set_header Host $http_host;
 }
 ```
+
+Sayfalar yükleniyor ama kaydetme, oturum açma veya terminaller **403** ile başarısız oluyorsa, proxy tarayıcınızdaki adresi iletmiyordur. bluemux başka sitelerden gelen istekleri reddeder ve iki adresi de log'a yazar (`refused a request from another site`). Yukarıdaki gibi `Host $http_host` kullanmak bunu çözer.
 
 Caddy: WebSocket yönlendirme varsayılandır; sadece `reverse_proxy 127.0.0.1:28022`.
 

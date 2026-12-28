@@ -6,6 +6,7 @@ import { createConnection } from 'net';
 import path from 'path';
 import next from 'next';
 import { WebSocketServer } from 'ws';
+import { isSameOrigin, logRefusedOrigin } from './src/lib/request-origin';
 import { verifySessionToken, SESSION_COOKIE, extractCookie } from './src/lib/auth';
 import { handleConnection, gracefulShutdown } from './src/lib/terminal-server';
 import { handleInstallConnection, gracefulInstallShutdown } from './src/lib/install-server';
@@ -35,6 +36,14 @@ import pkg from './package.json';
 
 const log = createLogger('server');
 const dev = process.env.NODE_ENV !== 'production';
+
+/** A page of another site, or of another port on this computer, must not reach the terminals. */
+const isFromOurPages = ({ headers }: IncomingMessage): boolean => {
+  const originHeaders = { origin: headers.origin, host: headers.host, forwardedHost: headers['x-forwarded-host'] };
+  if (isSameOrigin(originHeaders)) return true;
+  logRefusedOrigin(originHeaders);
+  return false;
+};
 
 const verifyWebSocketAuth = async (request: IncomingMessage): Promise<boolean> => {
   const value = extractCookie(request.headers.cookie ?? '', SESSION_COOKIE);
@@ -223,6 +232,12 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
       return;
     }
 
+    if (!isFromOurPages(request)) {
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+
     if (NO_AUTH_WS_PATHS.has(url.pathname)) {
       handleWsUpgrade(wsServers, request, socket, head, port);
       return;
@@ -291,6 +306,12 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
       return;
     }
     const url = new URL(request.url ?? '', `http://localhost:${port}`);
+
+    if (!isFromOurPages(request)) {
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      socket.destroy();
+      return;
+    }
 
     if (NO_AUTH_WS_PATHS.has(url.pathname)) {
       handleWsUpgrade(wsServers, request, socket, head, port);
