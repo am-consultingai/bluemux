@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Everything is local under `~/.bluemux/`. Nothing leaves your machine. The login 
 ### I forgot my password
 
 Delete `~/.bluemux/config.json` and restart. Onboarding starts over. Workspaces, layouts, and history are kept (they're separate files).
+
+### bluemux doesn't start: `config.json is damaged`
+
+bluemux doesn't guess, because a missing password would open the setup to everybody. Repair `~/.bluemux/config.json`, or move it away to go through the setup again.
 
 ### Tab indicator stuck on "busy" forever
 

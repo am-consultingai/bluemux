@@ -1,13 +1,15 @@
+import { signSessionToken, buildCookieHeader, isSecureRequest } from '@/lib/auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getConfig, updateConfig, hashPassword, generateSecret } from '@/lib/config-store';
 import type { IConfigData } from '@/lib/config-store';
+import { setSignIn, type TSignIn } from '@/lib/local-sign-in';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
 import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 
 const ALLOWED_FIELDS: (keyof Omit<IConfigData, 'updatedAt' | 'authSecret'>)[] = [
-  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'networkAccess',
+  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'signIn', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'networkAccess',
 ];
 
 const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
@@ -87,6 +89,20 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(400).json({ error: 'toastDuration must be a number between 1000 and 60000.' });
     }
 
+    if ('signIn' in updates && !['password', 'none-here'].includes(updates.signIn as string)) {
+      return res.status(400).json({ error: 'signIn must be one of: password, none-here.' });
+    }
+
+    if ('signIn' in updates || 'networkAccess' in updates) {
+      const current = await getConfig();
+      const hasPassword = !!current.authPassword || !!updates.authPassword;
+      const isWithout = (updates.signIn ?? current.signIn) === 'none-here';
+      // Without one nobody could get in there
+      if (!hasPassword && (!isWithout || (updates.networkAccess ?? 'localhost') !== 'localhost')) {
+        return res.status(400).json({ error: 'Set a password first.' });
+      }
+    }
+
     if (typeof updates.authPassword === 'string' && updates.authPassword) {
       const hashed = await hashPassword(updates.authPassword as string);
       const secret = generateSecret();
@@ -97,11 +113,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
       process.env.AUTH_PASSWORD = hashed;
       process.env.NEXTAUTH_SECRET = secret;
+      // All sessions end with the old secret, but this page goes on
+      res.setHeader('Set-Cookie', buildCookieHeader(await signSessionToken(), isSecureRequest(req)));
     } else {
       delete updates.authPassword;
       await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>);
     }
 
+    if ('signIn' in updates) setSignIn(updates.signIn as TSignIn);
     if ('networkAccess' in updates) {
       updateAccessFromConfig(updates.networkAccess as TNetworkAccess);
     }

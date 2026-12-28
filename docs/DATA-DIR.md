@@ -53,6 +53,7 @@ App-wide settings. `authPassword` is scrypt-hashed (`scrypt:{salt}:{hash}`); del
 | Key | Meaning |
 | --- | --- |
 | `authPassword` | scrypt hash of the login password |
+| `signIn` | `none-here`: pages opened on this computer need no password (`src/lib/local-sign-in.ts`). Missing: they do |
 | `authSecret` | HMAC secret for session tokens (32 bytes hex) |
 | `appTheme` | `light` / `dark` |
 | `terminalTheme` | `{ light, dark }` xterm.js theme names |

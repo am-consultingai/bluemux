@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import useTabStore, { selectGlobalStatus } from '@/hooks/use-tab-store';
+import useNeedsNoPassword from '@/hooks/use-needs-no-password';
 import AppLogo from '@/components/layout/app-logo';
 import { useNotificationCount } from '@/components/features/workspace/notification-sheet';
 import EditWorkspaceDialog from '@/components/features/workspace/edit-workspace-dialog';
@@ -33,6 +34,7 @@ const handleLogout = async () => {
 const AppHeader = ({ onMenuOpen, workspaceId, workspaceName }: IAppHeaderProps) => {
   const t = useTranslations('header');
   const tc = useTranslations('common');
+  const needsNoPassword = useNeedsNoPassword();
   const hasBusy = useTabStore((s) => selectGlobalStatus(s.tabs).busyCount > 0);
   const { attentionCount, busyCount } = useNotificationCount();
   const sessionsBadge = attentionCount + busyCount;
@@ -76,7 +78,7 @@ const AppHeader = ({ onMenuOpen, workspaceId, workspaceName }: IAppHeaderProps) 
 
       <TooltipProvider>
         <div className="flex items-center gap-1">
-          <AlertDialog>
+          {!needsNoPassword && <AlertDialog>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -107,7 +109,7 @@ const AppHeader = ({ onMenuOpen, workspaceId, workspaceName }: IAppHeaderProps) 
                 <AlertDialogAction onClick={handleLogout}>{tc('logout')}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
-          </AlertDialog>
+          </AlertDialog>}
         </div>
       </TooltipProvider>
       {workspaceId && workspaceName && (

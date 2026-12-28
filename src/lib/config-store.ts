@@ -4,6 +4,7 @@ import os from 'os';
 import crypto from 'crypto';
 import { broadcastSync } from '@/lib/sync-server';
 import { createLogger } from '@/lib/logger';
+import type { TSignIn } from '@/lib/local-sign-in';
 import type { TNetworkAccess } from '@/lib/network-access';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
@@ -18,6 +19,8 @@ const log = createLogger('config');
 export interface IConfigData {
   authPassword?: string;
   authSecret?: string;
+  /** `none-here`: pages opened on this computer need no password. Missing: they do. */
+  signIn?: TSignIn;
   appTheme?: string;
   terminalTheme?: { light: string; dark: string };
   customCSS?: string;
@@ -73,14 +76,27 @@ const emptyConfig = (): IConfigData => ({
   updatedAt: new Date().toISOString(),
 });
 
-export const readConfig = async (): Promise<IConfigData | null> => {
+export class ConfigUnreadableError extends Error {}
+
+/** null only if there is no file. A damaged one must not look like a new installation, which anybody can set up. */
+const readConfigFile = async (): Promise<IConfigData | null> => {
+  let raw: string;
   try {
-    const raw = await fs.readFile(CONFIG_FILE, 'utf-8');
-    return JSON.parse(raw) as IConfigData;
-  } catch {
-    return null;
+    raw = await fs.readFile(CONFIG_FILE, 'utf-8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw new ConfigUnreadableError(`${CONFIG_FILE} can't be read: ${(err as Error).message}`);
   }
+  try {
+    const data = JSON.parse(raw) as IConfigData | null;
+    if (data && typeof data === 'object') return data;
+  } catch {
+    // reported below
+  }
+  throw new ConfigUnreadableError(`${CONFIG_FILE} is damaged. Repair it, or move it away to set bluemux up again.`);
 };
+
+export const readConfig = (): Promise<IConfigData | null> => readConfigFile().catch(() => null);
 
 export const writeConfig = async (data: IConfigData): Promise<void> => {
   const { updatedAt: _, ...rest } = data;
@@ -142,20 +158,24 @@ export const getConfig = async (): Promise<IConfigData> => {
 
 export const updateConfig = async (updates: Partial<Omit<IConfigData, 'updatedAt'>>): Promise<void> =>
   withLock(async () => {
-    const data = (await readConfig()) ?? emptyConfig();
+    const data = (await readConfigFile()) ?? emptyConfig();
     Object.assign(data, updates);
     await writeConfig(data);
   });
 
 export const needsSetup = async (): Promise<boolean> => {
-  const data = await readConfig();
-  return !isHashedPassword(data?.authPassword);
+  try {
+    const data = await readConfigFile();
+    return !isHashedPassword(data?.authPassword) && data?.signIn !== 'none-here';
+  } catch {
+    return false;
+  }
 };
 
 export const initConfigStore = async (): Promise<void> => {
   await fs.mkdir(BASE_DIR, { recursive: true });
 
-  const existing = await readConfig();
+  const existing = await readConfigFile();
   if (existing) {
     log.debug('config.json loaded');
     return;

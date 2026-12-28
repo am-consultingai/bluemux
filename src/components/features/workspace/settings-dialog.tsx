@@ -1076,6 +1076,8 @@ const AuthTab = () => {
   const tc = useTranslations('common');
   const hasAuthPassword = useConfigStore((state) => state.hasAuthPassword);
   const changePassword = useConfigStore((state) => state.changePassword);
+  const signIn = useConfigStore((state) => state.signIn);
+  const setSignIn = useConfigStore((state) => state.setSignIn);
   const [localPassword, setLocalPassword] = useState('');
   const [passwordTouched, setPasswordTouched] = useState(false);
 
@@ -1113,6 +1115,20 @@ const AuthTab = () => {
           </Button>
         </div>
       </Field>
+
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-0.5">
+          <Label htmlFor="no-password-here" className="text-sm font-medium">{t('noPasswordHere')}</Label>
+          <p className="text-sm text-muted-foreground">{t('noPasswordHereDescription')}</p>
+          {!hasStoredPassword && <p className="text-sm text-muted-foreground">{t('noPasswordHereNeedsPassword')}</p>}
+        </div>
+        <Switch
+          id="no-password-here"
+          checked={signIn === 'none-here'}
+          disabled={!hasStoredPassword}
+          onCheckedChange={(checked) => setSignIn(checked ? 'none-here' : 'password')}
+        />
+      </div>
 
       <FieldDescription>
         {t('resetHint', { action: isElectron ? t('restartApp') : t('restartServer') })}
@@ -1214,6 +1230,7 @@ const SystemTab = () => {
   useEffect(() => {
     setPendingNetworkAccess(networkAccess);
   }, [networkAccess]);
+  const hasAuthPassword = useConfigStore((s) => s.hasAuthPassword);
   const hasNetworkAccessChange = pendingNetworkAccess !== networkAccess;
   const needsRestart = bindHostIsLocal && pendingNetworkAccess !== 'localhost';
 
@@ -1251,7 +1268,7 @@ const SystemTab = () => {
               className="flex cursor-pointer items-start gap-3 rounded-md border bg-background px-3 py-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
               aria-disabled={hostEnvLocked || undefined}
             >
-              <RadioGroupItem value={opt} id={`network-access-${opt}`} className="mt-0.5" />
+              <RadioGroupItem value={opt} id={`network-access-${opt}`} disabled={!hasAuthPassword && opt !== 'localhost'} className="mt-0.5" />
               <div className="flex-1 space-y-0.5">
                 <p className="text-sm font-medium">{t(`networkAccessOptions.${opt}.label`)}</p>
                 <p className="text-xs text-muted-foreground">{t(`networkAccessOptions.${opt}.description`)}</p>
@@ -1262,7 +1279,7 @@ const SystemTab = () => {
         {!hostEnvLocked && (
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
-              {needsRestart ? t('restartRequired') : ''}
+              {!hasAuthPassword ? t('networkAccessNeedsPassword') : needsRestart ? t('restartRequired') : ''}
             </p>
             <Button
               size="sm"
