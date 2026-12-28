@@ -44,6 +44,10 @@ Si un reverse proxy pasa el host sin el puerto, como hace `$host` en nginx, solo
 
 Hasta que se defina la primera contraseña, la configuración inicial solo funciona si abres bluemux en `localhost`, una dirección IP o un nombre `.ts.net`. En un servidor iniciado con `INIT_PASSWORD`, funciona en cualquier dirección, después de iniciar sesión con esa contraseña.
 
+## Archivos abiertos desde la terminal
+
+No se puede confiar en lo que muestra una terminal, así que <kbd>Ctrl</kbd> + clic solo abre una lista fija de tipos de archivo; todo lo que podría ejecutarse solo se muestra en su carpeta. Las páginas web (`html`) están en la lista, y sus scripts se ejecutan en tu navegador como los de cualquier página que hayas descargado. Consulta [Integración con el editor](/bluemux/es/docs/editor-integration/).
+
 ## HTTPS para acceso externo
 
 El bind por defecto es `localhost`, sirviendo HTTP plano. Está bien en la misma máquina — pero en el momento que llegas a bluemux desde otro dispositivo, deberías estar sobre HTTPS.

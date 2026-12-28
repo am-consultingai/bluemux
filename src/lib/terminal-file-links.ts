@@ -1,10 +1,13 @@
 import type { IBuffer, IDisposable, ILink, Terminal } from '@xterm/xterm';
+import { isMac } from '@/lib/keyboard-shortcuts';
 import { findPathCandidates, pickPaths } from '@/lib/file-path-text';
 import type { IPathCandidate } from '@/lib/file-path-text';
 import type { TOpenAction } from '@/types/open-file';
 
 const MAX_WRAPPED_ROWS = 5;
-const MAX_CHECKED = 20;
+const MAX_CHECKED = 50;
+/** So that the pointer can cross many rows without asking for each. */
+const ASK_DELAY_MS = 80;
 
 export interface IFileLink {
   path: string;
@@ -66,18 +69,44 @@ const readLogicalLine = (terminal: Terminal, y: number): ILogicalLine => {
   return line;
 };
 
-/** Ctrl+click (Cmd+click) on the path of an existing file. To be attached after all other kinds of links. */
+interface IPlacedLink extends IFileLink {
+  /** Where the path stands, and what stood there when the server was asked. */
+  cells: ILogicalLine['cells'];
+  text: string;
+}
+
+const readCells = (terminal: Terminal, cells: ILogicalLine['cells']): string => {
+  const buffer = terminal.buffer.active;
+  let text = '';
+  let previous: { x: number; y: number } | null = null;
+  for (const cell of cells) {
+    // Characters outside the basic plane take two places in a string, but one cell
+    if (previous?.x !== cell.x || previous.y !== cell.y) text += buffer.getLine(cell.y)?.getCell(cell.x)?.getChars() || ' ';
+    previous = cell;
+  }
+  return text;
+};
+
+/** Ctrl+click (Cmd+click on a Mac) on the path of an existing file. To be attached after all other kinds of links. */
 export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkHandlers): IDisposable => {
   const element = terminal.element;
-  let hovered: IFileLink | null = null;
+  let hovered: IPlacedLink | null = null;
+  let pressed: IPlacedLink | null = null;
+  let latestRequest = 0;
+  let askTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const setHovered = (link: IFileLink | null): void => {
+  const setHovered = (link: IPlacedLink | null): void => {
+    if (hovered === link) return;
     hovered = link;
     handlers.onHover(link);
   };
+  // Rows are redrawn in place, and xterm keeps the links it once got for a row
+  const isStillThere = (link: IPlacedLink): boolean => readCells(terminal, link.cells) === link.text;
 
   const provider = terminal.registerLinkProvider({
     provideLinks: (row, callback) => {
+      const request = ++latestRequest;
+      clearTimeout(askTimer);
       if (!handlers.isEnabled()) {
         callback(undefined);
         return;
@@ -93,50 +122,66 @@ export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkH
       }
 
       const toLink = ({ start, end, path, line, column }: IPathCandidate, action: TOpenAction): ILink => {
-        const link: IFileLink = { path, line, column, action };
+        const placed: IPlacedLink = { path, line, column, action, cells: cells.slice(start, end), text: path };
         const last = cells[end - 1];
         return {
           text: path,
           range: { start: { x: cells[start].x + 1, y: cells[start].y + 1 }, end: { x: last.x + 1, y: last.y + 1 } },
           // The click is handled below, before tmux gets it
           activate: () => {},
-          hover: () => setHovered(link),
+          hover: () => setHovered(isStillThere(placed) ? placed : null),
           leave: () => setHovered(null),
         };
       };
-      handlers.check([...new Set(candidates.map(({ path }) => path))]).then(
-        (actions) => callback(pickPaths(candidates, (path) => actions.has(path)).map((it) => toLink(it, actions.get(it.path)!))),
-        () => callback(undefined),
-      );
+      askTimer = setTimeout(() => {
+        handlers.check([...new Set(candidates.map(({ path }) => path))])
+          .catch(() => new Map<string, TOpenAction>())
+          .then((actions) => {
+            // xterm would take a late answer for the row the pointer is on now
+            if (request !== latestRequest) return;
+            callback(pickPaths(candidates, (path) => actions.has(path)).map((it) => toLink(it, actions.get(it.path)!)));
+          });
+      }, ASK_DELAY_MS);
     },
   });
+  const render = terminal.onRender(() => {
+    if (hovered && !isStillThere(hovered)) setHovered(null);
+  });
 
-  let pressed: IFileLink | null = null;
   const swallow = (event: MouseEvent): void => {
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  // tmux and full-screen programs get every click xterm sees
-  const handleDown = (event: MouseEvent): void => {
-    if (!hovered || event.button !== 0 || !(event.ctrlKey || event.metaKey)) return;
-    pressed = hovered;
-    swallow(event);
-  };
   const handleUp = (event: MouseEvent): void => {
-    if (!pressed || event.button !== 0) return;
+    if (event.button !== 0) return;
+    document.removeEventListener('mouseup', handleUp, true);
     const link = pressed;
     pressed = null;
+    if (!link) return;
     swallow(event);
-    if (link === hovered) handlers.open(link);
+    if (link === hovered && isStillThere(link)) handlers.open(link);
+  };
+  // tmux and full-screen programs get every click xterm sees
+  const handleDown = (event: MouseEvent): void => {
+    pressed = null;
+    // On a Mac, Ctrl+click is the right click
+    const isModified = isMac ? event.metaKey : event.ctrlKey;
+    if (!hovered || event.button !== 0 || !isModified || !isStillThere(hovered)) return;
+    pressed = hovered;
+    swallow(event);
+    // The button can be released anywhere
+    document.addEventListener('mouseup', handleUp, true);
   };
   element?.addEventListener('mousedown', handleDown, true);
-  element?.addEventListener('mouseup', handleUp, true);
 
   return {
     dispose: () => {
+      latestRequest++;
+      clearTimeout(askTimer);
       provider.dispose();
+      render.dispose();
       element?.removeEventListener('mousedown', handleDown, true);
-      element?.removeEventListener('mouseup', handleUp, true);
+      document.removeEventListener('mouseup', handleUp, true);
       setHovered(null);
     },
   };

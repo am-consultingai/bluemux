@@ -9,11 +9,14 @@ import { getSessionCwd } from '@/lib/tmux';
 
 const log = createLogger('open-file');
 
+const positionSchema = z.number().int().min(1).max(10_000_000).optional().catch(undefined);
+
 const bodySchema = z.object({
   tabId: z.string(),
   path: z.string().max(1_000),
-  line: z.number().int().positive().optional(),
-  column: z.number().int().positive().optional(),
+  // Whatever else a program prints there, the file itself can be opened
+  line: positionSchema,
+  column: positionSchema,
 });
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {

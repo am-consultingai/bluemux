@@ -75,6 +75,18 @@ bluemux valida la plantilla al guardar y rechaza una sin marcador.
 
 Elige **Desactivado**. El botón desaparece de la cabecera del espacio de trabajo.
 
+## Abrir archivos desde la terminal
+
+Mantén pulsada <kbd>Ctrl</kbd> (<kbd>⌘</kbd> en Mac) y haz clic en una ruta que haya mostrado un programa, como `src/app.ts:12` o `~/report.pdf`. Mientras el puntero está encima, una indicación en la parte inferior te dice qué hará el clic:
+
+- **El código y el texto** se abren en tu editor, en la línea correcta, si es VS Code, VS Code Insiders, Cursor, Windsurf o Zed.
+- **Los documentos, imágenes y páginas web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) se abren en su aplicación predeterminada.
+- **Todo lo demás** solo se muestra en su carpeta, porque abrir un script o un programa lo ejecutaría.
+
+Solo las rutas que existen se convierten en enlaces. Funcionan en un navegador del equipo donde se ejecuta bluemux, no en otros dispositivos. En WSL, los archivos se abren en Windows; si una ruta contiene comas u otros caracteres especiales, bluemux no la abre allí.
+
+Puedes desactivarlo en **Configuración → Editor → Abrir archivos con Ctrl+clic**.
+
 ## Siguientes pasos
 
 - **[Barra lateral y opciones de Claude](/bluemux/es/docs/sidebar-options/)** — reordena elementos de la barra lateral, alterna flags de Claude.

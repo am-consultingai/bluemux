@@ -80,7 +80,7 @@
     "errorHttpRequired": "URL http:// veya https:// ile başlamalıdır",
     "errorCustomTemplate": "Şablon {folder} veya {folderEncoded} içermelidir",
     "fileLinks": "Dosyaları Ctrl+tık ile aç",
-    "fileLinksDescription": "Terminaldeki bir yola Ctrl+tık (Mac'te ⌘+tık) dosyayı açar. Yalnızca bluemux'un çalıştığı bilgisayardaki bir tarayıcıda."
+    "fileLinksDescription": "Terminaldeki bir yola Ctrl (Mac'te ⌘) ile tıklamak dosyayı açar. Yalnızca bluemux'ın çalıştığı bilgisayardaki bir tarayıcıda."
   },
   "claude": {
     "skipPermissions": "İzin Kontrollerini Atla",

@@ -169,8 +169,8 @@
     "open": "{key}+Klick: öffnen",
     "editor": "{key}+Klick: im Editor öffnen",
     "show": "{key}+Klick: im Ordner anzeigen",
-    "blocked": "Dieser Pfad lässt sich von hier nicht öffnen"
+    "blocked": "Dieser Pfad lässt sich von hier aus nicht öffnen"
   },
   "fileOpenFailed": "Die Datei konnte nicht geöffnet werden",
-  "fileOpenBlocked": "Dateien mit Kommas oder anderen Sonderzeichen im Pfad lassen sich von hier nicht öffnen"
+  "fileOpenBlocked": "Dateien mit Kommas oder anderen Sonderzeichen im Pfad lassen sich von hier aus nicht öffnen"
 }

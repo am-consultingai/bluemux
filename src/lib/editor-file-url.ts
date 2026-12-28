@@ -8,8 +8,9 @@ const SCHEMES: Partial<Record<TEditorPreset, string>> = {
   zed: 'zed',
 };
 
-/** code-server and custom editors have an address for folders only. */
-export const canOpenFiles = (editor: TEditorPreset | undefined): boolean => !!editor && editor in SCHEMES;
+/** code-server and custom editors have an address for folders only, and Zed's can't name a WSL distribution. */
+export const canOpenFiles = (editor: TEditorPreset | undefined, isWsl: boolean): boolean =>
+  !!editor && editor in SCHEMES && !(isWsl && editor === 'zed');
 
 export const buildEditorFileUrl = (
   editor: TEditorPreset,
@@ -19,7 +20,9 @@ export const buildEditorFileUrl = (
   const scheme = SCHEMES[editor];
   if (!scheme || !file.startsWith('/')) return null;
   const encoded = file.split('/').map(encodeURIComponent).join('/');
-  const position = line ? `:${line}${column ? `:${column}` : ''}` : '';
+  // Without a line, VS Code takes a remote path for a folder
+  const row = line ?? (distro ? 1 : undefined);
+  const position = row ? `:${row}${line && column ? `:${column}` : ''}` : '';
   if (editor === 'zed') return `zed://file${encoded}${position}`;
   const base = distro ? `vscode-remote/wsl+${encodeURIComponent(distro)}` : 'file';
   return `${scheme}://${base}${encoded}${position}`;

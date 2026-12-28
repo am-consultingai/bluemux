@@ -7,6 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ run: [] as [string, string[]][], fail: null as object | null }));
 vi.mock('child_process', async (original) => ({
   ...(await original<typeof import('child_process')>()),
+  spawn: (command: string, args: string[]) => {
+    h.run.push([command, args]);
+    return { once: (event: string, done: () => void) => { if (event === 'spawn') queueMicrotask(done); }, unref: () => {} };
+  },
   execFile: (command: string, args: string[], _options: unknown, done: (err: unknown, out?: { stdout: string }) => void) => {
     if (command === 'wslpath') return done(null, { stdout: args[1] === '/' ? '\\\\wsl.localhost\\Ubuntu\\\n' : `\\\\wsl.localhost\\Ubuntu${args[1].replaceAll('/', '\\')}\n` });
     h.run.push([command, args]);
@@ -83,10 +87,11 @@ describe('what a click does on Windows', () => {
     expect(h.run[0][1]).toEqual([`/select,${windows(path.join(dir, 'evil.exe'))}`]);
   });
 
-  it('opens a folder in Explorer', async () => {
-    fs.mkdirSync(path.join(dir, 'out.pdf'));
-    await files.openFile('out.pdf', dir);
-    expect(h.run).toEqual([[EXPLORER, [windows(path.join(dir, 'out.pdf'))]]]);
+  it('only shows a folder, because a program next to it can have its name', async () => {
+    fs.mkdirSync(path.join(dir, 'build'));
+    make('build.exe');
+    await files.openFile('build/', dir);
+    expect(h.run).toEqual([[EXPLORER, [`/select,${windows(path.join(dir, 'build'))}`]]]);
   });
 
   it('takes the exit status 1 of Explorer for what it is, but not that it is missing', async () => {
@@ -103,8 +108,8 @@ it('gives texts to an editor that can open files, whatever their name', async ()
   make('Makefile');
   make('a.docx');
   make('x.code-workspace');
-  expect([await actionOf('a,b.ts', 'vscode'), await actionOf('Makefile', 'zed'), await actionOf('a.docx', 'vscode'), await actionOf('x.code-workspace', 'vscode'), await actionOf('a,b.ts', 'code-server')])
-    .toEqual(['editor', 'editor', 'open', 'show', 'blocked']);
+  expect([await actionOf('a,b.ts', 'vscode'), await actionOf('Makefile', 'cursor'), await actionOf('a.docx', 'vscode'), await actionOf('x.code-workspace', 'vscode'), await actionOf('a,b.ts', 'code-server'), await actionOf('Makefile', 'zed')])
+    .toEqual(['editor', 'editor', 'open', 'show', 'blocked', 'show']);
   await files.openFile('a,b.ts', dir, 'vscode');
   expect(h.run).toEqual([]);
 });
@@ -121,11 +126,15 @@ it('finds paths from the folder of the shell and from home, and nothing else', a
 it('uses the programs of the other systems, with the path as one argument', async () => {
   const pdf = make('-a, b&c.pdf');
   const exe = make('x.sh');
+  const app = path.join(dir, 'Evil.app');
+  fs.mkdirSync(app);
+  fs.symlinkSync(app, path.join(dir, 'docs'));
   await on('darwin');
   await files.openFile('-a, b&c.pdf', dir);
   await files.openFile('x.sh', dir);
+  await files.openFile('docs', dir);
   await on('linux');
   await files.openFile('-a, b&c.pdf', dir);
   await files.openFile('x.sh', dir);
-  expect(h.run).toEqual([['open', ['--', pdf]], ['open', ['-R', '--', exe]], ['xdg-open', [pdf]], ['xdg-open', [dir]]]);
+  expect(h.run).toEqual([['open', ['--', pdf]], ['open', ['-R', '--', exe]], ['open', ['-R', '--', app]], ['xdg-open', [pdf]], ['xdg-open', [dir]]]);
 });
