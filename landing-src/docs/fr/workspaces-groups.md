@@ -22,9 +22,9 @@ Tout est persisté dans `~/.bluemux/workspaces.json`, donc l'espace de travail e
 
 Le premier lancement vous donne un espace par défaut. Pour en ajouter un autre :
 
-1. Cliquez sur **+ Nouvel espace** en haut de la barre latérale, ou pressez <kbd>⌘N</kbd>.
-2. Nommez-le et choisissez un répertoire par défaut — typiquement la racine du dépôt pour ce projet.
-3. Entrée. L'espace vide s'ouvre.
+1. Cliquez sur **+ Workspace** dans la barre latérale, ou pressez <kbd>⌘N</kbd>.
+2. Choisissez un dossier. Les dossiers correspondants s'affichent pendant la saisie ; <kbd>Tab</kbd> complète le nom comme dans un terminal, et les dossiers déjà utilisés apparaissent en haut.
+3. **Ouvrir Claude** (<kbd>Enter</kbd>) y démarre Claude ; **Ouvrir un terminal** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) ouvre un simple shell.
 
 {% call callout('tip', 'Choisissez le bon répertoire de départ') %}
 Le répertoire par défaut est le cwd de chaque nouveau shell dans cet espace. Si vous le pointez sur la racine du projet, chaque nouvel onglet est à une frappe de `pnpm dev`, `git status`, ou de démarrer une session Claude au bon endroit.

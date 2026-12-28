@@ -54,7 +54,7 @@ interface IMobileNavigationSheetProps {
   activePaneId: string | null;
   activeTabId: string | null;
   onSelectSurface: (workspaceId: string, paneId: string, tabId: string) => void;
-  onCreateWorkspace: () => Promise<void>;
+  onCreateWorkspace: () => void;
   onOpenSettings: () => void;
 }
 

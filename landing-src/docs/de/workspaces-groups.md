@@ -22,9 +22,9 @@ Alles wird in `~/.bluemux/workspaces.json` persistiert, der Workspace ist also d
 
 Beim ersten Start hast du einen Standard-Workspace. Um einen weiteren hinzuzufügen:
 
-1. Klicke **+ Neuer Workspace** oben in der Seitenleiste oder drücke <kbd>⌘N</kbd>.
-2. Benenne ihn und wähle ein Standard-Verzeichnis — typischerweise das Repo-Root des Projekts.
-3. Drücke Enter. Der leere Workspace öffnet sich.
+1. Klicke in der Seitenleiste auf **+ Workspace** oder drücke <kbd>⌘N</kbd>.
+2. Wähle einen Ordner. Passende Ordner werden schon beim Tippen aufgelistet; <kbd>Tab</kbd> vervollständigt den Namen wie im Terminal, und bereits verwendete Ordner stehen oben.
+3. **Claude öffnen** (<kbd>Enter</kbd>) startet Claude dort; **Terminal öffnen** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) öffnet eine einfache Shell.
 
 {% call callout('tip', 'Wähle das richtige Startverzeichnis') %}
 Das Standard-Verzeichnis ist das cwd jeder neuen Shell in diesem Workspace. Zeigst du es auf den Projektroot, ist jeder frische Tab nur eine Tastenkombination von `pnpm dev`, `git status` oder dem Start einer Claude-Session am richtigen Ort entfernt.

@@ -1,4 +1,3 @@
-import os from 'os';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getWorkspaces, createWorkspace } from '@/lib/workspace-store';
 import { readLayoutFile, resolveLayoutFile, collectAllTabs } from '@/lib/layout-store';
@@ -6,6 +5,7 @@ import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
 import { getResumeProvider, saveResumeTarget } from '@/lib/resume-target';
 import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { resolveFolder } from '@/lib/folder-search';
 import { sendKeys } from '@/lib/tmux';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
@@ -21,7 +21,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (req.method === 'POST') {
-    const { directory, name, resumeSessionId, panelType } = req.body ?? {};
+    const { directory, name, resumeSessionId, panelType, startsClaude } = req.body ?? {};
     const provider = resumeSessionId ? getResumeProvider(panelType) : null;
     if (resumeSessionId) {
       if (!provider) {
@@ -30,13 +30,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!provider.isValidSessionId(resumeSessionId)) {
         return res.status(400).json({ error: 'Invalid session ID format' });
       }
-      const availability = await checkAgentAvailability(provider);
+    }
+    const agent = provider ?? (startsClaude ? claudeProvider : null);
+    if (agent) {
+      const availability = await checkAgentAvailability(agent);
       if (!availability.ok) {
         return res.status(availability.status).json(toAgentAvailabilityError(availability));
       }
     }
-    const resolvedDirectory =
-      directory && typeof directory === 'string' ? directory : os.homedir();
+    const resolvedDirectory = resolveFolder(typeof directory === 'string' ? directory : '');
 
     try {
       const layoutOptions = provider ? { panelType: provider.panelType ?? 'terminal' } : undefined;
@@ -64,14 +66,16 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         });
       }
 
-      if (resumeSessionId && provider && defaultTab) {
+      if (agent && defaultTab) {
         setTimeout(async () => {
           try {
-            const resumeCmd = await provider.buildResumeCommand(resumeSessionId, { workspaceId: workspace.id });
-            await sendKeys(defaultTab.sessionName, resumeCmd);
+            const command = resumeSessionId
+              ? await agent.buildResumeCommand(resumeSessionId, { workspaceId: workspace.id })
+              : await agent.buildLaunchCommand({ workspaceId: workspace.id });
+            await sendKeys(defaultTab.sessionName, command);
             getStatusManager().markAgentLaunch(defaultTab.id);
           } catch (err) {
-            log.warn(`resume sendKeys failed: ${err instanceof Error ? err.message : err}`);
+            log.warn(`agent start failed: ${err instanceof Error ? err.message : err}`);
           }
         }, SHELL_READY_DELAY_MS);
       }

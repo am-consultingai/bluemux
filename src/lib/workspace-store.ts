@@ -37,6 +37,8 @@ export const writeAllWorkspacePrompts = async (workspaces: IWorkspace[]): Promis
   await Promise.all(workspaces.map(writeWorkspacePrompts));
 };
 
+const MAX_RECENT_DIRECTORIES = 10;
+
 const nextWorkspaceName = (workspaces: IWorkspace[]): string => {
   let max = 0;
   for (const ws of workspaces) {
@@ -318,7 +320,8 @@ export const createWorkspace = async (directory: string, name?: string, layoutOp
     const data = (await readWorkspacesFile()) ?? emptyState();
 
     const wsId = `ws-${nanoid(6)}`;
-    const wsName = name?.trim() || nextWorkspaceName(data.workspaces);
+    const isHome = directory === os.homedir();
+    const wsName = name?.trim() || (isHome ? nextWorkspaceName(data.workspaces) : path.basename(directory)) || directory;
 
     const layout = await createDefaultLayout(wsId, directory, layoutOptions);
     await fs.mkdir(resolveLayoutDir(wsId), { recursive: true });
@@ -326,6 +329,10 @@ export const createWorkspace = async (directory: string, name?: string, layoutOp
 
     const workspace: IWorkspace = { id: wsId, name: wsName, directories: [directory] };
     data.workspaces.push(workspace);
+    if (!isHome) {
+      const others = (data.recentDirectories ?? []).filter((recent) => recent !== directory);
+      data.recentDirectories = [directory, ...others].slice(0, MAX_RECENT_DIRECTORIES);
+    }
     await writeWorkspacesFile(data);
     await writeWorkspacePrompts(workspace);
 
@@ -521,19 +528,5 @@ export const setWorkspaceGroup = async (workspaceId: string, groupId: string | n
     return true;
   });
 
-export const validateDirectory = async (directory: string): Promise<{
-  valid: boolean;
-  error?: string;
-  suggestedName?: string;
-}> => {
-  try {
-    const stat = await fs.stat(directory);
-    if (!stat.isDirectory()) {
-      return { valid: false, error: 'Please enter a directory path, not a file' };
-    }
-  } catch {
-    return { valid: false, error: 'Directory does not exist' };
-  }
-
-  return { valid: true, suggestedName: path.basename(directory) };
-};
+export const getRecentDirectories = async (): Promise<string[]> =>
+  (await readWorkspacesFile())?.recentDirectories ?? [];

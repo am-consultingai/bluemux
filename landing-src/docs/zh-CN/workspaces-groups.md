@@ -22,9 +22,9 @@ permalink: /zh-CN/docs/workspaces-groups/index.html
 
 首次启动时会有一个默认工作区。再加一个:
 
-1. 点击侧边栏顶部的 **+ 新建工作区**,或按 <kbd>⌘N</kbd>。
-2. 起个名字,选择默认目录 — 通常就是该项目的仓库根目录。
-3. 按回车。空工作区会被打开。
+1. 点击侧边栏中的 **+ Workspace**,或按 <kbd>⌘N</kbd>。
+2. 选择一个文件夹。输入时会列出匹配的文件夹;按 <kbd>Tab</kbd> 可以像在终端里一样补全名称,以前用过的文件夹排在最上面。
+3. **打开 Claude**(<kbd>Enter</kbd>)会在该文件夹中启动 Claude;**打开终端**(<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>)会打开一个普通 shell。
 
 {% call callout('tip', '挑对起始目录') %}
 默认目录是这个工作区里每个新 shell 的工作目录。如果指向项目根目录,每个新标签页都距离 `pnpm dev`、`git status` 或在正确位置启动 Claude 会话只差一个键。

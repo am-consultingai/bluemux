@@ -24,15 +24,15 @@ Basculer la barre latérale à tout moment avec <kbd>⌘B</kbd>. Changer de mode
 
 Le premier lancement vous donne un espace par défaut. Pour en ajouter un autre :
 
-1. Cliquez sur **+ Nouvel espace** en haut de la barre latérale (<kbd>⌘N</kbd>).
-2. Nommez-le et choisissez un répertoire par défaut — c'est là que démarrent les shells des nouveaux onglets.
-3. Appuyez sur Entrée. L'espace vide s'ouvre.
+1. Cliquez sur **+ Workspace** dans la barre latérale, ou pressez <kbd>⌘N</kbd>.
+2. Choisissez un dossier. Les dossiers correspondants s'affichent pendant la saisie ; <kbd>Tab</kbd> complète le nom comme dans un terminal, et les dossiers déjà utilisés apparaissent en haut.
+3. **Ouvrir Claude** (<kbd>Enter</kbd>) y démarre Claude ; **Ouvrir un terminal** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>) ouvre un simple shell.
 
 Vous pouvez réordonner et renommer les espaces plus tard en les glissant dans la barre latérale.
 
 ## Ouvrir votre premier onglet
 
-Un espace démarre vide. Ajoutez un onglet avec <kbd>⌘T</kbd> ou avec le bouton **+** dans la barre d'onglets.
+L'espace s'ouvre avec ce seul onglet. Ajoutez-en d'autres avec <kbd>⌘T</kbd> ou avec le bouton **+** dans la barre d'onglets.
 
 Choisissez ce qu'il doit exécuter :
 

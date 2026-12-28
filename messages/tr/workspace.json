@@ -1,15 +1,20 @@
 {
-  "add": "Çalışma Alanı Ekle",
+  "newTitle": "Yeni çalışma alanı",
+  "folder": "Klasör",
+  "folderHint": "Tab adı tamamlar, Enter Claude'u o klasörde açar.",
+  "folderHintTouch": "İçine girmek için bir klasöre dokunun.",
+  "folderMissing": "Böyle bir klasör yok",
+  "folderNoMatch": "Böyle başlayan klasör yok",
+  "folderUnreachable": "Klasöre şu anda ulaşılamıyor",
+  "folderMore": "Eşleşen başka klasörler var. Yazmaya devam edin.",
+  "recent": "Son kullanılan",
+  "openTerminal": "Terminal aç",
+  "openClaude": "Claude'u aç",
   "editTitle": "Çalışma Alanını Düzenle",
   "namePlaceholder": "Çalışma alanı adını girin",
-  "projectDirectory": "Proje dizini",
-  "directoryPlaceholder": "Dizin yolunu girin",
-  "validating": "Doğrulanıyor...",
-  "addButton": "Ekle",
   "fetchError": "Çalışma alanları yüklenemedi",
   "createFailed": "Çalışma alanı oluşturulamadı",
   "deleteFailed": "Silinemedi",
   "renameFailed": "Yeniden adlandırma başarısız",
-  "reorderFailed": "Yeniden sıralama başarısız",
-  "validateFailed": "Doğrulama başarısız"
+  "reorderFailed": "Yeniden sıralama başarısız"
 }
