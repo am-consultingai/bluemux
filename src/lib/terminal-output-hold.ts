@@ -2,6 +2,8 @@ const QUIET_MS = 20;
 const FIRST_MAX_MS = 150;
 const HOLD_MS = 500;
 const HOLD_FLUSH_MS = 250;
+/** Timers can fire a little early, and another round would hold up typing. */
+const TIMER_SLACK_MS = 20;
 
 /**
  * Collects terminal output for a moment, so that a screen drawn in many parts doesn't flicker: the first one after
@@ -39,7 +41,7 @@ export class TerminalOutputHold {
     this.heldUntil = Date.now() + HOLD_MS;
     this.flushTimer ??= setInterval(() => {
       this.flush();
-      if (Date.now() >= this.heldUntil) this.open();
+      if (Date.now() >= this.heldUntil - TIMER_SLACK_MS) this.open();
     }, HOLD_FLUSH_MS);
   }
 
