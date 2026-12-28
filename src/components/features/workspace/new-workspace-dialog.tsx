@@ -42,8 +42,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
   const isMobile = useIsMobile();
   const setOpen = useNewWorkspaceDialog((s) => s.setOpen);
   const selectWorkspace = useSelectWorkspace();
-  const { text, setText, lookUp, result, resultText } = useFolderSearch(HOME);
-  const isCurrent = resultText === text;
+  const { text, setText, lookUp, result, resultText, isCurrent } = useFolderSearch(HOME);
   const inputRef = useRef<HTMLInputElement>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -63,6 +62,9 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
     isClosedRef.current = false;
     return () => { isClosedRef.current = true; };
   }, []);
+
+  /** The form stays until the closing animation ends, and another one may be open by then. */
+  const isClosed = () => isClosedRef.current || !useNewWorkspaceDialog.getState().isOpen;
 
   const isAtStart = text === HOME || text.trim() === '';
   const options: IOption[] = [
@@ -96,11 +98,11 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
     setHasTried(true);
     try {
       const found = await lookUp(text);
-      if (!found?.exists || isClosedRef.current) return;
+      if (!found?.exists || isClosed()) return;
       if (startsClaude && !(await ensureAgentInstalled('claude'))) return;
-      if (isClosedRef.current) return;
+      if (isClosed()) return;
       const workspace = await useWorkspaceStore.getState().createWorkspace(text, undefined, undefined, undefined, startsClaude);
-      if (!workspace || isClosedRef.current) return;
+      if (!workspace || isClosed()) return;
       setOpen(false);
       selectWorkspace(workspace.id);
     } finally {
