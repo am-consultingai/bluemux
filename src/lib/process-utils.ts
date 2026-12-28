@@ -13,14 +13,22 @@ export const isProcessRunning = (pid: number): Promise<boolean> =>
     });
   });
 
-export const getChildPids = async (parentPid: number): Promise<number[]> => {
+// pgrep and ps both exit with 1 when no process matches
+const isNoMatch = (err: unknown): boolean => (err as { code?: unknown }).code === 1;
+
+/** Unlike getChildPids, throws when the lookup itself fails. */
+export const listChildPids = async (parentPid: number): Promise<number[]> => {
   try {
     const { stdout } = await execFile('pgrep', ['-P', String(parentPid)]);
     return stdout.trim().split('\n').map((s) => parseInt(s, 10)).filter((n) => !Number.isNaN(n));
-  } catch {
-    return [];
+  } catch (err) {
+    if (isNoMatch(err)) return [];
+    throw err;
   }
 };
+
+export const getChildPids = async (parentPid: number): Promise<number[]> =>
+  listChildPids(parentPid).catch(() => []);
 
 export const getProcessCwd = async (pid: number): Promise<string | null> => {
   if (isLinux) {
@@ -93,7 +101,8 @@ export const getProcessCwds = async (pids: number[]): Promise<Map<number, string
 export const parseSemanticVersion = (stdout: string): string | null =>
   stdout.trim().match(/(\d+\.\d+[\d.]*)/)?.[1] ?? null;
 
-export const getProcessArgs = async (
+/** Unlike getProcessArgs, returns null only when the process is gone and throws when the lookup fails. */
+export const readProcessArgs = async (
   pid: number | string,
   options?: { timeoutMs?: number },
 ): Promise<string | null> => {
@@ -103,10 +112,16 @@ export const getProcessArgs = async (
       options?.timeoutMs ? { timeout: options.timeoutMs } : {},
     );
     return stdout.trim();
-  } catch {
-    return null;
+  } catch (err) {
+    if (isNoMatch(err)) return null;
+    throw err;
   }
 };
+
+export const getProcessArgs = async (
+  pid: number | string,
+  options?: { timeoutMs?: number },
+): Promise<string | null> => readProcessArgs(pid, options).catch(() => null);
 
 export const getProcessStartTimeMs = async (
   pid: number | string,
