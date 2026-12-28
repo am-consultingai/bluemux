@@ -8,6 +8,8 @@ const MAX_WRAPPED_ROWS = 5;
 const MAX_CHECKED = 50;
 /** So that the pointer can cross many rows without asking for each. */
 const ASK_DELAY_MS = 80;
+/** More than this is a drag, not a click. */
+const CLICK_RADIUS_PX = 5;
 
 export interface IFileLink {
   path: string;
@@ -91,7 +93,8 @@ const readCells = (terminal: Terminal, cells: ILogicalLine['cells']): string => 
 export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkHandlers): IDisposable => {
   const element = terminal.element;
   let hovered: IPlacedLink | null = null;
-  let pressed: IPlacedLink | null = null;
+  let pressed: { link: IPlacedLink; x: number; y: number } | null = null;
+  let lastAsked = '';
   let latestRequest = 0;
   let askTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -133,6 +136,10 @@ export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkH
           leave: () => setHovered(null),
         };
       };
+      // On a busy screen xterm asks for the same row again and again
+      const asked = `${row}:${text}`;
+      const delay = asked === lastAsked ? 0 : ASK_DELAY_MS;
+      lastAsked = asked;
       askTimer = setTimeout(() => {
         handlers.check([...new Set(candidates.map(({ path }) => path))])
           .catch(() => new Map<string, TOpenAction>())
@@ -141,7 +148,7 @@ export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkH
             if (request !== latestRequest) return;
             callback(pickPaths(candidates, (path) => actions.has(path)).map((it) => toLink(it, actions.get(it.path)!)));
           });
-      }, ASK_DELAY_MS);
+      }, delay);
     },
   });
   const render = terminal.onRender(() => {
@@ -155,11 +162,12 @@ export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkH
   const handleUp = (event: MouseEvent): void => {
     if (event.button !== 0) return;
     document.removeEventListener('mouseup', handleUp, true);
-    const link = pressed;
+    const press = pressed;
     pressed = null;
-    if (!link) return;
+    if (!press) return;
     swallow(event);
-    if (link === hovered && isStillThere(link)) handlers.open(link);
+    const isClick = Math.hypot(event.clientX - press.x, event.clientY - press.y) <= CLICK_RADIUS_PX;
+    if (isClick && isStillThere(press.link)) handlers.open(press.link);
   };
   // tmux and full-screen programs get every click xterm sees
   const handleDown = (event: MouseEvent): void => {
@@ -167,7 +175,7 @@ export const attachTerminalFileLinks = (terminal: Terminal, handlers: IFileLinkH
     // On a Mac, Ctrl+click is the right click
     const isModified = isMac ? event.metaKey : event.ctrlKey;
     if (!hovered || event.button !== 0 || !isModified || !isStillThere(hovered)) return;
-    pressed = hovered;
+    pressed = { link: hovered, x: event.clientX, y: event.clientY };
     swallow(event);
     // The button can be released anywhere
     document.addEventListener('mouseup', handleUp, true);

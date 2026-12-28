@@ -79,7 +79,7 @@ bluemux şablonu kayıt zamanında doğrular ve yer tutucusu olmayan bir tanesin
 
 <kbd>Ctrl</kbd> (Mac'te <kbd>⌘</kbd>) tuşunu basılı tutup bir programın yazdırdığı bir yola, örneğin `src/app.ts:12` veya `~/report.pdf` yoluna tıklayın. İmleç yolun üzerindeyken alttaki ipucu, tıklamanın ne yapacağını söyler:
 
-- **Kod ve metin dosyaları**, editörünüz VS Code, VS Code Insiders, Cursor, Windsurf veya Zed ise editörünüzde doğru satırda açılır.
+- **Kod ve metin dosyaları**, editörünüz VS Code, VS Code Insiders, Cursor, Windsurf veya Zed (WSL dışında) ise editörünüzde doğru satırda açılır.
 - **Belgeler, resimler ve web sayfaları** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) varsayılan uygulamalarında açılır.
 - **Diğer her şey** yalnızca klasöründe gösterilir, çünkü bir betiği veya programı açmak onu çalıştırır.
 

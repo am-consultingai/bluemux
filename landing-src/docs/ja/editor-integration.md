@@ -79,7 +79,7 @@ bluemux は保存時にテンプレートを検証し、プレースホルダの
 
 <kbd>Ctrl</kbd> (Mac では <kbd>⌘</kbd>) を押しながら、プログラムが出力した `src/app.ts:12` や `~/report.pdf` のようなパスをクリックします。パスにポインタを合わせると、クリックで何が起きるかが画面の下に表示されます:
 
-- **コードとテキスト** は、エディタが VS Code、VS Code Insiders、Cursor、Windsurf、Zed のいずれかなら、該当する行で開きます。
+- **コードとテキスト** は、エディタが VS Code、VS Code Insiders、Cursor、Windsurf、Zed（WSL 以外） のいずれかなら、該当する行で開きます。
 - **ドキュメント、画像、Web ページ** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) は、既定のアプリで開きます。
 - **それ以外** はフォルダ内で表示するだけです。スクリプトやプログラムは、開くと実行されてしまうためです。
 

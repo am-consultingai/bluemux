@@ -79,7 +79,7 @@ Pick **Disabled**. The button disappears from the workspace header.
 
 Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click a path that a program printed, such as `src/app.ts:12` or `~/report.pdf`. While you point at it, a hint at the bottom says what the click will do:
 
-- **Code and text** open in your editor at the right line, if it is VS Code, VS Code Insiders, Cursor, Windsurf or Zed.
+- **Code and text** open in your editor at the right line, if it is VS Code, VS Code Insiders, Cursor, Windsurf or Zed (outside WSL).
 - **Documents, pictures and web pages** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) open in their default app.
 - **Everything else** is only shown in its folder, because opening a script or a program would run it.
 

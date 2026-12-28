@@ -79,7 +79,7 @@ bluemux 在保存时校验模板,缺占位符会被拒。
 
 按住 <kbd>Ctrl</kbd>(Mac 上为 <kbd>⌘</kbd>),单击程序输出的路径,例如 `src/app.ts:12` 或 `~/report.pdf`。指向路径时,底部的提示会说明单击后会发生什么:
 
-- **代码和文本**会在你的编辑器中打开并定位到对应的行,前提是编辑器为 VS Code、VS Code Insiders、Cursor、Windsurf 或 Zed。
+- **代码和文本**会在你的编辑器中打开并定位到对应的行,前提是编辑器为 VS Code、VS Code Insiders、Cursor、Windsurf 或 Zed(WSL 除外)。
 - **文档、图片和网页**(`pdf`、`docx`、`xlsx`、`pptx`、`odt`、`ods`、`odp`、`csv`、`tsv`、`txt`、`md`、`log`、`png`、`jpg`、`gif`、`webp`、`bmp`、`html`)会用默认应用打开。
 - **其他文件**只会在所在文件夹中显示,因为打开脚本或程序就等于运行它。
 
