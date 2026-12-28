@@ -81,6 +81,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!result) {
         return res.status(404).json({ error: 'Tab not found' });
       }
+      if (patch.panelType === 'terminal') getStatusManager().markAsTerminal(tabId);
       return res.status(200).json(result);
     }
 

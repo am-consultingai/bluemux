@@ -98,7 +98,7 @@ interface ILayoutState {
   focusPane: (paneId: string) => void;
   updateRatio: (path: number[], ratio: number) => void;
   moveTab: (tabId: string, fromPaneId: string, toPaneId: string, toIndex: number) => void;
-  createTabInPane: (paneId: string, panelType?: TPanelType, command?: string, resumeSessionId?: string) => Promise<ITab | null>;
+  createTabInPane: (paneId: string, panelType?: TPanelType, command?: string, resumeSessionId?: string, initialInput?: string) => Promise<ITab | null>;
   deleteTabInPane: (paneId: string, tabId: string) => Promise<void>;
   restartTabInPane: (paneId: string, tabId: string, command?: string) => Promise<boolean>;
   switchTabInPane: (paneId: string, tabId: string) => void;
@@ -443,7 +443,7 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     }).catch(() => get().fetchLayout(undefined, false));
   },
 
-  createTabInPane: async (paneId, explicitPanelType?, command?, resumeSessionId?) => {
+  createTabInPane: async (paneId, explicitPanelType?, command?, resumeSessionId?, initialInput?) => {
     const { layout, workspaceId } = get();
     try {
       let panelType: TPanelType | undefined = explicitPanelType;
@@ -461,7 +461,7 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
       const res = await fetch(wsQuery(`/api/layout/pane/${paneId}/tabs`, workspaceId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cwd, panelType, command, resumeSessionId }),
+        body: JSON.stringify({ cwd, panelType, command, resumeSessionId, initialInput }),
       });
       if (!res.ok) throw new Error();
       const newTab: ITab = await res.json();
@@ -614,10 +614,6 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
         const nextName = resolveTabNameForPanelTypeChange(t.name, t.panelType, panelType);
         const updated: ITab = { ...t, panelType, name: nextName };
         if (nextName !== t.name) resolvedName = nextName;
-        if (panelType === 'codex-cli' && t.panelType === 'claude-code') {
-          updated.claudeSessionId = null;
-          updated.agentState = undefined;
-        }
         return updated;
       }),
     }));
@@ -767,12 +763,13 @@ export const navigateToTabOrCreate = async (
 ): Promise<void> => {
   const wsStore = useWorkspaceStore.getState();
 
-  const panelType: TPanelType = providerId === 'codex' ? 'codex-cli' : 'claude-code';
+  const panelType: TPanelType = providerId === 'codex' ? 'codex-cli' : 'terminal';
   const matchSessionId = (tab: ITab): boolean => {
     if (providerId === 'codex') return tab.agentState?.providerId === 'codex' && tab.agentState.sessionId === agentSessionId;
-    return tab.agentState?.providerId === 'claude'
-      ? tab.agentState.sessionId === agentSessionId
-      : tab.claudeSessionId === agentSessionId;
+    // The conversation has to be running there, or about to: the user may have left it in that tab since
+    const state = useTabStore.getState().tabs[tab.id];
+    return state?.agentSessionId === agentSessionId
+      && (state.liveAgent === true || tab.claudeResume?.sessionId === agentSessionId);
   };
 
   let targetWsId = workspaceId;

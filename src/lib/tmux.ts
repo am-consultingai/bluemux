@@ -382,6 +382,25 @@ export const sendRawKeys = async (
   );
 };
 
+/**
+ * Puts text at the prompt of the program in front, without sending it. Goes through a tmux buffer, because a
+ * diff can be longer than a command line may be.
+ */
+export const pasteText = async (sessionName: string, text: string): Promise<void> => {
+  await exitCopyMode(sessionName);
+  const buffer = `bluemux-${nanoid(8)}`;
+  const load = execFile('tmux', ['-L', TMUX_SOCKET, 'load-buffer', '-b', buffer, '-'], { timeout: CMD_TIMEOUT });
+  // Without tmux the pipe breaks, which `load` reports as well; unhandled it would end the server
+  load.child.stdin?.on('error', () => {});
+  load.child.stdin?.end(text.replaceAll('\x1b', '').replaceAll('\r\n', '\n'));
+  await load;
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'paste-buffer', '-p', '-d', '-b', buffer, '-t', sessionName],
+    { timeout: CMD_TIMEOUT },
+  );
+};
+
 /** Send text via bracketed paste mode and press Enter twice (handles Claude Code long input confirmation) */
 export const sendBracketedPaste = async (
   sessionName: string,
