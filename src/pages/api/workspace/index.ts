@@ -5,7 +5,7 @@ import { readLayoutFile, resolveLayoutFile, collectAllTabs } from '@/lib/layout-
 import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
 import { getResumeProvider, saveResumeTarget } from '@/lib/resume-target';
-import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { sendKeys } from '@/lib/tmux';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
@@ -30,7 +30,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!provider.isValidSessionId(resumeSessionId)) {
         return res.status(400).json({ error: 'Invalid session ID format' });
       }
-      const availability = await checkAgentAvailabilityForPanelType(provider.panelType);
+      const availability = await checkAgentAvailability(provider);
       if (!availability.ok) {
         return res.status(availability.status).json(toAgentAvailabilityError(availability));
       }

@@ -5,7 +5,7 @@ import { getStatusManager } from '@/lib/status-manager';
 import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
 import { getResumeProvider, saveResumeTarget } from '@/lib/resume-target';
-import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { sendKeys } from '@/lib/tmux';
 import { createLogger } from '@/lib/logger';
 
@@ -36,7 +36,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(400).json({ error: 'Invalid session ID format' });
     }
   }
-  const availability = await checkAgentAvailabilityForPanelType(provider?.panelType ?? panelType);
+  const availability = await checkAgentAvailability(provider ?? getProviderByPanelType(panelType));
   if (!availability.ok) {
     return res.status(availability.status).json(toAgentAvailabilityError(availability));
   }

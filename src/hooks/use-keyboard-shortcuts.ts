@@ -5,7 +5,7 @@ import { findResizeTarget } from '@/lib/layout-tree';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useBoundHotkey from '@/hooks/use-bound-hotkey';
 import useTabStore from '@/hooks/use-tab-store';
-import { getAgentPanelTypeFromProvider, tryAgentSwitch } from '@/lib/agent-switch-lock';
+import { tryAgentSwitch } from '@/lib/agent-switch-lock';
 import type { ILayoutData, IPaneNode, ITab, TPanelType } from '@/types/terminal';
 
 const RESIZE_STEP_PERCENT = 5;
@@ -154,7 +154,7 @@ const useKeyboardShortcuts = ({
       target: panelType,
       cliState: tabState?.cliState,
       agentProcess: tabState?.agentProcess,
-      runningAgentPanelType: getAgentPanelTypeFromProvider(tabState?.agentProviderId),
+      runningProviderId: tabState?.agentProviderId,
     })) return;
     useLayoutStore.getState().updateTabPanelType(pane.id, pane.activeTabId, panelType);
   }, []);

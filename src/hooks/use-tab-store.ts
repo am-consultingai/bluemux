@@ -78,7 +78,7 @@ interface ITabStore {
   setWorkspaceId: (tabId: string, workspaceId: string) => void;
   setPanelType: (tabId: string, panelType: TPanelType) => void;
   setCurrentProcess: (tabId: string, process: string | null) => void;
-  setDetectedAgent: (tabId: string, update: { running: boolean; checkedAt?: number; providerId?: string; panelType?: TPanelType; sessionId?: string | null }) => void;
+  setDetectedAgent: (tabId: string, update: { running: boolean; checkedAt?: number; providerId?: string; sessionId?: string | null }) => void;
   setTabOrder: (workspaceId: string, tabIds: string[]) => void;
   setStatusWsConnected: (connected: boolean) => void;
   syncAllFromServer: (serverTabs: Record<string, { cliState: TCliState; workspaceId: string; tabName?: string; panelType?: TPanelType; terminalStatus?: TTerminalStatus; listeningPorts?: number[]; currentProcess?: string; agentProviderId?: string; agentSessionId?: string | null; liveAgent?: boolean; agentSummary?: string | null; lastUserMessage?: string | null; lastAssistantMessage?: string | null; currentAction?: ICurrentAction | null; readyForReviewAt?: number | null; busySince?: number | null; dismissedAt?: number | null; compactingSince?: number | null; permissionRequest?: IPermissionRequest | null; lastEvent?: ILastEvent | null; eventSeq?: number }>) => void;

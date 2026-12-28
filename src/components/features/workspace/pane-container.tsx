@@ -47,9 +47,8 @@ import { dismissTab as dismissStatusTab } from '@/hooks/use-agent-status';
 import type { IAgentSessionEntry } from '@/hooks/use-agent-sessions';
 import {
   applyAgentCheckResult,
-  isAgentPanelType,
+  isAgentSeen,
   type IAgentCheckResponse,
-  type TAgentPanelType,
 } from '@/lib/agent-check';
 import { isAgentTab } from '@/lib/is-agent-tab';
 
@@ -71,7 +70,7 @@ interface IAgentModePrompt {
   tabId: string;
   providerId: string;
   displayName: string;
-  panelType: TAgentPanelType;
+  panelType: 'codex-cli';
   sessionId: string | null;
   resumable: boolean;
 }
@@ -305,14 +304,13 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
 
   const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
-    if (data.running !== true || data.providerPanelType !== 'codex-cli') {
+    // Claude is used in the terminal, so only Codex has another view to offer
+    if (data.running !== true || data.providerId !== 'codex') {
       setAgentModePrompt((prev) => (prev?.tabId === tabId ? null : prev));
       return;
     }
 
-    const providerId = typeof data.providerId === 'string' && data.providerId
-      ? data.providerId
-      : data.providerPanelType;
+    const { providerId } = data;
     const promptKey = `${tabId}:${providerId}`;
     if (agentModeShownTabsRef.current.has(promptKey)) return;
     agentModeShownTabsRef.current.add(promptKey);
@@ -324,7 +322,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       tabId,
       providerId,
       displayName,
-      panelType: data.providerPanelType,
+      panelType: 'codex-cli',
       sessionId: typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : null,
       resumable: data.resumable === true,
     });
@@ -465,9 +463,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           .then((res) => res.json())
           .then((data: IAgentCheckResponse) => {
             if (activeTab?.panelType === 'terminal') handleAgentCheckResult(tabId, data);
-            const { running } = data.running === true && isAgentPanelType(data.providerPanelType)
-              ? { running: true }
-              : { running: false };
+            const running = isAgentSeen(data);
             const current = useTabStore.getState().tabs[tabId];
             if (current && current.agentProcessCheckedAt !== prevCheckedAt) {
               if (current.agentProcess !== running) {
@@ -987,7 +983,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           running: true,
           checkedAt: Date.now(),
           providerId: provider,
-          panelType: 'codex-cli',
         });
         handleSwitchPanelType('codex-cli');
         void handleNewCodexSession();

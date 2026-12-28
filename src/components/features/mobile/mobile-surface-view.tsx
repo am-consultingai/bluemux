@@ -35,9 +35,8 @@ import { toast } from 'sonner';
 import type { IAgentSessionEntry } from '@/hooks/use-agent-sessions';
 import {
   applyAgentCheckResult,
-  isAgentPanelType,
+  isAgentSeen,
   type IAgentCheckResponse,
-  type TAgentPanelType,
 } from '@/lib/agent-check';
 import { reloadForReconnectRecovery } from '@/lib/ws-reload-recovery';
 
@@ -59,7 +58,7 @@ interface IAgentModePrompt {
   tabId: string;
   providerId: string;
   displayName: string;
-  panelType: TAgentPanelType;
+  panelType: 'codex-cli';
   sessionId: string | null;
   resumable: boolean;
 }
@@ -179,14 +178,13 @@ const MobileSurfaceView = ({
   const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
 
   const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
-    if (data.running !== true || data.providerPanelType !== 'codex-cli') {
+    // Claude is used in the terminal, so only Codex has another view to offer
+    if (data.running !== true || data.providerId !== 'codex') {
       setAgentModePrompt((prev) => (prev?.tabId === tabId ? null : prev));
       return;
     }
 
-    const providerId = typeof data.providerId === 'string' && data.providerId
-      ? data.providerId
-      : data.providerPanelType;
+    const { providerId } = data;
     const promptKey = `${tabId}:${providerId}`;
     if (agentModeShownTabsRef.current.has(promptKey)) return;
     agentModeShownTabsRef.current.add(promptKey);
@@ -198,7 +196,7 @@ const MobileSurfaceView = ({
       tabId,
       providerId,
       displayName,
-      panelType: data.providerPanelType,
+      panelType: 'codex-cli',
       sessionId: typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : null,
       resumable: data.resumable === true,
     });
@@ -280,7 +278,7 @@ const MobileSurfaceView = ({
           .then((res) => res.json())
           .then((data: IAgentCheckResponse) => {
             if (activeTab?.panelType === 'terminal') handleAgentCheckResult(tabId, data);
-            const running = data.running === true && isAgentPanelType(data.providerPanelType);
+            const running = isAgentSeen(data);
             const current = useTabStore.getState().tabs[tabId];
             if (current && current.agentProcessCheckedAt !== prevCheckedAt) {
               if (current.agentProcess !== running) {

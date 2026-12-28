@@ -7,7 +7,7 @@ import { resolveFirstPaneId } from '@/lib/cli-utils';
 import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
 import { getStatusManager } from '@/lib/status-manager';
-import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { createLogger } from '@/lib/logger';
 import type { TPanelType } from '@/types/terminal';
 
@@ -81,13 +81,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       });
     }
     const resolvedType: TPanelType = panelType ? (panelType as TPanelType) : 'terminal';
-    const availability = await checkAgentAvailabilityForPanelType(resolvedType);
+    const startsClaude = resolvedType === 'claude-code';
+    const availability = await checkAgentAvailability(startsClaude ? claudeProvider : getProviderByPanelType(resolvedType));
     if (!availability.ok) {
       return res.status(availability.status).json(toAgentAvailabilityError(availability));
     }
 
     try {
-      const command = resolvedType === 'claude-code'
+      const command = startsClaude
         ? await claudeProvider.buildLaunchCommand({ workspaceId })
         : undefined;
       const tab = await addTabToPane(workspaceId, paneId, name, ws.directories[0], resolvedType, command);

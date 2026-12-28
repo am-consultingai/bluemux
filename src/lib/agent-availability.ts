@@ -1,4 +1,3 @@
-import { getProviderByPanelType } from '@/lib/providers';
 import type { IAgentProvider } from '@/lib/providers';
 
 export type TAgentAvailabilityFailureCode = 'agent-not-installed' | 'agent-path-missing';
@@ -20,10 +19,8 @@ export interface IAgentAvailabilityFailure {
 
 export type TAgentAvailability = IAgentAvailabilityOk | IAgentAvailabilityFailure;
 
-export const checkAgentAvailabilityForPanelType = async (
-  panelType: string | undefined,
-): Promise<TAgentAvailability> => {
-  const provider = getProviderByPanelType(panelType);
+/** Without a provider there is nothing to install: a plain terminal or browser tab. */
+export const checkAgentAvailability = async (provider: IAgentProvider | null): Promise<TAgentAvailability> => {
   if (!provider) return { ok: true, provider: null };
 
   const status = await provider.preflight();
