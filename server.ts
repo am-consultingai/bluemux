@@ -6,6 +6,7 @@ import { createConnection } from 'net';
 import path from 'path';
 import next from 'next';
 import { WebSocketServer } from 'ws';
+import { isSameOrigin, logRefusedOrigin } from './src/lib/request-origin';
 import { verifySessionToken, SESSION_COOKIE, extractCookie } from './src/lib/auth';
 import { handleConnection, gracefulShutdown } from './src/lib/terminal-server';
 import { handleInstallConnection, gracefulInstallShutdown } from './src/lib/install-server';
@@ -31,7 +32,6 @@ import { initShellPath } from './src/lib/preflight';
 import { cleanupExpiredUploads } from './src/lib/uploads-store';
 import { cleanupOrphanSessionStats } from './src/lib/session-stats';
 import { createLogger } from './src/lib/logger';
-import { isSameOrigin, logRefusedOrigin } from './src/lib/request-origin';
 import pkg from './package.json';
 
 const log = createLogger('server');
