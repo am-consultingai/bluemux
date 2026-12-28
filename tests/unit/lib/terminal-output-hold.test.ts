@@ -94,3 +94,13 @@ it('sends nothing after the connection is gone', () => {
   expect(sent).toEqual([]);
   expect(vi.getTimerCount()).toBe(0);
 });
+
+it('ends in time when the timer started a few milliseconds before the hold', () => {
+  const output = create(true);
+  output.push('a');
+  vi.advanceTimersByTime(20);
+  vi.setSystemTime(Date.now() - 3);
+  vi.advanceTimersByTime(500);
+  output.push('b');
+  expect(sent).toEqual(['a', 'b']);
+});

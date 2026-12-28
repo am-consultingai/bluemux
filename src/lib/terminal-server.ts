@@ -405,14 +405,16 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   connections.set(ws, conn);
 
   const sendStdout = (data: string) => {
-    ws.send(encodeStdout(data));
+    // A paused terminal sends nothing more, so only the end of a send can resume it
+    ws.send(encodeStdout(data), () => {
+      if (!conn.backpressurePaused || conn.cleaned || ws.bufferedAmount >= BACKPRESSURE_LOW) return;
+      conn.backpressurePaused = false;
+      ptyProcess!.resume();
+    });
 
     if (ws.bufferedAmount > BACKPRESSURE_HIGH && !conn.backpressurePaused) {
       conn.backpressurePaused = true;
       ptyProcess!.pause();
-    } else if (ws.bufferedAmount < BACKPRESSURE_LOW && conn.backpressurePaused) {
-      conn.backpressurePaused = false;
-      ptyProcess!.resume();
     }
   };
 
