@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Caché pura. Derivada de `~/.claude/projects/**/*.jsonl` — bluemux solo lee ese directorio.
+Derivada de `~/.claude/projects/**/*.jsonl` — bluemux solo lee ese directorio.
 
 | Archivo | Contenido |
 |---|---|
-| `cache.json` | agregados por día: mensajes, sesiones, llamadas a herramientas, conteos por hora, uso de tokens por modelo |
-| `uptime-cache.json` | resumen por día de uptime / minutos activos |
+| `index/*.json` | registros pequeños por conversación: horas, ids, llamadas a herramientas y uso de tokens, nunca texto. Así la siguiente petición lee solo lo nuevo |
+| `legacy-days.json` | totales diarios anteriores a `index/`, de conversaciones que ya se habían borrado |
 | `daily-reports/{YYYY-MM-DD}.json` | brief diario generado por IA |
 
-Borra la carpeta entera para forzar un recálculo en la siguiente petición de estadísticas.
+Borrar la carpeta fuerza un recálculo, pero se pierden las estadísticas de las conversaciones que Claude Code haya borrado desde entonces.
 
 ## Matriz de reseteo
 

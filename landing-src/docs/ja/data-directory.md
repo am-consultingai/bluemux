@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-純粋なキャッシュ。`~/.claude/projects/**/*.jsonl` から派生 — bluemux はそのディレクトリを読むだけです。
+`~/.claude/projects/**/*.jsonl` から派生 — bluemux はそのディレクトリを読むだけです。
 
 | ファイル | 内容 |
 |---|---|
-| `cache.json` | 日ごとの集計: メッセージ、セッション、ツール呼び出し、時間別カウント、モデル別トークン使用量 |
-| `uptime-cache.json` | 日ごとのアップタイム / アクティブ分の集計 |
+| `index/*.json` | 会話ごとの小さな記録: 時刻、ID、ツール呼び出し、トークン使用量(本文は保存しません)。次回は新しい部分だけを読み込みます |
+| `legacy-days.json` | `index/` 導入前にすでに削除されていた会話の日次集計 |
 | `daily-reports/{YYYY-MM-DD}.json` | AI 生成の日次ブリーフ |
 
-フォルダ全体を削除すると、次の統計リクエスト時に再計算が走ります。
+フォルダを削除すると再計算されますが、その間に Claude Code が削除した会話の統計は失われます。
 
 ## リセット表
 

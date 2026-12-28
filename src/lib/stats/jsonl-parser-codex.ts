@@ -3,14 +3,13 @@ import { createReadStream, type Stats } from 'fs';
 import path from 'path';
 import os from 'os';
 import readline from 'readline';
-import { createLogger } from '@/lib/logger';
 import { isWithinPeriod } from './period-filter';
 import { calculateOpenAICost } from '@/lib/openai-tokens';
-import { shortenCwd } from './daily-report-builder';
+import { runWithConcurrency } from './run-with-concurrency';
+import { shortenCwd } from './shorten-cwd';
+import { reportStatsWarning } from './warnings';
 import type { IProjectStats, ISessionStats, TPeriod } from '@/types/stats';
 import type { ISessionStats as ITimelineSessionStats } from '@/types/timeline';
-
-const log = createLogger('codex-stats-parser');
 
 const SESSIONS_ROOT = path.join(os.homedir(), '.codex', 'sessions');
 const TAIL_BYTES = 1024 * 1024;
@@ -89,21 +88,6 @@ const dateFromString = (date: string): Date | null => {
   const day = Number(match[3]);
   if (!year || !month || !day) return null;
   return new Date(year, month - 1, day);
-};
-
-const runWithConcurrency = async <T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> => {
-  const results: T[] = [];
-  let index = 0;
-
-  const runNext = async (): Promise<void> => {
-    while (index < tasks.length) {
-      const current = index++;
-      results[current] = await tasks[current]();
-    }
-  };
-
-  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, () => runNext()));
-  return results;
 };
 
 const collectAllCodexJsonlPaths = async (dir = SESSIONS_ROOT): Promise<string[]> => {
@@ -233,7 +217,7 @@ const readTailLines = async (jsonlPath: string, sizeBytes: number, fileSize: num
   return lines;
 };
 
-const parseCodexActivityFile = async (jsonlPath: string): Promise<ICodexSessionActivity> => {
+const readCodexActivityFile = async (jsonlPath: string): Promise<ICodexSessionActivity> => {
   const stream = createReadStream(jsonlPath, { encoding: 'utf-8' });
   const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
   const activity: ICodexSessionActivity = {
@@ -299,6 +283,19 @@ const parseCodexActivityFile = async (jsonlPath: string): Promise<ICodexSessionA
   if (!activity.lastActivityAt) {
     activity.lastActivityAt = activity.userMessages.at(-1)?.timestamp ?? activity.startedAt;
   }
+  return activity;
+};
+
+const activityCache = new Map<string, { size: number; mtimeMs: number; activity: Promise<ICodexSessionActivity> }>();
+
+/** One page load asks for the same files several times; the promise is kept so that those share one read. */
+const parseCodexActivityFile = async (jsonlPath: string): Promise<ICodexSessionActivity> => {
+  const stat = await fs.stat(jsonlPath).catch(() => null);
+  if (!stat) return readCodexActivityFile(jsonlPath);
+  const cached = activityCache.get(jsonlPath);
+  if (cached && cached.size === stat.size && cached.mtimeMs === stat.mtimeMs) return cached.activity;
+  const activity = readCodexActivityFile(jsonlPath);
+  activityCache.set(jsonlPath, { size: stat.size, mtimeMs: stat.mtimeMs, activity });
   return activity;
 };
 
@@ -437,7 +434,7 @@ const getCachedSessionStats = async (jsonlPath: string): Promise<ICodexSessionSt
     cache.set(jsonlPath, { stats, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
     return stats;
   } catch (err) {
-    log.warn({ err: err instanceof Error ? err.message : err, jsonlPath }, 'codex jsonl parse failed');
+    reportStatsWarning('codex jsonl parse failed', { err: err instanceof Error ? err.message : err, jsonlPath });
     cache.set(jsonlPath, { stats: null, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
     return null;
   }
@@ -634,4 +631,7 @@ export const parseCodexHistory = async (period: TPeriod): Promise<ICodexHistoryE
     .sort((a, b) => b.timestamp - a.timestamp);
 };
 
-export const clearCodexStatsCache = (): void => cache.clear();
+export const clearCodexStatsCache = (): void => {
+  cache.clear();
+  activityCache.clear();
+};

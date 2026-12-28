@@ -34,8 +34,9 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 ├── uploads/                 # images attached via web input bar
 │   └── {wsId}/{tabId}/{ts}-{rand}-{name}.{ext}
 └── stats/                   # Claude usage statistics
-    ├── cache.json
-    ├── uptime-cache.json
+    ├── index/
+    │   └── {sha1 of path}.json
+    ├── legacy-days.json
     └── daily-reports/
         └── YYYY-MM-DD.json
 ```
@@ -202,11 +203,13 @@ Claude usage statistics cache. Derived from `~/.claude/projects/**/*.jsonl` — 
 
 | File | Contents |
 | --- | --- |
-| `cache.json` | `IStatsFileCache` — per-day aggregates (messages, sessions, tool calls, hourly counts, per-model token usage). Cache version `1`. |
-| `uptime-cache.json` | Per-day uptime/active-minutes roll-up. |
+| `index/{sha1 of path}.json` | One record per Claude history file (`history-index.ts`): a row per user/assistant line with time, ids, tool calls and token usage, never text, plus the read offset, so that only appended bytes are read next time. Kept when Claude Code deletes the history file. |
+| `legacy-days.json` | Daily totals taken from the former `cache.json` for days whose history was deleted before the index existed. Written once, after the first complete index, so its existence also means that the index is ready. |
 | `daily-reports/{date}.json` | AI-generated daily brief (`IDailyReportDay`) keyed by `YYYY-MM-DD`. |
 
-All files here are regeneratable — deleting them just triggers a recompute on the next stats request.
+Deleting the folder triggers a recompute on the next stats request, but statistics of conversations that Claude Code has since deleted are lost. `cache.json` and `uptime-cache.json` from older versions are no longer written.
+
+All of this is read and written by a worker thread (`stats-worker.ts`), so that scanning the history doesn't delay the terminals.
 
 ---
 

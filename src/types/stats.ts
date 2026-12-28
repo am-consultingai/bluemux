@@ -49,7 +49,6 @@ export interface IStatsCacheLongestSession {
 }
 
 export interface IStatsCache {
-  version: number;
   lastComputedDate: string;
   dailyActivity: IStatsCacheDailyActivity[];
   dailyModelTokens: IStatsCacheDailyTokens[];
