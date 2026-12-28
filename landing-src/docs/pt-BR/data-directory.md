@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Cache puro. Derivado de `~/.claude/projects/**/*.jsonl` — o bluemux só lê esse diretório.
+Derivado de `~/.claude/projects/**/*.jsonl` — o bluemux só lê esse diretório.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `cache.json` | agregados por dia: mensagens, sessões, chamadas de ferramenta, contagens horárias, uso de tokens por modelo |
-| `uptime-cache.json` | rollup diário de uptime / minutos ativos |
+| `index/*.json` | registros pequenos por conversa: horários, ids, chamadas de ferramenta e uso de tokens, nunca texto. Assim a próxima requisição lê só o que é novo |
+| `legacy-days.json` | totais diários anteriores ao `index/`, de conversas que já tinham sido apagadas |
 | `daily-reports/{YYYY-MM-DD}.json` | briefing diário gerado por IA |
 
-Apague a pasta inteira para forçar uma recomputação na próxima requisição de stats.
+Apagar a pasta força uma recomputação, mas as estatísticas das conversas que o Claude Code apagou desde então são perdidas.
 
 ## Matriz de reset
 

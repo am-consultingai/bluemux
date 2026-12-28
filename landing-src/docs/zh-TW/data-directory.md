@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-純粹的快取。從 `~/.claude/projects/**/*.jsonl` 衍生而來 — bluemux 只讀取該目錄。
+從 `~/.claude/projects/**/*.jsonl` 衍生而來 — bluemux 只讀取該目錄。
 
 | 檔案 | 內容 |
 |---|---|
-| `cache.json` | 每日彙總：訊息、工作階段、工具呼叫、每小時計數、每模型 token 用量 |
-| `uptime-cache.json` | 每日 uptime / 活躍分鐘彙總 |
+| `index/*.json` | 每個對話的小型紀錄：時間、ID、工具呼叫與 token 用量，不含文字。下次請求只需讀取新增內容 |
+| `legacy-days.json` | `index/` 出現之前就已刪除的對話的每日彙總 |
 | `daily-reports/{YYYY-MM-DD}.json` | AI 產生的每日簡報 |
 
-刪掉整個資料夾，下次統計請求時就會強制重算。
+刪除該資料夾會強制重算，但 Claude Code 之後刪除的對話的統計會遺失。
 
 ## 重設對應表
 
