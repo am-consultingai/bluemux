@@ -75,13 +75,13 @@ Não deveria — o tmux mantém todo shell aberto no servidor. Se atualizar a p�
 
 1. Confira que o servidor ainda está rodando (`http://localhost:28022/api/health`).
 2. Confira que as sessões tmux existem: `tmux -L bluemux ls`.
-3. Olhe `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` por erros durante `autoResumeOnStartup`.
+3. Olhe `~/.bluemux/logs/bluemux.YYYY-MM-DD.N.log` por erros de `restore`.
 
 Se o tmux disser "no server running", o host reiniciou ou algo matou o tmux. As sessões se foram, mas o layout (workspaces, abas, diretórios de trabalho) está preservado em `~/.bluemux/workspaces/{wsId}/layout.json` e é relançado no próximo start do bluemux.
 
 ### Uma sessão Claude não dá resume
 
-Depois de um reboot, o bluemux reabre as conversas que ele iniciou, não um `claude` que você mesmo digitou. Ele também não reabre uma conversa da qual você já tinha saído. Se o `~/.claude/projects/.../sessionId.jsonl` correspondente não existe mais (deletado, arquivado ou o projeto foi movido), o resume falha; inicie uma nova conversa.
+Depois de um reboot, o bluemux oferece as conversas que estavam abertas, não uma da qual você já tinha saído. Se o `~/.claude/projects/.../sessionId.jsonl` correspondente não existe mais (deletado ou arquivado), a conversa não aparece na lista; inicie uma nova. Um item esmaecido informa por que não pode ser restaurado: a pasta não existe mais, ou a conversa já está em execução em outro lugar.
 
 ### Minhas abas estão todas em "unknown"
 

@@ -47,7 +47,7 @@ Depuis le tableau de bord :
 2. Choisissez **Claude** (ou exécutez simplement `claude` dans un terminal classique).
 3. bluemux affiche son statut sur l'onglet et l'espace de travail, et vous prévient quand il a fini ou qu'il a besoin de vous.
 
-Votre session persiste même si vous fermez le navigateur — tmux maintient le processus en vie sur le serveur. Après un redémarrage de la machine, les conversations lancées depuis le menu se rouvrent ; un `claude` que vous avez tapé vous-même, non.
+Votre session persiste même si vous fermez le navigateur — tmux maintient le processus en vie sur le serveur. Après un redémarrage de la machine, bluemux vous demande lesquelles des conversations Claude ouvertes restaurer.
 
 ## Y accéder depuis votre téléphone
 

@@ -89,7 +89,7 @@
     "restoreSessionsDescription": "コンピューターまたは tmux が停止したときに開いていた Claude の会話の扱い。",
     "restoreSessionsOptions": {
       "ask": "確認する",
-      "all": "すべて開く",
+      "all": "すべて開き直す",
       "off": "何もしない"
     },
     "gitAskProvider": "Git Help Agent",

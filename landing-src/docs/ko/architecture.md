@@ -110,7 +110,7 @@ bluemux는 Claude를 fork하거나 wrap하지 않습니다 — `claude` 바이�
 3. `initAuthCredentials()` — scrypt 해시 비밀번호와 HMAC 시크릿을 env에 로드
 4. `scanSessions()` + `applyConfig()` — 죽은 tmux 세션 정리, `tmux.conf` 적용
 5. `initWorkspaceStore()` — `workspaces.json`과 워크스페이스별 `layout.json` 로드
-6. `autoResumeOnStartup()` — 저장된 디렉토리에서 셸 재실행, Claude resume 시도
+6. `autoResumeOnStartup()` — Codex 탭 재개. `findLostTerminals()`와 `restoreAfterStart()` — 복원을 제안하거나 다시 열 Claude 대화 찾기
 7. `getStatusManager().init()` — 메타데이터 폴 시작
 8. `app.prepare()` (Next.js dev) 또는 `require('.next/standalone/server.js')` (prod)
 9. 접근 정책에 따라 `bindPlan.host:port` (`0.0.0.0` 또는 `127.0.0.1`)에 `listenWithFallback()`

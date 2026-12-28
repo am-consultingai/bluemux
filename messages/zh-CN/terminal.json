@@ -153,7 +153,7 @@
     "restore": "恢复 ({count})",
     "later": "暂不",
     "forget": "不恢复",
-    "forgetConfirm": "要全部放弃吗？它们仍会保留在会话列表中。",
+    "forgetConfirm": "不再恢复所有这些对话吗？它们仍会保留在会话列表中。",
     "back": "返回",
     "restoreOne": "恢复对话",
     "openTerminal": "打开普通终端",

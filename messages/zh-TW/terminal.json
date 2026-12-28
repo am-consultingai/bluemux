@@ -153,7 +153,7 @@
     "restore": "還原 ({count})",
     "later": "暫時不要",
     "forget": "不還原",
-    "forgetConfirm": "要全部放棄嗎？它們仍會保留在工作階段清單中。",
+    "forgetConfirm": "不再還原所有這些對話嗎？它們仍會保留在工作階段列表中。",
     "back": "返回",
     "restoreOne": "還原對話",
     "openTerminal": "開啟一般終端機",

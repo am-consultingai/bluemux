@@ -621,7 +621,7 @@ isRoot: false
           <li><strong>側邊欄工作階段模式</strong><span class="sub">Workspace ↔ Sessions 切換,依狀態分組檢視</span></li>
           <li><strong>任何終端機裡的 Claude</strong><span class="sub">不論如何啟動,都有狀態與通知</span></li>
           <li><strong>一鍵繼續</strong><span class="sub">直接在瀏覽器中接續被中斷的工作階段</span></li>
-          <li><strong>自動還原</strong><span class="sub">重新開機後重新開啟從 bluemux 啟動的對話</span></li>
+          <li><strong>自動還原</strong><span class="sub">重新開機後可還原先前開啟的 Claude 對話</span></li>
           <li><strong>Codex 分頁</strong><span class="sub">聊天檢視 · 快速提示 · 附件 · 訊息紀錄</span></li>
           <li><strong>使用量分析</strong><span class="sub">token · 費用 · 依專案 · 每日報告</span></li>
           <li><strong>速率限制倒數</strong><span class="sub">5 小時 / 7 天剩餘 · 距離重設時間</span></li>
@@ -897,8 +897,7 @@ isRoot: false
         <details>
           <summary>系統當機會丟失工作階段嗎?</summary>
           <p>關閉瀏覽器或斷線都沒問題 — tmux 會保留工作階段。
-            整機重新開機後,bluemux 會還原你的佈局,並<strong>重新開啟從 bluemux 啟動的 Claude 對話</strong>。
-            你自己輸入的 <code>claude</code> 不會重新開啟。</p>
+            整機重新開機後,bluemux 會還原你的佈局,並<strong>詢問要還原哪些 Claude 對話</strong>:可以全部還原,也可以只還原一部分。</p>
         </details>
 
         <details>

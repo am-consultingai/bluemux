@@ -60,7 +60,7 @@ Außerdem
 - **Codex-Tabs** — Eine Chat-Ansicht mit Nachrichten, Tool-Aufrufen und Berechtigungsanfragen, auf Basis desselben Terminals
 - **Session-Liste** — Durchsuche und setze aktuelle Claude- und Codex-Sessions in einer kombinierten Ansicht fort
 - **Ein-Klick-Resume** — Unterbrochene Claude- oder Codex-Sessions direkt im Browser wieder aufnehmen
-- **Auto-Resume** — Aus bluemux gestartete Konversationen werden nach einem Reboot wieder geöffnet
+- **Wiederherstellung nach einem Reboot** — Fragt, welche der offenen Claude-Konversationen wiederhergestellt werden sollen, alle oder nur einige
 - **Eingabeleiste für Codex** — Schnell-Prompts, Anhänge und Nachrichtenverlauf
 - **Nutzungsstatistik** — Claude + Codex Tokens, Kosten, Auswertung pro Projekt, tägliche KI-Berichte
 - **Rate-Limits** — Restkontingent 5 Stunden / 7 Tage mit Reset-Countdown für unterstützte Provider
@@ -241,7 +241,7 @@ Standard ist HTTP. Bei externer Erreichbarkeit unbedingt HTTPS verwenden:
 
 **tmux-Isolation** — Nutzt einen eigenen `purple`-Socket, vollständig getrennt von deinem bestehenden tmux. Kein Prefix-Key, keine Statusleiste.
 
-**Auto-Recovery** — Nach einem Reboot werden die aus bluemux gestarteten Claude-Konversationen via `claude --resume {sessionId}` wieder geöffnet. Codex-Sessions lassen sich über die Session-Liste oder mit `codex resume {sessionId}` fortsetzen.
+**Auto-Recovery** — Nach einem Reboot fragt bluemux, welche der offenen Claude-Konversationen wiederhergestellt werden sollen, und setzt sie via `claude --resume {sessionId}` fort. Codex-Sessions lassen sich über die Session-Liste oder mit `codex resume {sessionId}` fortsetzen.
 
 ## License
 

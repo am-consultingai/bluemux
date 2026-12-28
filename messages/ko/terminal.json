@@ -153,7 +153,7 @@
     "restore": "복원 ({count})",
     "later": "나중에",
     "forget": "복원 안 함",
-    "forgetConfirm": "모두 잊을까요? 세션 목록에는 남아 있습니다.",
+    "forgetConfirm": "모두 복원 대상에서 제외할까요? 세션 목록에는 남아 있습니다.",
     "back": "뒤로",
     "restoreOne": "대화 복원",
     "openTerminal": "일반 터미널 열기",

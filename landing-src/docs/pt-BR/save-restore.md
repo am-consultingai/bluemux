@@ -37,10 +37,14 @@ A mesma coisa vale no celular. Feche o PWA, bloqueie o aparelho, volte amanhã �
 Um reboot mata os processos tmux — eles são apenas processos do SO. O bluemux trata isso na próxima inicialização:
 
 1. **Lê o layout** — `workspaces.json` descreve cada workspace, painel e aba.
-2. **Recria sessões em paralelo** — para cada aba, uma nova sessão tmux é criada no diretório de trabalho salvo.
-3. **Reabre o Claude** — conversas iniciadas pelo bluemux continuam com `claude --resume {sessionId}`, cada uma na própria pasta. Se você já tinha saído de uma antes do reboot, ela continua fechada, e um `claude` que você mesmo digitou não é reaberto.
+2. **Pergunta sobre o Claude** — quando você abre o bluemux, *Restaurar a sessão anterior?* lista as conversas do Claude que estavam abertas, tanto as iniciadas pelo menu quanto as que você abriu digitando `claude`. Restaure todas ou só algumas; cada uma continua com `claude --resume {sessionId}` na própria pasta e aba.
+3. **Recria os terminais** — um terminal comum inicia de novo no diretório de trabalho salvo quando você abre a aba dele.
 
-A parte do "paralelo" importa: se você tinha dez abas, todas as dez sessões tmux sobem ao mesmo tempo, em vez de uma após a outra. Quando você abre o navegador, o layout já está pronto.
+Se você escolher **Agora não**, nada se perde: cada uma dessas abas oferece **Restaurar conversa**, e a pergunta volta na próxima inicialização. **Não restaurar** faz o bluemux esquecê-las; elas continuam na lista de sessões. Uma conversa da qual você já tinha saído antes do reboot não aparece na lista.
+
+Em **Configurações → Agente → Conversas após reiniciar**, você também pode escolher que todas sejam reabertas sem perguntar, ou nenhuma.
+
+O Claude é restaurado com as opções do próprio bluemux. As opções que você mesmo digitou, como outro modelo, não são lembradas.
 
 ## O que não volta
 

@@ -8,14 +8,21 @@ interface IRestoreStore extends IRestoreState {
   answer: (action: 'restore' | 'forget' | 'later', tabIds?: string[]) => Promise<void>;
 }
 
+let lastFetch = 0;
+let lastApplied = 0;
+
 const useRestoreStore = create<IRestoreStore>((set, get) => ({
   items: [],
   isAnswered: true,
 
   fetch: async () => {
+    const id = ++lastFetch;
     try {
       const res = await fetch('/api/restore');
-      if (res.ok) set(await res.json() as IRestoreState);
+      const state = res.ok ? await res.json() as IRestoreState : null;
+      if (!state || id < lastApplied) return;
+      lastApplied = id;
+      set(state);
     } catch {
       // the next event or connection fetches again
     }

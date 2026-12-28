@@ -110,7 +110,7 @@ Hook 指令稿讀取 `~/.bluemux/port` 與 `~/.bluemux/cli-token`，並以 `x-pm
 3. `initAuthCredentials()` — 將 scrypt 雜湊密碼與 HMAC secret 載入 env
 4. `scanSessions()` + `applyConfig()` — 清除已死的 tmux 工作階段、套用 `tmux.conf`
 5. `initWorkspaceStore()` — 載入 `workspaces.json` 與每工作區的 `layout.json`
-6. `autoResumeOnStartup()` — 在儲存的目錄重新啟動 shell，嘗試 Claude resume
+6. `autoResumeOnStartup()` — 恢復 Codex 分頁；`findLostTerminals()` 與 `restoreAfterStart()` — 找出要詢問是否還原或直接重新開啟的 Claude 對話
 7. `getStatusManager().init()` — 啟動 metadata 輪詢
 8. `app.prepare()`（Next.js dev）或 `require('.next/standalone/server.js')`（prod）
 9. 在 `bindPlan.host:port`（依存取政策為 `0.0.0.0` 或 `127.0.0.1`）執行 `listenWithFallback()`

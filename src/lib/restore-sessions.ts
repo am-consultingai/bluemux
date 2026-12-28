@@ -38,6 +38,8 @@ const TRANSCRIPT_HEAD_SIZE = 256 * 1024;
 interface IRestoreStore {
   /** Tabs being restored, so that nobody starts them twice. `started`: its terminal exists. */
   claims: Map<string, 'queued' | 'started'>;
+  /** What the claimed tabs start: two tabs can hold the same conversation. */
+  startingIds: Map<string, string>;
   queue: string[];
   starting: number;
   creating: Promise<void>;
@@ -46,7 +48,7 @@ interface IRestoreStore {
 
 const g = globalThis as unknown as { __ptRestoreStore?: IRestoreStore };
 if (!g.__ptRestoreStore) {
-  g.__ptRestoreStore = { claims: new Map(), queue: [], starting: 0, creating: Promise.resolve(), isAnswered: false };
+  g.__ptRestoreStore = { claims: new Map(), startingIds: new Map(), queue: [], starting: 0, creating: Promise.resolve(), isAnswered: false };
 }
 const store = g.__ptRestoreStore;
 
@@ -157,10 +159,13 @@ export const getRestoreState = async (): Promise<IRestoreState> => {
 
   const items: IRestorableConversation[] = [];
   const seenIds = new Set<string>();
+  const isStartingElsewhere = ({ tab, resume }: ISavedConversation) =>
+    [...store.startingIds].some(([tabId, sessionId]) => tabId !== tab.id && sessionId === resume.sessionId);
   let runningIds: Set<string> | null = null;
   for (const saved of await readSavedConversations()) {
     const claim = store.claims.get(saved.tab.id);
-    if (claim === 'started' || seenIds.has(saved.resume.sessionId) || !(await isWaiting(saved))) continue;
+    if (claim === 'started' || seenIds.has(saved.resume.sessionId) || isStartingElsewhere(saved)) continue;
+    if (!(await isWaiting(saved))) continue;
     runningIds ??= await findRunningSessionIds();
     try {
       const item = await describe(saved, runningIds);
@@ -183,12 +188,25 @@ const createTerminal = (tmuxSession: string, cwd: string): Promise<void> => {
   return created;
 };
 
+const release = (...tabIds: string[]): void => {
+  for (const tabId of tabIds) {
+    store.claims.delete(tabId);
+    store.startingIds.delete(tabId);
+  }
+  broadcastSync({ type: 'restore' });
+};
+
 /** The user already works in the terminal of the tab, so the conversation gets a tab of its own. */
 const moveToNewTab = async ({ workspaceId, paneId, tab, resume }: ISavedConversation, cwd: string): Promise<ITab> => {
   const newTab = await addTabToPane(workspaceId, paneId, tab.name, cwd, 'terminal');
   if (!newTab) throw new Error('the pane is gone');
   store.claims.set(newTab.id, 'started');
-  await updateTabClaudeResume(newTab.sessionName, { sessionId: resume.sessionId, cwd, isWaiting: true });
+  try {
+    await updateTabClaudeResume(newTab.sessionName, { sessionId: resume.sessionId, cwd, isWaiting: true });
+  } catch (err) {
+    release(newTab.id);
+    throw err;
+  }
   await forgetWaitingClaude(tab.sessionName, resume.sessionId);
   getStatusManager().registerTab(newTab.id, {
     cliState: 'inactive',
@@ -205,15 +223,12 @@ const moveToNewTab = async ({ workspaceId, paneId, tab, resume }: ISavedConversa
   return newTab;
 };
 
-const release = (...tabIds: string[]): void => {
-  for (const tabId of tabIds) store.claims.delete(tabId);
-  broadcastSync({ type: 'restore' });
-};
-
 const startConversation = async (tabId: string): Promise<{ tab: ITab; sessionId: string; cwd: string } | null> => {
   const saved = (await readSavedConversations()).find(({ tab }) => tab.id === tabId);
   if (!saved || !(await isWaiting(saved))) return null;
   const { tab, resume, workspaceId } = saved;
+  if ([...store.startingIds.values()].includes(resume.sessionId)) return null;
+  store.startingIds.set(tabId, resume.sessionId);
 
   const transcript = await findClaudeTranscript(resume.cwd ?? '/', resume.sessionId);
   const cwd = transcript && await findResumeFolder(transcript, resume.cwd);
@@ -261,15 +276,18 @@ const restoreTab = async (tabId: string): Promise<void> => {
   const { tab, sessionId, cwd } = started;
   const hasAppeared = () => getStatusManager().hasAgentStarted(tab.id, startedAt);
   const finish = async (isRunning: boolean): Promise<void> => {
-    if (isRunning) {
-      const live = getStatusManager().getLiveAgent(tab.id);
-      await updateTabClaudeResume(tab.sessionName, { sessionId: live?.sessionId ?? sessionId, cwd });
-    } else {
-      log.warn(`Claude did not appear: ${tab.sessionName}`);
-      // With a login or trust question in the tab, the user sees what to do. Otherwise ask again.
-      if (!(await isClaudeInTerminal(tab.sessionName))) store.isAnswered = false;
+    try {
+      if (isRunning) {
+        const live = getStatusManager().getLiveAgent(tab.id);
+        await updateTabClaudeResume(tab.sessionName, { sessionId: live?.sessionId ?? sessionId, cwd });
+      } else {
+        log.warn(`Claude did not appear: ${tab.sessionName}`);
+        // With a login or trust question in the tab, the user sees what to do. Otherwise ask again.
+        if (!(await isClaudeInTerminal(tab.sessionName))) store.isAnswered = false;
+      }
+    } finally {
+      release(tabId, tab.id);
     }
-    release(tabId, tab.id);
   };
 
   if (await waitUntil(hasAppeared, STARTING_MS)) {
@@ -306,9 +324,10 @@ export const restoreTabs = (tabIds: string[]): void => {
 };
 
 export const forgetTabs = async (tabIds: string[]): Promise<void> => {
-  const chosen = new Set(tabIds);
-  for (const saved of await readSavedConversations()) {
-    if (!chosen.has(saved.tab.id) || store.claims.has(saved.tab.id) || !(await isWaiting(saved))) continue;
+  const conversations = await readSavedConversations();
+  const chosenIds = new Set(conversations.filter(({ tab }) => tabIds.includes(tab.id)).map(({ resume }) => resume.sessionId));
+  for (const saved of conversations) {
+    if (!chosenIds.has(saved.resume.sessionId) || store.claims.has(saved.tab.id) || !(await isWaiting(saved))) continue;
     await markClaudeResumeWaiting(saved.tab.sessionName);
     await forgetWaitingClaude(saved.tab.sessionName, saved.resume.sessionId);
   }
@@ -329,8 +348,9 @@ export const findLostTerminals = async (): Promise<void> => {
 };
 
 export const restoreAfterStart = async (): Promise<void> => {
+  if ((await getConfig()).restoreSessions === 'all' && (await claudeProvider.preflight()).installed) {
+    const { items } = await getRestoreState();
+    restoreTabs(items.filter(({ blockedBy }) => blockedBy !== 'folder-missing').map(({ tabId }) => tabId));
+  }
   setAnswered(false);
-  if ((await getConfig()).restoreSessions !== 'all' || !(await claudeProvider.preflight()).installed) return;
-  const { items } = await getRestoreState();
-  restoreTabs(items.filter(({ blockedBy }) => blockedBy !== 'folder-missing').map(({ tabId }) => tabId));
 };

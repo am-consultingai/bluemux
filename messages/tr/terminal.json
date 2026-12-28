@@ -152,13 +152,13 @@
     "description": "bluemux son çalıştığında bu Claude konuşmaları açıktı.",
     "restore": "Geri yükle ({count})",
     "later": "Şimdi değil",
-    "forget": "Geri yükleme",
+    "forget": "Bunları geri yükleme",
     "forgetConfirm": "Hepsi unutulsun mu? Oturum listesinde kalırlar.",
     "back": "Geri",
     "restoreOne": "Konuşmayı geri yükle",
-    "openTerminal": "Düz terminal aç",
+    "openTerminal": "Normal bir terminal aç",
     "restoring": "Konuşma geri yükleniyor…",
-    "noPrompt": "Henüz istem yok",
+    "noPrompt": "Henüz mesaj yok",
     "blocked": {
       "running": "Zaten çalışıyor",
       "folder-missing": "Klasörü artık yok"
