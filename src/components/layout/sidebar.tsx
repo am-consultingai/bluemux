@@ -30,6 +30,7 @@ import {
 import type { ITab, IWorkspace, IWorkspaceGroup } from '@/types/terminal';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import WorkspaceItem from '@/components/features/workspace/workspace-item';
+import GroupStatusBadges from '@/components/features/workspace/group-status-badges';
 import WorkspaceGroupHeader from '@/components/features/workspace/workspace-group-header';
 import dynamic from 'next/dynamic';
 
@@ -553,6 +554,13 @@ const Sidebar = () => {
                         onRename={handleRenameGroup}
                         onUngroup={handleUngroup}
                       />
+                      {section.group.collapsed && (
+                        <GroupStatusBadges
+                          workspaces={section.workspaces.map(({ ws }) => ({ id: ws.id, tabs: workspaceTabs[ws.id] }))}
+                          className="px-6 pb-1"
+                          onClick={() => handleToggleGroup(section.group.id)}
+                        />
+                      )}
                     </div>
                     {!section.group.collapsed &&
                       section.workspaces.map((entry) => renderWorkspaceRow(entry))}
