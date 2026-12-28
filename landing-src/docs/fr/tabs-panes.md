@@ -70,6 +70,10 @@ L'égalisation est le moyen le plus rapide de remettre d'aplomb une mise en page
 |---|---|---|
 | Effacer l'écran | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
+## Coller
+
+<kbd>Ctrl+V</kbd> colle du texte sous Linux et Windows. Si le presse-papiers ne contient pas de texte, par exemple seulement une image, la touche est transmise au programme, et Claude Code peut récupérer l'image lui-même. Dans vim, utilisez <kbd>Ctrl+Q</kbd> pour démarrer une sélection en bloc.
+
 ## Les onglets survivent à tout
 
 Fermer un onglet tue sa session tmux. Fermer le *navigateur*, rafraîchir ou perdre le réseau, non — chaque onglet continue de tourner sur le serveur. Rouvrez et les mêmes volets, divisions et onglets reviennent.
