@@ -33,6 +33,7 @@ import ProcessIcon from '@/components/icons/process-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import WorkspaceStatusIndicator from '@/components/features/workspace/workspace-status-indicator';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
+import GroupStatusBadges from '@/components/features/workspace/group-status-badges';
 import MobileWorkspaceGroupHeader from '@/components/features/mobile/mobile-workspace-group-header';
 import RenameGroupDialog from '@/components/features/workspace/rename-group-dialog';
 
@@ -304,12 +305,13 @@ const MobileNavigationSheet = ({
       <div key={ws.id}>
         <button
           className={cn(
-            'flex w-full items-center gap-2 px-4 py-3 text-left text-sm transition-colors',
+            'relative flex w-full items-center gap-2 px-4 py-3 text-left text-sm transition-colors',
             isActive
               ? 'font-medium text-foreground'
               : 'text-foreground hover:bg-accent/50',
           )}
           onClick={() => handleToggleWorkspace(ws.id)}
+          aria-current={isActive ? 'true' : undefined}
         >
           {isExpanded ? (
             <ChevronDown size={14} className="shrink-0 text-muted-foreground" />
@@ -392,6 +394,16 @@ const MobileNavigationSheet = ({
                       onRenameRequest={handleRenameGroupRequest}
                       onUngroup={handleUngroupGroup}
                     />
+                    {section.group.collapsed && (
+                      <GroupStatusBadges
+                        workspaces={section.workspaces.map((ws) => ({
+                          id: ws.id,
+                          tabs: workspaceLayouts[ws.id]?.flatMap((pane) => pane.tabs),
+                        }))}
+                        className="px-9 py-1"
+                        onClick={() => handleToggleGroup(section.group.id)}
+                      />
+                    )}
                     {!section.group.collapsed && (
                       <div className="pl-4">
                         {section.workspaces.map(renderWorkspaceRow)}
