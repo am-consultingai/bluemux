@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
 import ProcessIcon from '@/components/icons/process-icon';
 import Spinner from '@/components/ui/spinner';
+import { isAgentTab } from '@/lib/is-agent-tab';
 import type { TTabDisplayStatus, TTerminalStatus } from '@/types/status';
 import type { ITab, TPanelType } from '@/types/terminal';
 
@@ -12,10 +13,10 @@ interface IWorkspaceStatusIndicatorProps {
   tabs?: ITab[];
 }
 
-const DotByStatus = ({ status, panelType, terminalStatus, process }: { status: TTabDisplayStatus; panelType?: TPanelType; terminalStatus?: TTerminalStatus; process?: string | null }) => {
+const DotByStatus = ({ status, panelType, liveAgent, terminalStatus, process }: { status: TTabDisplayStatus; panelType?: TPanelType; liveAgent?: boolean; terminalStatus?: TTerminalStatus; process?: string | null }) => {
   let inner: React.ReactNode;
 
-  if (panelType === 'claude-code' || panelType === 'codex-cli') {
+  if (isAgentTab(panelType, liveAgent)) {
     if (status === 'busy') {
       inner = <Spinner className="h-2 w-2 text-muted-foreground" />;
     } else if (status === 'ready-for-review') {
@@ -57,6 +58,7 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
         tabId: tab.id,
         status: selectTabDisplayStatus(tabs, tab.id),
         panelType: tab.panelType ?? tabs[tab.id]?.panelType,
+        liveAgent: tabs[tab.id]?.liveAgent,
         terminalStatus: tabs[tab.id]?.terminalStatus,
         currentProcess: tabs[tab.id]?.currentProcess,
       }));
@@ -76,6 +78,7 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
       tabId,
       status: selectTabDisplayStatus(tabs, tabId),
       panelType: tabs[tabId]?.panelType,
+      liveAgent: tabs[tabId]?.liveAgent,
       terminalStatus: tabs[tabId]?.terminalStatus,
       currentProcess: tabs[tabId]?.currentProcess,
     }));
@@ -85,8 +88,8 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
 
   return (
     <span className="mt-1 flex h-3 items-center gap-0.5" aria-label={t('tabStatus')}>
-      {tabEntries.map(({ tabId, status, panelType, terminalStatus, currentProcess }) => (
-        <DotByStatus key={tabId} status={status} panelType={panelType} terminalStatus={terminalStatus} process={currentProcess} />
+      {tabEntries.map(({ tabId, status, panelType, liveAgent, terminalStatus, currentProcess }) => (
+        <DotByStatus key={tabId} status={status} panelType={panelType} liveAgent={liveAgent} terminalStatus={terminalStatus} process={currentProcess} />
       ))}
     </span>
   );

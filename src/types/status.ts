@@ -30,6 +30,8 @@ export interface ITabStatusEntry {
   listeningPorts?: number[];
   agentProviderId?: string;
   agentSessionId?: string | null;
+  /** An agent started by hand runs in this terminal tab. */
+  liveAgent?: boolean;
   agentSummary?: string | null;
   lastUserMessage?: string | null;
   lastAssistantMessage?: string | null;
@@ -49,11 +51,13 @@ export interface ITabStatusEntry {
   // Drives the F1 grace window that suppresses spurious inactive transitions
   // during the agent's boot-up. Runtime only — not persisted to layout.
   lastResumeOrStartedAt?: number;
+  // Last real hook of the agent CLI, to tell an agent that has hooks from one started by hand.
+  lastHookAt?: number;
 }
 
 export type TTabDisplayStatus = 'busy' | 'ready-for-review' | 'needs-input' | 'idle' | 'unknown';
 
-export type IClientTabStatusEntry = Omit<ITabStatusEntry, 'tmuxSession' | 'jsonlPath' | 'processRetries'>;
+export type IClientTabStatusEntry = Omit<ITabStatusEntry, 'tmuxSession' | 'jsonlPath' | 'processRetries' | 'lastHookAt'>;
 
 export interface IStatusSyncMessage {
   type: 'status:sync';
@@ -73,6 +77,8 @@ export interface IStatusUpdateMessage {
   listeningPorts?: number[];
   agentProviderId?: string;
   agentSessionId?: string | null;
+  /** An agent started by hand runs in this terminal tab. */
+  liveAgent?: boolean;
   agentSummary?: string | null;
   lastUserMessage?: string | null;
   lastAssistantMessage?: string | null;

@@ -4,6 +4,8 @@ System that detects the in-progress state of the Claude CLI on the server, broad
 
 **Core principle**: `cliState` has a **single source of truth — hook events** (real Claude Code hooks + one hook-equivalent synthesized on the server from the JSONL interrupt marker). All transitions go through `deriveStateFromEvent`, and seq is monotonic per tab. The previous multi-source heuristics (JSONL-driven promotion, pane capture, client-side local derivation) have otherwise been removed; JSONL is only consulted for the synthetic `interrupt` event and for metadata (snippet, currentAction).
 
+A Claude started by hand in a **terminal tab** has no hooks. For those tabs the hook events are derived from the session files Claude Code keeps — see [Claude in a Terminal Tab](#claude-in-a-terminal-tab).
+
 ---
 
 ## State Definitions
@@ -280,6 +282,32 @@ user selection
 notification  → lastEvent{name:'notification', seq:3}  → needs-input (same cliState, seq++)
 stop          → lastEvent{name:'stop', seq:4}          → ready-for-review
 ```
+
+---
+
+## Claude in a Terminal Tab
+
+`LiveClaudeSessions` (`src/lib/providers/claude/live-sessions.ts`) watches `~/.claude/sessions/<pid>.json`, which Claude Code writes for every process. Only tabs of type `terminal` (or without a type) use it. The format is undocumented: anything unexpected is ignored, and the files are never written or deleted.
+
+A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field (`<session>:@<window>.%<pane>`, where the session is the tab's `sessionName`), and its process is alive with the start time in `procStart`. A Claude started by the one in the tab (for example `claude -p` from its shell) is ignored.
+
+`StatusManager.observeLiveSession` acts when the session id, `status` or `statusUpdatedAt` changed, and compares with the tab's current `cliState`:
+
+| Reading | `cliState` now | Result |
+| --- | --- | --- |
+| New process or other `sessionId` | any | `session-start`, messages cleared, then the status below |
+| `busy` | not `busy` | `prompt-submit` |
+| `waiting` | not `needs-input` | `notification` |
+| `idle` / `shell` | `busy`, `needs-input`, `unknown` | `stop` if the transcript proves it, otherwise `idle` silently |
+| Session gone | any | `inactive` silently, agent fields cleared |
+
+- **Proof of a finished turn**: Claude also becomes idle after Esc and after commands without a reply. `finishLiveTurn` sends `stop` only when the transcript has an assistant reply newer than the start of the turn and doesn't end in an interrupt. It reads up to 3 times, 300 ms apart.
+- **Prompt**: `lastUserMessage` is cleared when a turn starts and read from the transcript (`last-prompt.ts`), because no hook provides it. Notices, compaction summaries and prompts from before the turn don't count.
+- **Hooks win**: a real Claude hook stamps `lastHookAt`. If that is later than the process start, the file only provides the session id and tells when the process is gone.
+- **`liveAgent`**: sent to the client while a session runs. `isAgentTab(panelType, liveAgent)` decides whether a tab shows agent dots or the process icon.
+- **Poll**: re-reads the files to repair missed events. It leaves the agent fields of these tabs alone, and keeps detecting ports and the process.
+- **Layout**: only `cliState` is saved for these tabs, so auto-resume is not affected.
+- **Restart**: `scanAll` sets the state silently. `busy` and `waiting` are taken over. An idle session whose saved state was `busy`, `needs-input` or `unknown` becomes `ready-for-review` if its transcript ends in a reply, else `idle`. Without a live session a saved agent state becomes `inactive`.
 
 ---
 
