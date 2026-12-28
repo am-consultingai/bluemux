@@ -455,6 +455,10 @@ class StatusManager {
     this.refreshContext(tabId, entry, options).catch((err) => log.debug({ err, tabId }, 'context read failed'));
   }
 
+  getTmuxSession(tabId: string): string | null {
+    return this.tabs.get(tabId)?.tmuxSession ?? null;
+  }
+
   getTranscript(tabId: string): string | null {
     return (this.liveTabs.has(tabId) && this.tabs.get(tabId)?.jsonlPath) || null;
   }

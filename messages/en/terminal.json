@@ -164,5 +164,13 @@
       "folder-missing": "Its folder no longer exists"
     }
   },
-  "restoreFailed": "The conversations could not be restored"
+  "restoreFailed": "The conversations could not be restored",
+  "fileLink": {
+    "open": "{key}+click: open",
+    "editor": "{key}+click: open in the editor",
+    "show": "{key}+click: show in its folder",
+    "blocked": "This path can't be opened from here"
+  },
+  "fileOpenFailed": "The file could not be opened",
+  "fileOpenBlocked": "Files with commas or other special characters in their path can't be opened from here"
 }

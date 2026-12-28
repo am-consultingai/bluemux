@@ -164,5 +164,13 @@
       "folder-missing": "Klasörü artık yok"
     }
   },
-  "restoreFailed": "Konuşmalar geri yüklenemedi"
+  "restoreFailed": "Konuşmalar geri yüklenemedi",
+  "fileLink": {
+    "open": "{key}+tık: aç",
+    "editor": "{key}+tık: düzenleyicide aç",
+    "show": "{key}+tık: klasöründe göster",
+    "blocked": "Bu yol buradan açılamaz"
+  },
+  "fileOpenFailed": "Dosya açılamadı",
+  "fileOpenBlocked": "Yolunda virgül veya başka özel karakterler olan dosyalar buradan açılamaz"
 }

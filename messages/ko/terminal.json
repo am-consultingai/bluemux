@@ -164,5 +164,13 @@
       "folder-missing": "폴더가 더 이상 없습니다"
     }
   },
-  "restoreFailed": "대화를 복원하지 못했습니다"
+  "restoreFailed": "대화를 복원하지 못했습니다",
+  "fileLink": {
+    "open": "{key}+클릭: 열기",
+    "editor": "{key}+클릭: 에디터에서 열기",
+    "show": "{key}+클릭: 폴더에서 보기",
+    "blocked": "이 경로는 여기서 열 수 없습니다"
+  },
+  "fileOpenFailed": "파일을 열지 못했습니다",
+  "fileOpenBlocked": "경로에 쉼표나 다른 특수 문자가 있는 파일은 여기서 열 수 없습니다"
 }

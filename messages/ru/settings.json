@@ -78,7 +78,9 @@
     "offHint": "Кнопка редактора будет скрыта из заголовка.",
     "preview": "Предпросмотр (с примером папки)",
     "errorHttpRequired": "URL должен начинаться с http:// или https://",
-    "errorCustomTemplate": "Шаблон должен содержать {folder} или {folderEncoded}"
+    "errorCustomTemplate": "Шаблон должен содержать {folder} или {folderEncoded}",
+    "fileLinks": "Открывать файлы по Ctrl+щелчку",
+    "fileLinksDescription": "Ctrl+щелчок (⌘+щелчок на Mac) по пути в терминале открывает файл. Только в браузере на компьютере, где работает bluemux."
   },
   "claude": {
     "skipPermissions": "Пропустить проверку прав доступа",

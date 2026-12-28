@@ -38,6 +38,7 @@ export interface IConfigInitialData {
   lineHeightCustom?: number;
   terminalKeyBar?: TTerminalKeyBar;
   systemResourcesEnabled?: boolean;
+  fileLinksEnabled?: boolean;
   networkAccess?: TNetworkAccess;
   hostEnvLocked?: boolean;
   bindHostIsLocal?: boolean;
@@ -65,6 +66,7 @@ interface IConfigState {
   lineHeightCustom: number;
   terminalKeyBar: TTerminalKeyBar;
   systemResourcesEnabled: boolean;
+  fileLinksEnabled: boolean;
   networkAccess: TNetworkAccess;
   hostEnvLocked: boolean;
   bindHostIsLocal: boolean;
@@ -91,6 +93,7 @@ interface IConfigState {
   setLineHeightCustom: (value: number) => void;
   setTerminalKeyBar: (value: TTerminalKeyBar) => void;
   setSystemResourcesEnabled: (enabled: boolean) => void;
+  setFileLinksEnabled: (enabled: boolean) => void;
   setNetworkAccess: (value: TNetworkAccess) => void;
 }
 
@@ -116,6 +119,7 @@ const initialConfig = {
   lineHeightCustom: DEFAULT_LINE_HEIGHT,
   terminalKeyBar: 'auto' as TTerminalKeyBar,
   systemResourcesEnabled: false,
+  fileLinksEnabled: true,
   networkAccess: 'all' as TNetworkAccess,
   hostEnvLocked: false,
   bindHostIsLocal: false,
@@ -153,6 +157,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   lineHeightCustom: initialConfig.lineHeightCustom,
   terminalKeyBar: initialConfig.terminalKeyBar,
   systemResourcesEnabled: initialConfig.systemResourcesEnabled,
+  fileLinksEnabled: initialConfig.fileLinksEnabled,
   networkAccess: initialConfig.networkAccess,
   hostEnvLocked: initialConfig.hostEnvLocked,
   bindHostIsLocal: initialConfig.bindHostIsLocal,
@@ -180,6 +185,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       lineHeightCustom: data.lineHeightCustom ?? DEFAULT_LINE_HEIGHT,
       terminalKeyBar: data.terminalKeyBar ?? 'auto',
       systemResourcesEnabled: data.systemResourcesEnabled ?? false,
+      fileLinksEnabled: data.fileLinksEnabled ?? true,
       networkAccess: data.networkAccess ?? 'all',
       hostEnvLocked: data.hostEnvLocked ?? false,
       bindHostIsLocal: data.bindHostIsLocal ?? false,
@@ -300,6 +306,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setSystemResourcesEnabled: (enabled) => {
     set({ systemResourcesEnabled: enabled });
     saveConfig({ systemResourcesEnabled: enabled });
+  },
+
+  setFileLinksEnabled: (enabled) => {
+    set({ fileLinksEnabled: enabled });
+    saveConfig({ fileLinksEnabled: enabled });
   },
 
   setNetworkAccess: (value) => {

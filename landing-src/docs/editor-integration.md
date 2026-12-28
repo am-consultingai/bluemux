@@ -75,6 +75,18 @@ bluemux validates the template at save time and refuses one without a placeholde
 
 Pick **Disabled**. The button disappears from the workspace header.
 
+## Open files from the terminal
+
+Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click a path that a program printed, such as `src/app.ts:12` or `~/report.pdf`. While you point at it, a hint at the bottom says what the click will do:
+
+- **Code and text** open in your editor at the right line, if it is VS Code, VS Code Insiders, Cursor, Windsurf or Zed.
+- **Documents, pictures and web pages** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) open in their default app.
+- **Everything else** is only shown in its folder, because opening a script or a program would run it.
+
+Only paths that exist become links. They work in a browser on the computer bluemux runs on, not on other devices. In WSL, files open in Windows; if a path contains commas or other special characters, bluemux doesn't open it there.
+
+Turn it off in **Settings → Editor → Open Files with Ctrl+Click**.
+
 ## What's next
 
 - **[Sidebar & Claude options](/bluemux/docs/sidebar-options/)** — reorder sidebar items, toggle Claude flags.

@@ -164,5 +164,13 @@
       "folder-missing": "其資料夾已不存在"
     }
   },
-  "restoreFailed": "無法還原這些對話"
+  "restoreFailed": "無法還原這些對話",
+  "fileLink": {
+    "open": "{key}+點擊：開啟",
+    "editor": "{key}+點擊：在編輯器中開啟",
+    "show": "{key}+點擊：在資料夾中顯示",
+    "blocked": "無法從這裡開啟此路徑"
+  },
+  "fileOpenFailed": "無法開啟該檔案",
+  "fileOpenBlocked": "路徑中含有逗號或其他特殊字元的檔案無法從這裡開啟"
 }
