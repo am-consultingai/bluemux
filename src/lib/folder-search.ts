@@ -2,47 +2,14 @@ import type { Dirent } from 'fs';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
+import { createReadGate } from '@/lib/read-gate';
 import type { IFolderSearch } from '@/types/folder-search';
 
 const MAX_LISTED = 100;
-const READ_TIMEOUT_MS = 2_000;
 
 const NOT_FOUND: IFolderSearch = { exists: false, folders: [], hasMore: false, completion: null };
 
-interface IReadGate {
-  active: Promise<unknown> | null;
-  isHanging: boolean;
-}
-
-const g = globalThis as unknown as { __ptFolderReadGate?: IReadGate };
-if (!g.__ptFolderReadGate) g.__ptFolderReadGate = { active: null, isHanging: false };
-const gate = g.__ptFolderReadGate;
-
-/**
- * One read at a time, and none while one hangs: a read on a dead network drive can't be cancelled, and Node has only
- * four threads for files. A few of them would keep the server from saving anything.
- */
-const readGuarded = async <T>(read: () => Promise<T>, fallback: T): Promise<T> => {
-  while (gate.active) {
-    if (gate.isHanging) return fallback;
-    await gate.active;
-  }
-
-  let giveUp: (value: T) => void;
-  const timeout = new Promise<T>((resolve) => { giveUp = resolve; });
-  const timer = setTimeout(() => {
-    gate.isHanging = true;
-    giveUp(fallback);
-  }, READ_TIMEOUT_MS);
-  const result = read().catch(() => fallback);
-  const done = result.then(() => {
-    clearTimeout(timer);
-    gate.active = null;
-    gate.isHanging = false;
-  });
-  gate.active = Promise.race([done, timeout]);
-  return Promise.race([result, timeout]);
-};
+const readGuarded = createReadGate('folders');
 
 /** Like in a new terminal, everything but `~` and absolute paths counts from the home folder. */
 export const expandPath = (text: string): string => {

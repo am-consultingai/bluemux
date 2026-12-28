@@ -1,0 +1,131 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/** Nothing is really opened: every program is recorded instead of run. */
+const h = vi.hoisted(() => ({ run: [] as [string, string[]][], fail: null as object | null }));
+vi.mock('child_process', async (original) => ({
+  ...(await original<typeof import('child_process')>()),
+  execFile: (command: string, args: string[], _options: unknown, done: (err: unknown, out?: { stdout: string }) => void) => {
+    if (command === 'wslpath') return done(null, { stdout: args[1] === '/' ? '\\\\wsl.localhost\\Ubuntu\\\n' : `\\\\wsl.localhost\\Ubuntu${args[1].replaceAll('/', '\\')}\n` });
+    h.run.push([command, args]);
+    return done(h.fail, { stdout: '' });
+  },
+}));
+
+let dir: string;
+let files: typeof import('@/lib/open-file');
+const EXPLORER = '/mnt/c/Windows/explorer.exe';
+const make = (name: string): string => {
+  const file = path.join(dir, name);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, '');
+  return file;
+};
+const windows = (file: string) => `\\\\wsl.localhost\\Ubuntu${file.replaceAll('/', '\\')}`;
+const on = async (platform: NodeJS.Platform, release = '6.0.0') => {
+  vi.spyOn(process, 'platform', 'get').mockReturnValue(platform);
+  vi.spyOn(os, 'release').mockReturnValue(release);
+  vi.resetModules();
+  files = await import('@/lib/open-file');
+};
+
+beforeEach(async () => {
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-open-')));
+  h.run = [];
+  h.fail = null;
+  vi.stubEnv('PATH', '/usr/bin');
+  delete (globalThis as { __ptReadGates?: unknown }).__ptReadGates;
+  await on('linux', '6.18.58.1-microsoft-standard-WSL2');
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+const actionOf = async (name: string, editor?: Parameters<typeof files.checkFiles>[2]) =>
+  (await files.checkFiles([name], dir, editor))[0]?.action ?? null;
+
+describe('what a click does on Windows', () => {
+  it.each(['a.pdf', 'A.PDF', 'b c.docx', 'x.y.xlsx', 'דוח.html', 'a (1).png', 'notes.md', 'x.csv'])('opens %s', async (name) => {
+    make(name);
+    expect(await actionOf(name)).toBe('open');
+    await files.openFile(name, dir);
+    expect(h.run).toEqual([[EXPLORER, [windows(path.join(dir, name))]]]);
+  });
+
+  it.each([
+    'a.exe', 'a.js', 'a.py', 'a.vbs', 'a.bat', 'a.cmd', 'a.ps1', 'a.lnk', 'a.url', 'a.msi', 'a.hta', 'a.docm', 'a.xlsm', 'a.jar', 'a.reg', 'a.scr',
+    'a.svg', 'a.rtf', 'a.mp4', 'a.m3u', 'a.zip', 'a.iso', 'a.chm', 'a.pdf.exe', 'pdf', '.pdf', 'a.unknown', 'a.code-workspace',
+  ])('only shows %s', async (name) => {
+    make(name);
+    expect(await actionOf(name)).toBe('show');
+    await files.openFile(name, dir);
+    expect(h.run).toEqual([[EXPLORER, [`/select,${windows(path.join(dir, name))}`]]]);
+  });
+
+  it.each(['setup.exe,notes.pdf', 'a,b/c.pdf', 'a.pdf ', 'a.pdf.', 'a&b.pdf', 'a%PATH%.pdf', 'a"b.pdf', "a'b.pdf", 'a;b.pdf', 'a:b.pdf', 'a^b.pdf', 'a\nb.pdf', 'dir./a.pdf'])('hands nothing to Explorer for %j', async (name) => {
+    make(name);
+    expect(await actionOf(name)).toBe('blocked');
+    expect(await files.openFile(name, dir)).toMatchObject({ action: 'blocked' });
+    expect(h.run).toEqual([]);
+  });
+
+  it('looks at the file a link leads to', async () => {
+    fs.symlinkSync(make('evil.exe'), path.join(dir, 'nice.pdf'));
+    fs.symlinkSync(make('a,b.pdf'), path.join(dir, 'plain.pdf'));
+    fs.symlinkSync(path.join(dir, 'loop'), path.join(dir, 'loop'));
+    expect([await actionOf('nice.pdf'), await actionOf('plain.pdf'), await actionOf('loop')]).toEqual(['show', 'blocked', null]);
+    await files.openFile('nice.pdf', dir);
+    expect(h.run[0][1]).toEqual([`/select,${windows(path.join(dir, 'evil.exe'))}`]);
+  });
+
+  it('opens a folder in Explorer', async () => {
+    fs.mkdirSync(path.join(dir, 'out.pdf'));
+    await files.openFile('out.pdf', dir);
+    expect(h.run).toEqual([[EXPLORER, [windows(path.join(dir, 'out.pdf'))]]]);
+  });
+
+  it('takes the exit status 1 of Explorer for what it is, but not that it is missing', async () => {
+    make('a.pdf');
+    h.fail = Object.assign(new Error('x'), { code: 1 });
+    expect(await files.openFile('a.pdf', dir)).toMatchObject({ action: 'open' });
+    h.fail = Object.assign(new Error('x'), { code: 'ENOENT' });
+    await expect(files.openFile('a.pdf', dir)).rejects.toThrow();
+  });
+});
+
+it('gives texts to an editor that can open files, whatever their name', async () => {
+  make('a,b.ts');
+  make('Makefile');
+  make('a.docx');
+  make('x.code-workspace');
+  expect([await actionOf('a,b.ts', 'vscode'), await actionOf('Makefile', 'zed'), await actionOf('a.docx', 'vscode'), await actionOf('x.code-workspace', 'vscode'), await actionOf('a,b.ts', 'code-server')])
+    .toEqual(['editor', 'editor', 'open', 'show', 'blocked']);
+  await files.openFile('a,b.ts', dir, 'vscode');
+  expect(h.run).toEqual([]);
+});
+
+it('finds paths from the folder of the shell and from home, and nothing else', async () => {
+  vi.spyOn(os, 'homedir').mockReturnValue(dir);
+  make('sub/a.pdf');
+  const sub = path.join(dir, 'sub');
+  const found = await files.checkFiles(['a.pdf', './a.pdf', '../sub/a.pdf', '~/sub/a.pdf', path.join(sub, 'a.pdf'), '~', 'b.pdf', 'sub/a.pdf', '/net/pc/a.pdf', '/dev/null'], sub);
+  expect(found.map((file) => file.path)).toEqual(['a.pdf', './a.pdf', '../sub/a.pdf', '~/sub/a.pdf', path.join(sub, 'a.pdf'), '~']);
+  expect(await files.openFile('b.pdf', sub)).toBeNull();
+});
+
+it('uses the programs of the other systems, with the path as one argument', async () => {
+  const pdf = make('-a, b&c.pdf');
+  const exe = make('x.sh');
+  await on('darwin');
+  await files.openFile('-a, b&c.pdf', dir);
+  await files.openFile('x.sh', dir);
+  await on('linux');
+  await files.openFile('-a, b&c.pdf', dir);
+  await files.openFile('x.sh', dir);
+  expect(h.run).toEqual([['open', ['--', pdf]], ['open', ['-R', '--', exe]], ['xdg-open', [pdf]], ['xdg-open', [dir]]]);
+});
