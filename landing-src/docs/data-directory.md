@@ -98,15 +98,15 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Pure cache. Derived from `~/.claude/projects/**/*.jsonl` — bluemux only reads that directory.
+Derived from `~/.claude/projects/**/*.jsonl` — bluemux only reads that directory.
 
 | File | Contents |
 |---|---|
-| `cache.json` | Per-day aggregates: messages, sessions, tool calls, hourly counts, per-model token usage |
-| `uptime-cache.json` | Per-day uptime / active-minutes roll-up |
+| `index/*.json` | Small per-conversation records: times, ids, tool calls and token usage, never text. Lets the next request read only what is new |
+| `legacy-days.json` | Daily totals from before `index/`, for conversations that were already deleted |
 | `daily-reports/{YYYY-MM-DD}.json` | AI-generated daily brief |
 
-Delete the whole folder to force a recompute on the next stats request.
+Deleting the folder forces a recompute, but statistics of conversations Claude Code has since deleted are lost.
 
 ## Reset matrix
 

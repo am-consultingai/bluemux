@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { aggregateStats } from '@/lib/stats/stats-aggregator';
+import { runStatsQuery } from '@/lib/stats/stats-client';
 import { parsePeriod } from '@/lib/stats/period-filter';
 import { getCached, setCached } from '@/lib/stats/cache';
 import type { IAggregatedStatsResponse } from '@/types/stats';
@@ -16,9 +16,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const cached = getCached<IAggregatedStatsResponse>(cacheKey);
   if (cached) return res.status(200).json(cached);
 
-  const aggregated = await aggregateStats(period);
-  setCached(cacheKey, aggregated);
-  return res.status(200).json(aggregated satisfies IAggregatedStatsResponse);
+  const response = await runStatsQuery('aggregated', period);
+
+  setCached(cacheKey, response);
+  return res.status(200).json(response);
 };
 
 export default handler;
