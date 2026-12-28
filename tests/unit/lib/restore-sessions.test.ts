@@ -67,6 +67,9 @@ vi.mock('@/lib/providers/claude/session-detection', () => ({
   toClaudeProjectName: (cwd: string) => cwd.replace(/[^a-zA-Z0-9]/g, '-'),
 }));
 
+// Reading files takes real time, also while the timers are fake
+const realSetTimeout = setTimeout;
+
 let restore: typeof import('@/lib/restore-sessions');
 
 const folder = (name: string) => {
@@ -213,7 +216,7 @@ describe('restoring', () => {
     const pass = async (ms: number) => {
       for (let passed = 0; passed < ms; passed += 500) {
         await vi.advanceTimersByTimeAsync(500);
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise((resolve) => realSetTimeout(resolve, 3));
       }
     };
     await pass(10_000);

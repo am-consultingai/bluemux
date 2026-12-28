@@ -2,7 +2,7 @@ import { IncomingMessage } from 'http';
 import { WebSocket } from 'ws';
 import * as pty from 'node-pty';
 import {
-  hasSession,
+  getSessionSize, hasSession,
   createSession,
   killSession,
   defaultSessionName,
@@ -12,6 +12,7 @@ import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
 import { encodeStdout } from '@/lib/terminal-protocol';
 import { reconcileTabCwd } from '@/lib/layout-store';
+import { TerminalOutputHold } from '@/lib/terminal-output-hold';
 import { createLogger } from '@/lib/logger';
 
 const log = createLogger('terminal');
@@ -27,8 +28,6 @@ const HEARTBEAT_INTERVAL = 30_000;
 const HEARTBEAT_TIMEOUT = 90_000;
 const BACKPRESSURE_HIGH = 1024 * 1024;
 const BACKPRESSURE_LOW = 256 * 1024;
-const THROTTLE_WINDOW_MS = 500;
-const THROTTLE_FLUSH_INTERVAL_MS = 250;
 
 const TMUX_SOCKET = 'bluemux';
 const textDecoder = new TextDecoder();
@@ -46,9 +45,7 @@ interface IActiveConnection {
   capturePaused: boolean;
   currentCols: number;
   currentRows: number;
-  throttleUntil: number;
-  throttleBuffer: string;
-  throttleInterval: ReturnType<typeof setInterval> | null;
+  output: TerminalOutputHold;
 }
 
 const globalStore = globalThis as unknown as {
@@ -79,11 +76,7 @@ const cleanup = (conn: IActiveConnection, sessionEnd?: TSessionEnd) => {
   terminalOutputTimestamps.delete(conn.sessionName);
 
   clearInterval(conn.heartbeatTimer);
-  if (conn.throttleInterval) {
-    clearInterval(conn.throttleInterval);
-    conn.throttleInterval = null;
-  }
-  conn.throttleBuffer = '';
+  conn.output.dispose();
 
   for (const d of conn.disposables) {
     d.dispose();
@@ -169,10 +162,7 @@ export const gracefulShutdown = (): Promise<void> => {
       terminalOutputTimestamps.delete(conn.sessionName);
 
       clearInterval(conn.heartbeatTimer);
-      if (conn.throttleInterval) {
-        clearInterval(conn.throttleInterval);
-        conn.throttleInterval = null;
-      }
+      conn.output.dispose();
 
       if (conn.ws.readyState === WebSocket.OPEN) {
         conn.ws.close(1001, 'Server shutting down');
@@ -256,6 +246,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   let lastHeartbeat = Date.now();
   let sessionName = '';
   let webStdinQueue = Promise.resolve();
+  let previousSize: { cols: number; rows: number } | null = null;
   let currentCols = 80;
   let currentRows = 24;
 
@@ -304,7 +295,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
               conn.currentRows = newRows;
               if (!conn.capturePaused) {
                 ptyProcess.resize(newCols, newRows);
-                if (sizeChanged) startThrottleWindow('resize');
+                if (sizeChanged) conn.output.hold();
               }
             } else {
               ptyProcess.resize(newCols, newRows);
@@ -344,6 +335,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   if (sessionId) {
     sessionName = sessionId;
     const exists = await hasSession(sessionId);
+    previousSize = await getSessionSize(sessionId);
     if (!exists) {
       log.warn(`session not found: ${sessionName}`);
       await reconcileTabCwd(sessionName).catch((err) => {
@@ -382,6 +374,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     currentRows = pending.resize.rows;
     ptyProcess.resize(currentCols, currentRows);
   }
+  const hasNewSize = previousSize?.cols !== currentCols || previousSize.rows !== currentRows;
 
   const heartbeatTimer = setInterval(() => {
     if (conn && Date.now() - lastHeartbeat > HEARTBEAT_TIMEOUT) {
@@ -406,55 +399,24 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     capturePaused: false,
     currentCols,
     currentRows,
-    throttleUntil: 0,
-    throttleBuffer: '',
-    throttleInterval: null,
+    output: new TerminalOutputHold((data) => sendStdout(data), hasNewSize),
   };
 
   connections.set(ws, conn);
 
-  const ptyPid = ptyProcess.pid;
-
   const sendStdout = (data: string) => {
-    ws.send(encodeStdout(data));
+    // A paused terminal sends nothing more, so only the end of a send can resume it
+    ws.send(encodeStdout(data), () => {
+      if (!conn.backpressurePaused || conn.cleaned || ws.bufferedAmount >= BACKPRESSURE_LOW) return;
+      conn.backpressurePaused = false;
+      ptyProcess!.resume();
+    });
 
     if (ws.bufferedAmount > BACKPRESSURE_HIGH && !conn.backpressurePaused) {
       conn.backpressurePaused = true;
       ptyProcess!.pause();
-    } else if (ws.bufferedAmount < BACKPRESSURE_LOW && conn.backpressurePaused) {
-      conn.backpressurePaused = false;
-      ptyProcess!.resume();
     }
   };
-
-  const flushThrottleBuffer = () => {
-    if (conn.throttleBuffer.length === 0) return;
-    sendStdout(conn.throttleBuffer);
-    conn.throttleBuffer = '';
-  };
-
-  // tmux pane reflow는 새 사이즈로 재렌더링하면서 중간 frame들을 빠르게 보냄.
-  // 이 동안 데이터를 모아서 일정 간격으로만 flush해 화면 떨림을 줄임.
-  const startThrottleWindow = (reason: string) => {
-    const now = Date.now();
-    const wasActive = now < conn.throttleUntil;
-    const newEnd = now + THROTTLE_WINDOW_MS;
-    if (newEnd <= conn.throttleUntil) return;
-    conn.throttleUntil = newEnd;
-    if (!wasActive) {
-      log.debug(`[throttle] window started ${THROTTLE_WINDOW_MS}ms reason=${reason} session=${sessionName} pid=${ptyPid}`);
-    }
-    if (conn.throttleInterval) return;
-    conn.throttleInterval = setInterval(() => {
-      flushThrottleBuffer();
-      if (Date.now() < conn.throttleUntil) return;
-      clearInterval(conn.throttleInterval!);
-      conn.throttleInterval = null;
-      log.debug(`[throttle] window ended session=${sessionName} pid=${ptyPid}`);
-    }, THROTTLE_FLUSH_INTERVAL_MS);
-  };
-
-  startThrottleWindow('initial');
 
   conn.disposables.push(
     ptyProcess.onData((data: string) => {
@@ -462,11 +424,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       terminalOutputTimestamps.set(sessionName, Date.now());
       if (conn.capturePaused) return;
 
-      if (Date.now() < conn.throttleUntil) {
-        conn.throttleBuffer += data;
-        return;
-      }
-      sendStdout(data);
+      conn.output.push(data);
     }),
   );
 
