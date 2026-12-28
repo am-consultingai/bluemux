@@ -60,11 +60,14 @@ export const setSignIn = (signIn: TSignIn | undefined): void => {
 
 export const isPasswordless = (): boolean => process.env.__PMUX_SIGN_IN === 'none-here';
 
+// Not in the environment, which the programs started by bluemux can read
+const g = globalThis as unknown as { __ptLocalToken?: string };
+
 export const setLocalToken = (token: string): void => {
-  process.env.__PMUX_LOCAL_TOKEN = token;
+  g.__ptLocalToken = token;
 };
 
-export const getLocalToken = (): string | undefined => process.env.__PMUX_LOCAL_TOKEN;
+export const getLocalToken = (): string | undefined => g.__ptLocalToken;
 
 export const isMarkedLocal = (headers: IncomingHttpHeaders): boolean => {
   const token = getLocalToken();

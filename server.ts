@@ -271,6 +271,7 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
   const wsServers = createWsServers();
 
   server.on('upgrade', async (request, socket, head) => {
+    delete request.headers[LOCAL_HEADER];
     if (!isRequestAllowed(request.socket.remoteAddress)) {
       rejectSocket(socket);
       return;
@@ -352,6 +353,7 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
   const wsServers = createWsServers();
 
   server.on('upgrade', async (request, socket, head) => {
+    delete request.headers[LOCAL_HEADER];
     if (!isRequestAllowed(request.socket.remoteAddress)) {
       rejectSocket(socket);
       return;
