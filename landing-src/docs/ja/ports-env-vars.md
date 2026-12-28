@@ -12,7 +12,7 @@ bluemux はワンライナーインストールを目指していますが、ラ
 
 | ポート | デフォルト | 上書き | 備考 |
 |---|---|---|---|
-| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | `28022` がすでに使用中ならサーバは警告を出してランダムな空きポートにバインドします。 |
+| HTTP + WebSocket | `28022` | `PORT=9000 bluemux` | `28022` がすでに使用中の場合、サーバはエラーで終了します。 |
 | 内部 Next.js (本番) | ランダム | — | `pnpm start` / `bluemux start` では外側のサーバが `127.0.0.1:<random>` にバインドされた Next.js standalone にプロキシします。外部公開なし。 |
 
 `28022` は `web` + `ssh` をくっつけたもの。プロトコルではなくユーモアです。
@@ -27,7 +27,7 @@ bluemux は、アクセスポリシーが実際に外部クライアントを許
 
 | 変数 | デフォルト | 効果 |
 |---|---|---|
-| `PORT` | `28022` | HTTP/WS の待ち受けポート。`EADDRINUSE` 時はランダムポートにフォールバック。 |
+| `PORT` | `28022` | HTTP/WS の待ち受けポート。`EADDRINUSE` 時は起動しません。 |
 | `HOST` | 未設定 | 許可するクライアントを示すカンマ区切りの CIDR / キーワード。キーワード: `localhost`、`tailscale`、`lan`、`all` (または `*` / `0.0.0.0`)。例: `HOST=localhost`、`HOST=localhost,tailscale`、`HOST=10.0.0.0/8,localhost`。env で設定された場合、アプリ内の **設定 → ネットワークアクセス** はロックされます。 |
 | `NODE_ENV` | `bluemux start` では `production`、`pnpm dev` では `development` | 開発パイプライン (`tsx watch`、Next dev) と本番パイプライン (`tsup` バンドルが Next standalone にプロキシ) を切り替え。 |
 | `__PMUX_APP_DIR` | `process.cwd()` | `dist/server.js` と `.next/standalone/` を保持するディレクトリを上書き。`bin/bluemux.js` が自動設定。通常触る必要はありません。 |

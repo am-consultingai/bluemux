@@ -40,7 +40,7 @@ El servidor imprime sus URLs enlazadas, modo y estado de auth:
   ➜  Auth:   configured
 ```
 
-Si `28022` ya está en uso, el servidor avisa y enlaza a un puerto libre aleatorio.
+Si `28022` ya está en uso, el servidor termina con un error.
 
 ## Subcomandos
 

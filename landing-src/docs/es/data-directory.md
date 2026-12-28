@@ -30,7 +30,7 @@ Cada pieza persistente de estado que bluemux guarda — ajustes, disposiciones, 
 ├── push-subscriptions.json  # suscripciones de endpoint Web Push
 ├── cli-token                # token de auth del CLI (generado)
 ├── port                     # puerto actual del servidor
-├── pmux.lock                # lock de instancia única {pid, port, startedAt}
+├── pmux.lock                # lock de instancia única {pid, port, startedAt, procId}
 ├── logs/                    # archivos de log de pino-roll
 ├── uploads/                 # imágenes adjuntadas vía la barra de chat
 └── stats/                   # caché de estadísticas de uso de Claude
@@ -53,10 +53,10 @@ Los archivos que contienen secretos (config, tokens, disposiciones, claves VAPID
 | `push-subscriptions.json` | endpoints de push por navegador | Sí — vuelve a suscribirte en cada dispositivo |
 | `cli-token` | token hex de 32 bytes para el CLI `bluemux` y los scripts de hook (cabecera `x-pmux-token`) | Sí — se regenera al siguiente arranque, pero cualquier script de hook ya generado mantiene el token viejo hasta que el servidor lo sobrescriba |
 | `port` | puerto actual en texto plano, leído por scripts de hook y el CLI | Sí — se regenera al siguiente arranque |
-| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt }` | Solo si no hay un proceso bluemux vivo |
+| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt, procId }` | Solo si no hay un proceso bluemux vivo |
 
 {% call callout('warning', 'Detalles del archivo lock') %}
-Si bluemux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.bluemux/pmux.lock` y vuelve a intentar. Si alguna vez ejecutaste bluemux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
+Si bluemux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.bluemux/pmux.lock*` y vuelve a intentar. Si alguna vez ejecutaste bluemux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
 {% endcall %}
 
 ## Directorio por espacio (`workspaces/{wsId}/`)

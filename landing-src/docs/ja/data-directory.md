@@ -30,7 +30,7 @@ bluemux が保持する永続状態 — 設定、レイアウト、セッショ�
 ├── push-subscriptions.json  # Web Push エンドポイントサブスクリプション
 ├── cli-token                # CLI 認証トークン (生成)
 ├── port                     # 現在のサーバポート
-├── pmux.lock                # 単一インスタンスロック {pid, port, startedAt}
+├── pmux.lock                # 単一インスタンスロック {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll ログファイル
 ├── uploads/                 # チャット入力バー経由で添付された画像
 └── stats/                   # Claude 使用量統計キャッシュ
@@ -53,10 +53,10 @@ bluemux が保持する永続状態 — 設定、レイアウト、セッショ�
 | `push-subscriptions.json` | ブラウザごとのプッシュエンドポイント | はい — 各デバイスで再サブスクライブ |
 | `cli-token` | `bluemux` CLI とフックスクリプト用 32 バイト hex トークン (`x-pmux-token` ヘッダ) | はい — 次回起動時に再生成。ただしすでに生成済みのフックスクリプトは、サーバが上書きするまで古いトークンを保持します |
 | `port` | 現在のポートをプレーンテキストで保持。フックスクリプトと CLI が読みます | はい — 次回起動時に再生成 |
-| `pmux.lock` | 単一インスタンスガード `{ pid, port, startedAt }` | bluemux プロセスが生きていない場合のみ |
+| `pmux.lock` | 単一インスタンスガード `{ pid, port, startedAt, procId }` | bluemux プロセスが生きていない場合のみ |
 
 {% call callout('warning', 'ロックファイルの落とし穴') %}
-bluemux が「すでに実行中」と言って起動を拒否するのにプロセスが生きていない場合、`pmux.lock` が古くなっています。`rm ~/.bluemux/pmux.lock` で再試行してください。一度でも `sudo` で bluemux を実行したことがある場合、ロックファイルが root 所有になっているかもしれません — 一度 `sudo rm` してください。
+bluemux が「すでに実行中」と言って起動を拒否するのにプロセスが生きていない場合、`pmux.lock` が古くなっています。`rm ~/.bluemux/pmux.lock*` で再試行してください。一度でも `sudo` で bluemux を実行したことがある場合、ロックファイルが root 所有になっているかもしれません — 一度 `sudo rm` してください。
 {% endcall %}
 
 ## ワークスペース別ディレクトリ (`workspaces/{wsId}/`)

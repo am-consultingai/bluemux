@@ -30,7 +30,7 @@ bluemux 保留的每一片持久狀態 — 設定、版面、工作階段歷史�
 ├── push-subscriptions.json  # Web Push endpoint 訂閱
 ├── cli-token                # CLI 認證權杖（自動產生）
 ├── port                     # 目前的伺服器連接埠
-├── pmux.lock                # 單例鎖 {pid, port, startedAt}
+├── pmux.lock                # 單例鎖 {pid, port, startedAt, procId}
 ├── logs/                    # pino-roll 紀錄檔
 ├── uploads/                 # 從聊天輸入列附加的圖片
 └── stats/                   # Claude 用量統計快取
@@ -53,10 +53,10 @@ bluemux 保留的每一片持久狀態 — 設定、版面、工作階段歷史�
 | `push-subscriptions.json` | 每瀏覽器推播 endpoints | 可 — 每個裝置會重新訂閱 |
 | `cli-token` | `bluemux` CLI 與 hook 指令稿用的 32 位元組 hex 權杖（`x-pmux-token` header） | 可 — 下次啟動會重新產生，但已產生的 hook 指令稿在伺服器覆寫前仍會持有舊權杖 |
 | `port` | 純文字目前連接埠，由 hook 指令稿與 CLI 讀取 | 可 — 下次啟動會重新產生 |
-| `pmux.lock` | 單例守衛 `{ pid, port, startedAt }` | 僅在沒有 bluemux 程序存活時可刪 |
+| `pmux.lock` | 單例守衛 `{ pid, port, startedAt, procId }` | 僅在沒有 bluemux 程序存活時可刪 |
 
 {% call callout('warning', 'Lock 檔的注意事項') %}
-如果 bluemux 拒絕啟動並回報「already running」，但實際上沒有程序存活，就是 `pmux.lock` 過期了。`rm ~/.bluemux/pmux.lock` 後再試。如果你曾用 `sudo` 執行過 bluemux，lock 檔可能屬於 root — 用 `sudo rm` 一次。
+如果 bluemux 拒絕啟動並回報「already running」，但實際上沒有程序存活，就是 `pmux.lock` 過期了。`rm ~/.bluemux/pmux.lock*` 後再試。如果你曾用 `sudo` 執行過 bluemux，lock 檔可能屬於 root — 用 `sudo rm` 一次。
 {% endcall %}
 
 ## 每工作區目錄（`workspaces/{wsId}/`）

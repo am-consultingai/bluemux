@@ -54,7 +54,7 @@ iOS Safari 还要求 HTTPS 才能装 PWA 和注册 Web Push。见 [PWA 设置](/
 | `vapid-keys.json` | Web Push VAPID 密钥对(自动生成) |
 | `push-subscriptions.json` | 各设备的推送订阅 |
 | `cli-token` | hook / CLI 与本地服务通信的共享 token |
-| `pmux.lock` | 单实例锁(`pid`、`port`、`startedAt`) |
+| `pmux.lock` | 单实例锁(`pid`、`port`、`startedAt`、`procId`) |
 | `logs/` | 滚动的 pino 日志文件 |
 
 完整清单和重置表见仓库内的 [docs/DATA-DIR.md](https://github.com/am-consultingai/bluemux/blob/main/docs/DATA-DIR.md)。

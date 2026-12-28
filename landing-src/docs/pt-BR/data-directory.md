@@ -30,7 +30,7 @@ Cada peça de estado persistente que o bluemux mantém — configurações, layo
 ├── push-subscriptions.json  # endpoints de assinatura de Web Push
 ├── cli-token                # token de auth do CLI (gerado)
 ├── port                     # porta atual do servidor
-├── pmux.lock                # lock de instância única {pid, port, startedAt}
+├── pmux.lock                # lock de instância única {pid, port, startedAt, procId}
 ├── logs/                    # arquivos de log com pino-roll
 ├── uploads/                 # imagens anexadas pela barra de input
 └── stats/                   # cache de estatísticas de uso do Claude
@@ -53,10 +53,10 @@ Arquivos com segredos (config, tokens, layouts, chaves VAPID, lock) são gravado
 | `push-subscriptions.json` | endpoints push por navegador | Sim — reassine em cada dispositivo |
 | `cli-token` | token hex de 32 bytes para a CLI `bluemux` e scripts de hook (header `x-pmux-token`) | Sim — regenerado no próximo start, mas qualquer script de hook já gerado mantém o token antigo até o servidor sobrescrever |
 | `port` | porta atual em texto plano, lida pelos scripts de hook e pela CLI | Sim — regenerado no próximo start |
-| `pmux.lock` | guarda de instância única `{ pid, port, startedAt }` | Só se nenhum processo bluemux estiver vivo |
+| `pmux.lock` | guarda de instância única `{ pid, port, startedAt, procId }` | Só se nenhum processo bluemux estiver vivo |
 
 {% call callout('warning', 'Pegadinhas do lock file') %}
-Se o bluemux se recusa a iniciar com "already running" mas nenhum processo está vivo, o `pmux.lock` ficou pendurado. `rm ~/.bluemux/pmux.lock` e tente de novo. Se você já rodou o bluemux com `sudo`, o arquivo pode estar como root — `sudo rm` uma vez.
+Se o bluemux se recusa a iniciar com "already running" mas nenhum processo está vivo, o `pmux.lock` ficou pendurado. `rm ~/.bluemux/pmux.lock*` e tente de novo. Se você já rodou o bluemux com `sudo`, o arquivo pode estar como root — `sudo rm` uma vez.
 {% endcall %}
 
 ## Diretório por workspace (`workspaces/{wsId}/`)
