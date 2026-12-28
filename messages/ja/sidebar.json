@@ -4,6 +4,8 @@
   "noWorkspaces": "ワークスペースがありません",
   "deleteWorkspace": "ワークスペースを削除",
   "deleteWorkspaceConfirm": "ワークスペース「{name}」を閉じますか？",
+  "closeWorkspace": "ワークスペース {name} を閉じる",
+  "stillRunning": "実行中: {names}",
   "notes": "メモ",
   "stats": "使用状況",
   "collapseSidebar": "サイドバーを折りたたむ",

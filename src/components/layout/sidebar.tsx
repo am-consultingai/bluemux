@@ -50,9 +50,15 @@ import useWebviewStore from '@/hooks/use-webview-store';
 import IconRenderer from '@/components/features/settings/icon-renderer';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
 import isElectron from '@/hooks/use-is-electron';
+import { findNeighborWorkspace } from '@/lib/workspace-order';
 
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 480;
+
+interface IDeleteTarget {
+  workspace: IWorkspace;
+  processes: string[];
+}
 
 const handleLogout = async () => {
   await fetch('/api/auth/logout', { method: 'POST' });
@@ -113,7 +119,8 @@ const Sidebar = () => {
     return () => window.removeEventListener('open-settings', handler);
   }, [setSettingsOpen]);
 
-  const [deleteTarget, setDeleteTarget] = useState<IWorkspace | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<IDeleteTarget | null>(null);
+  const [checkingIds, setCheckingIds] = useState<Set<string>>(new Set());
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [fadingOutIds, setFadingOutIds] = useState<Set<string>>(new Set());
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -181,31 +188,16 @@ const Sidebar = () => {
     useWorkspaceStore.getState().ungroupGroup(groupId);
   }, []);
 
-  const handleDeleteRequest = useCallback(
-    (workspaceId: string) => {
-      const ws = workspaces.find((w) => w.id === workspaceId);
-      if (ws) setDeleteTarget(ws);
-    },
-    [workspaces],
-  );
-
-  const handleDeleteConfirm = useCallback(async () => {
-    if (!deleteTarget) return;
-
-    const { id } = deleteTarget;
-    setDeleteTarget(null);
+  const closeWorkspace = useCallback(async (id: string) => {
+    setDeleteTarget((prev) => (prev?.workspace.id === id ? null : prev));
     setDeletingIds((prev) => new Set(prev).add(id));
 
-    const isActive = id === activeWorkspaceId;
-    if (isActive) {
-      const idx = workspaces.findIndex((w) => w.id === id);
-      const adjacent = workspaces[idx + 1] || workspaces[idx - 1];
-      if (adjacent) {
-        selectWorkspace(adjacent.id);
-      }
+    const store = useWorkspaceStore.getState();
+    if (id === store.activeWorkspaceId) {
+      const neighbor = findNeighborWorkspace(store.workspaces, id, store.pendingDeleteIds);
+      if (neighbor) selectWorkspace(neighbor.id);
     }
 
-    const store = useWorkspaceStore.getState();
     store.markPendingDelete(id);
     try {
       const success = await store.deleteWorkspace(id);
@@ -234,13 +226,51 @@ const Sidebar = () => {
         return next;
       });
 
-      if (workspaces.length <= 1) {
+      if (useWorkspaceStore.getState().workspaces.length === 0) {
         store.fetchWorkspaces();
       }
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        document.querySelector<HTMLElement>('[data-workspace-item][aria-current="true"]')?.focus();
+      });
     } finally {
       store.unmarkPendingDelete(id);
     }
-  }, [deleteTarget, activeWorkspaceId, workspaces, selectWorkspace]);
+  }, [selectWorkspace]);
+
+  const handleDeleteRequest = useCallback(async (workspaceId: string) => {
+    const store = useWorkspaceStore.getState();
+    const workspace = store.workspaces.find((w) => w.id === workspaceId);
+    if (!workspace) return;
+    setDeleteTarget({ workspace, processes: [] });
+    const processes = await store.fetchRunningProcesses(workspaceId);
+    if (!processes) return;
+    setDeleteTarget((prev) => (prev?.workspace.id === workspaceId ? { workspace, processes } : prev));
+  }, []);
+
+  const handleCloseRequest = useCallback(async (workspaceId: string) => {
+    const store = useWorkspaceStore.getState();
+    const workspace = store.workspaces.find((w) => w.id === workspaceId);
+    if (!workspace) return;
+    setCheckingIds((prev) => new Set(prev).add(workspaceId));
+    const processes = await store.fetchRunningProcesses(workspaceId);
+    setCheckingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(workspaceId);
+      return next;
+    });
+    if (processes?.length === 0) {
+      await closeWorkspace(workspaceId);
+      return;
+    }
+    setDeleteTarget((prev) => prev ?? { workspace, processes: processes ?? [] });
+  }, [closeWorkspace]);
+
+  const handleDeleteConfirm = useCallback(() => {
+    if (!deleteTarget) return;
+    setDeleteTarget(null);
+    void closeWorkspace(deleteTarget.workspace.id);
+  }, [deleteTarget, closeWorkspace]);
 
   const handleRename = useCallback(
     (workspaceId: string, name: string) => {
@@ -397,12 +427,14 @@ const Sidebar = () => {
           workspace={ws}
           isActive={ws.id === activeWorkspaceId && router.pathname === '/' && !activeWebviewId}
           isDeleting={deletingIds.has(ws.id)}
+          isCheckingClose={checkingIds.has(ws.id)}
           shortcutLabel={flatIdx < 8 ? `⌘${flatIdx + 1}` : flatIdx === workspaces.length - 1 ? '⌘9' : undefined}
           showShortcut={showShortcuts}
           tabs={workspaceTabs[ws.id]}
           onSelect={selectWorkspace}
           onRename={handleRename}
           onDelete={handleDeleteRequest}
+          onClose={handleCloseRequest}
         />
       </div>
     );
@@ -772,7 +804,12 @@ const Sidebar = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('deleteWorkspace')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('deleteWorkspaceConfirm', { name: deleteTarget?.name ?? '' })}
+              {t('deleteWorkspaceConfirm', { name: deleteTarget?.workspace.name ?? '' })}
+              {!!deleteTarget?.processes.length && (
+                <span className="mt-2 block text-foreground">
+                  {t('stillRunning', { names: deleteTarget.processes.join(', ') })}
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
