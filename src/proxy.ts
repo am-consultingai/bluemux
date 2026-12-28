@@ -7,12 +7,26 @@ import {
   MAX_AGE,
 } from '@/lib/auth';
 import { verifyTokenValue } from '@/lib/cli-token';
+import { isSameOrigin, logRefusedOrigin } from '@/lib/request-origin';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export const proxy = async (request: NextRequest) => {
   const cliToken = request.headers.get('x-pmux-token');
   if (cliToken && verifyTokenValue(cliToken)) {
     return NextResponse.next();
   }
+
+  const originHeaders = {
+    origin: request.headers.get('origin'),
+    host: request.headers.get('host'),
+    forwardedHost: request.headers.get('x-forwarded-host'),
+  };
+  if (!SAFE_METHODS.has(request.method) && !isSameOrigin(originHeaders)) {
+    logRefusedOrigin(originHeaders);
+    return NextResponse.json({ error: 'Request from another site' }, { status: 403 });
+  }
+  if (request.nextUrl.pathname.startsWith('/api/auth/')) return NextResponse.next();
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const payload = token ? await verifySessionToken(token) : null;
@@ -38,6 +52,6 @@ export const proxy = async (request: NextRequest) => {
 
 export const config = {
   matcher: [
-    '/((?!login|api/auth|api/install|api/cli/|api/status/hook|api/health|api/manifest|_next|favicon\\.ico|fonts|.*\\.(?:svg|png|ico|jpg|jpeg|webp|webmanifest|ttf|woff|woff2)).*)',
+    '/((?!login|api/install|api/cli/|api/status/hook|api/health|api/manifest|_next|favicon\\.ico|fonts|(?!api/).*\\.(?:svg|png|ico|jpg|jpeg|webp|webmanifest|ttf|woff|woff2)).*)',
   ],
 };

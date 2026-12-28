@@ -34,12 +34,22 @@ Reinicie o bluemux (`pnpm start`, `npx bluemux@latest`, ou como você o iniciou)
 
 Isso apaga outras configurações guardadas no mesmo arquivo (tema, locale, tamanho de fonte, toggle de notificações etc.). Seus workspaces e abas vivem em `workspaces.json` e no diretório `workspaces/`, então os layouts ficam intactos.
 
+## Requisições de outros sites
+
+Seu navegador também envia o cookie de sessão quando uma página em outra porta do mesmo computador chama o bluemux. Por isso o bluemux verifica de onde vem cada requisição: WebSockets e tudo o que altera alguma coisa só são aceitos a partir das próprias páginas do bluemux. A CLI e os hooks usam um token em vez disso.
+
+Outros sites também não podem exibir o bluemux dentro das próprias páginas (em um frame).
+
+Se um reverse proxy repassa o host sem a porta, como faz o `$host` do nginx, só os nomes são comparados, e outros serviços no mesmo nome podem passar. Use `$http_host`.
+
+Até a primeira senha ser definida, a configuração inicial só funciona quando você abre o bluemux em `localhost`, em um endereço IP ou em um nome `.ts.net`. Em um servidor iniciado com `INIT_PASSWORD`, ela funciona em qualquer endereço, depois que você entra com essa senha.
+
 ## HTTPS para acesso externo
 
 O bind padrão é `localhost`, servido em HTTP plano. Tudo bem para a mesma máquina — mas no momento em que você acessa o bluemux de outro dispositivo, deveria estar em HTTPS.
 
 - **Tailscale Serve** é o caminho recomendado: criptografia WireGuard mais cert Let's Encrypt automático. Veja [Acesso via Tailscale](/bluemux/pt-BR/docs/tailscale/).
-- **Reverse proxy** (Nginx, Caddy etc.) também funciona, contanto que você encaminhe os headers `Upgrade` e `Connection` do WebSocket.
+- **Reverse proxy** (Nginx, Caddy etc.) também funciona, contanto que você encaminhe os headers `Upgrade` e `Connection` do WebSocket e o `Host` original.
 
 O iOS Safari também exige HTTPS para instalação de PWA e registro de Web Push. Veja [Configuração de PWA](/bluemux/pt-BR/docs/pwa-setup/) e [Web Push](/bluemux/pt-BR/docs/web-push/).
 

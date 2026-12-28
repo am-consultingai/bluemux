@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { requestTmuxReset } from '@/lib/tmux-reset-request';
 import { cn } from '@/lib/utils';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
 import useConfigStore from '@/hooks/use-config-store';
@@ -1210,7 +1211,7 @@ const SystemTab = () => {
   };
 
   const handleReset = () => {
-    window.location.href = '/reset';
+    requestTmuxReset();
   };
 
   return (

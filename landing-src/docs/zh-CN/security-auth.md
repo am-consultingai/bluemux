@@ -34,12 +34,22 @@ rm ~/.bluemux/config.json
 
 这会清掉同一文件中存放的其他设置(主题、语言、字体大小、通知开关等)。工作区和标签页存放在 `workspaces.json` 和 `workspaces/` 目录下,布局不受影响。
 
+## 来自其他网站的请求
+
+同一台电脑上其他端口的页面调用 bluemux 时,浏览器也会带上会话 cookie。所以 bluemux 会检查请求来自哪里:WebSocket 连接和所有会改动内容的请求,只接受来自 bluemux 自己页面的。CLI 和 hook 则使用 token。
+
+其他网站也无法在自己的页面中(以框架形式)嵌入 bluemux。
+
+如果反向代理转发主机名时不带端口(nginx 的 `$host` 就是这样),就只会比较名称,同一名称下的其他服务可能会被放行。请使用 `$http_host`。
+
+设置第一个密码之前,只有通过 `localhost`、IP 地址或 `.ts.net` 名称打开 bluemux 才能完成初始设置。如果服务器启动时带有 `INIT_PASSWORD`,用该密码登录后,在任何地址都可以完成设置。
+
 ## 外部访问的 HTTPS
 
 默认绑到 `localhost`,通过纯 HTTP 提供。在同一台机器上没问题 — 但只要从另一台设备访问 bluemux,就该走 HTTPS。
 
 - **Tailscale Serve** 是推荐路径:WireGuard 加密 + 自动 Let's Encrypt 证书。见 [Tailscale 访问](/bluemux/zh-CN/docs/tailscale/)。
-- **反向代理**(Nginx、Caddy 等)也行,只要正确转发 WebSocket 的 `Upgrade` 和 `Connection` header。
+- **反向代理**(Nginx、Caddy 等)也行,只要正确转发 WebSocket 的 `Upgrade` 和 `Connection` header 以及原始的 `Host`。
 
 iOS Safari 还要求 HTTPS 才能装 PWA 和注册 Web Push。见 [PWA 设置](/bluemux/zh-CN/docs/pwa-setup/) 和 [Web Push](/bluemux/zh-CN/docs/web-push/)。
 
