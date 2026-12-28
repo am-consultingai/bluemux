@@ -12,6 +12,7 @@ import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
 import { encodeStdout } from '@/lib/terminal-protocol';
 import { reconcileTabCwd } from '@/lib/layout-store';
+import { passInput } from '@/lib/terminal-input-gate';
 import { TerminalOutputHold } from '@/lib/terminal-output-hold';
 import { createLogger } from '@/lib/logger';
 
@@ -272,7 +273,8 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
 
     switch (msg.type) {
       case MSG_STDIN: {
-        ptyProcess.write(textDecoder.decode(msg.payload));
+        const data = textDecoder.decode(msg.payload);
+        passInput(sessionName, data, () => { ptyProcess?.write(data); });
         break;
       }
       case MSG_WEB_STDIN: {
@@ -280,7 +282,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
         webStdinQueue = webStdinQueue
           .then(() => exitCopyMode(sessionName))
           .catch(() => {})
-          .then(() => { ptyProcess?.write(data); });
+          .then(() => passInput(sessionName, data, () => { ptyProcess?.write(data); }));
         break;
       }
       case MSG_RESIZE: {

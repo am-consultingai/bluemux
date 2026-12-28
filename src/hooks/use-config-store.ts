@@ -20,6 +20,7 @@ export interface IConfigInitialData {
   customCSS?: string;
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
+  syncTabNames?: boolean;
   showContextSize?: boolean;
   gitAskProvider?: TGitAskProvider;
   restoreSessions?: TRestoreSessions;
@@ -46,6 +47,7 @@ export interface IConfigInitialData {
 interface IConfigState {
   dangerouslySkipPermissions: boolean;
   claudeShowTerminal: boolean;
+  syncTabNames: boolean;
   showContextSize: boolean;
   gitAskProvider: TGitAskProvider;
   restoreSessions: TRestoreSessions;
@@ -72,6 +74,7 @@ interface IConfigState {
   hydrate: (data: IConfigInitialData) => void;
   setDangerouslySkipPermissions: (enabled: boolean) => void;
   setClaudeShowTerminal: (enabled: boolean) => void;
+  setSyncTabNames: (enabled: boolean) => void;
   setShowContextSize: (enabled: boolean) => void;
   setGitAskProvider: (provider: TGitAskProvider) => void;
   setRestoreSessions: (mode: TRestoreSessions) => void;
@@ -104,6 +107,7 @@ const initialConfig = {
   editorPreset: 'code-server' as TEditorPreset,
   dangerouslySkipPermissions: false,
   claudeShowTerminal: true,
+  syncTabNames: true,
   showContextSize: true,
   gitAskProvider: 'claude' as TGitAskProvider,
   restoreSessions: 'ask' as TRestoreSessions,
@@ -134,6 +138,7 @@ const saveConfig = (updates: Record<string, unknown>) => {
 const useConfigStore = create<IConfigState>((set, get) => ({
   dangerouslySkipPermissions: initialConfig.dangerouslySkipPermissions,
   claudeShowTerminal: initialConfig.claudeShowTerminal,
+  syncTabNames: initialConfig.syncTabNames,
   showContextSize: initialConfig.showContextSize,
   gitAskProvider: initialConfig.gitAskProvider,
   restoreSessions: initialConfig.restoreSessions,
@@ -161,6 +166,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
     set({
       dangerouslySkipPermissions: data.dangerouslySkipPermissions ?? false,
       claudeShowTerminal: data.claudeShowTerminal ?? true,
+      syncTabNames: data.syncTabNames ?? true,
       showContextSize: data.showContextSize ?? true,
       gitAskProvider: data.gitAskProvider === 'codex' ? 'codex' : 'claude',
       restoreSessions: data.restoreSessions ?? 'ask',
@@ -194,6 +200,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setClaudeShowTerminal: (enabled) => {
     set({ claudeShowTerminal: enabled });
     saveConfig({ claudeShowTerminal: enabled });
+  },
+
+  setSyncTabNames: (enabled) => {
+    set({ syncTabNames: enabled });
+    saveConfig({ syncTabNames: enabled });
   },
 
   setShowContextSize: (enabled) => {

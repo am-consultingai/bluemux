@@ -87,6 +87,8 @@
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
     "showContextSize": "Kontextgröße anzeigen",
     "showContextSizeDescription": "Zeigt auf Tabs und Arbeitsbereichen an, wie voll der Kontext von Claude ist.",
+    "syncTabNames": "Ein Name für Tab und Claude",
+    "syncTabNamesDescription": "Wenn du einen Tab umbenennst, erhält auch die Claude-Sitzung darin den Namen, und /rename in Claude benennt den Tab um.",
     "restoreSessions": "Gespräche nach einem Neustart",
     "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die offen waren, als der Rechner oder tmux beendet wurde.",
     "restoreSessionsOptions": {

@@ -1,6 +1,6 @@
 import { WebSocket } from 'ws';
 import { getWorkspaces } from '@/lib/workspace-store';
-import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, updateTabClaudeResume, forgetWaitingClaude, saveTabFolders, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
+import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, updateTabClaudeResume, followClaudeName, forgetWaitingClaude, saveTabFolders, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
 import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid, getPaneCurrentCommand, pasteText } from '@/lib/tmux';
 import { getChildPids, getProcessCwds } from '@/lib/process-utils';
 import { getProvider, getProviderByPanelType } from '@/lib/providers/registry';
@@ -10,6 +10,9 @@ import type { IAgentHookMetaPatch, TAgentWorkStateEvent } from '@/lib/providers/
 import { deriveAgentCliState } from '@/lib/agent-state-transition';
 import { cwdToProjectPath, findClaudeTranscript } from '@/lib/session-list';
 import { isSameContext } from '@/lib/context-display';
+import { typeRename } from '@/lib/claude-rename';
+import { getConfig } from '@/lib/config-store';
+import { getLastKeyAt, onNextKey } from '@/lib/terminal-input-gate';
 import { readContextUsage } from '@/lib/providers/claude/context-usage';
 import { readSessionStats } from '@/lib/session-stats';
 import { claudeProvider } from '@/lib/providers/claude';
@@ -78,6 +81,8 @@ const TURN_END_READ_ATTEMPTS = 3;
 const LEFT_CLAUDE_AFTER_MS = 30_000;
 const RESUMING_MS = 60_000;
 const CONTEXT_READ_INTERVAL_MS = 5_000;
+const QUIET_BEFORE_TYPING_MS = 3_000;
+const RENAME_ANSWER_MS = 10_000;
 // Claude reports being idle slightly before its prompt takes input
 const PROMPT_READY_DELAY_MS = 300;
 const PROMPT_READY_WITHOUT_FILE_MS = 5_000;
@@ -96,6 +101,13 @@ interface ILiveTab {
   turnStartedAt: number;
   contextReadAt: number;
   contextReadId: number;
+  /** The name the user gave the tab, until Claude has it. */
+  pendingName: string | null;
+  tabRenamedAt: number;
+  /** When bluemux pressed Enter on a rename that Claude hasn't answered yet. */
+  renameSentAt: number;
+  isTypingName: boolean;
+  renameTimer: ReturnType<typeof setTimeout> | null;
   /** The read put off because the last one was a moment ago. */
   contextTimer: ReturnType<typeof setTimeout> | null;
   /** Observations are handled one after another, because some wait for the transcript. */
@@ -294,6 +306,11 @@ class StatusManager {
       contextReadAt: 0,
       contextReadId: 0,
       contextTimer: null,
+      pendingName: null,
+      tabRenamedAt: 0,
+      renameSentAt: 0,
+      isTypingName: false,
+      renameTimer: null,
       queue: Promise.resolve(),
     };
     this.liveTabs.set(tabId, live);
@@ -315,7 +332,8 @@ class StatusManager {
     if (session) {
       const live = this.attachLiveSession(tabId, entry, session);
       this.keepForResume(entry, session);
-      live.queue = this.restoreLiveState(tabId, entry, session)
+      live.queue = this.followName(entry, live, session, undefined)
+        .then(() => this.restoreLiveState(tabId, entry, session))
         .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
       await live.queue;
       this.showContext(tabId, entry);
@@ -455,6 +473,68 @@ class StatusManager {
     this.refreshContext(tabId, entry, options).catch((err) => log.debug({ err, tabId }, 'context read failed'));
   }
 
+  // --- One name for the tab and its Claude ---
+
+  private async followName(
+    entry: ITabStatusEntry,
+    live: ILiveTab,
+    session: ILiveClaudeSession,
+    previous: ILiveClaudeSession | undefined,
+  ): Promise<void> {
+    const isNewSession = previous?.pid !== session.pid || previous.sessionId !== session.sessionId;
+    const isRenamed = !isNewSession && previous.name !== session.name;
+    if (isNewSession) live.pendingName = null;
+    if (isRenamed) {
+      const isOurs = Date.now() - live.renameSentAt < RENAME_ANSWER_MS;
+      live.renameSentAt = 0;
+      if (isOurs || !session.name || session.nameSince < live.tabRenamedAt) return;
+      live.pendingName = null;
+    }
+    if (!isNewSession && !isRenamed) return;
+    if ((await getConfig()).syncTabNames === false) return;
+    await followClaudeName(entry.tmuxSession, { sessionId: session.sessionId, name: session.name, isNew: isRenamed });
+  }
+
+  /** The user renamed the tab. */
+  async renameLiveClaude(tabId: string, name: string): Promise<void> {
+    const live = this.liveTabs.get(tabId);
+    if (!live || (await getConfig()).syncTabNames === false) return;
+    live.tabRenamedAt = Date.now();
+    live.pendingName = !name || live.session.name === name ? null : name;
+    this.tryRename(tabId, live);
+  }
+
+  private tryRename(tabId: string, live: ILiveTab): void {
+    this.typePendingName(tabId, live).catch((err) => log.warn({ err, tabId }, 'renaming Claude failed'));
+  }
+
+  private async typePendingName(tabId: string, live: ILiveTab): Promise<void> {
+    const entry = this.tabs.get(tabId);
+    const name = live.pendingName;
+    if (!entry || !name || live.isTypingName || this.liveTabs.get(tabId) !== live || live.session.status !== 'idle') return;
+
+    const quietIn = getLastKeyAt(entry.tmuxSession) + QUIET_BEFORE_TYPING_MS - Date.now();
+    if (quietIn > 0) {
+      if (live.renameTimer) clearTimeout(live.renameTimer);
+      live.renameTimer = setTimeout(() => {
+        live.renameTimer = null;
+        this.tryRename(tabId, live);
+      }, quietIn);
+      return;
+    }
+
+    live.isTypingName = true;
+    try {
+      const result = await typeRename(entry.tmuxSession, name);
+      if (result === 'sent') live.renameSentAt = Date.now();
+      if (result === 'not-now') onNextKey(entry.tmuxSession, () => this.tryRename(tabId, live));
+      else if (live.pendingName === name) live.pendingName = null;
+    } finally {
+      live.isTypingName = false;
+    }
+    if (live.pendingName && live.pendingName !== name) this.tryRename(tabId, live);
+  }
+
   getTranscript(tabId: string): string | null {
     return (this.liveTabs.has(tabId) && this.tabs.get(tabId)?.jsonlPath) || null;
   }
@@ -483,6 +563,8 @@ class StatusManager {
       entry.jsonlPath = jsonlPath;
     }
 
+    await this.followName(entry, live, session, previous);
+    if (!isAttached()) return;
     if (isNewSession) {
       this.updateTabFromHook(entry.tmuxSession, 'session-start');
       this.broadcastUpdate(tabId, entry);
@@ -504,6 +586,7 @@ class StatusManager {
     }
     if (session.status === 'idle' || session.status === 'waiting') this.showContext(tabId, entry);
     this.deliverPendingInput(tabId);
+    if (session.status === 'idle') this.tryRename(tabId, live);
   }
 
   /** The prompt reaches the transcript around the time Claude becomes busy, sometimes slightly later. */

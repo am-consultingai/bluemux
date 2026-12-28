@@ -5,6 +5,8 @@ import type { IPermissionRequest } from '@/types/codex-permission';
 
 export interface IAgentResumeCommandOptions {
   workspaceId?: string;
+  /** What to call the conversation, where the agent has names. */
+  name?: string;
 }
 
 export interface IAgentLaunchCommandOptions {
