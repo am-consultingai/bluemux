@@ -1,8 +1,9 @@
-import { spawn, spawnSync } from 'child_process';
+import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { getProcessIdentity } from '@/lib/process-utils';
 
 const { buildStartupScript, buildUnit, readUnitPaths } = await import('../../../bin/service.js');
 
@@ -127,10 +128,7 @@ describe('install', () => {
 
   it('does not start a second server next to one from a terminal', async () => {
     fs.mkdirSync(path.join(home, '.bluemux'));
-    const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', 'bluemux'], { stdio: 'ignore' });
-    onTestFinished(() => { other.kill(); });
-    await new Promise((resolve) => other.once('spawn', resolve));
-    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: other.pid }));
+    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: process.pid, procId: await getProcessIdentity(process.pid) }));
     expect(service('install').out).toContain('already running');
     expect(calls().join()).not.toContain('restart');
     flag('active', true);
@@ -140,7 +138,7 @@ describe('install', () => {
 
   it('is not misled by the lock of a crashed server', () => {
     fs.mkdirSync(path.join(home, '.bluemux'));
-    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: 1 }));
+    fs.writeFileSync(path.join(home, '.bluemux/pmux.lock'), JSON.stringify({ pid: process.pid, procId: 'another boot:1' }));
     expect(service('install').out).toContain('is starting');
   });
 

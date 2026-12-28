@@ -27,8 +27,8 @@
       items.push({ id: h.id, el: h, link: a });
     });
     // The browser looked for the heading before it had an id
-    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) target.scrollIntoView();
+    var current = items.find(function (i) { return i.link.hash === location.hash; });
+    if (current) current.el.scrollIntoView();
     return items;
   }
 
