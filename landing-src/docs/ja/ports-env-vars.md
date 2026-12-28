@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-永続インストールでは launchd / systemd ユニットの `Environment=` ブロックで設定してください。ユニットファイル例は [インストール](/bluemux/ja/docs/installation/#start-on-boot) を参照。
+永続インストールでは、`PORT=9000 bluemux service install` とすると `PORT` と `HOST` が保持されます。その他の変数は systemd ユニットの `Environment=` 行か launchd の plist で設定してください。[インストール](/bluemux/ja/docs/installation/#start-on-boot) を参照。
 {% endcall %}
 
 ## 次のステップ

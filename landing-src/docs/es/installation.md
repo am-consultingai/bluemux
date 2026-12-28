@@ -88,24 +88,25 @@ Consulta [Puertos y variables de entorno](/bluemux/es/docs/ports-env-vars/) para
 Si usas la app de macOS, activa **Configuración → General → Iniciar al iniciar sesión**. Sin scripts.
 {% endcall %}
 
-Para una instalación por CLI, envuélvelo con launchd (macOS) o systemd (Linux). Una unidad systemd mínima sería:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+En Linux con systemd, y en WSL, basta con un comando. Necesita una instalación global o una copia del repositorio, no `npx`:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+A partir de ahí, bluemux arranca con el equipo y sigue en marcha después de cerrar sesión. `PORT` y `HOST` se conservan si están definidos al ejecutar el comando. Reiniciar o detener el servicio no cierra tus terminales.
+
+En WSL, el comando también coloca `bluemux.vbs` en la carpeta Inicio de Windows. Ese archivo abre WSL en segundo plano cuando inicias sesión en Windows, porque WSL no arranca ni se mantiene abierto por sí solo.
+
+| Comando | Qué hace |
+|---|---|
+| `bluemux service status` | Indica si el servicio está instalado y en marcha |
+| `bluemux service uninstall` | Deshace la instalación; los terminales y los datos se conservan |
+| `systemctl --user restart bluemux` | Reinicia bluemux, por ejemplo después de actualizar |
+
+Vuelve a ejecutar `bluemux service install` después de cambiar a otra versión de Node.js. Después de `wsl --shutdown`, abre `bluemux.vbs` o vuelve a iniciar sesión en Windows.
+
+En macOS sin la app, envuelve `bluemux` con launchd.
 
 ## Actualizar
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## Desinstalar
 
 ```bash
+bluemux service uninstall         # si arranca con el equipo
 npm uninstall -g bluemux          # o pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # borra ajustes y datos de sesión
 ```

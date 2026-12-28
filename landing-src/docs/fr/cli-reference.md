@@ -44,7 +44,7 @@ Si `28022` est déjà pris, le serveur s'arrête avec une erreur.
 
 ## Sous-commandes
 
-Toutes les sous-commandes demandent un serveur en cours. Elles lisent le port depuis `~/.bluemux/port` et le token d'auth depuis `~/.bluemux/cli-token`, tous deux écrits automatiquement au démarrage du serveur.
+Toutes les sous-commandes sauf `service` demandent un serveur en cours. Elles lisent le port depuis `~/.bluemux/port` et le token d'auth depuis `~/.bluemux/cli-token`, tous deux écrits automatiquement au démarrage du serveur.
 
 | Commande | Rôle |
 |---|---|
@@ -57,6 +57,7 @@ Toutes les sous-commandes demandent un serveur en cours. Elles lisent le port de
 | `bluemux tab close -w WS TAB_ID` | Ferme un onglet |
 | `bluemux tab browser ...` | Pilote un onglet `web-browser` (Electron uniquement) |
 | `bluemux api-guide` | Affiche la référence complète de l'API HTTP |
+| `bluemux service install \| uninstall \| status` | [Démarre bluemux avec l'ordinateur](/bluemux/fr/docs/installation/#dmarrage-automatique) (Linux avec systemd, WSL) |
 | `bluemux help` | Affiche l'usage |
 
 La sortie est en JSON sauf indication. `--workspace` et `-w` sont interchangeables.

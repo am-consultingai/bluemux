@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-Bei einer persistenten Installation setzt du diese im `Environment=`-Block deiner launchd-/systemd-Unit. Siehe [Installation](/bluemux/de/docs/installation/#beim-booten-starten) für eine Beispiel-Unit-Datei.
+Bei einer persistenten Installation behält `PORT=9000 bluemux service install` die Werte von `PORT` und `HOST` bei; andere Variablen setzt du in den `Environment=`-Zeilen der systemd-Unit oder in deiner launchd-plist. Siehe [Installation](/bluemux/de/docs/installation/#beim-booten-starten).
 {% endcall %}
 
 ## Wie es weitergeht

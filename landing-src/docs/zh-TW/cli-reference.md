@@ -44,7 +44,7 @@ HOST=all bluemux     # 全部繫結
 
 ## 子指令
 
-所有子指令都需要一個執行中的伺服器。它們從 `~/.bluemux/port` 讀連接埠，從 `~/.bluemux/cli-token` 讀認證權杖，這兩個都會在伺服器啟動時自動寫入。
+除了 `service` 以外，所有子指令都需要一個執行中的伺服器。它們從 `~/.bluemux/port` 讀連接埠，從 `~/.bluemux/cli-token` 讀認證權杖，這兩個都會在伺服器啟動時自動寫入。
 
 | 指令 | 用途 |
 |---|---|
@@ -57,6 +57,7 @@ HOST=all bluemux     # 全部繫結
 | `bluemux tab close -w WS TAB_ID` | 關閉分頁 |
 | `bluemux tab browser ...` | 操控 `web-browser` 分頁（僅 Electron） |
 | `bluemux api-guide` | 印出完整 HTTP API 參考 |
+| `bluemux service install \| uninstall \| status` | [讓 bluemux 開機自動啟動](/bluemux/zh-TW/docs/installation/#開機自動啟動)（使用 systemd 的 Linux、WSL） |
 | `bluemux help` | 顯示用法 |
 
 除非另外註明，輸出皆為 JSON。`--workspace` 與 `-w` 可互換。
