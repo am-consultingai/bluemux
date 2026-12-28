@@ -27,3 +27,15 @@ export const getVisuallyOrderedWorkspaces = (
   ordered.push(...ungrouped);
   return ordered;
 };
+
+/** The workspace to show after closing one: the next that isn't being closed too, otherwise the previous. */
+export const findNeighborWorkspace = (
+  workspaces: IWorkspace[],
+  closingId: string,
+  pendingDeleteIds: Set<string>,
+): IWorkspace | undefined => {
+  const index = workspaces.findIndex((w) => w.id === closingId);
+  const isAvailable = (w: IWorkspace) => !pendingDeleteIds.has(w.id);
+  return workspaces.slice(index + 1).find(isAvailable)
+    ?? workspaces.slice(0, Math.max(index, 0)).reverse().find(isAvailable);
+};
