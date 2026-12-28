@@ -23,6 +23,7 @@ export interface IConfigData {
   customCSS?: string;
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
+  syncTabNames?: boolean;
   showContextSize?: boolean;
   gitAskProvider?: TGitAskProvider;
   noteSummaryProvider?: TNoteSummaryProvider;

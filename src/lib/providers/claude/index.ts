@@ -63,8 +63,8 @@ export const claudeProvider: IAgentProvider = {
   isAgentRunning: (panePid, childPids) => isClaudeRunning(panePid, childPids),
   watchSessions: (panePid, onChange, options) => watchSessionsDir(panePid, onChange, options),
 
-  buildResumeCommand: (sessionId, { workspaceId }) =>
-    buildClaudeResumeCommand(sessionId, workspaceId),
+  buildResumeCommand: (sessionId, { workspaceId, name }) =>
+    buildClaudeResumeCommand(sessionId, workspaceId, name),
   buildLaunchCommand: async ({ workspaceId }) => {
     const flags = await buildClaudeFlags(workspaceId);
     return `claude ${flags}`;

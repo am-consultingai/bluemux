@@ -26,6 +26,17 @@ Arrastra una pestaña dentro de la barra de pestañas para reordenarla. El botó
 El menú de nueva pestaña te deja elegir **Claude**, **Codex**, **Lista de sesiones**, **Terminal** o **Web Browser**. Todas son pestañas — puedes mezclarlas en el mismo panel y alternar entre ellas con los atajos de arriba.
 {% endcall %}
 
+## Renombrar una pestaña y su Claude
+
+Haz doble clic en una pestaña para renombrarla. Si Claude se está ejecutando en ella, su sesión recibe el mismo nombre, y con él la encuentras en la lista de sesiones y en `claude --resume`. A la inversa, `/rename` en Claude renombra la pestaña.
+
+- bluemux solo escribe el comando en Claude cuando Claude está inactivo, su línea de entrada está vacía y llevas unos segundos sin pulsar ninguna tecla. Hasta entonces espera; lo que estés escribiendo no se toca.
+- Los nombres que Claude inventa por su cuenta no renombran la pestaña.
+- Un nombre que vino de Claude desaparece cuando inicias otra conversación en la pestaña. El que tú le diste a la pestaña se queda.
+- Si dos sesiones en ejecución tienen el mismo nombre, Claude añade algo al de la segunda. La pestaña conserva tu nombre.
+
+Puedes desactivarlo en **Configuración → Agente → Un mismo nombre para la pestaña y Claude**.
+
 ## Dividir paneles
 
 Las pestañas comparten espacio de pantalla. Para ver dos cosas a la vez, divide el panel.

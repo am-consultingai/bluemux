@@ -26,6 +26,17 @@ Zieh einen Tab in der Tab-Leiste, um ihn umzusortieren. Der **+**-Button am Ende
 Im Neuer-Tab-Menü kannst du **Claude**, **Codex**, **Sitzungsliste**, **Terminal** oder **Web Browser** wählen. Alles sind Tabs — du kannst sie im selben Panel mischen und mit den Shortcuts oben zwischen ihnen wechseln.
 {% endcall %}
 
+## Einen Tab und sein Claude umbenennen
+
+Doppelklicke auf einen Tab, um ihn umzubenennen. Läuft Claude darin, bekommt die Session denselben Namen, und du findest sie unter diesem Namen in der Session-Liste und in `claude --resume`. Umgekehrt benennt `/rename` in Claude den Tab um.
+
+- bluemux tippt den Befehl nur dann in Claude ein, wenn Claude gerade nichts tut, die Eingabezeile leer ist und du ein paar Sekunden lang keine Taste gedrückt hast. Bis dahin wartet es; was du gerade tippst, bleibt unberührt.
+- Namen, die Claude sich selbst ausdenkt, ändern den Tab nicht.
+- Ein Name, der von Claude kam, verschwindet, wenn du im Tab ein anderes Gespräch beginnst. Einer, den du dem Tab gegeben hast, bleibt.
+- Haben zwei laufende Sessions denselben Namen, ergänzt Claude den Namen der zweiten um einen Zusatz. Der Tab behält deinen Namen.
+
+Ausschalten kannst du das unter **Einstellungen → Agent → Ein Name für Tab und Claude**.
+
 ## Panels splitten
 
 Tabs teilen sich Bildschirmplatz. Um zwei Dinge gleichzeitig zu sehen, splitte das Panel.

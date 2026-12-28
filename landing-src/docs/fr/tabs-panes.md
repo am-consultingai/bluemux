@@ -26,6 +26,17 @@ Glissez un onglet dans la barre d'onglets pour le réordonner. Le bouton **+** e
 Le menu nouvel onglet permet de choisir **Claude**, **Codex**, **Liste des sessions**, **Terminal** ou **Web Browser**. Ce sont tous des onglets — vous pouvez les mélanger dans le même volet et basculer entre eux avec les raccourcis ci-dessus.
 {% endcall %}
 
+## Renommer un onglet et son Claude
+
+Double-cliquez sur un onglet pour le renommer. Si Claude y tourne, sa session prend le même nom : vous la retrouvez sous ce nom dans la liste des sessions et dans `claude --resume`. Dans l'autre sens, `/rename` dans Claude renomme l'onglet.
+
+- bluemux ne tape la commande dans Claude que si Claude est inactif, que sa zone de saisie est vide et que vous n'avez appuyé sur aucune touche depuis quelques secondes. D'ici là, il attend ; ce que vous êtes en train de taper reste intact.
+- Les noms que Claude invente de lui-même ne renomment pas l'onglet.
+- Un nom venu de Claude disparaît quand vous démarrez une autre conversation dans l'onglet. Un nom que vous avez donné à l'onglet reste.
+- Si deux sessions en cours portent le même nom, Claude ajoute quelque chose à celui de la seconde. L'onglet garde votre nom.
+
+Pour désactiver cette option : **Paramètres → Agent → Un seul nom pour l'onglet et Claude**.
+
 ## Diviser des volets
 
 Les onglets partagent l'espace écran. Pour voir deux choses en même temps, divisez le volet.
