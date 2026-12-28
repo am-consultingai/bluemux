@@ -121,7 +121,10 @@
     "restartApp": "앱을 종료 후 재시작",
     "savedRestart": "저장되었습니다. {action} 후 적용됩니다.",
     "restartServerAction": "서버 재시작",
-    "restartAppAction": "앱 종료 후 재시작"
+    "restartAppAction": "앱 종료 후 재시작",
+    "noPasswordHere": "이 컴퓨터에서는 비밀번호 없이 사용",
+    "noPasswordHereDescription": "localhost로 연 페이지는 자동으로 로그인됩니다. 이 컴퓨터를 사용할 수 있는 사람은 누구나 bluemux와 그 터미널을 열 수 있게 됩니다. 터널이나 리버스 프록시가 bluemux로 연결된다면 사용하지 마세요.",
+    "noPasswordHereNeedsPassword": "이 설정을 끄려면 먼저 비밀번호를 설정하세요."
   },
   "notification": {
     "enable": "알림 활성화",
@@ -194,7 +197,8 @@
     "tmuxResetDescription": "tmux 세션을 모두 종료하고 {action}합니다. 설정 변경 후 적용이 필요할 때 사용합니다.",
     "tmuxResetConfirm": "실행 중인 모든 터미널 프로세스가 종료됩니다. 계속하시겠습니까?",
     "restartServer": "서버를 재시작",
-    "restartApp": "앱을 재시작"
+    "restartApp": "앱을 재시작",
+    "networkAccessNeedsPassword": "다른 기기의 접근을 허용하려면 먼저 비밀번호를 설정하세요."
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI가 설치되어 있지 않습니다",

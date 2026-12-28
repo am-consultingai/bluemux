@@ -3,7 +3,12 @@ import { SignJWT, jwtVerify } from 'jose';
 export const SESSION_COOKIE = 'session-token';
 export const MAX_AGE = 7 * 86400;
 
-const getSecret = () => new TextEncoder().encode(process.env.NEXTAUTH_SECRET);
+/** An empty one would let anybody make a session. */
+const getSecret = () => {
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error('No session secret');
+  return new TextEncoder().encode(secret);
+};
 
 export const signSessionToken = async () =>
   new SignJWT({ sub: 'user' })

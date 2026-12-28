@@ -12,5 +12,8 @@
   "resetPassword": "重設密碼",
   "resetPasswordHelp": "刪除下方檔案並{action}，即可在初始設定畫面設定新密碼。",
   "restartServer": "重新啟動伺服器",
-  "restartApp": "關閉並重新啟動應用程式"
+  "restartApp": "關閉並重新啟動應用程式",
+  "noCookies": "瀏覽器沒有儲存此位址的 Cookie，因此無法登入 bluemux。請允許 Cookie，然後再試一次。",
+  "onlyHere": "bluemux 設定為不使用密碼，因此只能在執行它的電腦上開啟：請使用 localhost，並加上此位址中的連接埠。",
+  "tryAgain": "再試一次"
 }

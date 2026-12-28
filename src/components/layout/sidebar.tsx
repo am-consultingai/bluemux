@@ -46,6 +46,7 @@ const CheatSheetDialog = dynamic(
 import { useSelectWorkspace } from '@/hooks/use-sidebar-actions';
 import useSidebarItems from '@/hooks/use-sidebar-items';
 import useWorkspaceLayouts from '@/hooks/use-workspace-layouts';
+import useNeedsNoPassword from '@/hooks/use-needs-no-password';
 import useWebviewStore from '@/hooks/use-webview-store';
 import IconRenderer from '@/components/features/settings/icon-renderer';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
@@ -68,6 +69,7 @@ const handleLogout = async () => {
 const Sidebar = () => {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
+  const needsNoPassword = useNeedsNoPassword();
   const router = useRouter();
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const groups = useWorkspaceStore((s) => s.groups);
@@ -464,7 +466,7 @@ const Sidebar = () => {
             className="flex items-center gap-0.5"
             {...(isElectron ? { style: { WebkitAppRegion: 'no-drag' } as React.CSSProperties } : {})}
           >
-            <AlertDialog>
+            {!needsNoPassword && <AlertDialog>
               <AlertDialogTrigger
                 render={
                   <button
@@ -487,7 +489,7 @@ const Sidebar = () => {
                   <AlertDialogAction onClick={handleLogout}>{tc('logout')}</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
-            </AlertDialog>
+            </AlertDialog>}
           </div>
         </div>
 

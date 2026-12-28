@@ -10,7 +10,7 @@ bluemux est auto-hébergé et reste sur votre machine. Pas de serveurs externes,
 
 ## Configuration du mot de passe
 
-La première fois que vous ouvrez bluemux, l'écran d'onboarding vous demande de choisir un mot de passe. Après envoi :
+La première fois que vous ouvrez bluemux via `localhost`, l'écran d'onboarding vous laisse choisir entre un mot de passe et [pas de mot de passe sur cet ordinateur](#pas-de-mot-de-passe-sur-cet-ordinateur). Aux autres adresses, il demande toujours un mot de passe. Une fois le mot de passe choisi :
 
 - Le mot de passe est haché avec **scrypt** (sel aléatoire de 16 octets, clé dérivée de 64 octets).
 - Le hash est écrit dans `~/.bluemux/config.json` sous la forme `scrypt:{sel}:{hash}` — le clair n'est jamais stocké.
@@ -21,6 +21,19 @@ Les visites suivantes affichent un écran de login qui vérifie votre mot de pas
 {% call callout('note', 'Longueur du mot de passe') %}
 Le minimum est court (4 caractères) pour que les setups localhost-only ne soient pas pénibles. Si vous exposez bluemux à un tailnet — ou ailleurs —, choisissez quelque chose de plus solide. Les logins échoués sont rate-limités à 16 tentatives par 15 minutes par processus.
 {% endcall %}
+
+## Pas de mot de passe sur cet ordinateur
+
+Si vous n'utilisez bluemux que sur l'ordinateur où il s'exécute, vous pouvez vous passer de mot de passe : choisissez **Uniquement sur cet ordinateur, sans mot de passe** au premier lancement, ou activez plus tard **Paramètres → Authentification → Pas de mot de passe sur cet ordinateur**. Les pages ouvertes via `localhost` ou `127.0.0.1` se connectent alors toutes seules.
+
+- **Toute personne pouvant utiliser cet ordinateur** peut ouvrir bluemux et ses terminaux, y compris les autres utilisateurs qui y ont une session ouverte.
+- **Les autres appareils** ont toujours besoin d'un mot de passe. Tant que vous n'en avez pas défini, ils ne peuvent pas entrer et bluemux ne peut pas être ouvert au réseau. Un mot de passe que vous avez déjà est conservé, et n'est demandé qu'aux autres adresses.
+
+{% call callout('warning', 'Pas avec un tunnel ou un reverse proxy') %}
+Les requêtes qui passent par un tunnel ou un proxy sur le même ordinateur ressemblent aux vôtres. bluemux reconnaît la plupart d'entre elles aux en-têtes ajoutés et demande le mot de passe, mais un tunnel ou un proxy qui n'en ajoute aucun et transmet `localhost` comme adresse laisserait entrer tout le monde.
+{% endcall %}
+
+Vous n'avez plus accès, par exemple parce que `localhost` ne vous est pas accessible ? Démarrez bluemux une fois avec `INIT_PASSWORD=<un mot de passe>` dans l'environnement. Il accepte ce mot de passe jusqu'au prochain démarrage, ce qui vous permet d'en définir un dans les paramètres. Si vous vous connectez depuis un autre appareil, ajoutez `HOST=tailscale` ou `HOST=lan`.
 
 ## Réinitialiser le mot de passe
 
@@ -42,7 +55,7 @@ Les autres sites ne peuvent pas non plus afficher bluemux dans leurs propres pag
 
 Si un reverse proxy transmet l'hôte sans son port, comme le fait `$host` dans nginx, seuls les noms sont comparés, et d'autres services sous le même nom peuvent passer. Utilisez `$http_host`.
 
-Tant que le premier mot de passe n'est pas défini, la configuration initiale ne fonctionne que si vous ouvrez bluemux via `localhost`, une adresse IP ou un nom en `.ts.net`. Sur un serveur démarré avec `INIT_PASSWORD`, elle fonctionne à n'importe quelle adresse, une fois que vous êtes connecté avec ce mot de passe.
+Tant que la configuration initiale n'est pas terminée, elle ne fonctionne que si vous ouvrez bluemux via `localhost`, une adresse IP ou un nom en `.ts.net`. Sur un serveur démarré avec `INIT_PASSWORD`, elle fonctionne à n'importe quelle adresse, une fois que vous êtes connecté avec ce mot de passe.
 
 ## Fichiers ouverts depuis le terminal
 

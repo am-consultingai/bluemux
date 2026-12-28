@@ -33,7 +33,7 @@ bluemux démarre sur le port `28022`. Ouvrez un navigateur :
 http://localhost:28022
 ```
 
-Au premier lancement, un assistant vous guide pour créer un mot de passe et votre premier espace de travail.
+Au premier lancement, un assistant vous guide dans la configuration, avec ou [sans mot de passe](/bluemux/fr/docs/security-auth/#pas-de-mot-de-passe-sur-cet-ordinateur), et crée votre premier espace de travail.
 
 {% call callout('tip') %}
 Vous préférez une installation persistante ? `pnpm add -g bluemux && bluemux` fonctionne de la même manière. Les mises à jour se font avec un simple `pnpm up -g bluemux`.

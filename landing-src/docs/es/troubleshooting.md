@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Todo es local bajo `~/.bluemux/`. Nada sale de tu máquina. La contraseña de lo
 ### Olvidé mi contraseña
 
 Borra `~/.bluemux/config.json` y reinicia. El onboarding empieza de nuevo. Espacios, disposiciones e historial se mantienen (son archivos separados).
+
+### bluemux no arranca: `config.json is damaged`
+
+bluemux no intenta adivinar, porque si faltara la contraseña, la configuración inicial quedaría abierta a cualquiera. Repara `~/.bluemux/config.json`, o muévelo a otro sitio para volver a pasar por la configuración.
 
 ### Indicador de pestaña atascado en "busy" para siempre
 

@@ -10,7 +10,7 @@ bluemux ist self-hosted und bleibt auf deiner Maschine. Es gibt keine externen S
 
 ## Passwort-Setup
 
-Beim ersten Öffnen von bluemux fragt der Onboarding-Screen nach einem Passwort. Nach dem Absenden:
+Wenn du bluemux zum ersten Mal über `localhost` öffnest, lässt dir der Onboarding-Screen die Wahl zwischen einem Passwort und [keinem Passwort auf diesem Rechner](#kein-passwort-auf-diesem-rechner). Unter anderen Adressen fragt er immer nach einem Passwort. Nachdem du eins gewählt hast:
 
 - Das Passwort wird mit **scrypt** gehasht (zufälliges 16-Byte-Salt, 64-Byte-Derived-Key).
 - Der Hash wird als `scrypt:{salt}:{hash}` in `~/.bluemux/config.json` geschrieben — der Klartext wird nie gespeichert.
@@ -21,6 +21,19 @@ Folge-Besuche zeigen einen Login-Screen, der dein Passwort mit `crypto.timingSaf
 {% call callout('note', 'Passwort-Länge') %}
 Das Minimum ist kurz (4 Zeichen), damit reine Localhost-Setups nicht nerven. Wenn du bluemux einem Tailnet — oder anderswo — exponierst, wähl etwas Stärkeres. Fehlgeschlagene Logins sind auf 16 Versuche pro 15 Minuten pro Prozess gerate-limited.
 {% endcall %}
+
+## Kein Passwort auf diesem Rechner
+
+Wenn du bluemux nur auf dem Rechner nutzt, auf dem es läuft, kommst du ohne Passwort aus: Wähl beim ersten Start **Nur auf diesem Rechner, ohne Passwort** oder schalte später **Einstellungen → Authentifizierung → Kein Passwort auf diesem Rechner** ein. Seiten, die über `localhost` oder `127.0.0.1` geöffnet werden, melden sich dann von selbst an.
+
+- **Jeder, der diesen Rechner benutzen kann,** kann bluemux und seine Terminals öffnen, auch andere Benutzer, die darauf angemeldet sind.
+- **Andere Geräte** brauchen weiterhin ein Passwort. Solange du keins festgelegt hast, kommen sie nicht hinein, und bluemux lässt sich nicht fürs Netzwerk öffnen. Ein Passwort, das du schon hast, bleibt bestehen und wird nur noch unter anderen Adressen abgefragt.
+
+{% call callout('warning', 'Nicht mit einem Tunnel oder Reverse-Proxy') %}
+Anfragen, die über einen Tunnel oder Proxy auf demselben Rechner kommen, sehen aus wie deine eigenen. bluemux erkennt die meisten an den Headern, die sie hinzufügen, und fragt nach dem Passwort. Ein Tunnel oder Proxy, der keine hinzufügt und `localhost` als Adresse weitergibt, würde aber jeden hereinlassen.
+{% endcall %}
+
+Ausgesperrt, zum Beispiel weil du `localhost` nicht erreichen kannst? Starte bluemux einmal mit `INIT_PASSWORD=<ein Passwort>` in der Umgebung. Es akzeptiert dieses Passwort bis zum nächsten Start, sodass du in den Einstellungen eins festlegen kannst. Wenn du von einem anderen Gerät aus zugreifst, ergänze `HOST=tailscale` oder `HOST=lan`.
 
 ## Passwort zurücksetzen
 
@@ -42,7 +55,7 @@ Andere Websites können bluemux auch nicht in ihre eigenen Seiten einbetten (in 
 
 Wenn ein Reverse-Proxy den Host ohne Port weitergibt, wie es `$host` in nginx tut, werden nur die Namen verglichen, und andere Dienste unter demselben Namen können durchkommen. Nimm `$http_host`.
 
-Solange noch kein Passwort gesetzt ist, funktioniert die Einrichtung nur, wenn du bluemux über `localhost`, eine IP-Adresse oder einen `.ts.net`-Namen öffnest. Auf einem Server, der mit `INIT_PASSWORD` gestartet wurde, funktioniert sie unter jeder Adresse, nachdem du dich mit diesem Passwort angemeldet hast.
+Solange die Einrichtung nicht abgeschlossen ist, funktioniert sie nur, wenn du bluemux über `localhost`, eine IP-Adresse oder einen `.ts.net`-Namen öffnest. Auf einem Server, der mit `INIT_PASSWORD` gestartet wurde, funktioniert sie unter jeder Adresse, nachdem du dich mit diesem Passwort angemeldet hast.
 
 ## Aus dem Terminal geöffnete Dateien
 

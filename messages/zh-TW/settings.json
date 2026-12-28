@@ -121,7 +121,10 @@
     "restartApp": "關閉並重新啟動應用程式",
     "savedRestart": "已儲存。變更將在{action}後生效。",
     "restartServerAction": "重新啟動伺服器",
-    "restartAppAction": "重新啟動應用程式"
+    "restartAppAction": "重新啟動應用程式",
+    "noPasswordHere": "在這台電腦上不使用密碼",
+    "noPasswordHereDescription": "透過 localhost 開啟的頁面會自動登入。如此一來，任何能使用這台電腦的人都可以開啟 bluemux 及其終端機。如果有通道或反向代理通往 bluemux，請勿使用此選項。",
+    "noPasswordHereNeedsPassword": "若要關閉此選項，請先設定密碼。"
   },
   "notification": {
     "enable": "啟用通知",
@@ -194,7 +197,8 @@
     "tmuxResetDescription": "終止所有 tmux 工作階段並{action}。設定變更需要套用時使用。",
     "tmuxResetConfirm": "所有執行中的終端機處理程序將被終止。確定繼續？",
     "restartServer": "重新啟動伺服器",
-    "restartApp": "重新啟動應用程式"
+    "restartApp": "重新啟動應用程式",
+    "networkAccessNeedsPassword": "若要允許其他裝置存取，請先設定密碼。"
   },
   "tailscale": {
     "notInstalled": "尚未安裝 Tailscale CLI",

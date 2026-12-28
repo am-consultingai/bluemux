@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Caddy는 WebSocket 포워딩이 기본이므로 `reverse_proxy 127.0.0.1:28022`�
 ### 비밀번호를 잊었어요
 
 `~/.bluemux/config.json`을 지우고 재시작하세요. 온보딩이 처음부터 다시 시작됩니다. 워크스페이스, 레이아웃, 히스토리는 별도 파일이라 유지됩니다.
+
+### bluemux가 시작되지 않아요: `config.json is damaged`
+
+비밀번호가 없는 것으로 처리하면 누구나 초기 설정을 할 수 있게 되므로, bluemux는 추측해서 진행하지 않습니다. `~/.bluemux/config.json`을 복구하거나, 다른 곳으로 옮긴 뒤 초기 설정을 다시 진행하세요.
 
 ### 탭 인디케이터가 영원히 "busy"에서 멈춰요
 

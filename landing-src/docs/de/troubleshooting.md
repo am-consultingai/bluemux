@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Alles ist lokal unter `~/.bluemux/`. Nichts verlässt deine Maschine. Das Login-
 ### Ich habe mein Passwort vergessen
 
 Lösch `~/.bluemux/config.json` und starte neu. Onboarding läuft erneut. Workspaces, Layouts und History bleiben (das sind separate Dateien).
+
+### bluemux startet nicht: `config.json is damaged`
+
+bluemux rät hier nicht, denn ein fehlendes Passwort würde die Einrichtung für jeden öffnen. Reparier `~/.bluemux/config.json` oder verschieb die Datei an einen anderen Ort, um die Einrichtung noch einmal zu durchlaufen.
 
 ### Tab-Indikator hängt für immer auf „Busy"
 

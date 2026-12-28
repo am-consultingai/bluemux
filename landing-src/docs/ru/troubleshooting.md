@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Caddy: проброс WebSocket — это поведение по умолча�
 ### Я забыл пароль
 
 Удалите `~/.bluemux/config.json` и перезапустите. Онбординг начнётся заново. Рабочие пространства, раскладки и история сохраняются (это отдельные файлы).
+
+### bluemux не запускается: `config.json is damaged`
+
+bluemux не пытается угадывать: если пароля нет, начальная настройка открылась бы кому угодно. Исправьте `~/.bluemux/config.json` или переместите его в другое место, чтобы пройти настройку заново.
 
 ### Индикатор вкладки навсегда застрял на «busy»
 

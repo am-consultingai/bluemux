@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Caddy: WebSocket 転送はデフォルトです。`reverse_proxy 127.0.0.1:28022
 ### パスワードを忘れた
 
 `~/.bluemux/config.json` を削除して再起動してください。オンボーディングがやり直されます。ワークスペース、レイアウト、履歴は (別ファイルなので) 残ります。
+
+### bluemux が起動しない: `config.json is damaged`
+
+パスワードが見つからないまま起動すると、誰でもセットアップできる状態になってしまうため、bluemux は推測で動作しません。`~/.bluemux/config.json` を修復するか、別の場所に移動してセットアップをやり直してください。
 
 ### タブインジケータが「busy」で永遠に固まる
 

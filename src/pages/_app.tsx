@@ -30,6 +30,7 @@ import useWebPush from "@/hooks/use-web-push";
 import useIsMobile from "@/hooks/use-is-mobile";
 import useWorkspaceStore from "@/hooks/use-workspace-store";
 import useConfigStore from "@/hooks/use-config-store";
+import { isLoginPage, SIGNED_IN_PARAM } from "@/lib/local-sign-in";
 import { setMessages } from "@/lib/i18n";
 import { MESSAGE_NAMESPACES } from "@/lib/message-namespaces";
 
@@ -173,6 +174,14 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(SIGNED_IN_PARAM) || isLoginPage(url.pathname)) return;
+    url.searchParams.delete(SIGNED_IN_PARAM);
+    const address = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState({ ...window.history.state, url: address, as: address }, '', address);
+  }, []);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;

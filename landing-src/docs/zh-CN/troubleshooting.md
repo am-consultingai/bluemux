@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Caddy:WebSocket 转发是默认行为;直接 `reverse_proxy 127.0.0.1:28022` 即
 ### 我忘了密码
 
 删除 `~/.bluemux/config.json` 并重启。引导从头来。工作区、布局和历史保留(它们是单独的文件)。
+
+### bluemux 无法启动:`config.json is damaged`
+
+bluemux 不会自行猜测,因为一旦缺少密码,任何人都能进行初始设置。请修复 `~/.bluemux/config.json`,或者把它移到别处,重新进行初始设置。
 
 ### 标签指示器永久卡在 "busy"
 

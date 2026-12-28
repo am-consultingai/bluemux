@@ -121,7 +121,10 @@
     "restartApp": "uygulamadan çıkıp yeniden başlatın",
     "savedRestart": "Kaydedildi. Değişiklikler {action} sonrasında uygulanacaktır.",
     "restartServerAction": "sunucu yeniden başlatma",
-    "restartAppAction": "uygulama yeniden başlatma"
+    "restartAppAction": "uygulama yeniden başlatma",
+    "noPasswordHere": "Bu Bilgisayarda Şifre Yok",
+    "noPasswordHereDescription": "localhost üzerinden açılan sayfalarda oturum kendiliğinden açılır. Bu durumda bu bilgisayarı kullanabilen herkes bluemux'ı ve terminallerini açabilir. bluemux'a bir tünel veya ters proxy üzerinden ulaşılıyorsa bunu kullanmayın.",
+    "noPasswordHereNeedsPassword": "Bunu kapatmak için önce bir şifre belirleyin."
   },
   "notification": {
     "enable": "Bildirimleri Etkinleştir",
@@ -194,7 +197,8 @@
     "tmuxResetDescription": "Tüm tmux oturumlarını sonlandırır ve {action}. Ayar değişikliklerinin uygulanması gerektiğinde kullanın.",
     "tmuxResetConfirm": "Çalışan tüm terminal işlemleri sonlandırılacak. Devam edilsin mi?",
     "restartServer": "sunucuyu yeniden başlatır",
-    "restartApp": "uygulamayı yeniden başlatır"
+    "restartApp": "uygulamayı yeniden başlatır",
+    "networkAccessNeedsPassword": "Diğer cihazlara izin vermek için önce bir şifre belirleyin."
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI yüklü değil",

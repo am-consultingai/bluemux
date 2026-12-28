@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 if (!process.env.BLUEMUX_CLI) process.env.BLUEMUX_CLI = '1';
 import './src/lib/pristine-env';
 import { createServer, request as httpRequest } from 'http';
@@ -7,7 +8,20 @@ import path from 'path';
 import next from 'next';
 import { WebSocketServer } from 'ws';
 import { isSameOrigin, logRefusedOrigin } from './src/lib/request-origin';
-import { verifySessionToken, SESSION_COOKIE, extractCookie } from './src/lib/auth';
+import { verifySessionToken, SESSION_COOKIE, extractCookie, buildCookieHeader, signSessionToken, verifyRequestSession } from './src/lib/auth';
+import {
+  getLocalToken,
+  getSignedInUrl,
+  hasProxyHeader,
+  isFromThisComputer,
+  isLoginPage,
+  isPageRequest,
+  isPasswordless,
+  LOCAL_HEADER,
+  setLocalToken,
+  setSignIn,
+  SIGNED_IN_PARAM,
+} from './src/lib/local-sign-in';
 import { handleConnection, gracefulShutdown } from './src/lib/terminal-server';
 import { handleInstallConnection, gracefulInstallShutdown } from './src/lib/install-server';
 import { handleTimelineConnection, gracefulTimelineShutdown } from './src/lib/timeline-server';
@@ -25,7 +39,7 @@ import { takeStartSnapshot } from './src/lib/state-snapshots';
 import { autoResumeOnStartup } from './src/lib/auto-resume';
 import { findLostTerminals, restoreAfterStart } from './src/lib/restore-sessions';
 import { initAuthCredentials } from './src/lib/auth-credentials';
-import { initConfigStore, getConfig } from './src/lib/config-store';
+import { ConfigUnreadableError, initConfigStore, getConfig } from './src/lib/config-store';
 import { listInterfaceIps, resolveBindPlan } from './src/lib/network-access';
 import { getCurrentSpec, initAccessFilter, isRequestAllowed, setBoundHost } from './src/lib/access-filter';
 import { initShellPath } from './src/lib/preflight';
@@ -44,6 +58,51 @@ const isFromOurPages = ({ headers }: IncomingMessage): boolean => {
   if (isSameOrigin(originHeaders)) return true;
   logRefusedOrigin(originHeaders);
   return false;
+};
+
+let hasWarnedOfProxy = false;
+
+/**
+ * Marks requests from this computer for the inner server, and signs their pages in if no password is wanted here.
+ * True if the request is answered.
+ */
+const trySignIn = async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
+  delete req.headers[LOCAL_HEADER];
+  const { method, url, headers } = req;
+  if (!isFromThisComputer({ remoteAddress: req.socket.remoteAddress, headers }, req.socket.localPort)) {
+    if (isPasswordless() && !hasWarnedOfProxy && hasProxyHeader(headers)) {
+      hasWarnedOfProxy = true;
+      log.warn('A request came through a proxy, but no password is needed on this computer. Set a password if a tunnel or proxy leads to bluemux.');
+    }
+    return false;
+  }
+  headers[LOCAL_HEADER] = getLocalToken();
+
+  if (!isPasswordless() || !isPageRequest(method, url, headers) || await verifyRequestSession(headers.cookie)) return false;
+  const target = getSignedInUrl(url);
+  if (!target) {
+    if (isLoginPage(url)) return false;
+    res.writeHead(302, { Location: `/login?${SIGNED_IN_PARAM}=1`, 'Cache-Control': 'no-store' });
+    res.end();
+    return true;
+  }
+  res.writeHead(302, {
+    Location: target,
+    'Set-Cookie': buildCookieHeader(await signSessionToken(), false),
+    'Cache-Control': 'no-store',
+  });
+  res.end();
+  return true;
+};
+
+const signInOnThisComputer = async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
+  try {
+    return await trySignIn(req, res);
+  } catch (err) {
+    log.warn({ err }, 'signing in on this computer failed');
+    res.writeHead(500).end();
+    return true;
+  }
 };
 
 const verifyWebSocketAuth = async (request: IncomingMessage): Promise<boolean> => {
@@ -211,17 +270,19 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
   await app.prepare();
 
   const upgrade = app.getUpgradeHandler();
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     if (!isRequestAllowed(req.socket.remoteAddress)) {
       rejectRequest(res);
       return;
     }
+    if (await signInOnThisComputer(req, res)) return;
     handle(req, res);
   });
 
   const wsServers = createWsServers();
 
   server.on('upgrade', async (request, socket, head) => {
+    delete request.headers[LOCAL_HEADER];
     if (!isRequestAllowed(request.socket.remoteAddress)) {
       rejectSocket(socket);
       return;
@@ -291,17 +352,19 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
 
   await waitForPort(internalPort);
 
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     if (!isRequestAllowed(req.socket.remoteAddress)) {
       rejectRequest(res);
       return;
     }
+    if (await signInOnThisComputer(req, res)) return;
     proxyRequest(req, res, internalPort);
   });
 
   const wsServers = createWsServers();
 
   server.on('upgrade', async (request, socket, head) => {
+    delete request.headers[LOCAL_HEADER];
     if (!isRequestAllowed(request.socket.remoteAddress)) {
       rejectSocket(socket);
       return;
@@ -375,8 +438,10 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
   await assertPortFree(port, bindPlan.host);
 
   const credentials = await initAuthCredentials();
+  setSignIn(configData.signIn);
+  setLocalToken(randomBytes(32).toString('hex'));
   if (credentials) {
-    process.env.AUTH_PASSWORD = credentials.password;
+    if (credentials.password) process.env.AUTH_PASSWORD = credentials.password;
     process.env.NEXTAUTH_SECRET = credentials.secret;
   }
 
@@ -445,7 +510,9 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 
 if (!process.env.__PMUX_ELECTRON) {
   start().catch((err) => {
-    if (err instanceof PortInUseError) {
+    if (err instanceof ConfigUnreadableError) {
+      console.error(`\x1b[31m${err.message}\x1b[0m`);
+    } else if (err instanceof PortInUseError) {
       console.error(`\x1b[31m${err.message}\x1b[0m`);
       console.error(`Stop the program using it, or choose another port: PORT=${err.port + 1} bluemux`);
     } else {

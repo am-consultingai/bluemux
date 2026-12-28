@@ -121,7 +121,10 @@
     "restartApp": "cierra y reinicia la aplicación",
     "savedRestart": "Guardado. Se aplicará después de {action}.",
     "restartServerAction": "reiniciar el servidor",
-    "restartAppAction": "reiniciar la aplicación"
+    "restartAppAction": "reiniciar la aplicación",
+    "noPasswordHere": "Sin contraseña en este equipo",
+    "noPasswordHereDescription": "Las páginas abiertas en localhost inician sesión solas. Cualquiera que pueda usar este equipo podrá entonces abrir bluemux y sus terminales. No uses esta opción si un túnel o un proxy inverso lleva a bluemux.",
+    "noPasswordHereNeedsPassword": "Para desactivar esta opción, define primero una contraseña."
   },
   "notification": {
     "enable": "Activar notificaciones",
@@ -194,7 +197,8 @@
     "tmuxResetDescription": "Termina todas las sesiones de tmux y {action}. Úsalo cuando necesites aplicar cambios de configuración.",
     "tmuxResetConfirm": "Todos los procesos de terminal en ejecución serán terminados. ¿Continuar?",
     "restartServer": "reinicia el servidor",
-    "restartApp": "reinicia la aplicación"
+    "restartApp": "reinicia la aplicación",
+    "networkAccessNeedsPassword": "Para permitir el acceso de otros dispositivos, define primero una contraseña."
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI no está instalado",

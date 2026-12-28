@@ -155,6 +155,7 @@ location / {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";
   proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -171,6 +172,10 @@ Her şey yerel olarak `~/.bluemux/` altında. Hiçbir şey makinenizden çıkmaz
 ### Parolamı unuttum
 
 `~/.bluemux/config.json`'u silin ve yeniden başlatın. Onboarding baştan başlar. Çalışma alanları, düzenler ve geçmiş tutulur (ayrı dosyalardır).
+
+### bluemux başlamıyor: `config.json is damaged`
+
+bluemux tahmin yürütmez, çünkü eksik bir parola kurulumu herkese açardı. `~/.bluemux/config.json` dosyasını onarın veya kurulumu yeniden yapmak için başka bir yere taşıyın.
 
 ### Sekme göstergesi sürekli "busy"de takılı
 
