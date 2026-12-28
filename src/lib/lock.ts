@@ -33,6 +33,11 @@ interface ILockFile {
 
 export class LockError extends Error {}
 
+class LockHeldError extends LockError {}
+
+/** The systemd unit written by bin/service.js doesn't restart after this one. */
+const ALREADY_RUNNING_STATUS = 75;
+
 let ownLock: ILockData | null = null;
 
 const errorCode = (err: unknown): string | undefined => (err as NodeJS.ErrnoException).code;
@@ -158,7 +163,7 @@ const takeLock = async (): Promise<void> => {
 
     const existing = await readLock();
     if (!existing) continue;
-    if (!(await isStale(existing))) throw new LockError(heldMessage(existing.data!));
+    if (!(await isStale(existing))) throw new LockHeldError(heldMessage(existing.data!));
 
     lastRaw = existing.raw;
     log.warn(`Stale lock found (pid=${existing.data?.pid ?? 'unknown'}), reclaiming`);
@@ -205,7 +210,7 @@ export const acquireLock = async (port: number): Promise<void> => {
   } catch (err) {
     if (err instanceof LockError) {
       console.error(`\x1b[31m${err.message}\x1b[0m`);
-      process.exit(1);
+      process.exit(err instanceof LockHeldError ? ALREADY_RUNNING_STATUS : 1);
     }
     if (errorCode(err) === 'EACCES' || errorCode(err) === 'EPERM' || errorCode(err) === 'EROFS') {
       console.error(`\x1b[31mCannot acquire lock: no permission for ${LOCK_FILE}.\x1b[0m`);

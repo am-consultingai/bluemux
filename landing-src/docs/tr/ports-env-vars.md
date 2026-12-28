@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-Kalıcı bir kurulum için bunları launchd / systemd biriminizin `Environment=` bloğuna koyun. Örnek bir birim dosyası için [Kurulum](/bluemux/tr/docs/installation/#açilişta-başlatma) sayfasına bakın.
+Kalıcı bir kurulumda `PORT=9000 bluemux service install`, `PORT` ve `HOST` değerlerini kaydeder; diğerlerini `systemctl --user edit bluemux` (`[Service]`, `Environment=`) ile veya launchd plist dosyanızda ayarlayın. [Kurulum](/bluemux/tr/docs/installation/#açılışta-başlatma) sayfasına bakın.
 {% endcall %}
 
 ## Sıradaki adımlar

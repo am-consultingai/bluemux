@@ -88,24 +88,25 @@ LOG_LEVELS=hooks=debug,status=warn bluemux
 若使用 macOS App，啟用 **設定 → 一般 → 登入時啟動** 即可，不需要寫任何指令稿。
 {% endcall %}
 
-對於 CLI 安裝，可用 launchd（macOS）或 systemd（Linux）包裝。一個最精簡的 systemd unit 看起來像這樣：
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+在使用 systemd 的 Linux 與 WSL 中，只要一行指令。它需要全域安裝，不能用 `npx`。若使用原始碼 checkout，請先執行 `pnpm build`，並以 `node bin/bluemux.js` 取代 `bluemux`：
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+之後 bluemux 會隨電腦啟動，登出後也會繼續執行。如果執行指令時已設定 `PORT` 與 `HOST`，這些值會儲存下來。重新啟動或停止這個服務時，你的終端機會繼續執行。
+
+在 WSL 中，這個指令還會把一個小指令稿 `bluemux-<distribution>.vbs` 放進 Windows 的「啟動」資料夾。WSL 不會自行啟動，也不會一直開著，所以這個指令稿會在你登入 Windows 時於背景開啟 WSL。
+
+| 指令 | 作用 |
+|---|---|
+| `bluemux service status` | 顯示是否已安裝、是否執行中 |
+| `bluemux service uninstall` | 移除這個服務；終端機與資料會保留 |
+| `systemctl --user restart bluemux` | 重新啟動 bluemux |
+
+更新 bluemux 或切換到另一個 Node.js 版本後，請重新執行 `bluemux service install`。它會重新啟動 bluemux，並保留已儲存的 `PORT` 與 `HOST`。執行 `wsl --shutdown` 後，請開啟「啟動」資料夾中的指令稿，或重新登入 Windows。
+
+在 macOS 上若不使用 App，可用 launchd 包裝 `bluemux`。
 
 ## 更新
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## 解除安裝
 
 ```bash
+bluemux service uninstall         # 若已設定開機自動啟動
 npm uninstall -g bluemux          # 或 pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # 清除設定與工作階段資料
 ```

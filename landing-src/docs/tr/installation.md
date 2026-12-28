@@ -88,24 +88,25 @@ Tam liste için [Portlar & ortam değişkenleri](/bluemux/tr/docs/ports-env-vars
 macOS uygulamasını kullanıyorsanız **Ayarlar → Genel → Oturum açıldığında başlat**'ı etkinleştirin. Yazılacak betik yok.
 {% endcall %}
 
-CLI kurulumu için launchd (macOS) veya systemd (Linux) ile sarmalayın. Asgari bir systemd birimi şöyle görünür:
-
-```ini
-# ~/.config/systemd/user/bluemux.service
-[Unit]
-Description=bluemux
-
-[Service]
-ExecStart=/usr/local/bin/bluemux
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+systemd kullanan Linux'ta ve WSL'de tek bir komut yeterlidir. Global kurulum gerekir, `npx` ile olmaz. Deponun yerel bir kopyasında önce `pnpm build` çalıştırın ve `bluemux` yerine `node bin/bluemux.js` kullanın:
 
 ```bash
-systemctl --user enable --now bluemux
+bluemux service install
 ```
+
+Bundan sonra bluemux bilgisayarla birlikte başlar ve oturumu kapattığınızda da çalışmaya devam eder. Komutu çalıştırırken `PORT` ve `HOST` ayarlıysa bu değerler kaydedilir. Servisi yeniden başlatmak veya durdurmak terminallerinizi kapatmaz.
+
+WSL'de komut ayrıca Windows'un Başlangıç klasörüne `bluemux-<dağıtım>.vbs` adlı küçük bir betik koyar. Bu betik, Windows'ta oturum açtığınızda WSL'yi arka planda açar; çünkü WSL kendiliğinden başlamaz ve açık kalmaz.
+
+| Komut | Ne yapar |
+|---|---|
+| `bluemux service status` | Servisin kurulu olup olmadığını ve çalışıp çalışmadığını gösterir |
+| `bluemux service uninstall` | Kurulumu geri alır; terminaller ve veriler kalır |
+| `systemctl --user restart bluemux` | bluemux'u yeniden başlatır |
+
+bluemux'u güncelledikten veya başka bir Node.js sürümüne geçtikten sonra `bluemux service install` komutunu yeniden çalıştırın. Komut bluemux'u yeniden başlatır ve kayıtlı `PORT` ve `HOST` değerlerini korur. `wsl --shutdown` sonrasında Başlangıç klasöründeki betiği açın veya Windows'ta yeniden oturum açın.
+
+macOS'ta uygulama olmadan `bluemux`'u launchd ile sarmalayın.
 
 ## Güncelleme
 
@@ -119,6 +120,7 @@ systemctl --user enable --now bluemux
 ## Kaldırma
 
 ```bash
+bluemux service uninstall         # bilgisayarla birlikte başlıyorsa
 npm uninstall -g bluemux          # veya pnpm remove -g / yarn global remove
 rm -rf ~/.bluemux                 # ayarları ve oturum verisini siler
 ```

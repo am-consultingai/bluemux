@@ -44,7 +44,7 @@ HOST=all bluemux     # привязка везде
 
 ## Подкоманды
 
-Все подкоманды требуют работающего сервера. Они читают порт из `~/.bluemux/port` и токен авторизации из `~/.bluemux/cli-token`, оба пишутся автоматически на старте сервера.
+Все подкоманды, кроме `service`, требуют работающего сервера. Они читают порт из `~/.bluemux/port` и токен авторизации из `~/.bluemux/cli-token`, оба пишутся автоматически на старте сервера.
 
 | Команда | Назначение |
 |---|---|
@@ -57,6 +57,7 @@ HOST=all bluemux     # привязка везде
 | `bluemux tab close -w WS TAB_ID` | Закрыть вкладку |
 | `bluemux tab browser ...` | Управлять вкладкой `web-browser` (только в Electron) |
 | `bluemux api-guide` | Распечатать полный HTTP API |
+| `bluemux service install \| uninstall \| status` | [Запускать bluemux вместе с компьютером](/bluemux/ru/docs/installation/#автозапуск-при-загрузке) (Linux с systemd, WSL) |
 | `bluemux help` | Показать использование |
 
 Вывод — JSON, если не указано иное. `--workspace` и `-w` взаимозаменяемы.

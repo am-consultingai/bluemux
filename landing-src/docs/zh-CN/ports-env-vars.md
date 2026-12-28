@@ -110,7 +110,7 @@ PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace bluemux
 ```
 
 {% call callout('tip') %}
-对于永久安装,把这些放进你的 launchd / systemd 单元的 `Environment=` 块。一份示例单元文件见 [安装](/bluemux/zh-CN/docs/installation/#start-on-boot)。
+对于永久安装,`PORT=9000 bluemux service install` 会保存 `PORT` 和 `HOST`;其他变量请用 `systemctl --user edit bluemux`(`[Service]`、`Environment=`)设置,或写在你的 launchd plist 里。见 [安装](/bluemux/zh-CN/docs/installation/#开机自启动)。
 {% endcall %}
 
 ## 下一步
