@@ -24,11 +24,11 @@ export const hasProxyHeader = (headers: IncomingHttpHeaders): boolean =>
  */
 export const isFromThisComputer = (
   { remoteAddress, headers }: { remoteAddress: string | undefined; headers: IncomingHttpHeaders },
-  port: number,
+  port: number | undefined,
 ): boolean => {
-  const host = headers.host?.toLowerCase().match(/^(\[[0-9a-f:]+\]|[^:]+):(\d+)$/);
+  const host = headers.host?.toLowerCase().match(/^(\[[0-9a-f:]+\]|[^:]+)(?::(\d+))?$/);
   return isLoopback(remoteAddress)
-    && !!host && OWN_NAMES.has(host[1]) && Number(host[2]) === port
+    && !!host && OWN_NAMES.has(host[1]) && Number(host[2] ?? 80) === port
     && !hasProxyHeader(headers);
 };
 
@@ -45,12 +45,12 @@ export const isLoginPage = (url: string | undefined): boolean => /^\/(?:[a-zA-Z-
 
 /** Where to go after signing in, or null if the browser has just been there and came back without its cookie. */
 export const getSignedInUrl = (url: string | undefined): string | null => {
-  // Two slashes at the start would lead to another site
   const { pathname, searchParams } = new URL((url ?? '/').replace(/^[/\\]+/, '/'), 'http://localhost');
   if (searchParams.has(SIGNED_IN_PARAM)) return null;
   searchParams.set(SIGNED_IN_PARAM, '1');
   const target = isLoginPage(pathname) ? '/' : pathname;
-  return `${target}?${searchParams}`;
+  // Two slashes at the start would lead to another site
+  return `${target.replace(/^\/+/, '/')}?${searchParams}`;
 };
 
 /** In the environment, because the outer and the inner server don't share modules. */

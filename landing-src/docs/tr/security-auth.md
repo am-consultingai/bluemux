@@ -33,7 +33,7 @@ bluemux'ı yalnızca çalıştığı bilgisayarda kullanıyorsanız parola olmad
 Aynı bilgisayardaki bir tünel veya proxy üzerinden gelen istekler sizin istekleriniz gibi görünür. bluemux bunların çoğunu eklenen başlıklardan tanır ve parolayı sorar; ancak hiç başlık eklemeyen ve adres olarak `localhost` ileten bir tünel veya proxy herkesi içeri alır.
 {% endcall %}
 
-Örneğin `localhost`'a erişemediğiniz için dışarıda mı kaldınız? bluemux'ı bir kez, ortam değişkeni olarak `INIT_PASSWORD=<bir parola>` ile başlatın. Bir sonraki başlatmaya kadar bu parolayı kabul eder; böylece ayarlardan bir parola belirleyebilirsiniz.
+Örneğin `localhost`'a erişemediğiniz için dışarıda mı kaldınız? bluemux'ı bir kez, ortam değişkeni olarak `INIT_PASSWORD=<bir parola>` ile başlatın. Bir sonraki başlatmaya kadar bu parolayı kabul eder; böylece ayarlardan bir parola belirleyebilirsiniz. Başka bir cihazdan bağlanıyorsanız `HOST=tailscale` veya `HOST=lan` da ekleyin.
 
 ## Parolayı sıfırlama
 

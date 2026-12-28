@@ -82,6 +82,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(404).json({ error: 'Tab not found' });
       }
       if (patch.panelType === 'terminal') getStatusManager().markAsTerminal(tabId);
+      if (patch.name !== undefined) await getStatusManager().renameLiveClaude(tabId, patch.name);
       return res.status(200).json(result);
     }
 

@@ -89,6 +89,8 @@
     "showTerminalDescription": "在智能体标签页旁显示终端区域。关闭时，新的智能体标签页将以折叠的终端打开。",
     "showContextSize": "显示上下文大小",
     "showContextSizeDescription": "在标签页和工作区上显示 Claude 上下文的占用情况。",
+    "syncTabNames": "标签页与 Claude 使用同一名称",
+    "syncTabNamesDescription": "重命名标签页时，其中的 Claude 会话也会一起重命名；在 Claude 中使用 /rename 则会重命名标签页。",
     "restoreSessions": "重启后的对话",
     "restoreSessionsDescription": "计算机或 tmux 停止时仍打开的 Claude 对话如何处理。",
     "restoreSessionsOptions": {

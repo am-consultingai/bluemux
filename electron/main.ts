@@ -83,11 +83,22 @@ const readAppConfig = (): IAppConfig => {
   }
 };
 
+/** Written over, a damaged file would look like a new installation, which anybody can set up. */
+const isAppConfigDamaged = (): boolean => {
+  if (!fs.existsSync(CONFIG_FILE)) return false;
+  try {
+    return typeof (JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')) ?? undefined) !== 'object';
+  } catch {
+    return true;
+  }
+};
+
 const writeAppConfig = (config: IAppConfig) => {
+  if (isAppConfigDamaged()) return;
   try {
     fs.mkdirSync(CONFIG_DIR, { recursive: true });
     const tmp = CONFIG_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(config, null, 2));
+    fs.writeFileSync(tmp, JSON.stringify(config, null, 2), { mode: 0o600 });
     fs.renameSync(tmp, CONFIG_FILE);
   } catch (err) {
     console.error('[electron] Failed to save config.json:', err);
@@ -767,7 +778,8 @@ const startLocalServer = async (): Promise<number> => {
   let result;
   try {
     result = await cachedStart!({ port: DEFAULT_PORT });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === 'ConfigUnreadableError') throw err;
     result = await cachedStart!({ port: 0 });
   }
   serverShutdown = result.shutdown;
@@ -1136,6 +1148,14 @@ const bootstrap = async () => {
   startUpdateCheckTimer();
 };
 
+const startApp = () => {
+  bootstrap().catch((err) => {
+    if (!(err instanceof Error) || err.name !== 'ConfigUnreadableError') throw err;
+    dialog.showErrorBox(app.name, err.message);
+    app.exit(1);
+  });
+};
+
 const VALID_URI_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const BLOCKED_SCHEME = /^(javascript|data|vbscript|blob|file|about|view-source):/i;
 
@@ -1222,7 +1242,7 @@ app.on('activate', () => {
     primary.show();
     primary.focus();
   } else if (!devUrl) {
-    bootstrap();
+    startApp();
   }
 });
 

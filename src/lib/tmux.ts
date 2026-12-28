@@ -350,6 +350,33 @@ export const exitCopyMode = async (sessionName: string): Promise<void> => {
   ).catch(() => {});
 };
 
+export const isInCopyMode = async (sessionName: string): Promise<boolean> => {
+  const { stdout } = await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, '#{pane_in_mode}'],
+    { timeout: CMD_TIMEOUT },
+  );
+  return stdout.trim() !== '0';
+};
+
+/** The visible rows with their colours and styles. */
+export const captureStyledScreen = async (sessionName: string): Promise<string> => {
+  const { stdout } = await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'capture-pane', '-p', '-e', '-t', sessionName],
+    { timeout: CMD_TIMEOUT },
+  );
+  return stdout;
+};
+
+export const pressKey = async (sessionName: string, key: 'Enter' | 'BSpace', times = 1): Promise<void> => {
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-N', String(times), key],
+    { timeout: CMD_TIMEOUT },
+  );
+};
+
 export const sendKeys = async (
   sessionName: string,
   command: string,
@@ -392,6 +419,15 @@ export const sendRawKeys = async (
   await execFile(
     'tmux',
     ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, keys],
+    { timeout: CMD_TIMEOUT },
+  );
+};
+
+/** Exactly as from a keyboard; names of keys aren't looked for. */
+export const typeText = async (sessionName: string, text: string): Promise<void> => {
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', '--', text],
     { timeout: CMD_TIMEOUT },
   );
 };

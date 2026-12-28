@@ -33,7 +33,7 @@ If you only use bluemux on the computer it runs on, you can do without a passwor
 Requests that come through a tunnel or a proxy on the same computer look like your own. bluemux recognizes most of them by the headers they add and asks for the password, but one that adds none and passes on `localhost` as the address would let everybody in.
 {% endcall %}
 
-Locked out, for example because `localhost` isn't available to you? Start bluemux once with `INIT_PASSWORD=<a password>` in the environment. It accepts that password until the next start, so you can set one in the settings.
+Locked out, for example because `localhost` isn't available to you? Start bluemux once with `INIT_PASSWORD=<a password>` in the environment. It accepts that password until the next start, so you can set one in the settings. If you get in from another device, add `HOST=tailscale` or `HOST=lan`.
 
 ## Resetting the password
 

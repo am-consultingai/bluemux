@@ -33,7 +33,7 @@ Wenn du bluemux nur auf dem Rechner nutzt, auf dem es läuft, kommst du ohne Pas
 Anfragen, die über einen Tunnel oder Proxy auf demselben Rechner kommen, sehen aus wie deine eigenen. bluemux erkennt die meisten an den Headern, die sie hinzufügen, und fragt nach dem Passwort. Ein Tunnel oder Proxy, der keine hinzufügt und `localhost` als Adresse weitergibt, würde aber jeden hereinlassen.
 {% endcall %}
 
-Ausgesperrt, zum Beispiel weil du `localhost` nicht erreichen kannst? Starte bluemux einmal mit `INIT_PASSWORD=<ein Passwort>` in der Umgebung. Es akzeptiert dieses Passwort bis zum nächsten Start, sodass du in den Einstellungen eins festlegen kannst.
+Ausgesperrt, zum Beispiel weil du `localhost` nicht erreichen kannst? Starte bluemux einmal mit `INIT_PASSWORD=<ein Passwort>` in der Umgebung. Es akzeptiert dieses Passwort bis zum nächsten Start, sodass du in den Einstellungen eins festlegen kannst. Wenn du von einem anderen Gerät aus zugreifst, ergänze `HOST=tailscale` oder `HOST=lan`.
 
 ## Passwort zurücksetzen
 

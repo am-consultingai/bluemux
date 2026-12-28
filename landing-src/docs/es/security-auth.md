@@ -33,7 +33,7 @@ Si solo usas bluemux en el equipo donde se ejecuta, puedes prescindir de la cont
 Las peticiones que llegan por un túnel o un proxy en el mismo equipo parecen tuyas. bluemux reconoce la mayoría por las cabeceras que añaden y pide la contraseña, pero un túnel o proxy que no añada ninguna y pase `localhost` como dirección dejaría entrar a cualquiera.
 {% endcall %}
 
-¿Te has quedado fuera, por ejemplo porque no tienes acceso a `localhost`? Inicia bluemux una vez con `INIT_PASSWORD=<una contraseña>` en el entorno. Acepta esa contraseña hasta el siguiente arranque, así que puedes definir una en la configuración.
+¿Te has quedado fuera, por ejemplo porque no tienes acceso a `localhost`? Inicia bluemux una vez con `INIT_PASSWORD=<una contraseña>` en el entorno. Acepta esa contraseña hasta el siguiente arranque, así que puedes definir una en la configuración. Si entras desde otro dispositivo, añade `HOST=tailscale` o `HOST=lan`.
 
 ## Resetear la contraseña
 

@@ -33,7 +33,7 @@ Si vous n'utilisez bluemux que sur l'ordinateur où il s'exécute, vous pouvez v
 Les requêtes qui passent par un tunnel ou un proxy sur le même ordinateur ressemblent aux vôtres. bluemux reconnaît la plupart d'entre elles aux en-têtes ajoutés et demande le mot de passe, mais un tunnel ou un proxy qui n'en ajoute aucun et transmet `localhost` comme adresse laisserait entrer tout le monde.
 {% endcall %}
 
-Vous n'avez plus accès, par exemple parce que `localhost` ne vous est pas accessible ? Démarrez bluemux une fois avec `INIT_PASSWORD=<un mot de passe>` dans l'environnement. Il accepte ce mot de passe jusqu'au prochain démarrage, ce qui vous permet d'en définir un dans les paramètres.
+Vous n'avez plus accès, par exemple parce que `localhost` ne vous est pas accessible ? Démarrez bluemux une fois avec `INIT_PASSWORD=<un mot de passe>` dans l'environnement. Il accepte ce mot de passe jusqu'au prochain démarrage, ce qui vous permet d'en définir un dans les paramètres. Si vous vous connectez depuis un autre appareil, ajoutez `HOST=tailscale` ou `HOST=lan`.
 
 ## Réinitialiser le mot de passe
 

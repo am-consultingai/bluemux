@@ -29,17 +29,21 @@ const consumeInitPasswordEnv = (): string | null => {
 };
 
 export const initAuthCredentials = async (): Promise<IAuthCredentials | null> => {
-  const config = await readConfig();
+  let config = await readConfig();
+  if (config?.signIn === 'none-here' && !config.authSecret) {
+    await updateConfig({ authSecret: generateSecret() });
+    config = await readConfig();
+  }
 
   if (isHashedPassword(config?.authPassword) && config?.authSecret) {
     delete process.env.INIT_PASSWORD;
     return { password: config.authPassword!, secret: config.authSecret, init: false };
   }
 
-  const isPasswordless = config?.signIn === 'none-here' && !!config.authSecret;
+  const isPasswordless = config?.signIn === 'none-here';
   const initPassword = consumeInitPasswordEnv();
   // With INIT_PASSWORD there is a way back in for somebody who can't open bluemux on this computer any more
-  if (!initPassword) return isPasswordless ? { secret: config.authSecret!, init: false } : null;
+  if (!initPassword) return isPasswordless && config?.authSecret ? { secret: config.authSecret, init: false } : null;
 
   const hashed = await hashPassword(initPassword);
   const secret = config?.authSecret ?? generateSecret();

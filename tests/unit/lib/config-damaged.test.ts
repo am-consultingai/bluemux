@@ -44,6 +44,13 @@ it('without a file the setup is open, and it is done with a password or without'
   expect(await credentials.initAuthCredentials()).toEqual({ secret: 'secret', init: false });
 });
 
+it('makes a secret if somebody removed it', async () => {
+  await store.updateConfig({ signIn: 'none-here' });
+  const result = await credentials.initAuthCredentials();
+  expect(result?.secret).toHaveLength(64);
+  expect((await store.readConfig())?.authSecret).toBe(result?.secret);
+});
+
 it('INIT_PASSWORD is a way back in without opening the setup', async () => {
   await store.updateConfig({ signIn: 'none-here', authSecret: 'secret' });
   vi.stubEnv('INIT_PASSWORD', 'way-back');
