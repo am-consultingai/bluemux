@@ -88,23 +88,23 @@ LOG_LEVELS=hooks=debug,status=warn bluemux
 如果你用的是 macOS 原生应用,启用 **设置 → 通用 → 登录时启动** 即可。无需写任何脚本。
 {% endcall %}
 
-在使用 systemd 的 Linux 和 WSL 中,一条命令就能搞定。它需要全局安装或源码检出,不能用 `npx`:
+在使用 systemd 的 Linux 和 WSL 中,一条命令就能搞定。它需要全局安装,不能用 `npx`。如果用的是源码检出,请先运行 `pnpm build`,并用 `node bin/bluemux.js` 代替 `bluemux`:
 
 ```bash
 bluemux service install
 ```
 
-之后 bluemux 会随电脑启动,注销后也会继续运行。如果运行命令时设置了 `PORT` 和 `HOST`,它们会一并保留。重启或停止该服务时,你的终端会继续运行。
+之后 bluemux 会随电脑启动,注销后也会继续运行。如果运行命令时设置了 `PORT` 和 `HOST`,它们会被保存下来。重启或停止该服务时,你的终端会继续运行。
 
-在 WSL 中,这条命令还会把 `bluemux.vbs` 放进 Windows 的“启动”文件夹。WSL 不会自行启动,也不会一直开着,所以这个文件会在你登录 Windows 时在后台打开 WSL。
+在 WSL 中,这条命令还会把一个小脚本 `bluemux-<distribution>.vbs` 放进 Windows 的“启动”文件夹。WSL 不会自行启动,也不会一直开着,所以这个脚本会在你登录 Windows 时在后台打开 WSL。
 
 | 命令 | 作用 |
 |---|---|
 | `bluemux service status` | 显示是否已安装、是否在运行 |
 | `bluemux service uninstall` | 撤销安装;终端和数据会保留 |
-| `systemctl --user restart bluemux` | 重启 bluemux,例如在升级之后 |
+| `systemctl --user restart bluemux` | 重启 bluemux |
 
-切换到另一个 Node.js 版本后,请重新运行 `bluemux service install`。执行 `wsl --shutdown` 后,请打开 `bluemux.vbs` 或重新登录 Windows。
+升级 bluemux 或切换到另一个 Node.js 版本后,请重新运行 `bluemux service install`。它会重启 bluemux,并保留已保存的 `PORT` 和 `HOST`。执行 `wsl --shutdown` 后,请打开“启动”文件夹中的脚本,或重新登录 Windows。
 
 在 macOS 上如果不用原生应用,可以用 launchd 包装 `bluemux`。
 

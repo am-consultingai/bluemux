@@ -88,23 +88,23 @@ LOG_LEVELS=hooks=debug,status=warn bluemux
 macOS 앱을 쓴다면 **설정 → 일반 → 로그인 시 실행**을 켜기만 하면 됩니다. 별도 스크립트 불필요.
 {% endcall %}
 
-systemd를 쓰는 Linux와 WSL에서는 명령어 하나면 됩니다. `npx`로는 안 되고, 글로벌 설치나 소스 체크아웃이 필요합니다:
+systemd를 쓰는 Linux와 WSL에서는 명령어 하나면 됩니다. `npx`로는 안 되고, 글로벌 설치가 필요합니다. 소스 체크아웃에서는 먼저 `pnpm build`를 실행하고 `bluemux` 대신 `node bin/bluemux.js`를 사용하세요:
 
 ```bash
 bluemux service install
 ```
 
-이제 bluemux는 컴퓨터가 켜질 때 함께 시작되고, 로그아웃해도 계속 실행됩니다. 명령을 실행할 때 `PORT`와 `HOST`가 설정되어 있으면 그 값을 그대로 가져갑니다. 서비스를 재시작하거나 중지해도 터미널은 계속 실행됩니다.
+이제 bluemux는 컴퓨터가 켜질 때 함께 시작되고, 로그아웃해도 계속 실행됩니다. 명령을 실행할 때 `PORT`와 `HOST`가 설정되어 있으면 그 값이 저장됩니다. 서비스를 재시작하거나 중지해도 터미널은 계속 실행됩니다.
 
-WSL에서는 이 명령이 Windows 시작프로그램 폴더에 `bluemux.vbs`도 넣습니다. WSL은 스스로 시작되지도, 계속 열려 있지도 않기 때문에 이 파일이 Windows에 로그인할 때 WSL을 백그라운드로 열어 줍니다.
+WSL에서는 이 명령이 Windows 시작프로그램 폴더에 작은 스크립트 `bluemux-<distribution>.vbs`도 넣습니다. WSL은 스스로 시작되지도, 계속 열려 있지도 않기 때문에 이 스크립트가 Windows에 로그인할 때 WSL을 백그라운드로 열어 줍니다.
 
 | 명령 | 하는 일 |
 |---|---|
 | `bluemux service status` | 설치 여부와 실행 여부 표시 |
 | `bluemux service uninstall` | 설치를 되돌림. 터미널과 데이터는 유지 |
-| `systemctl --user restart bluemux` | bluemux 재시작 (예: 업데이트 후) |
+| `systemctl --user restart bluemux` | bluemux 재시작 |
 
-Node.js 버전을 바꾼 뒤에는 `bluemux service install`을 다시 실행하세요. `wsl --shutdown` 후에는 `bluemux.vbs`를 열거나 Windows에 다시 로그인하세요.
+bluemux를 업데이트하거나 Node.js 버전을 바꾼 뒤에는 `bluemux service install`을 다시 실행하세요. bluemux가 재시작되고, 저장된 `PORT`와 `HOST`는 유지됩니다. `wsl --shutdown` 후에는 시작프로그램 폴더의 스크립트를 열거나 Windows에 다시 로그인하세요.
 
 macOS에서 앱을 쓰지 않는다면 `bluemux`를 launchd로 감싸면 됩니다.
 
