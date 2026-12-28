@@ -1,7 +1,7 @@
 {
   "newTitle": "Nouvel espace de travail",
   "folder": "Dossier",
-  "folderHint": "Tab complète le nom, Entrée ouvre Claude à cet endroit.",
+  "folderHint": "Tab complète le nom, Entrée y ouvre Claude.",
   "folderHintTouch": "Touchez un dossier pour y entrer.",
   "folderMissing": "Ce dossier n'existe pas",
   "folderNoMatch": "Aucun dossier ne commence ainsi",

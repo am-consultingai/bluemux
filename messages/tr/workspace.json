@@ -1,9 +1,9 @@
 {
   "newTitle": "Yeni çalışma alanı",
   "folder": "Klasör",
-  "folderHint": "Tab adı tamamlar, Enter orada Claude'u açar.",
+  "folderHint": "Tab adı tamamlar, Enter Claude'u o klasörde açar.",
   "folderHintTouch": "İçine girmek için bir klasöre dokunun.",
-  "folderMissing": "Bu klasör yok",
+  "folderMissing": "Böyle bir klasör yok",
   "folderNoMatch": "Böyle başlayan klasör yok",
   "folderUnreachable": "Klasöre şu anda ulaşılamıyor",
   "folderMore": "Eşleşen başka klasörler var. Yazmaya devam edin.",

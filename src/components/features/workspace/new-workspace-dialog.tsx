@@ -17,11 +17,14 @@ import useFolderSearch from '@/hooks/use-folder-search';
 import useIsMobile from '@/hooks/use-is-mobile';
 import useNewWorkspaceDialog from '@/hooks/use-new-workspace-dialog';
 import { useSelectWorkspace } from '@/hooks/use-sidebar-actions';
+import useVisibleArea from '@/hooks/use-visible-area';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { completeFolder, enterFolder } from '@/lib/folder-path-input';
 import { cn } from '@/lib/utils';
 
 const HOME = '~/';
+const COMPOSING_KEY_CODE = 229;
+const DIALOG_MARGIN = 32;
 
 interface IOption {
   id: string;
@@ -34,15 +37,19 @@ type TEnsureAgentInstalled = ReturnType<typeof useAgentInstallCheck>['ensureAgen
 
 const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEnsureAgentInstalled }) => {
   const t = useTranslations('workspace');
+  const tc = useTranslations('common');
   const id = useId();
   const isMobile = useIsMobile();
   const setOpen = useNewWorkspaceDialog((s) => s.setOpen);
   const selectWorkspace = useSelectWorkspace();
-  const { text, setText, lookUp, result, isCurrent } = useFolderSearch(HOME);
+  const { text, setText, lookUp, result, resultText } = useFolderSearch(HOME);
+  const isCurrent = resultText === text;
   const inputRef = useRef<HTMLInputElement>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [hasNoMatch, setHasNoMatch] = useState(false);
+  const [hasTried, setHasTried] = useState(false);
+  const isClosedRef = useRef(false);
   const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
@@ -52,10 +59,15 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    isClosedRef.current = false;
+    return () => { isClosedRef.current = true; };
+  }, []);
+
   const isAtStart = text === HOME || text.trim() === '';
   const options: IOption[] = [
     ...(isAtStart ? recent.map((path) => ({ id: `${id}-recent-${path}`, label: path, path: `${path}/`, isRecent: true })) : []),
-    ...(result?.folders ?? []).map((name) => ({ id: `${id}-folder-${name}`, label: name, path: enterFolder(text, name) })),
+    ...(result?.folders ?? []).map((name) => ({ id: `${id}-folder-${name}`, label: name, path: enterFolder(resultText, name) })),
   ];
   const active = options[activeIndex];
 
@@ -63,6 +75,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
     setText(value);
     setActiveIndex(-1);
     setHasNoMatch(false);
+    setHasTried(false);
   };
 
   const take = (path: string) => {
@@ -80,12 +93,14 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
   const create = async (startsClaude: boolean) => {
     if (isCreating) return;
     setIsCreating(true);
+    setHasTried(true);
     try {
       const found = await lookUp(text);
-      if (!found?.exists) return;
+      if (!found?.exists || isClosedRef.current) return;
       if (startsClaude && !(await ensureAgentInstalled('claude'))) return;
+      if (isClosedRef.current) return;
       const workspace = await useWorkspaceStore.getState().createWorkspace(text, undefined, undefined, undefined, startsClaude);
-      if (!workspace) return;
+      if (!workspace || isClosedRef.current) return;
       setOpen(false);
       selectWorkspace(workspace.id);
     } finally {
@@ -101,7 +116,12 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.nativeEvent.isComposing) return;
+    // Safari reports the Enter that ends composing as an ordinary one, except for its key code
+    if (event.nativeEvent.isComposing || event.keyCode === COMPOSING_KEY_CODE) return;
+    if (event.key === 'Enter' && event.repeat) {
+      event.preventDefault();
+      return;
+    }
     const handlers: Record<string, () => void> = {
       Tab: complete,
       ArrowDown: () => move(1),
@@ -117,8 +137,8 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
   const problem = !isCurrent ? null
     : result === null || result.isUnreachable ? t('folderUnreachable')
       : hasNoMatch ? t('folderNoMatch')
-        : !result.exists && result.folders.length === 0 ? t('folderMissing') : null;
-  const isBlocked = isCreating || (isCurrent && !result?.exists);
+        : !result.exists && (hasTried || result.folders.length === 0) ? t('folderMissing') : null;
+  const isBlocked = isCreating || (isCurrent && !!result && !result.isUnreachable && !result.exists);
 
   return (
     <>
@@ -159,7 +179,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
                 index === activeIndex && 'bg-accent',
               )}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => take(option.path)}
+              onClick={(event) => { if (event.detail <= 1) take(option.path); }}
             >
               {option.isRecent
                 ? <History className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('recent')} />
@@ -172,6 +192,9 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
       </div>
 
       <DialogFooter>
+        <Button variant="ghost" className="max-sm:hidden sm:mr-auto" onClick={() => setOpen(false)}>
+          {tc('cancel')}
+        </Button>
         <Button variant="outline" disabled={isBlocked} onClick={() => create(false)}>
           {t('openTerminal')}
         </Button>
@@ -189,11 +212,16 @@ const NewWorkspaceDialog = () => {
   const setOpen = useNewWorkspaceDialog((s) => s.setOpen);
   const isMobile = useIsMobile();
   const { ensureAgentInstalled, installDialogs } = useAgentInstallCheck();
+  const area = useVisibleArea(isOpen && isMobile);
 
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setOpen}>
-        <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-md" {...(isMobile ? { initialFocus: false as const } : {})}>
+        <DialogContent
+          className="flex max-h-[85dvh] flex-col sm:max-w-md"
+          style={area ? { top: area.top + area.height / 2, maxHeight: area.height - DIALOG_MARGIN } : undefined}
+          {...(isMobile ? { initialFocus: false as const } : {})}
+        >
           <NewWorkspaceForm ensureAgentInstalled={ensureAgentInstalled} />
         </DialogContent>
       </Dialog>
