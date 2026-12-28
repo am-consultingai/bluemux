@@ -26,6 +26,7 @@ export interface IConfigData {
   customCSS?: string;
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
+  syncTabNames?: boolean;
   showContextSize?: boolean;
   gitAskProvider?: TGitAskProvider;
   noteSummaryProvider?: TNoteSummaryProvider;
@@ -76,7 +77,9 @@ const emptyConfig = (): IConfigData => ({
   updatedAt: new Date().toISOString(),
 });
 
-export class ConfigUnreadableError extends Error {}
+export class ConfigUnreadableError extends Error {
+  name = 'ConfigUnreadableError';
+}
 
 /** null only if there is no file. A damaged one must not look like a new installation, which anybody can set up. */
 const readConfigFile = async (): Promise<IConfigData | null> => {

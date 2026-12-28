@@ -89,6 +89,8 @@
     "showTerminalDescription": "Exibe a area do terminal ao lado das abas de agente. Quando desativado, novas abas de agente abrem com o terminal recolhido.",
     "showContextSize": "Mostrar tamanho do contexto",
     "showContextSizeDescription": "Mostra nas abas e nos workspaces quanto do contexto do Claude está ocupado.",
+    "syncTabNames": "Um só nome para a aba e o Claude",
+    "syncTabNamesDescription": "Renomear uma aba também renomeia a sessão do Claude nela, e /rename no Claude renomeia a aba.",
     "restoreSessions": "Conversas após reiniciar",
     "restoreSessionsDescription": "O que acontece com as conversas do Claude que estavam abertas quando o computador foi desligado ou o tmux parou.",
     "restoreSessionsOptions": {

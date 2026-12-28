@@ -33,7 +33,7 @@ Se você só usa o bluemux no computador em que ele está em execução, pode di
 Requisições que chegam por um túnel ou proxy no mesmo computador parecem ser suas. O bluemux reconhece a maioria delas pelos headers que eles adicionam e pede a senha, mas um túnel ou proxy que não adicione nenhum e repasse `localhost` como endereço deixaria qualquer um entrar.
 {% endcall %}
 
-Ficou trancado para fora, por exemplo porque você não tem acesso a `localhost`? Inicie o bluemux uma vez com `INIT_PASSWORD=<uma senha>` no ambiente. Ele aceita essa senha até a próxima inicialização, então você pode definir uma nas configurações.
+Ficou trancado para fora, por exemplo porque você não tem acesso a `localhost`? Inicie o bluemux uma vez com `INIT_PASSWORD=<uma senha>` no ambiente. Ele aceita essa senha até a próxima inicialização, então você pode definir uma nas configurações. Se você acessa de outro dispositivo, adicione `HOST=tailscale` ou `HOST=lan`.
 
 ## Resetando a senha
 

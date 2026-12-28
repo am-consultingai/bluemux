@@ -65,10 +65,10 @@ let hasWarnedOfProxy = false;
  * Marks requests from this computer for the inner server, and signs their pages in if no password is wanted here.
  * True if the request is answered.
  */
-const signInOnThisComputer = async (req: IncomingMessage, res: ServerResponse, port: number): Promise<boolean> => {
+const trySignIn = async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
   delete req.headers[LOCAL_HEADER];
   const { method, url, headers } = req;
-  if (!isFromThisComputer({ remoteAddress: req.socket.remoteAddress, headers }, port)) {
+  if (!isFromThisComputer({ remoteAddress: req.socket.remoteAddress, headers }, req.socket.localPort)) {
     if (isPasswordless() && !hasWarnedOfProxy && hasProxyHeader(headers)) {
       hasWarnedOfProxy = true;
       log.warn('A request came through a proxy, but no password is needed on this computer. Set a password if a tunnel or proxy leads to bluemux.');
@@ -92,6 +92,16 @@ const signInOnThisComputer = async (req: IncomingMessage, res: ServerResponse, p
   });
   res.end();
   return true;
+};
+
+const signInOnThisComputer = async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
+  try {
+    return await trySignIn(req, res);
+  } catch (err) {
+    log.warn({ err }, 'signing in on this computer failed');
+    res.writeHead(500).end();
+    return true;
+  }
 };
 
 const verifyWebSocketAuth = async (request: IncomingMessage): Promise<boolean> => {
@@ -264,7 +274,7 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
       rejectRequest(res);
       return;
     }
-    if (await signInOnThisComputer(req, res, port)) return;
+    if (await signInOnThisComputer(req, res)) return;
     handle(req, res);
   });
 
@@ -346,7 +356,7 @@ const startProd = async (port: number, appDir: string, bindHost: string): Promis
       rejectRequest(res);
       return;
     }
-    if (await signInOnThisComputer(req, res, port)) return;
+    if (await signInOnThisComputer(req, res)) return;
     proxyRequest(req, res, internalPort);
   });
 

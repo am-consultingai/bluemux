@@ -89,6 +89,8 @@
     "showTerminalDescription": "Display the terminal area alongside agent tabs. When off, new agent tabs open with the terminal collapsed.",
     "showContextSize": "Show Context Size",
     "showContextSizeDescription": "Show on tabs and workspaces how full Claude's context is.",
+    "syncTabNames": "One Name for Tab and Claude",
+    "syncTabNamesDescription": "Renaming a tab also renames the Claude session in it, and /rename in Claude renames the tab.",
     "restoreSessions": "Conversations after a reboot",
     "restoreSessionsDescription": "What happens to the Claude conversations that were open when the computer or tmux stopped.",
     "restoreSessionsOptions": {

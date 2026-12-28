@@ -89,6 +89,8 @@
     "showTerminalDescription": "エージェント画面と並べてターミナル領域を表示します。オフにすると、新しいエージェントタブはターミナルを閉じた状態で開きます。",
     "showContextSize": "コンテキストサイズを表示",
     "showContextSizeDescription": "Claude のコンテキストの使用量をタブとワークスペースに表示します。",
+    "syncTabNames": "タブと Claude に同じ名前を使う",
+    "syncTabNamesDescription": "タブの名前を変更すると、その中の Claude セッションの名前も変わります。Claude で /rename を使うとタブの名前が変わります。",
     "restoreSessions": "再起動後の会話",
     "restoreSessionsDescription": "コンピューターまたは tmux が停止したときに開いていた Claude の会話の扱い。",
     "restoreSessionsOptions": {

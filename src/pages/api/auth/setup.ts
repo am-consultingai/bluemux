@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { needsSetup, updateConfig, generateSecret, hashPassword } from '@/lib/config-store';
 import { updateAccessFromConfig } from '@/lib/access-filter';
 import { verifyRequestSession } from '@/lib/auth';
-import { isMarkedLocal, setSignIn } from '@/lib/local-sign-in';
+import { isMarkedLocal, isPasswordless, setSignIn } from '@/lib/local-sign-in';
 import { isOwnAddress } from '@/lib/request-origin';
 
 let setupLock: Promise<void> = Promise.resolve();
@@ -21,6 +21,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       hostEnvLocked,
       // Whoever chooses to have no password has to be able to get in without one
       canGoWithoutPassword: setup && isMarkedLocal(req.headers),
+      canSignInHere: isPasswordless() && isMarkedLocal(req.headers),
       hasPassword: !!process.env.AUTH_PASSWORD,
     });
   }

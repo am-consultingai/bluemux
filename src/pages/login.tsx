@@ -21,13 +21,16 @@ const LoginPage = () => {
     const checkSetup = async () => {
       try {
         const res = await fetch('/api/auth/setup');
-        const { needsSetup, requiresAuth, hostEnvLocked, canGoWithoutPassword, hasPassword } = await res.json();
+        const { needsSetup, requiresAuth, hostEnvLocked, canGoWithoutPassword, canSignInHere, hasPassword } = await res.json();
         setHostEnvLocked(!!hostEnvLocked);
         setCanGoWithoutPassword(!!canGoWithoutPassword);
         if (needsSetup) {
           setMode(requiresAuth ? 'initLogin' : 'onboarding');
         } else if (new URLSearchParams(window.location.search).has(SIGNED_IN_PARAM)) {
           setMode('noCookies');
+        } else if (canSignInHere) {
+          // A link inside the app led here, and only a full load signs in
+          window.location.replace('/');
         } else {
           setMode(hasPassword ? 'login' : 'onlyHere');
         }

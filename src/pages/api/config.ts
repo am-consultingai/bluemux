@@ -1,15 +1,15 @@
 import { signSessionToken, buildCookieHeader, isSecureRequest } from '@/lib/auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getConfig, updateConfig, hashPassword, generateSecret } from '@/lib/config-store';
+import { getConfig, updateConfig, hashPassword, generateSecret, isHashedPassword } from '@/lib/config-store';
 import type { IConfigData } from '@/lib/config-store';
-import { setSignIn, type TSignIn } from '@/lib/local-sign-in';
+import { isPasswordless, setSignIn, type TSignIn } from '@/lib/local-sign-in';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
 import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 
 const ALLOWED_FIELDS: (keyof Omit<IConfigData, 'updatedAt' | 'authSecret'>)[] = [
-  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'signIn', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'networkAccess',
+  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'syncTabNames', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'signIn', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'networkAccess',
 ];
 
 const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
@@ -33,6 +33,12 @@ const isValidEditorUrl = (value: unknown): value is string =>
 
 const isValidToastDuration = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 1000 && value <= 60_000;
+
+/** All sessions end with the old secret, but the page that asked for it goes on. */
+const continueWithSecret = async (req: NextApiRequest, res: NextApiResponse, secret: string): Promise<void> => {
+  process.env.NEXTAUTH_SECRET = secret;
+  res.setHeader('Set-Cookie', buildCookieHeader(await signSessionToken(), isSecureRequest(req)));
+};
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'GET') {
@@ -95,7 +101,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if ('signIn' in updates || 'networkAccess' in updates) {
       const current = await getConfig();
-      const hasPassword = !!current.authPassword || !!updates.authPassword;
+      const hasPassword = isHashedPassword(current.authPassword) || (typeof updates.authPassword === 'string' && !!updates.authPassword);
       const isWithout = (updates.signIn ?? current.signIn) === 'none-here';
       // Without one nobody could get in there
       if (!hasPassword && (!isWithout || (updates.networkAccess ?? 'localhost') !== 'localhost')) {
@@ -112,12 +118,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>);
 
       process.env.AUTH_PASSWORD = hashed;
-      process.env.NEXTAUTH_SECRET = secret;
-      // All sessions end with the old secret, but this page goes on
-      res.setHeader('Set-Cookie', buildCookieHeader(await signSessionToken(), isSecureRequest(req)));
+      await continueWithSecret(req, res, secret);
     } else {
       delete updates.authPassword;
-      await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>);
+      // Whoever came in without a password doesn't stay
+      const isEndingPasswordless = updates.signIn === 'password' && isPasswordless();
+      const secret = isEndingPasswordless ? generateSecret() : undefined;
+      await updateConfig({ ...(updates as Partial<Omit<IConfigData, 'updatedAt'>>), ...(secret ? { authSecret: secret } : {}) });
+      if (secret) await continueWithSecret(req, res, secret);
     }
 
     if ('signIn' in updates) setSignIn(updates.signIn as TSignIn);

@@ -21,6 +21,11 @@ describe('this computer', () => {
     expect(request({ headers: { host } })).toBe(false);
   });
 
+  it('needs no port in the address when ours is 80', () => {
+    const at = (host: string, port: number) => isFromThisComputer({ remoteAddress: '::1', headers: { host } }, port);
+    expect([at('localhost', 80), at('localhost', 28022), at('localhost:28022', 80)]).toEqual([true, false, false]);
+  });
+
   it.each(['forwarded', 'via', 'x-real-ip', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'tailscale-user-login', 'cf-connecting-ip', 'ngrok-trace-id'])('does not send %s', (name) => {
     expect(request({ headers: { [name]: '' } })).toBe(false);
     expect(hasProxyHeader({ [name]: 'x' })).toBe(true);
@@ -50,6 +55,8 @@ it.each([
   ['//evil.com/x', '/evil.com/x?signed-in=1'],
   ['/\\evil.com', '/evil.com?signed-in=1'],
   ['https://evil.com/', '/?signed-in=1'],
+  ['/.//evil.com', '/evil.com?signed-in=1'],
+  ['/x/..//evil.com', '/evil.com?signed-in=1'],
   ['/?signed-in=1', null],
   ['/login?signed-in=1', null],
 ])('goes from %s to %s', (url, expected) => {

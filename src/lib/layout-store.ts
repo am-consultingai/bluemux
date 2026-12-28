@@ -386,6 +386,7 @@ export const renameTabInPane = async (wsId: string, paneId: string, tabId: strin
     if (!tab) return null;
 
     tab.name = name;
+    delete tab.nameFrom;
     layout.updatedAt = new Date().toISOString();
     await writeLayoutFile(layout, filePath);
 
@@ -578,6 +579,31 @@ export const forgetWaitingClaude = (sessionName: string, sessionId: string): Pro
   mutateTab(sessionName, (tab) => {
     if (!tab.claudeResume?.isWaiting || tab.claudeResume.sessionId !== sessionId) return false;
     delete tab.claudeResume;
+    return true;
+  });
+
+interface IClaudeName {
+  sessionId: string;
+  /** null if the user gave the conversation none. */
+  name: string | null;
+  /** It was renamed just now, so the tab follows whatever it was called. */
+  isNew: boolean;
+}
+
+/** A name the user gave the tab stays; one that came from Claude doesn't. */
+export const followClaudeName = (sessionName: string, { sessionId, name, isNew }: IClaudeName): Promise<void> =>
+  mutateTab(sessionName, (tab) => {
+    const isFromAnother = !!tab.nameFrom && tab.nameFrom !== sessionId;
+    if (name === null) {
+      if (!isFromAnother) return false;
+      tab.name = '';
+      delete tab.nameFrom;
+      return true;
+    }
+    if (!isNew && tab.name && !tab.nameFrom) return false;
+    if (tab.name === name && (!tab.nameFrom || tab.nameFrom === sessionId)) return false;
+    tab.name = name;
+    tab.nameFrom = sessionId;
     return true;
   });
 
@@ -858,7 +884,10 @@ export const patchTab = async (
     const tab = pane.tabs.find((t) => t.id === tabId);
     if (!tab) return null;
     const resolvedTitle = patch.title !== undefined ? (authoritativeTitle ?? patch.title) : undefined;
-    if (patch.name !== undefined) tab.name = patch.name;
+    if (patch.name !== undefined) {
+      tab.name = patch.name;
+      delete tab.nameFrom;
+    }
     if (patch.panelType !== undefined) {
       if (patch.name === undefined) {
         tab.name = resolveTabNameForPanelTypeChange(tab.name, tab.panelType, patch.panelType);

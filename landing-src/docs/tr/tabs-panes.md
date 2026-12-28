@@ -26,6 +26,17 @@ Sekme çubuğunda bir sekmeyi sürükleyerek yeniden sıralayın. Sekme çubuğu
 Yeni sekme menüsünden **Claude**, **Codex**, **Oturum listesi**, **Terminal** veya **Web Browser** seçebilirsiniz. Hepsi sekmedir — aynı panelde karıştırabilir, yukarıdaki kısayollarla aralarında geçiş yapabilirsiniz.
 {% endcall %}
 
+## Bir sekmeyi ve içindeki Claude'u yeniden adlandırma
+
+Bir sekmeyi yeniden adlandırmak için üzerine çift tıklayın. İçinde Claude çalışıyorsa oturumu da aynı adı alır; böylece onu oturum listesinde ve `claude --resume` içinde bu adla bulursunuz. Tersi de geçerlidir: Claude'da `/rename` kullandığınızda sekmenin adı değişir.
+
+- bluemux komutu Claude'a yalnızca Claude boştayken, giriş satırı boşken ve siz birkaç saniyedir hiçbir tuşa basmamışken yazar. O zamana kadar bekler; yazmakta olduğunuz metne dokunmaz.
+- Claude'un kendiliğinden bulduğu adlar sekmenin adını değiştirmez.
+- Claude'dan gelen bir ad, sekmede başka bir konuşma başlattığınızda kaybolur. Sekmeye sizin verdiğiniz ad kalır.
+- Çalışan iki oturumun adı aynıysa Claude ikincisinin adına bir şey ekler. Sekme sizin verdiğiniz adı korur.
+
+Bunu **Ayarlar → Ajan → Sekme ve Claude için tek ad** altından kapatabilirsiniz.
+
 ## Panelleri bölme
 
 Sekmeler ekran alanını paylaşır. İki şeyi aynı anda görmek için paneli bölün.

@@ -4,12 +4,20 @@ import useTabStore from '@/hooks/use-tab-store';
 import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import type { ITab } from '@/types/terminal';
 
-export const buildClaudeCommand = (workspaceId: string | null, resumeSessionId: string | null = null): string =>
+export const buildClaudeCommand = (workspaceId: string | null, resumeSessionId: string | null = null, name?: string): string =>
   buildClaudeLaunchCommand({
     workspaceId,
     dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
     resumeSessionId,
+    name,
   });
+
+/** For a terminal in front, whose name the conversation takes if the user gave it one. */
+export const buildClaudeResumeCommand = (workspaceId: string | null, sessionId: string, tab: ITab | undefined): string => {
+  const isOwnName = !!tab?.name && !tab.nameFrom && useConfigStore.getState().syncTabNames;
+  const name = isOwnName ? tab.name.replace(/[\p{Cc}\s]+/gu, ' ').trim().slice(0, 100) : '';
+  return buildClaudeCommand(workspaceId, sessionId, name || undefined);
+};
 
 /**
  * Always a new tab: a terminal the user works in may hold a half-typed command or a running program.
