@@ -44,10 +44,10 @@ Prefere uma instalação persistente? `pnpm add -g bluemux && bluemux` funciona 
 No painel:
 
 1. Clique em **Nova aba** em qualquer workspace.
-2. Escolha o template **Claude** (ou simplesmente rode `claude` em um terminal comum).
-3. O bluemux detecta o Claude CLI em execução e começa a exibir status, a timeline ao vivo e os prompts de permissão.
+2. Escolha **Claude** (ou simplesmente rode `claude` em um terminal comum).
+3. O bluemux mostra o status na aba e no workspace, e avisa você quando o Claude termina ou precisa de você.
 
-A sessão persiste mesmo se você fechar o navegador — o tmux mantém o processo vivo no servidor.
+A sessão persiste mesmo se você fechar o navegador — o tmux mantém o processo vivo no servidor. Depois de um reboot, as conversas iniciadas pelo menu reabrem; um `claude` que você mesmo digitou, não.
 
 ## Acesse pelo celular
 

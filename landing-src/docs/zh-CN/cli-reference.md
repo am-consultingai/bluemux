@@ -68,7 +68,9 @@ HOST=all bluemux     # 全部绑定
 | 值 | 面板 |
 |---|---|
 | `terminal` | 普通 shell |
-| `claude-code` | 已经在跑 `claude` 的 shell |
+| `claude-code` | 已经在跑 `claude` 的终端标签 |
+| `codex-cli` | Codex 标签 |
+| `agent-sessions` | 最近的 Claude 和 Codex 会话列表 |
 | `web-browser` | 内嵌浏览器(仅 Electron) |
 | `diff` | Git 差异面板 |
 
@@ -92,7 +94,7 @@ HOST=all bluemux     # 全部绑定
 # 找到工作区
 bluemux workspaces
 
-# 在 ws-MMKl07 工作区里创建一个 Claude 标签
+# 在 ws-MMKl07 工作区的新标签里启动 Claude
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # 给它发提示(TAB_ID 来自 `tab list`)

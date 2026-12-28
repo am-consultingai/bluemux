@@ -28,7 +28,7 @@ npx bluemux@latest
 - **速率限制監控** — 顯示 5 小時 / 7 天剩餘額度與重置倒數
 - **推播通知** — 任務完成或需要輸入時,透過桌面與行動裝置推播提醒
 - **行動裝置 & 多裝置** — 在手機、平板或其他桌面都能存取同一工作階段
-- **即時工作階段檢視** — 不必捲動 CLI 輸出,進度以時間軸形式整理呈現
+- **沿用你正在使用的 Claude** — 在任何終端機分頁輸入 `claude`,bluemux 就會顯示其狀態並通知你
 
 此外
 
@@ -51,25 +51,23 @@ npx bluemux@latest
 - **工作區 & 群組** — 以工作區為單位儲存 / 還原窗格配置、分頁與工作目錄。可透過拖曳將工作區組織為群組進行管理
 - **Git 工作流程** — 支援 Side-by-side / Line-by-line 切換與語法高亮,並可行內展開 hunk、分頁瀏覽歷史紀錄分頁。可從窗格直接 fetch / pull / push (含 ahead/behind 指示) — 同步失敗時 (dirty worktree、衝突) 一鍵 Ask Claude 或 Codex
 - **內建瀏覽器窗格** — 在終端機旁嵌入瀏覽器檢視開發結果 (Electron)。可透過 `bluemux` CLI 控制,並以內建裝置模擬器切換視口
-- **代理分頁** — 從新增分頁選單啟動 Claude、Codex 或整合工作階段列表
+- **代理** — 從新增分頁選單啟動 Claude、Codex 或整合工作階段列表
 
 ### Claude Code 與 Codex 整合
 
 - **即時狀態** — 執行中 / 等待輸入指示,可於工作階段間切換
-- **即時工作階段檢視** — 訊息、工具呼叫、任務、權限請求、thinking 區塊
-- **Codex 分頁** — 以與 Claude 相同的 tmux 持久化能力啟動 Codex CLI 工作階段
+- **終端機分頁中的 Claude** — 使用它自己的介面,分頁與工作區上會顯示狀態,不論以何種方式啟動
+- **Codex 分頁** — 聊天檢視,包含訊息、工具呼叫與權限請求,底層仍是同一個終端機
 - **工作階段列表** — 在單一整合檢視中瀏覽並恢復最近的 Claude 與 Codex 工作階段
 - **一鍵 Resume** — 直接從瀏覽器恢復已中斷的 Claude 或 Codex 工作階段
-- **自動 Resume** — 伺服器啟動時自動還原先前的 Claude 工作階段
-- **快速提示** — 註冊常用提示,一鍵送出
-- **附件** — 在聊天輸入中拖放圖片,或附加檔案以自動插入路徑。行動裝置同樣可用
-- **訊息紀錄** — 重複使用先前的訊息
+- **自動 Resume** — 重新開機後重新開啟從 bluemux 啟動的對話
+- **Codex 輸入列** — 快速提示、附件與訊息紀錄
 - **使用量統計** — Claude + Codex Token、成本、依專案分析、每日 AI 報告
 - **速率限制** — 支援的提供方的 5 小時 / 7 天剩餘額度,重置倒數
 
 ### 行動裝置 & 易用性
 
-- **響應式 UI** — 在手機 / 平板上使用終端機與時間軸
+- **響應式 UI** — 在手機 / 平板上使用完整終端機
 - **PWA** — 加入主畫面,體驗接近原生應用
 - **Web Push** — 關閉分頁仍可接收通知
 - **多裝置同步** — 工作區變更即時同步
@@ -93,7 +91,7 @@ npx bluemux@latest
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Claude 分頁需要。安裝 Claude Code,並在啟動 Claude 分頁前登入:
+使用 Claude 時需要。安裝 Claude Code,並在啟動前登入:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ tailscale serve --bg off 28022
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ tailscale serve --bg off 28022
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ tailscale serve --bg off 28022
 
 **終端機 I/O** — xterm.js 透過 WebSocket 連線至 node-pty,node-pty 再接上 tmux 工作階段。使用二進位協定處理 stdin / stdout / resize 並控制背壓。
 
-**狀態偵測** — 代理事件 hook 透過 HTTP POST 立即推送更新。Claude Code 使用 `SessionStart`、`Stop`、`Notification`;Codex 使用 `SessionStart`、`UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`Stop`、`PermissionRequest`。每 5–15 秒輪詢一次行程樹,並分析 JSONL 檔案末尾 8KB。
+**狀態偵測** — 對於 Claude,bluemux 會讀取 Claude Code 寫入 `~/.claude/sessions/` 的工作階段檔案,因此也能偵測到你自己輸入的 `claude`。較舊的版本以及 Codex 則透過 hook 回報。每 30–60 秒檢查一次,修正遺漏的變化。
 
-**時間軸** — 監聽 `~/.claude/projects/` 與 `~/.codex/sessions/` 下的 JSONL 工作階段記錄,檔案變動時解析新行並將結構化項目串流至瀏覽器。
+**Codex 聊天檢視** — 監聽 `~/.codex/sessions/` 下的 JSONL 工作階段記錄,檔案變動時解析新行並將結構化項目串流至瀏覽器。
 
 **tmux 隔離** — 使用專屬的 `purple` socket,與現有 tmux 完全隔離。無前置鍵,無狀態列。
 
-**自動還原** — 伺服器啟動時以 `claude --resume {sessionId}` 還原先前的 Claude 工作階段。Codex 工作階段可從工作階段列表恢復,也可使用 `codex resume {sessionId}`。
+**自動還原** — 重新開機後,以 `claude --resume {sessionId}` 重新開啟從 bluemux 啟動的 Claude 對話。Codex 工作階段可從工作階段列表恢復,也可使用 `codex resume {sessionId}`。
 
 ## License
 

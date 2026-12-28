@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Git 面板是一種分頁類型，就像終端機一樣。把它放在 Claude 工作階段旁邊，你就能讀取變更、瀏覽歷史並推送，全程不必離開儀表板。當 git 自己出狀況時，「詢問 Claude」會把問題一鍵交給某個工作階段處理。
+Git 面板是一種分頁類型，就像終端機一樣。把它放在 Claude 工作階段旁邊，你就能讀取變更、瀏覽歷史並推送，全程不必離開儀表板。當 git 自己出狀況時，「Ask Claude」一鍵就能為 Claude 準備好 prompt。
 
 ## 開啟面板
 
@@ -53,11 +53,11 @@ Changes 分頁會以檔案為單位顯示工作目錄的變更。
 - **被拒絕** — push 因 non-fast-forward 被拒。
 {% endcall %}
 
-## 詢問 Claude
+## Ask Claude
 
-當同步失敗時，錯誤的 toast 會提供 **詢問 Claude** 按鈕。點下去會把失敗的脈絡 — 錯誤類型、相關的 `git` 輸出、目前分支狀態 — 當作 prompt 送進同一工作區的 Claude 分頁。Claude 會接著走完恢復流程：rebase、解決衝突、設定 upstream，無論錯誤是什麼。
+當同步失敗時，錯誤的 toast 會提供 **Ask Claude** 按鈕。點下去會把失敗的脈絡 — 錯誤類型、相關的 `git` 輸出、目前分支狀態 — 填入 Claude 的輸入框，由你檢查後送出。如果目前分頁中沒有執行 Claude，或它正在等待回應，就會開啟一個執行 Claude 的新分頁。送出之後，Claude 會逐步完成恢復流程：rebase、解決衝突、設定 upstream，視錯誤所需而定。
 
-這就是這個面板的核心賭注：常見情境靠工具，長尾交給 LLM。你不必切換脈絡；prompt 會直接出現在你本來就要用的工作階段裡。
+這就是這個面板的核心賭注：常見情境靠工具，長尾交給 LLM。你不必切換脈絡，也不必複製錯誤訊息。
 
 ## 下一步
 

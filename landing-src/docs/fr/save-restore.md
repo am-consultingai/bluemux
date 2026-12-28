@@ -14,7 +14,7 @@ Tout ce qui est visible dans un espace de travail :
 
 - Onglets et leur ordre
 - Divisions de volets et leurs ratios
-- Type de panneau de chaque onglet — Terminal, Claude, Diff, Navigateur web
+- Ce que chaque onglet affiche — Terminal, Codex, Diff, Navigateur web
 - Répertoire de travail de chaque shell
 - Groupes d'espaces, noms et ordre
 
@@ -38,7 +38,7 @@ Un redémarrage tue bien les processus tmux — ce sont juste des processus OS. 
 
 1. **Lecture de la mise en page** — `workspaces.json` décrit chaque espace, volet et onglet.
 2. **Recréation des sessions en parallèle** — pour chaque onglet, une nouvelle session tmux est créée dans son répertoire de travail sauvegardé.
-3. **Reprise auto de Claude** — les onglets qui avaient une session Claude active sont relancés avec `claude --resume {sessionId}` pour reprendre la conversation là où elle s'était arrêtée.
+3. **Réouverture de Claude** — les conversations lancées depuis bluemux reprennent avec `claude --resume {sessionId}`, chacune dans son propre dossier. Une conversation que vous aviez quittée avant le redémarrage reste fermée, et un `claude` que vous avez tapé vous-même n'est pas rouvert.
 
 Le « parallèle » a son importance : si vous aviez dix onglets, les dix sessions tmux remontent en même temps au lieu de l'une après l'autre. Quand vous ouvrez le navigateur, la mise en page est déjà là.
 
@@ -47,7 +47,6 @@ Le « parallèle » a son importance : si vous aviez dix onglets, les dix sessio
 Quelques choses ne peuvent pas être persistées :
 
 - **État shell en mémoire** — variables d'environnement définies, jobs en arrière-plan, REPL en cours de réflexion.
-- **Invites de permission en vol** — si Claude attendait une décision de permission au moment du crash, vous reverrez l'invite à la reprise.
 - **Processus au premier plan autres que `claude`** — buffers `vim`, `htop`, `docker logs -f`. Le shell est de retour dans le même répertoire ; le processus, non.
 
 C'est le contrat tmux standard : le shell survit, les processus à l'intérieur pas forcément.

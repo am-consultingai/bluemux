@@ -20,10 +20,10 @@ Toda aba é um shell de verdade conectado a uma sessão tmux. O título da aba v
 | Próxima aba | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | Ir para aba 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Arraste uma aba na barra de abas para reordenar. O botão **+** ao final da barra abre o mesmo seletor de templates que <kbd>⌘T</kbd>.
+Arraste uma aba na barra de abas para reordenar. O botão **+** ao final da barra abre o mesmo menu de nova aba que <kbd>⌘T</kbd>.
 
-{% call callout('tip', 'Templates além do Terminal') %}
-O menu de nova aba permite escolher **Terminal**, **Claude**, **Diff** ou **Navegador web** como tipo de painel. Todos são abas — você pode misturá-los no mesmo painel e alternar com os atalhos acima.
+{% call callout('tip', 'Mais do que terminais') %}
+O menu de nova aba permite escolher **Claude**, **Codex**, **Lista de sessoes**, **Terminal** ou **Web Browser**. Todos são abas — você pode misturá-los no mesmo painel e alternar com os atalhos acima.
 {% endcall %}
 
 ## Dividindo painéis

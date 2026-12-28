@@ -1,65 +1,34 @@
 ---
 title: Berechtigungs-Prompts
-description: Wie bluemux Claude Codes „Darf ich das ausführen?"-Dialoge abfängt und dich vom Dashboard, der Tastatur oder dem Handy aus genehmigen lässt.
-eyebrow: Claude Code
+description: bluemux sagt dir auf jedem Gerät Bescheid, wenn Claude Code oder Codex auf deine Erlaubnis wartet, damit keine Aufgabe unbemerkt hängen bleibt.
+eyebrow: Claude Code & Codex
 permalink: /de/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Claude Code blockiert standardmäßig auf Berechtigungs-Dialogen — für Tool-Calls, Datei-Schreibvorgänge und Ähnliches. bluemux fängt diese Dialoge im Moment ihres Erscheinens ab und routet sie auf das Gerät, das du gerade in der Hand hast.
+Claude Code und Codex halten an und warten, wenn sie deine Erlaubnis brauchen, zum Beispiel um einen Befehl auszuführen oder eine Datei zu schreiben. bluemux sorgt dafür, dass du es mitbekommst.
 
-## Was abgefangen wird
+## Wie du davon erfährst
 
-Claude Code feuert einen `Notification`-Hook aus mehreren Gründen. bluemux behandelt nur zwei Notification-Typen als Berechtigungs-Prompts:
+- Der Tab und sein Workspace wechseln auf **Eingabe nötig** (gelb), und der Workspace zeigt „1 braucht dich".
+- Mit eingeschalteten Benachrichtigungen bekommen deine Geräte einen Push, auch wenn der Browser geschlossen ist. Ein Tipp darauf öffnet den Tab, der wartet. Solange du bluemux auf irgendeinem Gerät vor dir offen hast, wird kein Push gesendet.
 
-- `permission_prompt` — der Standard-„Darf dieses Tool laufen?"-Dialog
-- `worker_permission_prompt` — dasselbe von einem Sub-Agent
+## Claude antworten
 
-Alles andere (Idle-Erinnerungen usw.) wird auf der Status-Seite ignoriert und kippt den Tab nicht auf **Eingabe nötig** und sendet keinen Push.
+Claude fragt in seinem Terminal, also antwortest du dort: mit den Zifferntasten oder mit den Pfeiltasten und <kbd>Enter</kbd>. Am Handy nutzt du die Tastenleiste unter dem Terminal.
 
-## Was passiert, wenn einer feuert
+Sobald du geantwortet hast, geht der Status von selbst zurück auf **Busy**.
 
-1. Claude Code emittiert einen `Notification`-Hook. Das Shell-Skript unter `~/.bluemux/status-hook.sh` POSTet das Event und den Notification-Typ an den lokalen Server.
-2. Der Server kippt den Tab-Zustand auf **Eingabe nötig** (gelber Puls) und broadcastet die Änderung über den Status-WebSocket.
-3. Das Dashboard rendert den Prompt **inline in der Timeline**, mit denselben Optionen, die Claude angeboten hat — kein Modal, kein Kontextwechsel.
-4. Wenn du Notification-Berechtigung erteilt hast, feuert ein Web Push und/oder eine Desktop-Benachrichtigung für `needs-input`.
+## Codex antworten
 
-Die Claude-CLI selbst wartet immer noch auf stdin. bluemux liest die Optionen des Prompts aus tmux und leitet deine Wahl zurück, sobald du eine triffst.
+In einem Codex-Tab erscheint der Prompt in der Chat-Ansicht. Klick auf eine Option, um zu antworten. Lassen sich die Optionen nicht lesen, schalte den Tab auf **Terminal** um und antworte dort.
 
-## Wie du antwortest
-
-Drei gleichwertige Wege:
-
-- **Klicke** die Option in der Timeline.
-- **Drück die Zahl** — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> — passend zum Optionsindex.
-- **Tipp die Push-Notification** auf dem Handy, die direkt zum Prompt deeplinkt; wähle dort.
-
-Sobald du wählst, schickt bluemux die Eingabe an tmux, der Tab wechselt zurück auf **Busy**, und Claude macht mitten im Stream weiter. Du musst nichts weiter bestätigen — der Klick *ist* die Bestätigung.
-
-{% call callout('tip', 'Aufeinanderfolgende Prompts werden automatisch neu geladen') %}
-Wenn Claude mehrere Fragen hintereinander stellt, rendert sich der Inline-Prompt mit den neuen Optionen, sobald die nächste `Notification` ankommt. Du musst die vorherige nicht erst dismissen.
+{% call callout('tip', 'Vom Handy aus genehmigen') %}
+Richte [Tailscale + PWA](/bluemux/de/docs/quickstart/) ein, um den Push zu bekommen und auch fern vom Schreibtisch zu antworten.
 {% endcall %}
-
-## Mobiler Flow
-
-Mit installierter PWA und erteilten Notifications feuert Web Push, egal ob der Browser-Tab offen, im Hintergrund oder geschlossen ist:
-
-- Die Notification heißt „Eingabe erforderlich" und identifiziert die Session.
-- Tippen darauf öffnet bluemux fokussiert auf diesem Tab.
-- Der Inline-Prompt ist schon gerendert; wähle eine Option mit einem Tipp.
-
-Das ist der Hauptgrund, [Tailscale + PWA](/bluemux/de/docs/quickstart/#vom-handy-aus-erreichen) einzurichten — Approvals folgen dir vom Schreibtisch weg.
-
-## Wenn die Optionen nicht parsbar sind
-
-In seltenen Fällen (ein Prompt, der aus dem tmux-Scrollback gerollt ist, bevor bluemux ihn lesen konnte) kommt die Optionsliste leer zurück. Die Timeline zeigt eine „Prompt konnte nicht gelesen werden"-Karte und versucht es bis zu vier Mal mit Backoff. Schlägt es weiterhin fehl, wechsel für diesen Tab in den **Terminal**-Modus und antworte in der rohen CLI — der zugrundeliegende Claude-Prozess wartet noch.
-
-## Was ist mit Idle-Erinnerungen?
-
-Andere Notification-Typen von Claude — z. B. Idle-Erinnerungen — landen weiter beim Hook-Endpunkt. Der Server loggt sie, ändert aber den Tab-Zustand nicht, sendet keinen Push und zeigt keinen UI-Prompt. Das ist Absicht: Nur Events, die Claude *blockieren*, brauchen deine Aufmerksamkeit.
 
 ## Wie es weitergeht
 
-- **[Session-Status](/bluemux/de/docs/session-status/)** — was der **Eingabe nötig**-Zustand bedeutet und wie er erkannt wird.
-- **[Live-Session-Ansicht](/bluemux/de/docs/live-session-view/)** — wo der Inline-Prompt gerendert wird.
+- **[Session-Status](/bluemux/de/docs/session-status/)** — was **Eingabe nötig** bedeutet und wie es erkannt wird.
+- **[Web-Push-Benachrichtigungen](/bluemux/de/docs/web-push/)** — Benachrichtigungen für jedes Gerät einschalten.
 - **[Browser-Unterstützung](/bluemux/de/docs/browser-support/)** — Web-Push-Anforderungen (besonders iOS Safari 16.4+).

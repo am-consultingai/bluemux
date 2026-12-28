@@ -20,10 +20,10 @@ Cada pestaña es un shell real anclado a una sesión de tmux. El título de la p
 | Pestaña siguiente | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | Ir a pestaña 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Arrastra una pestaña dentro de la barra de pestañas para reordenarla. El botón **+** al final de la barra abre el mismo selector de plantilla que <kbd>⌘T</kbd>.
+Arrastra una pestaña dentro de la barra de pestañas para reordenarla. El botón **+** al final de la barra abre el mismo menú de nueva pestaña que <kbd>⌘T</kbd>.
 
-{% call callout('tip', 'Plantillas más allá de Terminal') %}
-El menú de nueva pestaña te deja elegir **Terminal**, **Claude**, **Diff** o **Navegador web** como tipo de panel. Todas son pestañas — puedes mezclarlas en el mismo panel y alternar entre ellas con los atajos de arriba.
+{% call callout('tip', 'No solo terminales') %}
+El menú de nueva pestaña te deja elegir **Claude**, **Codex**, **Lista de sesiones**, **Terminal** o **Web Browser**. Todas son pestañas — puedes mezclarlas en el mismo panel y alternar entre ellas con los atajos de arriba.
 {% endcall %}
 
 ## Dividir paneles

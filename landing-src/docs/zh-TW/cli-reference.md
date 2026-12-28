@@ -68,7 +68,9 @@ HOST=all bluemux     # 全部繫結
 | 值 | 面板 |
 |---|---|
 | `terminal` | 純 shell |
-| `claude-code` | 已啟動 `claude` 的 shell |
+| `claude-code` | 已啟動 `claude` 的終端機分頁 |
+| `codex-cli` | Codex 分頁 |
+| `agent-sessions` | 最近的 Claude 與 Codex 工作階段列表 |
 | `web-browser` | 嵌入式瀏覽器（僅 Electron） |
 | `diff` | Git diff 面板 |
 
@@ -92,7 +94,7 @@ HOST=all bluemux     # 全部繫結
 # 找你的工作區
 bluemux workspaces
 
-# 在工作區 ws-MMKl07 建立 Claude 分頁
+# 在工作區 ws-MMKl07 的新分頁中啟動 Claude
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # 對它送出 prompt（TAB_ID 來自 `tab list`）

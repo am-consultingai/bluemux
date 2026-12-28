@@ -20,10 +20,10 @@ Chaque onglet est un vrai shell rattaché à une session tmux. Le titre de l'ong
 | Onglet suivant | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | Aller à l'onglet 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Glissez un onglet dans la barre d'onglets pour le réordonner. Le bouton **+** en bout de barre ouvre le même sélecteur de modèle que <kbd>⌘T</kbd>.
+Glissez un onglet dans la barre d'onglets pour le réordonner. Le bouton **+** en bout de barre ouvre le même menu nouvel onglet que <kbd>⌘T</kbd>.
 
-{% call callout('tip', 'Au-delà du Terminal') %}
-Le menu nouveau-onglet permet de choisir **Terminal**, **Claude**, **Diff** ou **Navigateur web** comme type de panneau. Ce sont tous des onglets — vous pouvez les mélanger dans le même volet et basculer entre eux avec les raccourcis ci-dessus.
+{% call callout('tip', 'Bien plus que des terminaux') %}
+Le menu nouvel onglet permet de choisir **Claude**, **Codex**, **Liste des sessions**, **Terminal** ou **Web Browser**. Ce sont tous des onglets — vous pouvez les mélanger dans le même volet et basculer entre eux avec les raccourcis ci-dessus.
 {% endcall %}
 
 ## Diviser des volets

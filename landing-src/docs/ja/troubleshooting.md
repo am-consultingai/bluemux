@@ -81,7 +81,7 @@ tmux が「no server running」と言ったら、ホストが再起動したか�
 
 ### Claude セッションが再開されない
 
-`autoResumeOnStartup` は各タブについて保存された `claude --resume <uuid>` を再実行しますが、対応する `~/.claude/projects/.../sessionId.jsonl` がもう存在しない (削除、アーカイブ、プロジェクト移動) と再開は失敗します。タブを開いて新しい会話を始めてください。
+マシンの再起動後、bluemux は自身が始めた会話を開き直しますが、自分で入力した `claude` は開き直しません。再起動前に終了していた会話も開き直しません。対応する `~/.claude/projects/.../sessionId.jsonl` がもう存在しない (削除、アーカイブ、プロジェクト移動) と再開は失敗します。新しい会話を始めてください。
 
 ### タブがすべて「unknown」と表示される
 
@@ -172,7 +172,7 @@ Caddy: WebSocket 転送はデフォルトです。`reverse_proxy 127.0.0.1:28022
 
 ### タブインジケータが「busy」で永遠に固まる
 
-`busy stuck safety net` は、Claude プロセスが死んだ場合 10 分後にタブを静かに `idle` に切り替えます。待ちたくなければタブを閉じて再オープンしてください — ローカル状態がリセットされ、次のフックイベントからクリーンに再開します。原因調査には `LOG_LEVELS=hooks=debug,status=debug` で実行を。
+Claude が強制終了された場合、bluemux は 1 分ほどで気づいてステータスを消去します。Codex タブでは、まれに最大 10 分かかることがあります。待ちたくなければ、タブを閉じて新しいタブを開いてください。原因調査には `LOG_LEVELS=hooks=debug,status=debug` で実行を。
 
 ### 既存の tmux 設定と競合しますか?
 

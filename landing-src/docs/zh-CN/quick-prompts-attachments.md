@@ -1,33 +1,31 @@
 ---
 title: 快捷提示与附件
-description: 已保存的提示库、拖放图片、文件附件,以及可重用的消息历史 — 全在时间线底部的输入栏。
-eyebrow: Claude Code
+description: 已保存的提示库、拖放图片、文件附件,以及可重用的消息历史 — 全在 Codex 标签的输入栏。
+eyebrow: Codex
 permalink: /zh-CN/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-时间线下方的输入栏不止是个文本框。这里住着已保存的提示、附件和消息历史,让你每天打十遍的内容不必再敲十遍。
+本页介绍的是 **Codex 标签**。Claude 在终端标签里运行,有自己的输入框;在桌面上,你可以把图片拖到那个终端里。
+
+聊天视图下方的输入栏不止是个文本框。这里住着已保存的提示、附件和消息历史,让你每天打十遍的内容不必再敲十遍。
 
 ## 快捷提示
 
-快捷提示是存放在 `~/.bluemux/quick-prompts.json` 的简短命名条目。它们以小标签的形式出现在输入栏上方 — 一键就像你亲手输入一样发送提示。
+快捷提示是存放在 `~/.bluemux/quick-prompts.json` 的简短命名条目。它们以小标签的形式出现在输入栏下方 — 点一下就会把提示填入输入框,随时可以发送。
 
 开箱即用提供两个内置项,可随时禁用:
 
-- **Commit** — 运行 `/commit-commands:commit`
-- **Simplify** — 运行 `/simplify`
+- **Commit**
+- **Simplify**
 
 在 **设置 → 快捷提示** 中添加自定义项:
 
 1. 点击 **添加提示**。
-2. 起个名字(标签文字)和正文(发送的内容)。
+2. 起个名字(标签文字)和正文(要插入的文本)。
 3. 拖动重排序。关掉开关可隐藏但不删除。
 
-正文中的内容会原样发送 — 包括斜杠命令、多行提示,或类似 "解释当前编辑器中打开的文件并提一个改进建议" 这样的模板请求。
-
-{% call callout('tip', '斜杠命令也算') %}
-快捷提示作为 Claude Code 斜杠命令的一键触发非常合适。一个指向 `/review` 的 "Review this PR" 标签每次都能省下几次按键。
-{% endcall %}
+正文中的内容会原样插入 — 包括多行提示,或类似 "解释当前编辑器中打开的文件并提一个改进建议" 这样的模板请求。
 
 ## 拖放图片
 
@@ -43,9 +41,9 @@ permalink: /zh-CN/docs/quick-prompts-attachments/index.html
 
 ## 其他文件附件
 
-同一个回形针也支持非图片文件 — markdown、JSON、CSV、源码,任何东西。bluemux 把它们放到一个临时目录里并插入路径,Claude 即可作为请求的一部分 `read` 它们。
+同一个回形针也支持非图片文件 — markdown、JSON、CSV、源码,任何东西。bluemux 把它们放到一个临时目录里并插入路径,Codex 即可作为请求的一部分读取它们。
 
-这是分享 Claude 自己拿不到的东西最简单的方式,比如从另一台机器粘贴的堆栈跟踪,或来自不同项目的配置文件。
+这是分享 Codex 自己拿不到的东西最简单的方式,比如从另一台机器粘贴的堆栈跟踪,或来自不同项目的配置文件。
 
 ## 移动端友好
 
@@ -55,10 +53,7 @@ permalink: /zh-CN/docs/quick-prompts-attachments/index.html
 
 ## 消息历史
 
-你在工作区里发的每条提示都按工作区记录了历史。要重用一条:
-
-- 在空的输入栏里按 <kbd>↑</kbd> 翻看最近的消息
-- 或者打开 **历史** 选择器进行搜索
+你在工作区里发的每条提示都按工作区记录了历史。要重用一条,打开 **消息历史** 选择器,在可搜索的列表里挑选。
 
 历史项可在选择器里删除。历史与其他工作区数据一起存在 `~/.bluemux/`,从不离开本机。
 
@@ -69,11 +64,10 @@ permalink: /zh-CN/docs/quick-prompts-attachments/index.html
 | <kbd>⌘I</kbd> | 在会话视图任意位置聚焦输入框 |
 | <kbd>Enter</kbd> | 发送 |
 | <kbd>⇧Enter</kbd> | 插入换行 |
-| <kbd>Esc</kbd> | Claude 忙时,发送 interrupt |
-| <kbd>↑</kbd> | 向后翻消息历史(输入框为空时) |
+| <kbd>Esc</kbd> | 离开输入栏并聚焦终端 |
 
 ## 下一步
 
-- **[实时会话视图](/bluemux/zh-CN/docs/live-session-view/)** — 你的提示和 Claude 的回复出现在哪里。
+- **[实时会话视图](/bluemux/zh-CN/docs/live-session-view/)** — 你的提示和收到的回复出现在哪里。
 - **[键盘快捷键](/bluemux/zh-CN/docs/keyboard-shortcuts/)** — 完整按键绑定表。
 - **[权限提示](/bluemux/zh-CN/docs/permission-prompts/)** — 你发送了一个需要批准的请求之后会发生什么。

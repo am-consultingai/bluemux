@@ -6,7 +6,7 @@ permalink: /docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-The sidebar and the input bar are made of small lists you can reshape — shortcut links at the bottom of the sidebar, prompt buttons above the input. The Claude tab in Settings holds CLI-level toggles for sessions you launch from the dashboard.
+The sidebar and the input bar are made of small lists you can reshape — shortcut links at the bottom of the sidebar, prompt buttons below the input bar of Codex tabs. The Claude tab in Settings holds CLI-level toggles for sessions you launch from the dashboard.
 
 ## Sidebar items
 
@@ -36,7 +36,7 @@ Built-in items (the ones bluemux ships with) only have a switch and a grip — n
 
 ## Quick prompts
 
-Settings → **Quick Prompts** tab. These are the buttons that sit above the Claude input field — single-click to send a pre-canned message.
+Settings → **Quick Prompts** tab. These are the buttons below the input bar of Codex tabs — one click puts the saved text in the input.
 
 Same pattern as sidebar items:
 
@@ -57,13 +57,9 @@ Adds `--dangerously-skip-permissions` to the `claude` command. Claude will run t
 
 This is the same flag the official CLI exposes — bluemux doesn't loosen any safety on top of it. Read [Anthropic's documentation](https://docs.anthropic.com/en/docs/claude-code/cli-reference) before turning it on. Treat it as opt-in for trusted workspaces only.
 
-### Show Terminal with Claude
+### Show Terminal with Agent
 
-When **on** (default): a Claude tab shows the live session view *and* the underlying terminal pane side-by-side, so you can drop into the shell whenever you want.
-
-When **off**: new Claude tabs open with the terminal collapsed. The session view fills the whole pane. You can still expand the terminal manually per tab; this only changes the default for newly created tabs.
-
-Use the off setting if you mostly drive Claude through the timeline view and want a cleaner default.
+This is about **Codex tabs**. When **on** (default), they show the terminal below the chat view. When **off**, new Codex tabs open with the terminal collapsed; you can still expand it per tab.
 
 ## What's next
 

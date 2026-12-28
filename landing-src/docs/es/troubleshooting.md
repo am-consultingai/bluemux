@@ -81,7 +81,7 @@ Si tmux dice "no server running", la máquina se reinició o algo mató tmux. La
 
 ### Una sesión de Claude no reanuda
 
-`autoResumeOnStartup` reejecuta el `claude --resume <uuid>` guardado para cada pestaña, pero si el correspondiente `~/.claude/projects/.../sessionId.jsonl` ya no existe (borrado, archivado, o el proyecto se movió) el resume fallará. Abre la pestaña e inicia una conversación nueva.
+Tras un reinicio del equipo, bluemux vuelve a abrir las conversaciones que inició él, no un `claude` que hayas escrito tú. Tampoco vuelve a abrir una de la que ya habías salido. Si el correspondiente `~/.claude/projects/.../sessionId.jsonl` ya no existe (borrado, archivado, o el proyecto se movió), la reanudación falla; inicia una conversación nueva.
 
 ### Mis pestañas todas muestran "unknown"
 
@@ -172,7 +172,7 @@ Borra `~/.bluemux/config.json` y reinicia. El onboarding empieza de nuevo. Espac
 
 ### Indicador de pestaña atascado en "busy" para siempre
 
-La `red de seguridad de busy atascado` pasa una pestaña silenciosamente a `idle` tras diez minutos si el proceso de Claude ha muerto. Si no quieres esperar, cierra y reabre la pestaña — eso resetea el estado local y el siguiente evento de hook continuará desde cero. Para investigar la causa raíz, ejecuta con `LOG_LEVELS=hooks=debug,status=debug`.
+Si se mató el proceso de Claude, bluemux lo nota en cosa de un minuto y borra el estado. En una pestaña Codex esto puede tardar a veces hasta diez minutos; si no quieres esperar, cierra la pestaña y abre una nueva. Para investigar la causa raíz, ejecuta con `LOG_LEVELS=hooks=debug,status=debug`.
 
 ### ¿Entra en conflicto con mi config tmux existente?
 

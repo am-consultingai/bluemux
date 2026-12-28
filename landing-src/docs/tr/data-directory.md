@@ -65,9 +65,9 @@ Her çalışma alanının üretilen çalışma alanı kimliğiyle adlandırılan
 
 | Dosya | İçerik |
 |---|---|
-| `layout.json` | Özyinelemeli panel/sekme ağacı: `tabs[]` ile yaprak `pane` düğümleri, `children[]` ve bir `ratio` ile `split` düğümleri. Her sekme tmux oturum adını (`pt-{wsId}-{paneId}-{tabId}`), önbelleğe alınmış `cliState`, `claudeSessionId`, son resume komutunu taşır. |
-| `message-history.json` | Çalışma alanı başına Claude girdi geçmişi. 500 girişle sınırlı. |
-| `claude-prompt.md` | Bu çalışma alanındaki her Claude sekmesine geçirilen `--append-system-prompt-file` içeriği. Çalışma alanı oluşturma / yeniden adlandırma / dizin değişikliğinde yeniden üretilir. |
+| `layout.json` | Özyinelemeli panel/sekme ağacı: `tabs[]` ile yaprak `pane` düğümleri, `children[]` ve bir `ratio` ile `split` düğümleri. Her sekme tmux oturum adını (`pt-{wsId}-{paneId}-{tabId}`), önbelleğe alınmış `cliState`'i ve makine yeniden başlatıldıktan sonra tekrar açılacak Claude konuşmasını taşır. |
+| `message-history.json` | Codex sekmelerindeki girdi çubuğunun çalışma alanı başına geçmişi. 500 girişle sınırlı. |
+| `claude-prompt.md` | bluemux'ın bu çalışma alanında başlattığı her Claude'a geçirilen `--append-system-prompt-file` içeriği. Çalışma alanı oluşturma / yeniden adlandırma / dizin değişikliğinde yeniden üretilir. |
 
 Diğerlerine dokunmadan o çalışma alanının düzenini varsayılan bir panele sıfırlamak için tek bir `workspaces/{wsId}/layout.json`'u silin.
 

@@ -20,10 +20,10 @@ Her sekme, bir tmux oturumuna bağlı gerçek bir shell'dir. Sekme başlığı �
 | Sonraki sekme | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | 1–9 sekmeye git | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Sekme çubuğunda bir sekmeyi sürükleyerek yeniden sıralayın. Sekme çubuğunun sonundaki **+** düğmesi <kbd>⌘T</kbd> ile aynı şablon seçiciyi açar.
+Sekme çubuğunda bir sekmeyi sürükleyerek yeniden sıralayın. Sekme çubuğunun sonundaki **+** düğmesi <kbd>⌘T</kbd> ile aynı yeni sekme menüsünü açar.
 
-{% call callout('tip', 'Terminal dışındaki şablonlar') %}
-Yeni sekme menüsü panel türü olarak **Terminal**, **Claude**, **Diff** veya **Web tarayıcı** seçmenize izin verir. Hepsi sekmedir — aynı panelde karıştırabilir, yukarıdaki kısayollarla aralarında geçiş yapabilirsiniz.
+{% call callout('tip', 'Terminalden fazlası') %}
+Yeni sekme menüsünden **Claude**, **Codex**, **Oturum listesi**, **Terminal** veya **Web Browser** seçebilirsiniz. Hepsi sekmedir — aynı panelde karıştırabilir, yukarıdaki kısayollarla aralarında geçiş yapabilirsiniz.
 {% endcall %}
 
 ## Panelleri bölme

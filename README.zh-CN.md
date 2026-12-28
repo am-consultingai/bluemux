@@ -28,7 +28,7 @@ npx bluemux@latest
 - **速率限制监控** — 显示 5 小时 / 7 天剩余额度及重置倒计时
 - **推送通知** — 任务完成或需要输入时,桌面与移动端推送提醒
 - **移动端 & 多设备** — 在手机、平板或其他桌面都能访问同一会话
-- **实时会话视图** — 无需滚动 CLI 输出,进度以时间线形式呈现
+- **沿用你正在使用的 Claude** — 在任意终端标签输入 `claude`,bluemux 就会显示其状态并向你发送通知
 
 此外
 
@@ -51,25 +51,23 @@ npx bluemux@latest
 - **工作区 & 分组** — 以工作区为单位保存 / 恢复面板布局、标签与工作目录。通过拖拽将工作区组织为分组进行管理
 - **Git 工作流** — 支持 Side-by-side / Line-by-line 切换与语法高亮,以及行内 hunk 展开、分页历史标签。可从面板直接 fetch / pull / push (含 ahead/behind 指示) — 同步失败时 (dirty worktree、冲突) 一键 Ask Claude 或 Codex
 - **内置浏览器面板** — 在终端旁嵌入浏览器查看开发结果 (Electron)。可通过 `bluemux` CLI 控制,并内置设备模拟器切换视口
-- **智能体标签** — 从新建标签菜单启动 Claude、Codex 或统一会话列表
+- **智能体** — 从新建标签菜单启动 Claude、Codex 或统一会话列表
 
 ### Claude Code 与 Codex 集成
 
 - **实时状态** — 运行中 / 等待输入指示,支持在会话间切换
-- **实时会话视图** — 消息、工具调用、任务、权限请求、thinking 区块
-- **Codex 标签** — 使用与 Claude 相同的 tmux 持久化能力启动 Codex CLI 会话
+- **终端标签中的 Claude** — 使用它自己的界面,标签与工作区上显示状态,无论以何种方式启动
+- **Codex 标签** — 聊天视图,包含消息、工具调用与权限请求,底层仍是同一个终端
 - **会话列表** — 在统一视图中浏览并恢复最近的 Claude 与 Codex 会话
 - **一键 Resume** — 直接从浏览器恢复已中断的 Claude 或 Codex 会话
-- **自动 Resume** — 服务器启动时自动恢复之前的 Claude 会话
-- **快速提示** — 注册常用提示,一键发送
-- **附件** — 在聊天输入中拖入图片,或附加文件以自动插入路径。移动端同样可用
-- **消息历史** — 复用之前的消息
+- **自动 Resume** — 系统重启后重新打开从 bluemux 启动的对话
+- **Codex 输入栏** — 快捷提示、附件与消息历史
 - **用量统计** — Claude + Codex Token、成本、按项目拆分、每日 AI 报告
 - **速率限制** — 支持的提供方的 5 小时 / 7 天剩余额度,重置倒计时
 
 ### 移动端 & 易用性
 
-- **响应式 UI** — 在手机 / 平板上使用终端与时间线
+- **响应式 UI** — 在手机 / 平板上使用完整终端
 - **PWA** — 添加到主屏幕,体验接近原生应用
 - **Web Push** — 关闭标签也能接收通知
 - **多设备同步** — 工作区变更实时同步
@@ -93,7 +91,7 @@ npx bluemux@latest
 - [Node.js](https://nodejs.org/) 20+
 - [tmux](https://github.com/tmux/tmux)
 
-Claude 标签需要。安装 Claude Code,并在启动 Claude 标签前登录:
+使用 Claude 时需要。安装 Claude Code,并在启动前登录:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -207,8 +205,8 @@ tailscale serve --bg off 28022
 ┌─────────────────────────────────────────────────────────────┐
 │  Browser                                                    │
 │  ┌───────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐   │
-│  │  xterm.js │ │ Timeline  │ │ Status   │ │ Multi-device│   │
-│  │  Terminal │ │           │ │          │ │ Sync        │   │
+│  │  xterm.js │ │ Chat view │ │ Status   │ │ Multi-device│   │
+│  │  Terminal │ │ (Codex)   │ │          │ │ Sync        │   │
 │  └─────┬─────┘ └─────┬─────┘ └────┬─────┘ └──────┬──────┘   │
 └────────┼─────────────┼────────────┼──────────────┼──────────┘
          │ws           │ws          │ws            │ws
@@ -218,8 +216,8 @@ tailscale serve --bg off 28022
 │  Node.js Server (:28022)                                     │
 │  ┌──────────┐  ┌───────────────┐  ┌─────────────────────┐   │
 │  │ node-pty │  │ JSONL Watcher │  │ Status Manager      │   │
-│  │ PTY↔WS   │  │ File watch →  │  │ Process tree +      │   │
-│  │ Binary   │  │ Parse → Send  │  │ JSONL tail analysis │   │
+│  │ PTY↔WS   │  │ File watch →  │  │ Session files +     │   │
+│  │ Binary   │  │ Parse → Send  │  │ hooks               │   │
 │  └────┬─────┘  └───────┬───────┘  └──────────┬──────────┘   │
 └───────┼────────────────┼─────────────────────┼──────────────┘
         ▼                ▼                     ▼
@@ -237,13 +235,13 @@ tailscale serve --bg off 28022
 
 **终端 I/O** — xterm.js 通过 WebSocket 连接 node-pty,node-pty 再接入 tmux 会话。使用二进制协议处理 stdin / stdout / resize 并进行背压控制。
 
-**状态检测** — 智能体事件 hook 通过 HTTP POST 立即推送更新。Claude Code 使用 `SessionStart`、`Stop`、`Notification`;Codex 使用 `SessionStart`、`UserPromptSubmit`、`PreToolUse`、`PostToolUse`、`Stop`、`PermissionRequest`。每 5–15 秒轮询一次进程树,并分析 JSONL 文件末尾 8KB。
+**状态检测** — 对于 Claude,bluemux 读取 Claude Code 写入 `~/.claude/sessions/` 的会话文件,因此也能识别你自己输入的 `claude`。较旧的版本以及 Codex 通过 hook 上报。每 30–60 秒检查一次,修正遗漏的变化。
 
-**时间线** — 监听 `~/.claude/projects/` 与 `~/.codex/sessions/` 下的 JSONL 会话日志,文件变化时解析新行并将结构化条目流式传送到浏览器。
+**Codex 聊天视图** — 监听 `~/.codex/sessions/` 下的 JSONL 会话日志,文件变化时解析新行并将结构化条目流式传送到浏览器。
 
 **tmux 隔离** — 使用专用的 `purple` socket,与现有 tmux 完全隔离。无前缀键,无状态栏。
 
-**自动恢复** — 服务器启动时通过 `claude --resume {sessionId}` 恢复之前的 Claude 会话。Codex 会话可从会话列表恢复,也可使用 `codex resume {sessionId}`。
+**自动恢复** — 系统重启后通过 `claude --resume {sessionId}` 重新打开从 bluemux 启动的 Claude 对话。Codex 会话可从会话列表恢复,也可使用 `codex resume {sessionId}`。
 
 ## License
 

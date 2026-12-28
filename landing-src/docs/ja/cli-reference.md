@@ -68,7 +68,9 @@ HOST=all bluemux     # どこからでもバインド
 | 値 | パネル |
 |---|---|
 | `terminal` | 素のシェル |
-| `claude-code` | `claude` がすでに動作しているシェル |
+| `claude-code` | `claude` がすでに動作しているターミナルタブ |
+| `codex-cli` | Codex タブ |
+| `agent-sessions` | 最近の Claude と Codex セッションの一覧 |
 | `web-browser` | 組み込みブラウザ (Electron のみ) |
 | `diff` | Git diff パネル |
 
@@ -92,7 +94,7 @@ HOST=all bluemux     # どこからでもバインド
 # ワークスペースを見つける
 bluemux workspaces
 
-# ワークスペース ws-MMKl07 に Claude タブを作成
+# ワークスペース ws-MMKl07 の新しいタブで Claude を起動
 bluemux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
 
 # プロンプトを送る (TAB_ID は `tab list` から)

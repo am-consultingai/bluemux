@@ -81,7 +81,7 @@ PORT=9000 bluemux
 
 ### 一个 Claude 会话拒绝 resume
 
-`autoResumeOnStartup` 会为每个标签重跑保存的 `claude --resume <uuid>`,但如果对应的 `~/.claude/projects/.../sessionId.jsonl` 已经不存在(被删、归档,或者项目搬走了),resume 会失败。打开标签开新对话即可。
+系统重启后,bluemux 会重新打开由它启动的对话,而不会重新打开你自己输入的 `claude`。你之前已经退出的对话也不会重新打开。如果对应的 `~/.claude/projects/.../sessionId.jsonl` 已经不存在(被删、归档,或者项目搬走了),resume 会失败;开新对话即可。
 
 ### 我的标签全显示 "unknown"
 
@@ -172,7 +172,7 @@ Caddy:WebSocket 转发是默认行为;直接 `reverse_proxy 127.0.0.1:28022` 即
 
 ### 标签指示器永久卡在 "busy"
 
-`busy 卡死兜底` 会在 Claude 进程死了之后约 10 分钟将标签静默翻到 `idle`。如果不想等,关闭并重新打开该标签 — 这会重置本地状态,下一个 hook 事件会从干净状态恢复。要做根因排查,跑 `LOG_LEVELS=hooks=debug,status=debug`。
+如果 Claude 被杀掉,bluemux 会在大约一分钟内发现并清除状态。在 Codex 标签里,偶尔可能需要长达十分钟;如果不想等,关闭该标签并打开一个新的。要做根因排查,跑 `LOG_LEVELS=hooks=debug,status=debug`。
 
 ### 它会跟我现有的 tmux 配置冲突吗?
 

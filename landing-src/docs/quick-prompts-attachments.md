@@ -1,33 +1,31 @@
 ---
 title: Quick prompts & attachments
-description: A saved prompt library, drag-drop images, file attachments, and a reusable message history — all from the input bar at the bottom of the timeline.
-eyebrow: Claude Code
+description: A saved prompt library, drag-drop images, file attachments, and a reusable message history — all from the input bar of Codex tabs.
+eyebrow: Codex
 permalink: /docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-The input bar under the timeline is more than a textarea. It's where saved prompts, attachments, and message history live, so the things you type ten times a day stop costing you ten typings a day.
+This page is about **Codex tabs**. Claude runs in a terminal tab and has its own input; on a desktop you can drop images onto that terminal.
+
+The input bar under the chat view is more than a textarea. It's where saved prompts, attachments, and message history live, so the things you type ten times a day stop costing you ten typings a day.
 
 ## Quick prompts
 
-Quick prompts are short, named entries stored in `~/.bluemux/quick-prompts.json`. They appear as chips above the input bar — one click sends the prompt as if you typed it.
+Quick prompts are short, named entries stored in `~/.bluemux/quick-prompts.json`. They appear as chips below the input bar — one click puts the prompt in the input, ready to send.
 
 Two built-ins ship out of the box and can be disabled at any time:
 
-- **Commit** — runs `/commit-commands:commit`
-- **Simplify** — runs `/simplify`
+- **Commit**
+- **Simplify**
 
 Add your own from **Settings → Quick prompts**:
 
 1. Click **Add prompt**.
-2. Give it a name (the chip label) and a body (what gets sent).
+2. Give it a name (the chip label) and a body (the text to insert).
 3. Drag to reorder. Toggle off to hide without deleting.
 
-Anything you type in the body is sent verbatim — including slash commands, multi-line prompts, or templated requests like "Explain the file open in the editor and suggest one improvement."
-
-{% call callout('tip', 'Slash commands count') %}
-Quick prompts work nicely as one-click triggers for Claude Code slash commands. A "Review this PR" chip pointing at `/review` saves a few keystrokes every time.
-{% endcall %}
+Anything you type in the body is inserted as is — including multi-line prompts or templated requests like "Explain the file open in the editor and suggest one improvement."
 
 ## Drag and drop images
 
@@ -43,9 +41,9 @@ A thumbnail strip appears above the input while attachments are pending. Each th
 
 ## Other file attachments
 
-The same paperclip works for non-image files too — markdown, JSON, CSV, source files, anything. bluemux puts them in a temp directory and inserts the path so Claude can `read` them as part of the request.
+The same paperclip works for non-image files too — markdown, JSON, CSV, source files, anything. bluemux puts them in a temp directory and inserts the path so Codex can read them as part of the request.
 
-This is the easiest way to share something Claude can't reach by itself, like a stack trace pasted from another machine or a config file from a different project.
+This is the easiest way to share something Codex can't reach by itself, like a stack trace pasted from another machine or a config file from a different project.
 
 ## Mobile-friendly
 
@@ -55,10 +53,7 @@ The input bar reflows for narrow screens — the chips become a horizontal scrol
 
 ## Message history
 
-Every prompt you've sent in a workspace is kept in a per-workspace history. To reuse one:
-
-- Press <kbd>↑</kbd> in an empty input bar to step through recent messages
-- Or open the **History** picker for a searchable list
+Every prompt you've sent in a workspace is kept in a per-workspace history. To reuse one, open the **History** picker, a searchable list.
 
 Old entries can be deleted from the picker. History is stored alongside other workspace data under `~/.bluemux/`, never sent off-machine.
 
@@ -69,11 +64,10 @@ Old entries can be deleted from the picker. History is stored alongside other wo
 | <kbd>⌘I</kbd> | Focus the input from anywhere in the session view |
 | <kbd>Enter</kbd> | Send |
 | <kbd>⇧Enter</kbd> | Insert a newline |
-| <kbd>Esc</kbd> | While Claude is busy, send an interrupt |
-| <kbd>↑</kbd> | Step back through message history (when empty) |
+| <kbd>Esc</kbd> | Leave the input bar and focus the terminal |
 
 ## What's next
 
-- **[Live session view](/bluemux/docs/live-session-view/)** — where your prompts and Claude's replies show up.
+- **[Live session view](/bluemux/docs/live-session-view/)** — where your prompts and the replies show up.
 - **[Keyboard shortcuts](/bluemux/docs/keyboard-shortcuts/)** — the full binding table.
 - **[Permission prompts](/bluemux/docs/permission-prompts/)** — what happens after you send a request that needs approval.

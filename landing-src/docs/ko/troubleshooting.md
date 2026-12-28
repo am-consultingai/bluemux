@@ -81,7 +81,7 @@ tmux가 "no server running"이라면 호스트가 재부팅됐거나 tmux가 죽
 
 ### Claude 세션이 resume되지 않아요
 
-`autoResumeOnStartup`이 각 탭의 저장된 `claude --resume <uuid>`를 다시 실행하지만, 대응되는 `~/.claude/projects/.../sessionId.jsonl`이 더 이상 없으면(삭제, 아카이브, 프로젝트 이동) resume이 실패합니다. 탭을 열어 새 대화를 시작하세요.
+재부팅 후 bluemux는 자신이 시작한 대화를 다시 열지만, 직접 입력한 `claude`는 다시 열지 않습니다. 재부팅 전에 이미 종료한 대화도 다시 열지 않습니다. 대응되는 `~/.claude/projects/.../sessionId.jsonl`이 더 이상 없으면(삭제, 아카이브, 프로젝트 이동) resume이 실패하니 새 대화를 시작하세요.
 
 ### 모든 탭이 "unknown" 상태입니다
 
@@ -172,7 +172,7 @@ Caddy는 WebSocket 포워딩이 기본이므로 `reverse_proxy 127.0.0.1:28022`�
 
 ### 탭 인디케이터가 영원히 "busy"에서 멈춰요
 
-`busy stuck safety net`이 Claude 프로세스가 죽었다면 10분 후 조용히 `idle`로 전환합니다. 기다리기 싫다면 탭을 닫았다 다시 열어 로컬 상태를 리셋하세요 — 다음 훅 이벤트가 깨끗한 상태에서 재개됩니다. 근본 원인 추적은 `LOG_LEVELS=hooks=debug,status=debug`로 실행하세요.
+Claude가 강제 종료되면 bluemux가 1분 정도 안에 알아채고 상태를 지웁니다. Codex 탭에서는 드물게 최대 10분까지 걸릴 수 있습니다. 기다리기 싫다면 탭을 닫고 새 탭을 여세요. 근본 원인 추적은 `LOG_LEVELS=hooks=debug,status=debug`로 실행하세요.
 
 ### 기존 tmux 설정과 충돌하나요?
 
