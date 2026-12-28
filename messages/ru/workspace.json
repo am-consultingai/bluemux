@@ -1,15 +1,20 @@
 {
-  "add": "Добавить рабочее пространство",
+  "newTitle": "Новое рабочее пространство",
+  "folder": "Папка",
+  "folderHint": "Tab дополняет имя, Enter открывает там Claude.",
+  "folderHintTouch": "Нажмите на папку, чтобы войти в неё.",
+  "folderMissing": "Такой папки нет",
+  "folderNoMatch": "Ни одна папка так не начинается",
+  "folderUnreachable": "Папка сейчас недоступна",
+  "folderMore": "Подходят и другие папки. Продолжайте ввод.",
+  "recent": "Недавняя",
+  "openTerminal": "Открыть терминал",
+  "openClaude": "Открыть Claude",
   "editTitle": "Изменить рабочее пространство",
   "namePlaceholder": "Введите имя рабочего пространства",
-  "projectDirectory": "Каталог проекта",
-  "directoryPlaceholder": "Введите путь к каталогу",
-  "validating": "Проверка...",
-  "addButton": "Добавить",
   "fetchError": "Не удалось загрузить рабочие области",
   "createFailed": "Не удалось создать рабочую область",
   "deleteFailed": "Не удалось удалить",
   "renameFailed": "Не удалось переименовать",
-  "reorderFailed": "Не удалось изменить порядок",
-  "validateFailed": "Не удалось проверить"
+  "reorderFailed": "Не удалось изменить порядок"
 }

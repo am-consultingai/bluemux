@@ -96,6 +96,8 @@ export interface IWorkspacesData {
   workspaces: IWorkspace[];
   groups?: IWorkspaceGroup[];
   activeWorkspaceId?: string;
+  /** Folders workspaces were created in, newest first. */
+  recentDirectories?: string[];
   sidebarCollapsed: boolean;
   sidebarWidth: number;
   updatedAt: string;

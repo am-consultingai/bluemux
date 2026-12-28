@@ -1,15 +1,20 @@
 {
-  "add": "ワークスペースを追加",
+  "newTitle": "新しいワークスペース",
+  "folder": "フォルダ",
+  "folderHint": "Tab で名前を補完、Enter でそこに Claude を開きます。",
+  "folderHintTouch": "フォルダをタップすると中に入ります。",
+  "folderMissing": "このフォルダは存在しません",
+  "folderNoMatch": "この名前で始まるフォルダはありません",
+  "folderUnreachable": "現在このフォルダにアクセスできません",
+  "folderMore": "一致するフォルダがほかにもあります。続けて入力してください。",
+  "recent": "最近使用",
+  "openTerminal": "ターミナルを開く",
+  "openClaude": "Claude を開く",
   "editTitle": "ワークスペースを編集",
   "namePlaceholder": "ワークスペース名を入力",
-  "projectDirectory": "プロジェクトディレクトリ",
-  "directoryPlaceholder": "ディレクトリパスを入力",
-  "validating": "確認中...",
-  "addButton": "追加",
   "fetchError": "ワークスペース一覧を読み込めません",
   "createFailed": "ワークスペースを作成できません",
   "deleteFailed": "削除できません",
   "renameFailed": "名前変更に失敗しました",
-  "reorderFailed": "並び替えに失敗しました",
-  "validateFailed": "検証できません"
+  "reorderFailed": "並び替えに失敗しました"
 }

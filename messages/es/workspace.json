@@ -1,15 +1,20 @@
 {
-  "add": "Añadir espacio de trabajo",
+  "newTitle": "Nuevo espacio de trabajo",
+  "folder": "Carpeta",
+  "folderHint": "Tab completa el nombre, Enter abre Claude ahí.",
+  "folderHintTouch": "Toca una carpeta para entrar en ella.",
+  "folderMissing": "Esta carpeta no existe",
+  "folderNoMatch": "Ninguna carpeta empieza así",
+  "folderUnreachable": "No se puede acceder a la carpeta en este momento",
+  "folderMore": "Hay más carpetas que coinciden. Sigue escribiendo.",
+  "recent": "Reciente",
+  "openTerminal": "Abrir terminal",
+  "openClaude": "Abrir Claude",
   "editTitle": "Editar espacio de trabajo",
   "namePlaceholder": "Introduce el nombre del espacio de trabajo",
-  "projectDirectory": "Directorio del proyecto",
-  "directoryPlaceholder": "Introduce la ruta del directorio",
-  "validating": "Validando...",
-  "addButton": "Añadir",
   "fetchError": "No se pudieron cargar los espacios de trabajo",
   "createFailed": "No se pudo crear el espacio de trabajo",
   "deleteFailed": "No se pudo eliminar",
   "renameFailed": "Error al renombrar",
-  "reorderFailed": "Error al reordenar",
-  "validateFailed": "No se pudo validar"
+  "reorderFailed": "Error al reordenar"
 }

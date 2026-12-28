@@ -3,11 +3,11 @@ import { useRouter } from 'next/router';
 import AppHeader from '@/components/layout/app-header';
 import MobileNavigationSheet from '@/components/features/mobile/mobile-navigation-sheet';
 import MobileWorkspaceTabBar from '@/components/features/mobile/mobile-workspace-tab-bar';
+import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
 import { navigateToTab } from '@/hooks/use-layout';
 import SettingsDialog from '@/components/features/workspace/settings-dialog';
-import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import type { ILayoutData, IPaneNode } from '@/types/terminal';
 
 interface IMobileLayoutProps {
@@ -27,7 +27,6 @@ const MobileLayout = ({ children }: IMobileLayoutProps) => {
   const storeWorkspaceId = useLayoutStore((s) => s.workspaceId);
   const pendingFocusTabId = useLayoutStore((s) => s.pendingFocusTabId);
 
-  const registeredSelectWorkspace = useMobileLayoutActions((s) => s.onSelectWorkspace);
 
   const [layoutCache, setLayoutCache] = useState<Record<string, ILayoutData>>({});
 
@@ -123,15 +122,6 @@ const MobileLayout = ({ children }: IMobileLayoutProps) => {
   const activePaneId = pendingPane ? pendingPane.id : derivedPaneId;
   const activeTabId = pendingPane ? pendingFocusTabId : derivedTabId;
 
-  const defaultSelectWorkspace = useCallback(
-    (workspaceId: string) => {
-      useWorkspaceStore.getState().switchWorkspace(workspaceId);
-    },
-    [],
-  );
-
-  const onSelectWorkspace = registeredSelectWorkspace ?? defaultSelectWorkspace;
-
   const handleSelectSurface = useCallback(
     (workspaceId: string, paneId: string, tabId: string) => {
       setMenuOpen(false);
@@ -146,13 +136,10 @@ const MobileLayout = ({ children }: IMobileLayoutProps) => {
     [router.pathname],
   );
 
-  const handleCreateWorkspace = useCallback(async () => {
-    const ws = await useWorkspaceStore.getState().createWorkspace('');
-    if (ws) {
-      setMenuOpen(false);
-      onSelectWorkspace(ws.id);
-    }
-  }, [onSelectWorkspace]);
+  const handleCreateWorkspace = useCallback(() => {
+    setMenuOpen(false);
+    openNewWorkspaceDialog();
+  }, []);
 
   return (
     <>
