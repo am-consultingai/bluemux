@@ -227,10 +227,10 @@ tmux sends the title in the format `"#{pane_current_command}|#{pane_current_path
 | `getSessionCwd(session)` | `lib/tmux.ts` | Get current working directory |
 | `getSessionPanePid(session)` | `lib/tmux.ts` | Get the pane's shell PID |
 | `checkTerminalProcess(session)` | `lib/tmux.ts` | Safe shell check (used before resume) |
-| `isClaudeRunning(panePid)` | `lib/session-detection.ts` | Check whether a Claude process is running under the pane |
-| `detectActiveSession(panePid)` | `lib/session-detection.ts` | Detect Claude sessions (`active`/`none`/`not-installed`) |
-| `watchSessionsDir(panePid, cb)` | `lib/session-detection.ts` | Watch for session start/stop |
-| `isProcessRunning(pid)` | `lib/session-detection.ts` | Check whether a PID is alive |
+| `isClaudeRunning(panePid)` | `lib/providers/claude/session-detection.ts` | Check whether a Claude process is running under the pane |
+| `detectActiveSession(panePid)` | `lib/providers/claude/session-detection.ts` | Detect Claude sessions (`active`/`none`/`not-installed`) |
+| `watchSessionsDir(panePid, cb)` | `lib/providers/claude/session-detection.ts` | Watch for session start/stop |
+| `isProcessRunning(pid)` | `lib/providers/claude/session-detection.ts` | Check whether a PID is alive |
 
 ```
 ✅ Use existing functions:

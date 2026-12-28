@@ -1,7 +1,6 @@
 {
   "noMessage": "(нет сообщений)",
   "newSessionTitle": "(новая сессия)",
-  "sessionLabel": "Сессия: {message}",
   "turnCount": "{count} обменов",
   "justNow": "только что",
   "minutesAgo": "{count} мин. назад",
@@ -12,11 +11,7 @@
   "monthsAgo": "{count} мес. назад",
   "yearsAgo": "{count} г. назад",
   "empty": {
-    "closeLabel": "Закрыть",
-    "noSession": "Нет сессий",
-    "startNewSession": "Запустите claude в терминале,{br}чтобы начать новую сессию",
-    "newConversation": "Новая беседа",
-    "close": "Закрыть"
+    "noSession": "Нет сессий"
   },
   "meta": {
     "message": "Сообщения",

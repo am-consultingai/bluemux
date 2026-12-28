@@ -10,7 +10,6 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import { useRouter } from 'next/router';
 import useSidebarItems from '@/hooks/use-sidebar-items';
@@ -28,6 +27,7 @@ import {
 import type { IWorkspace, IWorkspaceGroup, IPaneNode, ITab, TPanelType } from '@/types/terminal';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import useTabStore, { selectWorkspacePortsLabel } from '@/hooks/use-tab-store';
+import { isAgentTab } from '@/lib/is-agent-tab';
 import { formatTabTitle } from '@/lib/tab-title';
 import ProcessIcon from '@/components/icons/process-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
@@ -156,9 +156,9 @@ const MobileNavigationSheet = ({
   const getTabProcess = (tab: ITab) => tabs[tab.id]?.currentProcess;
 
   const getTabAgentSummary = (tab: ITab, panelType: TPanelType): string | null => {
-    if (panelType !== 'claude-code' && panelType !== 'codex-cli') return null;
-
     const liveState = tabs[tab.id];
+    if (!isAgentTab(panelType, liveState?.liveAgent)) return null;
+
     const clean = (value: string | null | undefined): string | null => {
       const text = value?.trim();
       return text ? text : null;
@@ -167,14 +167,7 @@ const MobileNavigationSheet = ({
     const liveSummary = clean(liveState?.agentSummary);
     if (liveSummary) return liveSummary;
 
-    const agentSummary =
-      tab.agentState &&
-      ((panelType === 'claude-code' && tab.agentState.providerId === 'claude') ||
-        (panelType === 'codex-cli' && tab.agentState.providerId === 'codex'))
-        ? clean(tab.agentState.summary)
-        : null;
-    return agentSummary
-      ?? clean(panelType === 'claude-code' ? tab.claudeSummary : null)
+    return clean(panelType === 'codex-cli' && tab.agentState?.providerId === 'codex' ? tab.agentState.summary : null)
       ?? clean(liveState?.lastUserMessage)
       ?? clean(tab.lastUserMessage);
   };
@@ -219,9 +212,7 @@ const MobileNavigationSheet = ({
             panelType={panelType}
           />
           <span className="mt-0.5 flex w-4 shrink-0 items-center justify-center">
-            {panelType === 'claude-code' ? (
-              <ClaudeCodeIcon size={16} />
-            ) : panelType === 'codex-cli' ? (
+            {panelType === 'codex-cli' ? (
               <OpenAIIcon size={16} className="text-foreground" />
             ) : panelType === 'web-browser' ? (
               <Globe size={14} className="text-muted-foreground" />

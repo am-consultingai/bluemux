@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import useTabStore from '@/hooks/use-tab-store';
-import { getAgentPanelTypeFromProvider, isAgentPanel, isAgentRunning, tryAgentSwitch } from '@/lib/agent-switch-lock';
+import { getPanelProvider, isAgentPanel, isAgentRunning, tryAgentSwitch } from '@/lib/agent-switch-lock';
 import { applyAgentCheckResult, type IAgentCheckResponse } from '@/lib/agent-check';
 import { cn } from '@/lib/utils';
 import type { TPanelType } from '@/types/terminal';
 
 type TModeButton = {
-  type: Extract<TPanelType, 'terminal' | 'claude-code' | 'codex-cli'>;
+  type: 'terminal' | 'codex-cli' | 'claude';
   label: string;
   startAction?: boolean;
 };
@@ -24,26 +24,19 @@ const getButtonLabel = (mode: TModeButton) =>
   mode.startAction ? `Start ${mode.label}` : mode.label;
 
 const getAgentLabel = (panelType: TPanelType): string => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli') return 'Chat';
+  if (panelType === 'codex-cli') return 'Chat';
   return 'Terminal';
 };
 
 const processMatchesAgent = (panelType: TPanelType | undefined, process: string | undefined): boolean => {
   if (!process) return false;
   const normalized = process.toLowerCase();
-  if (panelType === 'claude-code') return normalized === 'claude';
   if (panelType === 'codex-cli') return normalized === 'codex';
   return false;
 };
 
-const providerForPanelType = (panelType: TPanelType): 'claude' | 'codex' | undefined => {
-  if (panelType === 'claude-code') return 'claude';
-  if (panelType === 'codex-cli') return 'codex';
-  return undefined;
-};
-
 const getCurrentMode = (panelType: TPanelType): TModeButton => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli') {
+  if (panelType === 'codex-cli') {
     return { type: panelType, label: getAgentLabel(panelType) };
   }
   return { type: 'terminal', label: 'Terminal' };
@@ -58,17 +51,17 @@ const AgentModeSwitcher = ({
 }: IAgentModeSwitcherProps) => {
   const [open, setOpen] = useState(false);
   const tabEntry = useTabStore((s) => s.tabs[tabId]);
-  const runtimeAgentPanelType = getAgentPanelTypeFromProvider(tabEntry?.agentProviderId);
-  const hasDetectedAgent = !!runtimeAgentPanelType
+  const runningProviderId = tabEntry?.agentProviderId;
+  const hasDetectedCodex = runningProviderId === 'codex'
     && (
       tabEntry?.agentProcess === true
       || isAgentRunning(tabEntry?.cliState)
-      || processMatchesAgent(runtimeAgentPanelType, tabEntry?.currentProcess)
+      || processMatchesAgent('codex-cli', tabEntry?.currentProcess)
     );
   const visibleAgentPanelType = isAgentPanel(panelType)
     ? panelType
-    : hasDetectedAgent && runtimeAgentPanelType === 'codex-cli'
-      ? runtimeAgentPanelType
+    : hasDetectedCodex
+      ? 'codex-cli'
       : undefined;
   const currentMode = getCurrentMode(panelType);
   const modeButtons: TModeButton[] = [
@@ -79,7 +72,7 @@ const AgentModeSwitcher = ({
           label: getAgentLabel(visibleAgentPanelType),
         }]
       : [
-          { type: 'claude-code' as const, label: 'Claude', startAction: true },
+          { type: 'claude' as const, label: 'Claude', startAction: true },
           { type: 'codex-cli' as const, label: 'Codex', startAction: true },
         ]),
   ];
@@ -108,23 +101,21 @@ const AgentModeSwitcher = ({
       setOpen(false);
       return;
     }
-    const opensNewTab = mode.type === 'claude-code';
-    if (!opensNewTab && !tryAgentSwitch({
+    if (mode.type !== 'claude' && !tryAgentSwitch({
       current: panelType,
       target: mode.type,
       cliState: tabEntry?.cliState,
       agentProcess: tabEntry?.agentProcess,
-      runningAgentPanelType: runtimeAgentPanelType,
+      runningProviderId,
     })) return;
     setOpen(false);
     if (mode.type === 'terminal' && isAgentPanel(panelType)) {
       useTabStore.getState().setDetectedAgent(tabId, {
         running: true,
-        providerId: providerForPanelType(panelType),
-        panelType,
+        providerId: getPanelProvider(panelType),
       });
     }
-    if (mode.startAction && (mode.type === 'claude-code' || mode.type === 'codex-cli')) {
+    if (mode.type === 'claude' || mode.startAction) {
       window.dispatchEvent(new CustomEvent('bluemux-start-agent', {
         detail: {
           paneId,

@@ -191,8 +191,8 @@ const MobileCodexPanel = ({
       try {
         const res = await fetch(`/api/check-agent?session=${sessionName}`);
         if (!res.ok) return;
-        const data = await res.json() as { running?: boolean; providerPanelType?: unknown; checkedAt?: number };
-        if (stopped || data.running !== true || data.providerPanelType !== 'codex-cli') return;
+        const data = await res.json() as { running?: boolean; providerId?: unknown; checkedAt?: number };
+        if (stopped || data.running !== true || data.providerId !== 'codex') return;
         useTabStore.getState().setAgentProcess(
           tabId,
           true,
@@ -358,9 +358,7 @@ const MobileCodexPanel = ({
         <WebInputBar
           tabId={tabId}
           wsId={wsId}
-          sessionName={sessionName}
           agentSessionId={codexSessionId}
-          provider="codex"
           cliState={cliState}
           sendStdin={sendStdin}
           terminalWsConnected={terminalWsConnected}

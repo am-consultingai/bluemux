@@ -1,7 +1,5 @@
-import type { TPanelType } from '@/types/terminal';
 import useTabStore from '@/hooks/use-tab-store';
-
-export type TAgentPanelType = Extract<TPanelType, 'claude-code' | 'codex-cli'>;
+import { isAgentProviderId } from '@/lib/agent-switch-lock';
 
 export interface IAgentCheckResponse {
   running?: boolean;
@@ -10,7 +8,6 @@ export interface IAgentCheckResponse {
   resumable?: unknown;
   providerId?: unknown;
   providerDisplayName?: unknown;
-  providerPanelType?: unknown;
 }
 
 export interface IAgentCheckOutcome {
@@ -18,24 +15,20 @@ export interface IAgentCheckOutcome {
   checkedAt: number;
 }
 
-export const isAgentPanelType = (value: unknown): value is TAgentPanelType =>
-  value === 'claude-code' || value === 'codex-cli';
+export const isAgentSeen = (data: IAgentCheckResponse): boolean =>
+  data.running === true && isAgentProviderId(data.providerId);
 
 export const applyAgentCheckResult = (
   tabId: string,
   data: IAgentCheckResponse,
 ): IAgentCheckOutcome => {
   const checkedAt = typeof data.checkedAt === 'number' ? data.checkedAt : Date.now();
-  if (data.running === true && isAgentPanelType(data.providerPanelType)) {
-    const providerId = typeof data.providerId === 'string' && data.providerId
-      ? data.providerId
-      : data.providerPanelType === 'codex-cli' ? 'codex' : 'claude';
+  if (data.running === true && isAgentProviderId(data.providerId)) {
     const detectedSessionId = typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : undefined;
     useTabStore.getState().setDetectedAgent(tabId, {
       running: true,
       checkedAt,
-      providerId,
-      panelType: data.providerPanelType,
+      providerId: data.providerId,
       ...(detectedSessionId !== undefined ? { sessionId: detectedSessionId } : {}),
     });
     return { running: true, checkedAt };

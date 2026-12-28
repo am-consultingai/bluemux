@@ -5,7 +5,6 @@
   "reconnecting": "已斷線，重新連線中...",
   "connectionFailed": "連線失敗",
   "installClaude": "安裝 Claude Code",
-  "installClaudeHint": "找不到 ~/.claude 目錄。",
   "emptyRunning": "輸入訊息後將顯示時間軸",
   "notRunningTitle": "Claude Code 未執行",
   "notRunningHint": "在目前的終端機中啟動 Claude Code",

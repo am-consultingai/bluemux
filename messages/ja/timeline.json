@@ -5,7 +5,6 @@
   "reconnecting": "切断されました。再接続中...",
   "connectionFailed": "接続に失敗しました",
   "installClaude": "Claude Codeをインストール",
-  "installClaudeHint": "~/.claudeディレクトリが見つかりません。",
   "emptyRunning": "メッセージを入力するとタイムラインが表示されます",
   "notRunningTitle": "Claude Codeが実行されていません",
   "notRunningHint": "現在のターミナルで",

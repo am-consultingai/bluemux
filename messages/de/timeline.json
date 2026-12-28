@@ -5,7 +5,6 @@
   "reconnecting": "Verbindung getrennt. Verbindung wird wiederhergestellt...",
   "connectionFailed": "Verbindung fehlgeschlagen",
   "installClaude": "Claude Code installieren",
-  "installClaudeHint": "Verzeichnis ~/.claude nicht gefunden.",
   "emptyRunning": "Die Timeline erscheint, wenn du eine Nachricht eingibst",
   "notRunningTitle": "Claude Code läuft nicht",
   "notRunningHint": "Starte Claude Code im aktuellen",

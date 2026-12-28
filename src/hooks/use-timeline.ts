@@ -24,8 +24,7 @@ export interface ITimelineSyncState {
 interface IUseTimelineOptions {
   sessionName: string;
   agentSessionId?: string | null;
-  claudeSessionId?: string | null;
-  panelType?: 'claude-code' | 'codex-cli';
+  panelType: 'codex-cli';
   enabled: boolean;
   resumeCallbacks?: IResumeCallbacks;
   onSync?: (state: ITimelineSyncState) => void;
@@ -62,7 +61,6 @@ interface IUseTimelineReturn {
 const useTimeline = ({
   sessionName,
   agentSessionId,
-  claudeSessionId,
   panelType,
   enabled,
   resumeCallbacks,
@@ -375,7 +373,6 @@ const useTimeline = ({
   const { status: wsStatus, reconnect, sendResume } = useTimelineWebSocket({
     sessionName,
     agentSessionId,
-    claudeSessionId,
     panelType,
     enabled,
     onInit: handleInit,

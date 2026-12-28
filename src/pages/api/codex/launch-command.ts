@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { codexProvider } from '@/lib/providers/codex';
-import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { getActiveWorkspaceId } from '@/lib/workspace-store';
 import { createLogger } from '@/lib/logger';
 
@@ -22,7 +22,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const workspaceId = bodyWorkspaceId ?? await getActiveWorkspaceId();
 
   try {
-    const availability = await checkAgentAvailabilityForPanelType(codexProvider.panelType);
+    const availability = await checkAgentAvailability(codexProvider);
     if (!availability.ok) {
       return res.status(availability.status).json(toAgentAvailabilityError(availability));
     }

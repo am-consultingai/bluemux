@@ -704,7 +704,7 @@ export const handleTimelineConnection = async (ws: WebSocket, request: IncomingM
     return;
   }
 
-  const panelType = url.searchParams.get('panelType') ?? 'claude-code';
+  const panelType = url.searchParams.get('panelType') ?? undefined;
   const provider = getProviderByPanelType(panelType);
   if (!provider) {
     ws.close(1008, 'Unknown panel type');
@@ -787,7 +787,7 @@ export const handleTimelineConnection = async (ws: WebSocket, request: IncomingM
     cleanup(conn);
   });
 
-  const hintSessionId = url.searchParams.get('agentSessionId') ?? url.searchParams.get('claudeSessionId');
+  const hintSessionId = url.searchParams.get('agentSessionId');
   const sessionInfo = await provider.detectActiveSession(panePid);
 
   if (conn.cleaned) return;
