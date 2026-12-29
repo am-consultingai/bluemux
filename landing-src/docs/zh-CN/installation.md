@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-如果你按 [快速开始](/bluemux/zh-CN/docs/quickstart/) 跑了 `npx bluemux@latest` 就够用了,本页可以跳过。这页面是给那些想要永久安装、桌面应用,或者从源码运行的人看的。
+如果你按 [快速开始](/bluemux/zh-CN/docs/quickstart/) 跑了 `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` 就够用了,本页可以跳过。这页面是给那些想要永久安装、桌面应用,或者从源码运行的人看的。
 
 ## 系统要求
 
@@ -19,7 +19,7 @@ permalink: /zh-CN/docs/installation/index.html
 ### npx(无需安装)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 首次运行时下载 bluemux 并缓存到 `~/.npm/_npx/`。最适合用来体验,或在远程机器上临时运行。每次运行都使用最新发布的版本。
@@ -27,11 +27,10 @@ npx bluemux@latest
 ### 全局安装
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm 和 yarn 用法相同(`pnpm add -g bluemux` / `yarn global add bluemux`)。后续启动更快,因为不需要再解析依赖。用 `npm update -g bluemux` 升级。
+pnpm 和 yarn 用法相同(`pnpm add -g bluemux` / `yarn global add bluemux`)。后续启动更快,因为不需要再解析依赖。用 `cd ~/bluemux && git pull && ./setup.sh` 升级。
 
 为了简短,二进制文件还有一个别名 `pmux`。
 
@@ -113,7 +112,7 @@ bluemux service install
 | 方式 | 命令 |
 |---|---|
 | npx | 自动(每次运行都是最新) |
-| 全局 npm | `npm update -g bluemux` |
+| 全局 npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS 应用 | 自动(启动时检查更新) |
 | 从源码 | `git pull && pnpm install && pnpm start` |
 

@@ -6,7 +6,7 @@ permalink: /ru/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Если в [Быстром старте](/bluemux/ru/docs/quickstart/) вам хватило `npx bluemux@latest`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
+Если в [Быстром старте](/bluemux/ru/docs/quickstart/) вам хватило `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
 
 ## Требования
 
@@ -19,7 +19,7 @@ permalink: /ru/docs/installation/index.html
 ### npx (без установки)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 При первом запуске bluemux загружается и кешируется в `~/.npm/_npx/`. Подходит, если хотите попробовать или запустить разово на удалённой машине. Каждый запуск использует последнюю опубликованную версию.
@@ -27,11 +27,10 @@ npx bluemux@latest
 ### Глобальная установка
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm и yarn работают так же (`pnpm add -g bluemux` / `yarn global add bluemux`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `npm update -g bluemux`.
+pnpm и yarn работают так же (`pnpm add -g bluemux` / `yarn global add bluemux`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `cd ~/bluemux && git pull && ./setup.sh`.
 
 Бинарник также доступен под коротким именем `pmux`.
 
@@ -113,7 +112,7 @@ bluemux service install
 | Способ | Команда |
 |---|---|
 | npx | автоматически (свежая версия при каждом запуске) |
-| Глобальный npm | `npm update -g bluemux` |
+| Глобальный npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS-приложение | автоматически (обновляется при запуске) |
 | Из исходников | `git pull && pnpm install && pnpm start` |
 

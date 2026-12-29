@@ -24,7 +24,7 @@ Windows resmi olarak desteklenmez. bluemux, Windows'ta yerel olarak çalışmaya
 Tek komut. Global kuruluma gerek yok.
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 bluemux'ın `28022` portunda başladığını göreceksiniz. Tarayıcıyı açın:

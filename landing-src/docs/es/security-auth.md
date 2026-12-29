@@ -43,7 +43,7 @@ Las peticiones que llegan por un túnel o un proxy en el mismo equipo parecen tu
 rm ~/.bluemux/config.json
 ```
 
-Reinicia bluemux (`pnpm start`, `npx bluemux@latest`, o como lo hayas lanzado) y la pantalla de onboarding reaparece para que elijas una nueva contraseña.
+Reinicia bluemux (`pnpm start`, `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`, o como lo hayas lanzado) y la pantalla de onboarding reaparece para que elijas una nueva contraseña.
 
 Esto borra otros ajustes guardados en el mismo archivo (tema, locale, tamaño de fuente, interruptor de notificaciones, etc.). Tus espacios de trabajo y pestañas viven en `workspaces.json` y el directorio `workspaces/`, así que las disposiciones no se ven afectadas.
 

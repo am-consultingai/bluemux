@@ -38,7 +38,7 @@ bluemux birkaç modern tarayıcı API'sine yaslanır. Eksik olduklarında uygula
 | API | Kullanıldığı yer | Yedek |
 |---|---|---|
 | WebSocket | Terminal G/Ç, durum senkronizasyonu, zaman tüneli | Zorunlu — yedek yok. |
-| Clipboard API | `npx bluemux@latest` kopyala, kod bloğu kopyala | Mevcut değilse düğme gizlenir. |
+| Clipboard API | `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` kopyala, kod bloğu kopyala | Mevcut değilse düğme gizlenir. |
 | Notifications API | Masaüstü / mobil push | Atlanır — uygulama içi durum yine görünür. |
 | Service Workers | PWA + Web Push | Yalnızca normal web uygulaması olarak sunulur. |
 | IntersectionObserver | Canlı oturum zaman tüneli, gezinti açılışları | Öğeler animasyonsuz çizilir. |

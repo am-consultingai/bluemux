@@ -38,7 +38,7 @@ bluemux 用到了一些现代浏览器 API。如果其中某个不可用,应用�
 | API | 用途 | 降级行为 |
 |---|---|---|
 | WebSocket | 终端 I/O、状态同步、时间线 | 硬性要求,无降级。 |
-| Clipboard API | 复制 `npx bluemux@latest`、复制代码块 | 按钮在不可用时被隐藏。 |
+| Clipboard API | 复制 `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`、复制代码块 | 按钮在不可用时被隐藏。 |
 | Notifications API | 桌面 / 移动端推送 | 跳过 — 你仍能在应用内看到状态。 |
 | Service Workers | PWA + Web Push | 仅作为普通 Web 应用提供。 |
 | IntersectionObserver | 实时会话时间线、导航出现 | 元素无动画地直接渲染。 |

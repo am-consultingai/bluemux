@@ -43,7 +43,7 @@ Esqueceu? Você só precisa de acesso de shell ao host:
 rm ~/.bluemux/config.json
 ```
 
-Reinicie o bluemux (`pnpm start`, `npx bluemux@latest`, ou como você o iniciou) e a tela de onboarding reaparece para você escolher uma nova senha.
+Reinicie o bluemux (`pnpm start`, `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`, ou como você o iniciou) e a tela de onboarding reaparece para você escolher uma nova senha.
 
 Isso apaga outras configurações guardadas no mesmo arquivo (tema, locale, tamanho de fonte, toggle de notificações etc.). Seus workspaces e abas vivem em `workspaces.json` e no diretório `workspaces/`, então os layouts ficam intactos.
 

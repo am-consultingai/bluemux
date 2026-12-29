@@ -38,7 +38,7 @@ bluemux はいくつかのモダンなブラウザ API に依存しています�
 | API | 用途 | フォールバック |
 |---|---|---|
 | WebSocket | ターミナル I/O、ステータス同期、タイムライン | 必須 — フォールバックなし。 |
-| Clipboard API | `npx bluemux@latest` のコピー、コードブロックのコピー | 利用不可ならボタンを非表示。 |
+| Clipboard API | `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` のコピー、コードブロックのコピー | 利用不可ならボタンを非表示。 |
 | Notifications API | デスクトップ / モバイルプッシュ | スキップ — アプリ内ステータスは引き続き表示。 |
 | Service Workers | PWA + Web Push | 通常の Web アプリとして提供。 |
 | IntersectionObserver | ライブセッションタイムライン、ナビゲーション表示 | アニメーションなしで描画。 |

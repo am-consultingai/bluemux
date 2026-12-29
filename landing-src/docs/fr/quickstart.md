@@ -24,7 +24,7 @@ Windows n'est pas officiellement pris en charge. bluemux dépend de `node-pty` e
 Une seule commande. Aucune installation globale nécessaire.
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 bluemux démarre sur le port `28022`. Ouvrez un navigateur :

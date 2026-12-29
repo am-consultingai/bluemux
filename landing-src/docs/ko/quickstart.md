@@ -24,7 +24,7 @@ Windows는 공식 지원하지 않습니다. `node-pty`와 tmux가 Windows 네�
 명령어 하나. 글로벌 설치도 필요 없습니다.
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 `28022` 포트에서 서버가 뜹니다. 브라우저로 열어보세요.

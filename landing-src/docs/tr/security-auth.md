@@ -43,7 +43,7 @@ Unuttunuz mu? Yalnızca host'a shell erişiminiz olması yeterli:
 rm ~/.bluemux/config.json
 ```
 
-bluemux'ı yeniden başlatın (`pnpm start`, `npx bluemux@latest` veya nasıl başlattıysanız) — onboarding ekranı yeniden gelir, böylece yeni bir parola seçebilirsiniz.
+bluemux'ı yeniden başlatın (`pnpm start`, `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` veya nasıl başlattıysanız) — onboarding ekranı yeniden gelir, böylece yeni bir parola seçebilirsiniz.
 
 Bu, aynı dosyada saklanan diğer ayarları (tema, yerel, font boyutu, bildirim anahtarı, vb.) da siler. Çalışma alanlarınız ve sekmeleriniz `workspaces.json` ve `workspaces/` dizininde yaşar, dolayısıyla düzenler etkilenmez.
 

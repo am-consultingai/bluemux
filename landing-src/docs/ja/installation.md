@@ -6,7 +6,7 @@ permalink: /ja/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[クイックスタート](/bluemux/ja/docs/quickstart/) で `npx bluemux@latest` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
+[クイックスタート](/bluemux/ja/docs/quickstart/) で `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
 
 ## 必要要件
 
@@ -19,7 +19,7 @@ permalink: /ja/docs/installation/index.html
 ### npx (インストールなし)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 初回実行時に bluemux をダウンロードし、`~/.npm/_npx/` の下にキャッシュします。試用やリモートマシンでのアドホック実行に最適です。実行のたびに最新版が使われます。
@@ -27,11 +27,10 @@ npx bluemux@latest
 ### グローバルインストール
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm や yarn でも同様に動作します (`pnpm add -g bluemux` / `yarn global add bluemux`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `npm update -g bluemux` で。
+pnpm や yarn でも同様に動作します (`pnpm add -g bluemux` / `yarn global add bluemux`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `cd ~/bluemux && git pull && ./setup.sh` で。
 
 短縮形として `pmux` バイナリも使えます。
 
@@ -113,7 +112,7 @@ macOS でアプリを使わない場合は、`bluemux` を launchd でラップ�
 | 方法 | コマンド |
 |---|---|
 | npx | 自動 (毎回最新) |
-| グローバル npm | `npm update -g bluemux` |
+| グローバル npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS アプリ | 自動 (起動時に更新) |
 | ソースから | `git pull && pnpm install && pnpm start` |
 

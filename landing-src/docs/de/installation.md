@@ -6,7 +6,7 @@ permalink: /de/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn dir `npx bluemux@latest` aus dem [Schnellstart](/bluemux/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
+Wenn dir `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` aus dem [Schnellstart](/bluemux/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
 
 ## Voraussetzungen
 
@@ -19,7 +19,7 @@ Wenn dir `npx bluemux@latest` aus dem [Schnellstart](/bluemux/de/docs/quickstart
 ### npx (ohne Installation)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 Lädt bluemux beim ersten Lauf herunter und cached es unter `~/.npm/_npx/`. Am besten zum Ausprobieren oder für ad-hoc-Läufe auf Remote-Maschinen geeignet. Jeder Lauf nutzt die neueste veröffentlichte Version.
@@ -27,11 +27,10 @@ Lädt bluemux beim ersten Lauf herunter und cached es unter `~/.npm/_npx/`. Am b
 ### Globale Installation
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm und yarn funktionieren analog (`pnpm add -g bluemux` / `yarn global add bluemux`). Folgeläufe starten schneller, weil nichts mehr aufgelöst werden muss. Update mit `npm update -g bluemux`.
+pnpm und yarn funktionieren analog (`pnpm add -g bluemux` / `yarn global add bluemux`). Folgeläufe starten schneller, weil nichts mehr aufgelöst werden muss. Update mit `cd ~/bluemux && git pull && ./setup.sh`.
 
 Das Binary ist außerdem als `pmux` verfügbar — kürzer.
 
@@ -113,7 +112,7 @@ Unter macOS ohne die App packst du `bluemux` in launchd.
 | Methode | Befehl |
 |---|---|
 | npx | automatisch (neueste bei jedem Lauf) |
-| Global npm | `npm update -g bluemux` |
+| Global npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS-App | automatisch (App aktualisiert beim Start) |
 | Aus dem Quellcode | `git pull && pnpm install && pnpm start` |
 

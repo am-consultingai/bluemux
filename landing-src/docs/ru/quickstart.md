@@ -24,7 +24,7 @@ Windows официально не поддерживается. bluemux опир
 Одна команда. Глобальная установка не требуется.
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 bluemux запустится на порту `28022`. Откройте браузер:

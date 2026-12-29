@@ -6,7 +6,7 @@ permalink: /tr/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[Hızlı başlangıç](/bluemux/tr/docs/quickstart/)'ta `npx bluemux@latest` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
+[Hızlı başlangıç](/bluemux/tr/docs/quickstart/)'ta `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
 
 ## Gereksinimler
 
@@ -19,7 +19,7 @@ permalink: /tr/docs/installation/index.html
 ### npx (kurulumsuz)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 İlk çalıştırmada bluemux'ı indirir ve `~/.npm/_npx/` altına önbelleğe alır. Hızlıca denemek veya uzak bir makinede ad-hoc çalıştırmak için en uygunu. Her çalıştırmada en güncel sürüm kullanılır.
@@ -27,11 +27,10 @@ npx bluemux@latest
 ### Global kurulum
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g bluemux` / `yarn global add bluemux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `npm update -g bluemux`.
+pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g bluemux` / `yarn global add bluemux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `cd ~/bluemux && git pull && ./setup.sh`.
 
 İkili dosya kısa olsun diye `pmux` adıyla da kullanılabilir.
 
@@ -113,7 +112,7 @@ macOS'ta uygulama olmadan `bluemux`'u launchd ile sarmalayın.
 | Yöntem | Komut |
 |---|---|
 | npx | otomatik (her çalıştırmada en güncel) |
-| Global npm | `npm update -g bluemux` |
+| Global npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS uygulaması | otomatik (açılışta günceller) |
 | Kaynaktan | `git pull && pnpm install && pnpm start` |
 

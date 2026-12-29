@@ -43,7 +43,7 @@ Vergessen? Du brauchst nur Shell-Zugriff auf den Host:
 rm ~/.bluemux/config.json
 ```
 
-Starte bluemux neu (`pnpm start`, `npx bluemux@latest` oder wie auch immer du es gestartet hast), und der Onboarding-Screen erscheint, damit du ein neues Passwort wählen kannst.
+Starte bluemux neu (`pnpm start`, `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` oder wie auch immer du es gestartet hast), und der Onboarding-Screen erscheint, damit du ein neues Passwort wählen kannst.
 
 Das löscht andere Einstellungen aus derselben Datei (Theme, Locale, Schriftgröße, Notifications-Toggle usw.). Deine Workspaces und Tabs leben in `workspaces.json` und dem `workspaces/`-Verzeichnis, Layouts bleiben also unberührt.
 

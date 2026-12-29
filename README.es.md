@@ -13,14 +13,15 @@ Español | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a
 ## Instalación
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
 Abre [http://localhost:28022](http://localhost:28022) en tu navegador. Listo.
 
-> Requiere Node.js 20+ y tmux. macOS o Linux.
+> Para Linux, macOS y Windows con WSL 2. El script revisa primero tu equipo e indica qué falta. Si Node.js falta o es antiguo, bluemux usa su propia copia. bluemux no está en npm: no instales ningún paquete con ese nombre.
 
-¿Prefieres una app nativa? Descarga la versión Electron para macOS desde la [última release](https://github.com/am-consultingai/bluemux/releases/latest) (`.dmg` para Apple Silicon e Intel).
+Lo que bluemux añade a purplemux está en el [README en inglés](README.md#what-bluemux-adds-to-purplemux).
 
 ## Por qué bluemux
 
@@ -79,16 +80,15 @@ Además
 
 | Plataforma | Estado | Notas |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | App de Electron incluida |
-| Linux | ✅ | Sin Electron |
-| Windows | ❌ | No soportado |
+| macOS (Apple Silicon / Intel) | ✅ | |
+| Linux | ✅ | |
+| Windows | ✅ | En WSL 2, con entrada en el menú Inicio |
 
 ## Detalles de instalación
 
 ### Requisitos
 
-- macOS 13+ o Linux
-- [Node.js](https://nodejs.org/) 20+
+- Linux, macOS 13+ o Windows 10 / 11 con WSL 2
 - [tmux](https://github.com/tmux/tmux)
 
 Requerido para Claude. Instala Claude Code e inicia sesión antes de usarlo:
@@ -107,19 +107,6 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (el más rápido)
-
-```bash
-npx bluemux@latest
-```
-
-### Instalación global
-
-```bash
-npm install -g bluemux
-bluemux
-```
-
 ### Ejemplos de CLI
 
 ```bash
@@ -132,8 +119,7 @@ bluemux tab create -w WS -t agent-sessions
 ```bash
 git clone https://github.com/am-consultingai/bluemux.git
 cd bluemux
-pnpm install
-pnpm start
+./setup.sh --not-install
 ```
 
 Modo desarrollo:

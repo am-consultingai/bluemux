@@ -13,14 +13,15 @@
 ## 安裝
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
 在瀏覽器中開啟 [http://localhost:28022](http://localhost:28022)。完成。
 
-> 需要 Node.js 20+ 與 tmux。macOS 或 Linux。
+> 適用於 Linux、macOS 以及具備 WSL 2 的 Windows。指令碼會先檢查您的電腦並指出缺少的項目。如果沒有 Node.js 或版本過舊，bluemux 會使用自己的副本。bluemux 不在 npm 上：請勿安裝同名的套件。
 
-想用原生應用程式?可從[最新發行版](https://github.com/am-consultingai/bluemux/releases/latest)下載 macOS Electron 版(適用於 Apple Silicon 與 Intel 的 `.dmg`)。
+bluemux 在 purplemux 之上新增的功能請見[英文 README](README.md#what-bluemux-adds-to-purplemux)。
 
 ## 為什麼選擇 bluemux
 
@@ -79,16 +80,15 @@ npx bluemux@latest
 
 | 平台 | 狀態 | 備註 |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | 內含 Electron 應用程式 |
-| Linux | ✅ | 不含 Electron |
-| Windows | ❌ | 不支援 |
+| macOS (Apple Silicon / Intel) | ✅ | |
+| Linux | ✅ | |
+| Windows | ✅ | 在 WSL 2 中執行，附開始功能表項目 |
 
 ## 安裝細節
 
 ### 前置需求
 
-- macOS 13+ 或 Linux
-- [Node.js](https://nodejs.org/) 20+
+- Linux、macOS 13+ 或具備 WSL 2 的 Windows 10 / 11
 - [tmux](https://github.com/tmux/tmux)
 
 使用 Claude 時需要。安裝 Claude Code,並在啟動前登入:
@@ -107,19 +107,6 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (最快速)
-
-```bash
-npx bluemux@latest
-```
-
-### 全域安裝
-
-```bash
-npm install -g bluemux
-bluemux
-```
-
 ### CLI 範例
 
 ```bash
@@ -132,8 +119,7 @@ bluemux tab create -w WS -t agent-sessions
 ```bash
 git clone https://github.com/am-consultingai/bluemux.git
 cd bluemux
-pnpm install
-pnpm start
+./setup.sh --not-install
 ```
 
 開發模式:

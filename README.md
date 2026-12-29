@@ -14,15 +14,18 @@ English | <a href="README.ko.md">한국어</a> | <a href="README.ja.md">日本�
 
 ## Install
 
+On Linux, macOS, or Windows with WSL, in a terminal:
+
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
-Open [http://localhost:28022](http://localhost:28022) in your browser. Done.
+Then open [http://localhost:28022](http://localhost:28022), or "bluemux" from the Windows Start menu. Done.
 
-> Requires Node.js 20+ and tmux. macOS or Linux.
+The script checks your computer first and says what to fix. It needs no administrator rights, except to install tmux if that is missing, and then it asks. If your Node.js is missing or too old, bluemux gets its own copy and yours stays as it is. Details: [Install details](#install-details).
 
-Prefer a native app? Grab the macOS Electron build from the [latest release](https://github.com/am-consultingai/bluemux/releases/latest) (`.dmg` for Apple Silicon & Intel).
+> bluemux isn't on npm. Don't install a package of that name.
 
 ## Why bluemux
 
@@ -38,9 +41,44 @@ Plus
 - **Self-hosted & open source** — Code and session data never leave your machine. No external servers
 - **Encrypted remote access** — HTTPS from anywhere via Tailscale
 
+## What bluemux adds to purplemux
+
+bluemux started from purplemux and has everything it had. These are the main additions:
+
+**Know who needs you**
+
+- **Claude in ordinary terminal tabs** — Type `claude` anywhere and its status shows. There is no special Claude tab
+- **Badges on workspaces** — "2 working", "1 needs you", "1 finished", also on collapsed groups
+- **Questions count** — A reply that ends with a question shows as "needs you" until you answer it, even if you looked at it already
+- **Finished stays until you've seen it** — A tab that is merely open doesn't clear its badge. A click or a key in it does
+- **Context and tokens** — How full Claude's context is, on tabs and workspaces, and what each session used
+
+**Nothing gets lost**
+
+- **Restore after a reboot** — bluemux saves each tab's folder and conversation, and asks which ones to reopen
+- **Starts with the computer** — On Linux, macOS and Windows with WSL. A restart of bluemux leaves your terminals running
+- **One server at a time** — A second one can't start by accident and overwrite the first one's data
+
+**Less friction**
+
+- **One name** — A workspace, its tab and the Claude in it share a name. Rename one of them, and the others follow
+- **Remote Control** — Claude starts with it, so you can go on in the Claude app. It can be turned off
+- **Click a path to open the file** — Also Windows paths, and paths that Claude broke onto two lines. Scripts and programs are only shown in their folder, never run
+- **New-workspace dialog** — Completes folders with Tab, remembers recent ones, and opens Claude there
+- **Group boxes** — You see at a glance which workspaces belong together
+- **Paste with Ctrl+V** — On Linux and Windows, including images for Claude
+- **Windows Start menu** — Opens bluemux in a window of its own, and wakes WSL if it is asleep
+
+**Faster and safer**
+
+- **Quick tab switches** — Recent terminals stay connected
+- **Statistics don't slow you down** — They are computed in the background, and read only what is new
+- **Correct cost estimates** — With the prices of the current Claude models
+- **No password on your own computer** — If you choose so. Requests from other websites are refused either way
+
 ## How it differs from the official Remote Control
 
-> The official Remote Control focuses on single-session remote control. Use bluemux when you need multi-session management, push notifications, and persistent sessions.
+> The official Remote Control focuses on single-session remote control. Use bluemux when you need multi-session management, push notifications, and persistent sessions. You can use both together.
 
 ## Features
 
@@ -81,17 +119,24 @@ Plus
 
 | Platform | Status | Notes |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | Electron app included |
-| Linux | ✅ | No Electron |
-| Windows | ❌ | Not supported |
+| Linux (x64 / ARM64) | ✅ | With systemd, it starts with the computer. Not on Alpine |
+| Windows 10 / 11 | ✅ | In WSL 2, with a Start menu entry. Not without WSL |
+| macOS (Apple Silicon / Intel) | ✅ | Starts when you log in |
 
 ## Install details
 
 ### Requirements
 
-- macOS 13+ or Linux
-- [Node.js](https://nodejs.org/) 20+
-- [tmux](https://github.com/tmux/tmux)
+`setup.sh` checks all of this. To only check: `./setup.sh --check`
+
+- Linux, macOS 13+, or Windows 10 / 11 with WSL 2
+- [tmux](https://github.com/tmux/tmux) 3.0+
+- About 3 GB of disk space
+- systemd, to start with the computer on Linux and in WSL. Current Ubuntu versions have it
+
+You don't need Node.js or pnpm. If yours don't fit, `setup.sh` puts its own copies in `~/.local/share/bluemux`.
+
+**Windows without WSL yet:** open PowerShell, run `wsl --install`, restart Windows, open "Ubuntu" from the Start menu once, and run the two install commands there.
 
 Required for Claude. Install Claude Code and sign in before starting it:
 
@@ -109,18 +154,19 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (fastest)
+### Setup options
 
-```bash
-npx bluemux@latest
-```
+| Command | What it does |
+|---|---|
+| `./setup.sh` | Checks, builds, installs, and starts bluemux |
+| `./setup.sh --not-install` | Checks and builds only. Nothing starts with the computer |
+| `./setup.sh --check` | Checks only |
+| `./setup.sh --port 9000` | Uses another port |
+| `./setup.sh --yes` | Installs tmux without asking |
 
-### Global install
+Update: `cd ~/bluemux && git pull && ./setup.sh`. Your terminals keep running.
 
-```bash
-npm install -g bluemux
-bluemux
-```
+Remove: `bluemux service uninstall`, and on Windows `bluemux shortcut uninstall`, or uninstall bluemux in the Windows settings. Your data stays in `~/.bluemux`.
 
 ### CLI examples
 
@@ -129,18 +175,12 @@ bluemux tab create -w WS -t codex-cli -n "fix auth"
 bluemux tab create -w WS -t agent-sessions
 ```
 
-### Run from source
+### Develop
+
+Needs Node.js 22.13+ and [pnpm](https://pnpm.io).
 
 ```bash
-git clone https://github.com/am-consultingai/bluemux.git
-cd bluemux
 pnpm install
-pnpm start
-```
-
-Development mode:
-
-```bash
 pnpm dev
 ```
 
@@ -167,8 +207,8 @@ It verifies DOM event handling, not the operating system's IME. After `pnpm buil
 and restarting the server with the new build, reload Safari and manually check
 `안녕하세요`, `했어요`, Backspace, Space, and Enter. Building from a separate
 checkout/export avoids replacing `.next` files underneath a running server;
-keep the previous build for rollback. Electron and published npm packages need
-their own rebuilt release.
+keep the previous build for rollback. The Electron app needs its own rebuilt
+release.
 
 #### Log level
 
@@ -251,7 +291,7 @@ The default is HTTP. Always use HTTPS when exposing the app externally:
         ▼                ▼                     ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  System                                                     │
-│  tmux (purple socket)         Agent CLIs                    │
+│  tmux (bluemux socket)        Agent CLIs                    │
 │  ┌────────┐ ┌────────┐       ┌────────────────────────────┐ │
 │  │Session1│ │Session2│  ...  │ Claude Code                │ │
 │  │ (shell)│ │ (shell)│       │   ~/.claude/projects/*.jsonl │ │
@@ -267,7 +307,7 @@ The default is HTTP. Always use HTTPS when exposing the app externally:
 
 **Codex chat view** — Watches the JSONL session logs under `~/.codex/sessions/`, parses new lines on change, and streams structured entries to the browser.
 
-**tmux isolation** — Uses a dedicated `purple` socket, completely separate from your existing tmux. No prefix key, no status bar.
+**tmux isolation** — Uses a dedicated `bluemux` socket, completely separate from your existing tmux. No prefix key, no status bar.
 
 **Auto recovery** — After a reboot, asks which of the open Claude conversations to restore, and continues them via `claude --resume {sessionId}`. Codex sessions can be resumed from the session list or with `codex resume {sessionId}`.
 

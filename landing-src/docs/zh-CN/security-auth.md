@@ -43,7 +43,7 @@ bluemux 是自托管的,完全留在你的机器上。没有外部服务、没�
 rm ~/.bluemux/config.json
 ```
 
-重启 bluemux(`pnpm start`、`npx bluemux@latest`,或者你启动的方式),引导界面再次出现,可以选新密码。
+重启 bluemux(`pnpm start`、`git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`,或者你启动的方式),引导界面再次出现,可以选新密码。
 
 这会清掉同一文件中存放的其他设置(主题、语言、字体大小、通知开关等)。工作区和标签页存放在 `workspaces.json` 和 `workspaces/` 目录下,布局不受影响。
 

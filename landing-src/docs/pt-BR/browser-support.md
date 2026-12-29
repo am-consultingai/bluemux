@@ -38,7 +38,7 @@ O bluemux se apoia em algumas APIs modernas de navegador. Se alguma estiver ause
 | API | Usada para | Fallback |
 |---|---|---|
 | WebSocket | I/O de terminal, sync de status, timeline | Requisito obrigatório — sem fallback. |
-| Clipboard API | Copiar `npx bluemux@latest`, copiar blocos de código | O botão fica oculto se indisponível. |
+| Clipboard API | Copiar `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`, copiar blocos de código | O botão fica oculto se indisponível. |
 | Notifications API | Push de desktop / mobile | Pulado — você ainda vê o status no app. |
 | Service Workers | PWA + Web Push | Servido apenas como app web normal. |
 | IntersectionObserver | Timeline de sessão ao vivo, reveal de navegação | Elementos renderizam sem animação. |

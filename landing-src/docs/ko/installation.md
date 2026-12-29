@@ -6,7 +6,7 @@ permalink: /ko/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[빠른 시작](/bluemux/ko/docs/quickstart/)에서 `npx bluemux@latest`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
+[빠른 시작](/bluemux/ko/docs/quickstart/)에서 `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
 
 ## 요구사항
 
@@ -19,7 +19,7 @@ permalink: /ko/docs/installation/index.html
 ### npx (설치 없이)
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 첫 실행 시 `~/.npm/_npx/`에 캐시됩니다. 잠깐 써보거나 원격 서버에서 일회성으로 돌릴 때 좋습니다. 매 실행마다 최신 버전을 사용합니다.
@@ -27,11 +27,10 @@ npx bluemux@latest
 ### 글로벌 설치
 
 ```bash
-npm install -g bluemux
-bluemux
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
-pnpm과 yarn도 같은 방식입니다 (`pnpm add -g bluemux` / `yarn global add bluemux`). 이후 실행이 더 빠르고, 업데이트는 `npm update -g bluemux`로 합니다.
+pnpm과 yarn도 같은 방식입니다 (`pnpm add -g bluemux` / `yarn global add bluemux`). 이후 실행이 더 빠르고, 업데이트는 `cd ~/bluemux && git pull && ./setup.sh`로 합니다.
 
 짧은 별칭 `pmux`로도 실행할 수 있습니다.
 
@@ -113,7 +112,7 @@ macOS에서 앱을 쓰지 않는다면 `bluemux`를 launchd로 감싸면 됩니�
 | 방법 | 명령 |
 |---|---|
 | npx | 자동 (매 실행 최신) |
-| 글로벌 npm | `npm update -g bluemux` |
+| 글로벌 npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS 앱 | 자동 (실행 시 업데이트) |
 | 소스에서 | `git pull && pnpm install && pnpm start` |
 

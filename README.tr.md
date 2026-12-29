@@ -13,14 +13,15 @@ Türkçe | <a href="README.md">English</a> | <a href="README.ko.md">한국어</a
 ## Kurulum
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
 Tarayıcınızda [http://localhost:28022](http://localhost:28022) adresini açın. Hepsi bu.
 
-> Node.js 20+ ve tmux gerekir. macOS veya Linux.
+> Linux, macOS ve WSL 2'li Windows için. Betik önce bilgisayarınızı denetler ve eksikleri söyler. Node.js yoksa veya eskiyse bluemux kendi kopyasını kullanır. bluemux npm'de yok: bu adda bir paket kurmayın.
 
-Yerel bir uygulama mı tercih edersiniz? macOS Electron sürümünü [en son sürümden](https://github.com/am-consultingai/bluemux/releases/latest) indirebilirsiniz (Apple Silicon ve Intel için `.dmg`).
+bluemux'ın purplemux'a eklediklerini [İngilizce README](README.md#what-bluemux-adds-to-purplemux) anlatır.
 
 ## Neden bluemux
 
@@ -79,16 +80,15 @@ Ayrıca
 
 | Platform | Durum | Notlar |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | Electron uygulaması dahil |
-| Linux | ✅ | Electron yok |
-| Windows | ❌ | Desteklenmiyor |
+| macOS (Apple Silicon / Intel) | ✅ | |
+| Linux | ✅ | |
+| Windows | ✅ | WSL 2'de, Başlat menüsü girişiyle |
 
 ## Kurulum ayrıntıları
 
 ### Gereksinimler
 
-- macOS 13+ veya Linux
-- [Node.js](https://nodejs.org/) 20+
+- Linux, macOS 13+ veya WSL 2'li Windows 10 / 11
 - [tmux](https://github.com/tmux/tmux)
 
 Claude için gereklidir. Claude Code'u kurun ve başlatmadan önce giriş yapın:
@@ -107,19 +107,6 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (en hızlısı)
-
-```bash
-npx bluemux@latest
-```
-
-### Global kurulum
-
-```bash
-npm install -g bluemux
-bluemux
-```
-
 ### CLI örnekleri
 
 ```bash
@@ -132,8 +119,7 @@ bluemux tab create -w WS -t agent-sessions
 ```bash
 git clone https://github.com/am-consultingai/bluemux.git
 cd bluemux
-pnpm install
-pnpm start
+./setup.sh --not-install
 ```
 
 Geliştirme modu:

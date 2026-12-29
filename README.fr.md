@@ -13,14 +13,15 @@ Français | <a href="README.md">English</a> | <a href="README.ko.md">한국어</
 ## Installation
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
 Ouvrez [http://localhost:28022](http://localhost:28022) dans votre navigateur. C'est tout.
 
-> Nécessite Node.js 20+ et tmux. macOS ou Linux.
+> Pour Linux, macOS et Windows avec WSL 2. Le script vérifie d'abord votre ordinateur et indique ce qui manque. Si Node.js est absent ou trop ancien, bluemux utilise sa propre copie. bluemux n'est pas sur npm : n'installez aucun paquet de ce nom.
 
-Vous préférez une app native ? Récupérez la build Electron macOS depuis la [dernière release](https://github.com/am-consultingai/bluemux/releases/latest) (`.dmg` pour Apple Silicon et Intel).
+Ce que bluemux ajoute à purplemux est décrit dans le [README en anglais](README.md#what-bluemux-adds-to-purplemux).
 
 ## Pourquoi bluemux
 
@@ -79,16 +80,15 @@ Et aussi
 
 | Plateforme | État | Notes |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | Application Electron incluse |
-| Linux | ✅ | Sans Electron |
-| Windows | ❌ | Non pris en charge |
+| macOS (Apple Silicon / Intel) | ✅ | |
+| Linux | ✅ | |
+| Windows | ✅ | Dans WSL 2, avec une entrée dans le menu Démarrer |
 
 ## Détails d'installation
 
 ### Prérequis
 
-- macOS 13+ ou Linux
-- [Node.js](https://nodejs.org/) 20+
+- Linux, macOS 13+ ou Windows 10 / 11 avec WSL 2
 - [tmux](https://github.com/tmux/tmux)
 
 Requis pour Claude. Installez Claude Code et connectez-vous avant de le lancer :
@@ -107,19 +107,6 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (le plus rapide)
-
-```bash
-npx bluemux@latest
-```
-
-### Installation globale
-
-```bash
-npm install -g bluemux
-bluemux
-```
-
 ### Exemples CLI
 
 ```bash
@@ -132,8 +119,7 @@ bluemux tab create -w WS -t agent-sessions
 ```bash
 git clone https://github.com/am-consultingai/bluemux.git
 cd bluemux
-pnpm install
-pnpm start
+./setup.sh --not-install
 ```
 
 Mode développement :

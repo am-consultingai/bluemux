@@ -6,59 +6,48 @@ permalink: /docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-If you ran `npx bluemux@latest` in [Quickstart](/bluemux/docs/quickstart/) and that was enough, you're done. This page is for everyone who wants a persistent install, a desktop app, or to run from source.
+bluemux is built on your own computer from its source. One script does all of it.
+
+## Install
+
+On Linux, macOS, or Windows with WSL:
+
+```bash
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
+```
+
+The script checks the computer first and says what to fix. It needs no administrator rights, except to install tmux if that is missing, and then it asks. When it is done, bluemux runs at [http://localhost:28022](http://localhost:28022) and starts with the computer. On Windows it is in the Start menu too.
+
+{% call callout('warning') %}
+bluemux isn't on npm. Don't install a package of that name.
+{% endcall %}
 
 ## Requirements
 
-- **macOS 13+ or Linux** — Windows is not supported. WSL2 usually works but is outside our test matrix.
-- **[Node.js](https://nodejs.org) 20 or newer** — check with `node -v`.
-- **[tmux](https://github.com/tmux/tmux)** — any 3.0+ release.
+- **Linux, macOS 13+, or Windows 10 / 11 with WSL 2** — Alpine Linux doesn't work.
+- **[tmux](https://github.com/tmux/tmux)** 3.0 or newer.
+- **About 3 GB of disk space.**
+- **systemd** on Linux and in WSL, to start with the computer. Current Ubuntu versions have it.
 
-## Install methods
+Node.js and pnpm aren't needed. If yours are missing or too old, bluemux gets its own copies in `~/.local/share/bluemux`, and yours stay as they are.
 
-### npx (no install)
+**Windows without WSL yet:** open PowerShell, run `wsl --install`, restart Windows, and open "Ubuntu" from the Start menu once. Run the two commands there.
 
-```bash
-npx bluemux@latest
-```
+## Options
 
-Downloads bluemux on first run and caches it under `~/.npm/_npx/`. Best for trying it out or running ad hoc on a remote box. Each run uses the latest published version.
+| Command | What it does |
+| --- | --- |
+| `./setup.sh` | Checks, builds, installs, and starts bluemux |
+| `./setup.sh --not-install` | Checks and builds only |
+| `./setup.sh --check` | Checks only |
+| `./setup.sh --port 9000` | Uses another port |
 
-### Global install
+## Update and remove
 
-```bash
-npm install -g bluemux
-bluemux
-```
+Update with `cd ~/bluemux && git pull && ./setup.sh`. Your terminals keep running.
 
-pnpm and yarn work the same way (`pnpm add -g bluemux` / `yarn global add bluemux`). Starts faster on subsequent runs because nothing needs to be resolved. Upgrade with `npm update -g bluemux`.
-
-The binary is also available as `pmux` for brevity.
-
-### macOS native app
-
-Download the latest `.dmg` from [Releases](https://github.com/am-consultingai/bluemux/releases/latest) — Apple Silicon and Intel builds are provided. Auto-update is built in.
-
-The app bundles Node, tmux, and the bluemux server, and adds:
-
-- A menu bar icon with server status
-- Native notifications (separate from Web Push)
-- Automatic launch on login (toggle in **Settings → General**)
-
-### Run from source
-
-```bash
-git clone https://github.com/am-consultingai/bluemux.git
-cd bluemux
-pnpm install
-pnpm start
-```
-
-For development (hot reload):
-
-```bash
-pnpm dev
-```
+Remove it with `bluemux service uninstall`, and on Windows also `bluemux shortcut uninstall`, or uninstall bluemux in the Windows settings. Your data stays in `~/.bluemux`.
 
 ## Port and env vars
 
@@ -113,7 +102,7 @@ On macOS without the app, wrap `bluemux` in launchd.
 | Method | Command |
 |---|---|
 | npx | automatic (latest each run) |
-| Global npm | `npm update -g bluemux` |
+| Global npm | `cd ~/bluemux && git pull && ./setup.sh` |
 | macOS app | automatic (app updates on launch) |
 | From source | `git pull && pnpm install && pnpm start` |
 

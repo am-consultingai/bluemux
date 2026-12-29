@@ -24,7 +24,7 @@ Windows は公式にはサポートしていません。bluemux は `node-pty` �
 コマンド 1 つ。グローバルインストールも不要です。
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 `28022` ポートで bluemux が起動します。ブラウザで開いてください。

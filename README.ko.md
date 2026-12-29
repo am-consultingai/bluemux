@@ -13,14 +13,15 @@
 ## 설치
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux
+~/bluemux/setup.sh
 ```
 
 브라우저에서 [http://localhost:28022](http://localhost:28022)으로 접속합니다. 끝.
 
-> Node.js 20+, tmux 필요. macOS 또는 Linux.
+> Linux, macOS, WSL 2를 쓰는 Windows에서 사용할 수 있습니다. 스크립트가 먼저 컴퓨터를 점검하고 부족한 것을 알려줍니다. Node.js가 없거나 오래되었으면 bluemux가 전용 복사본을 사용합니다. bluemux는 npm에 없습니다. 같은 이름의 패키지를 설치하지 마세요.
 
-네이티브 앱을 선호한다면, [최신 릴리스](https://github.com/am-consultingai/bluemux/releases/latest)에서 macOS Electron 빌드를 받을 수 있습니다 (Apple Silicon & Intel용 `.dmg`).
+bluemux가 purplemux에 추가한 기능은 [영어 README](README.md#what-bluemux-adds-to-purplemux)를 참고하세요.
 
 ## 왜 bluemux인가
 
@@ -79,16 +80,15 @@ npx bluemux@latest
 
 | 플랫폼 | 상태 | 비고 |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | Electron 앱 포함 |
-| Linux | ✅ | Electron 제외 |
-| Windows | ❌ | 미지원 |
+| macOS (Apple Silicon / Intel) | ✅ | |
+| Linux | ✅ | |
+| Windows | ✅ | WSL 2에서 실행, 시작 메뉴에 추가 |
 
 ## 설치 상세
 
 ### 필수 요구사항
 
-- macOS 13+ 또는 Linux
-- [Node.js](https://nodejs.org/) 20+
+- Linux, macOS 13+ 또는 WSL 2를 쓰는 Windows 10 / 11
 - [tmux](https://github.com/tmux/tmux)
 
 Claude에 필요합니다. Claude Code를 설치하고 시작하기 전에 로그인하세요:
@@ -107,19 +107,6 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (가장 빠름)
-
-```bash
-npx bluemux@latest
-```
-
-### 글로벌 설치
-
-```bash
-npm install -g bluemux
-bluemux
-```
-
 ### CLI 예시
 
 ```bash
@@ -132,8 +119,7 @@ bluemux tab create -w WS -t agent-sessions
 ```bash
 git clone https://github.com/am-consultingai/bluemux.git
 cd bluemux
-pnpm install
-pnpm start
+./setup.sh --not-install
 ```
 
 개발 모드:

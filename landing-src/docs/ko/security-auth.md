@@ -43,7 +43,7 @@ bluemux가 실행 중인 컴퓨터에서만 쓴다면 비밀번호가 없어도 
 rm ~/.bluemux/config.json
 ```
 
-bluemux를 재시작하면 (`pnpm start`, `npx bluemux@latest` 등 평소 실행 방법) 온보딩 화면이 다시 나타나 새 비밀번호를 설정할 수 있습니다.
+bluemux를 재시작하면 (`pnpm start`, `git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh` 등 평소 실행 방법) 온보딩 화면이 다시 나타나 새 비밀번호를 설정할 수 있습니다.
 
 이 작업은 같은 파일에 저장된 다른 설정(테마, 언어, 폰트 크기, 알림 토글 등)도 함께 초기화합니다. 워크스페이스와 탭은 `workspaces.json`과 `workspaces/` 디렉토리에 들어 있으니 레이아웃은 영향받지 않습니다.
 

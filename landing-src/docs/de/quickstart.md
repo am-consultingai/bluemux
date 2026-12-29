@@ -24,7 +24,7 @@ Windows wird nicht offiziell unterstützt. bluemux setzt auf `node-pty` und tmux
 Ein Befehl. Keine globale Installation nötig.
 
 ```bash
-npx bluemux@latest
+git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh
 ```
 
 bluemux startet auf Port `28022`. Öffne den Browser:

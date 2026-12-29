@@ -43,7 +43,7 @@ bluemux が動作しているコンピュータだけで使うなら、パスワ
 rm ~/.bluemux/config.json
 ```
 
-bluemux を再起動すると (`pnpm start`、`npx bluemux@latest`、起動した方法で何でも)、オンボーディング画面が再表示されて新しいパスワードを選べます。
+bluemux を再起動すると (`pnpm start`、`git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`、起動した方法で何でも)、オンボーディング画面が再表示されて新しいパスワードを選べます。
 
 これは同じファイルに保存されている他の設定 (テーマ、ロケール、フォントサイズ、通知トグルなど) も消去します。ワークスペースとタブは `workspaces.json` と `workspaces/` ディレクトリに保存されているので、レイアウトには影響しません。
 

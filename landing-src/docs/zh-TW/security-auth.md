@@ -43,7 +43,7 @@ bluemux 是自架的，留在你自己的機器上。沒有外部伺服器、沒
 rm ~/.bluemux/config.json
 ```
 
-重啟 bluemux（`pnpm start`、`npx bluemux@latest`，或你啟動它的方式），引導畫面會再次出現讓你選新密碼。
+重啟 bluemux（`pnpm start`、`git clone https://github.com/am-consultingai/bluemux.git ~/bluemux && ~/bluemux/setup.sh`，或你啟動它的方式），引導畫面會再次出現讓你選新密碼。
 
 這會清掉同一檔案中的其他設定（主題、語系、字級、通知切換等）。你的工作區與分頁存在 `workspaces.json` 與 `workspaces/` 目錄中，所以版面不受影響。
 
