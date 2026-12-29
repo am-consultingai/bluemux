@@ -3,6 +3,7 @@ import {
   closeSide,
   moveToSide,
   removeFromSides,
+  replaceInSides,
   restoreSides,
   selectInSides,
   type IWorkspaceSides,
@@ -43,6 +44,12 @@ describe('the workspaces on the screen', () => {
     expect(closeSide(split('a', 'b', 'right'), 'left')).toEqual(single('b'));
     expect(closeSide(split('a', 'b'), 'right')).toEqual(single('a'));
     expect(closeSide(single('a'), 'left')).toEqual(single('a'));
+  });
+
+  it('puts another one in the place of a workspace, whichever side is in use', () => {
+    expect(replaceInSides(split('c', 'b', 'right'), 'c', 'a')).toEqual(split('a', 'b', 'right'));
+    expect(replaceInSides(split('a', 'b'), 'c', 'a')).toBeNull();
+    expect(replaceInSides(split('c', 'a'), 'c', 'a')).toBeNull();
   });
 
   it('drops a deleted one', () => {

@@ -11,6 +11,7 @@ describe('who scrolls', () => {
     ['0|0||0|24|bash', { mode: 'none', position: 0, history: 0, rows: 24 }],
     ['1|1||0|32|claude', { mode: 'claude', position: 0, history: 0, rows: 32 }],
     ['1|1||80|32|vim', { mode: 'program', position: 0, history: 80, rows: 32 }],
+    ['1|1||80|32|bash', { mode: 'none', position: 0, history: 80, rows: 32 }],
     ['1|0||80|32|less', { mode: 'none', position: 0, history: 80, rows: 32 }],
   ])('%s', (output, expected) => {
     expect(parseScroll(output)).toEqual(expected);

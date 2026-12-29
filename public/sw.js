@@ -67,7 +67,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const client = await pickClient(workspaceId);
     const cache = await caches.open(PUSH_NAV_CACHE);
-    await cache.put(PUSH_NAV_KEY, new Response(JSON.stringify({ ...navData, clientId: client?.id ?? null })));
+    await cache.put(PUSH_NAV_KEY, new Response(JSON.stringify({ ...navData, clientId: client?.id ?? null, savedAt: Date.now() })));
     if (!client) return self.clients.openWindow('/');
     client.postMessage({ type: 'notification-click', ...navData });
     return client.focus();

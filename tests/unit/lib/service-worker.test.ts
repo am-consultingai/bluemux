@@ -25,7 +25,7 @@ const click = async (windows: IFakeWindow[]) => {
   const saved: string[] = [];
   const openWindow = vi.fn();
   vm.runInNewContext(SOURCE, {
-    MessageChannel, Promise, JSON, setTimeout,
+    MessageChannel, Promise, JSON, Date, setTimeout,
     Response: class { constructor(body: string) { saved.push(body); } },
     caches: { open: async () => ({ put: async () => undefined }) },
     self: {

@@ -39,6 +39,7 @@ describe('layout closePane focus preservation', () => {
     getLayoutStore('ws-test').setState({
       layout: makeLayout('left-3'),
       workspaceId: 'ws-test',
+      isOpen: true,
       isLoading: false,
       error: null,
       isSplitting: false,

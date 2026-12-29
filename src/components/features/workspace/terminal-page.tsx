@@ -3,11 +3,11 @@ import { useTranslations } from 'next-intl';
 import { AlertTriangle, RefreshCw, Plus } from 'lucide-react';
 import { Group, Panel, Separator, type GroupImperativeHandle } from 'react-resizable-panels';
 import Spinner from '@/components/ui/spinner';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { collectPanes, useLayoutActions } from '@/hooks/use-layout';
 import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
+import useFailedSwitch from '@/hooks/use-failed-switch';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useKeyboardShortcuts from '@/hooks/use-keyboard-shortcuts';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
@@ -46,7 +46,6 @@ const TerminalPage = () => {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const hasSplit = useWorkspaceStore((s) => isSplit(s.sides));
   const workspaceCount = useWorkspaceStore((s) => s.workspaces.length);
-  const lastSwitchRef = useRef<{ from: string | null; to: string } | null>(null);
   const equalizeRef = useRef<(() => void) | null>(null);
   const gitPanelGroupRef = useRef<GroupImperativeHandle>(null);
   const gitPanelSizePersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,15 +53,7 @@ const TerminalPage = () => {
   const [gitPanelSize, setGitPanelSize] = useState(getInitialGitPanelSize);
   const [gitTarget, setGitTarget] = useState<{ sessionName: string; cwdKey: string } | null>(null);
 
-  const handleFetchError = useCallback((workspaceId: string) => {
-    const lastSwitch = lastSwitchRef.current;
-    lastSwitchRef.current = null;
-    if (lastSwitch?.to !== workspaceId || !lastSwitch.from) return;
-    const { workspaces, switchWorkspace } = useWorkspaceStore.getState();
-    if (!workspaces.some((w) => w.id === lastSwitch.from)) return;
-    switchWorkspace(lastSwitch.from);
-    toast.error(t('cannotSwitch'));
-  }, [t]);
+  const { rememberSwitch, handleFetchError } = useFailedSwitch();
 
   const layout = useLayoutActions();
 
@@ -162,10 +153,10 @@ const TerminalPage = () => {
       const { activeWorkspaceId, sides, switchWorkspace } = useWorkspaceStore.getState();
       if (workspaceId === activeWorkspaceId) return;
 
-      lastSwitchRef.current = getVisibleIds(sides).includes(workspaceId) ? null : { from: activeWorkspaceId, to: workspaceId };
+      if (!getVisibleIds(sides).includes(workspaceId)) rememberSwitch(activeWorkspaceId, workspaceId);
       switchWorkspace(workspaceId);
     },
-    [],
+    [rememberSwitch],
   );
 
   useEffect(() => {

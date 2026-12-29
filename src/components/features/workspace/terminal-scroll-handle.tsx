@@ -110,7 +110,12 @@ const PullHandle = ({ sendStdin, getSize }: Pick<ITerminalScrollHandleProps, 'se
       const { cols, rows } = getSize();
       sendStdin(wheelForPull(pullRef.current, cols, rows));
     }, PULL_INTERVAL_MS);
-    return () => clearInterval(timer);
+    const stop = () => setPull(null);
+    window.addEventListener('blur', stop);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('blur', stop);
+    };
   }, [isPulled, sendStdin, getSize]);
 
   return (

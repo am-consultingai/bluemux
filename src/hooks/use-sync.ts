@@ -111,9 +111,10 @@ const useSync = () => {
           }
 
           if (data.type === 'layout') {
-            const visibleIds = getVisibleIds(useWorkspaceStore.getState().sides);
-            if (visibleIds.includes(data.workspaceId)) {
-              void getLayoutStore(data.workspaceId).getState().fetchLayout();
+            // Closed on other pages, such as the statistics, where only the list shows the tabs
+            const shown = data.workspaceId ? getLayoutStore(data.workspaceId).getState() : null;
+            if (shown?.isOpen) {
+              void shown.fetchLayout();
             } else if (data.workspaceId) {
               fetch(`/api/layout?workspace=${data.workspaceId}`)
                 .then((res) => (res.ok ? res.json() : null))

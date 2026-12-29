@@ -8,6 +8,7 @@ import {
   getVisibleIds,
   moveToSide,
   removeFromSides,
+  replaceInSides,
   restoreSides,
   selectInSides,
   type IWorkspaceSides,
@@ -54,6 +55,7 @@ interface IWorkspaceState {
   unmarkPendingDelete: (workspaceId: string) => void;
   switchWorkspace: (workspaceId: string) => void;
   moveWorkspaceToSide: (workspaceId: string, side: TSide) => void;
+  replaceWorkspace: (workspaceId: string, nextId: string) => boolean;
   closeWorkspaceSide: (side: TSide) => void;
   renameWorkspace: (workspaceId: string, name: string) => Promise<boolean>;
   reorderWorkspaces: (fromIndex: number, toIndex: number, nextGroupId?: string | null) => void;
@@ -370,6 +372,15 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
     if (!sides) return;
     saveSides(sides);
     set(toSidesState(sides));
+  },
+
+  replaceWorkspace: (workspaceId, nextId) => {
+    if (!get().workspaces.some((w) => w.id === nextId)) return false;
+    const sides = replaceInSides(get().sides, workspaceId, nextId);
+    if (!sides) return false;
+    saveSides(sides);
+    set(toSidesState(sides));
+    return true;
   },
 
   closeWorkspaceSide: (side) => {

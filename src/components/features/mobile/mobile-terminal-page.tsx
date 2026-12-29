@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import useLayout, { collectPanes } from '@/hooks/use-layout';
 import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
+import useFailedSwitch from '@/hooks/use-failed-switch';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import type { ITabMetadata } from '@/hooks/use-tab-metadata-store';
@@ -35,17 +36,8 @@ const MobileTerminalPage = () => {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const workspaceCount = workspaces.length;
-  const lastSwitchRef = useRef<{ from: string | null; to: string } | null>(null);
 
-  const handleFetchError = useCallback((workspaceId: string) => {
-    const lastSwitch = lastSwitchRef.current;
-    lastSwitchRef.current = null;
-    if (lastSwitch?.to !== workspaceId || !lastSwitch.from) return;
-    const store = useWorkspaceStore.getState();
-    if (!store.workspaces.some((w) => w.id === lastSwitch.from)) return;
-    store.switchWorkspace(lastSwitch.from);
-    toast.error(t('cannotSwitch'));
-  }, [t]);
+  const { rememberSwitch, handleFetchError } = useFailedSwitch();
 
   const layout = useLayout({
     workspaceId: activeWorkspaceId,
@@ -104,10 +96,10 @@ const MobileTerminalPage = () => {
       const { activeWorkspaceId: currentId } = useWorkspaceStore.getState();
       if (workspaceId === currentId) return;
 
-      lastSwitchRef.current = { from: currentId, to: workspaceId };
+      rememberSwitch(currentId, workspaceId);
       useWorkspaceStore.getState().switchWorkspace(workspaceId);
     },
-    [],
+    [rememberSwitch],
   );
 
   useEffect(() => {

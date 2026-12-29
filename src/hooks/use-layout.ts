@@ -82,6 +82,8 @@ const saveSessionActiveState = (wsId: string, layout: ILayoutData) => {
 };
 
 interface ILayoutState {
+  /** On the screen. Otherwise late answers of the server are dropped. */
+  isOpen: boolean;
   layout: ILayoutData | null;
   isLoading: boolean;
   error: string | null;
@@ -132,6 +134,7 @@ const updateDerived = (layout: ILayoutData | null, isSplitting: boolean) => {
 };
 
 const applyLayout = (set: (s: Partial<ILayoutState>) => void, get: () => ILayoutState, data: ILayoutData) => {
+  if (!get().isOpen) return;
   set({ layout: data, ...updateDerived(data, get().isSplitting) });
 };
 
@@ -140,6 +143,7 @@ const applyLayoutPreserveFocus = (
   get: () => ILayoutState,
   data: ILayoutData,
 ) => {
+  if (!get().isOpen) return;
   const current = get().layout;
   if (current) {
     const panes = collectPanes(data.root);
@@ -191,9 +195,9 @@ const patchApi = async (url: string, body: Record<string, unknown>): Promise<ILa
 const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState> => createStore<ILayoutState>((set, get) => {
   let _abortController: AbortController | null = null;
   let _ratioTimer: ReturnType<typeof setTimeout> | null = null;
-  let _suppressFetch = true;
 
   return {
+  isOpen: false,
   layout: null,
   isLoading: true,
   error: null,
@@ -205,7 +209,7 @@ const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState
   pendingFocusTabId: null,
 
   open: () => {
-    _suppressFetch = false;
+    set({ isOpen: true });
   },
 
   setLayout: (data) => {
@@ -213,7 +217,7 @@ const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState
   },
 
   fetchLayout: async (preserveActive?) => {
-    if (_suppressFetch) return;
+    if (!get().isOpen) return;
     const targetWsId = get().workspaceId;
     if (!targetWsId) return;
     const shouldPreserve = preserveActive !== false;
@@ -313,6 +317,7 @@ const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState
           });
           if (res.ok) {
             const { paneId, tab } = await res.json();
+            if (!get().isOpen) return;
             const fallback: ILayoutData = {
               root: { type: 'pane', id: paneId, tabs: [tab], activeTabId: tab.id },
               activePaneId: paneId,
@@ -664,9 +669,8 @@ const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState
   },
 
   clearLayout: () => {
-    _suppressFetch = true;
     _abortController?.abort();
-    set({ layout: null, isLoading: true, error: null, retryCount: 0, paneCount: 0, canSplit: false });
+    set({ isOpen: false, layout: null, isLoading: true, error: null, retryCount: 0, paneCount: 0, canSplit: false });
   },
 
   focusTab: (tabId) => {
@@ -878,7 +882,7 @@ export const navigateToTabOrCreate = async (
   }
 
   const target = getLayoutStore(targetWsId);
-  if (target.getState().layout) {
+  if (Router.pathname === '/' && target.getState().layout) {
     target.setState({ pendingFocusTabId: newTab.id });
     wsStore.switchWorkspace(targetWsId);
     void target.getState().fetchLayout();

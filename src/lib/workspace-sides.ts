@@ -67,6 +67,12 @@ export const removeFromSides = (
   return isSplit(sides) ? closeSide(sides, side) : only(neighborId);
 };
 
+/** On the side where it is, also if the other one is in use by now. Null if there is nothing to do. */
+export const replaceInSides = (sides: IWorkspaceSides, workspaceId: string, nextId: string): IWorkspaceSides | null => {
+  const side = getSideOf(sides, workspaceId);
+  return side && !getSideOf(sides, nextId) ? { ...sides, [side]: nextId } : null;
+};
+
 /** Keeps of a saved state what still exists. */
 export const restoreSides = (saved: unknown, workspaceIds: string[], fallbackId: string | null): IWorkspaceSides => {
   const { left, right, inUse } = (saved ?? {}) as Partial<Record<keyof IWorkspaceSides, unknown>>;

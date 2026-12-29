@@ -1,3 +1,5 @@
+import { isShellProcess } from '@/lib/tab-title';
+
 /** Who scrolls: tmux its history, or a full-screen program itself. Such a program tells nobody its position. */
 export type TScrollMode = 'history' | 'claude' | 'program' | 'none';
 
@@ -17,8 +19,10 @@ export const parseScroll = (output: string): ITerminalScroll => {
   const [alternate, mouse, position, history, rows, ...command] = output.trim().split('|');
   const state = { position: Number(position) || 0, history: Number(history) || 0, rows: Number(rows) || 0 };
   if (alternate === '1') {
-    if (mouse !== '1') return { ...state, mode: 'none' };
-    return { ...state, mode: command.join('|') === 'claude' ? 'claude' : 'program' };
+    const name = command.join('|');
+    // A program that was killed can leave its settings to the shell, where wheel events would be typed at the prompt
+    if (mouse !== '1' || isShellProcess(`${name}|`)) return { ...state, mode: 'none' };
+    return { ...state, mode: name === 'claude' ? 'claude' : 'program' };
   }
   return { ...state, mode: state.history > 0 ? 'history' : 'none' };
 };

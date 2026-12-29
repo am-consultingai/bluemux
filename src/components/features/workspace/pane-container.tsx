@@ -1314,6 +1314,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
               />
               {ready && (
                 <TerminalScrollHandle
+                  key={activeTabId}
                   scroll={terminalScroll.scroll}
                   isNearEdge={terminalScroll.isNearEdge}
                   onScrollTo={sendScrollTo}

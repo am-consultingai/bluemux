@@ -112,6 +112,9 @@ const PUSH_NAV_CACHE = 'push-nav';
 const PUSH_NAV_KEY = '/_push-pending';
 
 const ANSWER_TIMEOUT_MS = 500;
+const MAX_ENTRY_AGE_MS = 30_000;
+// The worker first asks the windows what they show, and saves the click after that
+const RETRY_DELAYS_MS = [300, 1200];
 
 const getOwnClientId = (): Promise<string | null> => new Promise((resolve) => {
   const worker = navigator.serviceWorker.controller;
@@ -132,7 +135,11 @@ const consumePushNavCache = async (): Promise<Record<string, string | null> | nu
     const cache = await caches.open(PUSH_NAV_CACHE);
     const res = await cache.match(PUSH_NAV_KEY);
     if (!res) return null;
-    const entry: Record<string, string | null> = await res.json();
+    const { savedAt, ...entry }: Record<string, string | null> & { savedAt?: number } = await res.json();
+    if (Date.now() - (savedAt ?? 0) > MAX_ENTRY_AGE_MS) {
+      await cache.delete(PUSH_NAV_KEY);
+      return null;
+    }
     if (entry.clientId && entry.clientId !== await getOwnClientId()) return null;
     // False if a second look, or the message about the same click, was faster
     return await cache.delete(PUSH_NAV_KEY) ? entry : null;
@@ -206,7 +213,7 @@ const useWebPush = () => {
     navigator.serviceWorker.addEventListener('message', handleSwMessage);
 
     // iOS는 SW notificationclick이 client focus/visibilitychange보다 늦게 실행되므로
-    // 즉시 1회 + 300ms 지연 재시도로 SW의 cache 쓰기가 끝난 뒤에도 잡는다.
+    // 즉시 1회 + 지연 재시도로 SW의 cache 쓰기가 끝난 뒤에도 잡는다.
     const retryTimers = new Set<ReturnType<typeof setTimeout>>();
     const consumeAndNavigate = () => {
       consumePushNavCache().then((data) => {
@@ -224,11 +231,13 @@ const useWebPush = () => {
     };
     const checkPushNavCache = () => {
       consumeAndNavigate();
-      const timer = setTimeout(() => {
-        retryTimers.delete(timer);
-        consumeAndNavigate();
-      }, 300);
-      retryTimers.add(timer);
+      for (const delay of RETRY_DELAYS_MS) {
+        const timer = setTimeout(() => {
+          retryTimers.delete(timer);
+          consumeAndNavigate();
+        }, delay);
+        retryTimers.add(timer);
+      }
     };
     checkPushNavCache();
 
