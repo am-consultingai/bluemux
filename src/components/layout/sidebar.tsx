@@ -556,7 +556,7 @@ const Sidebar = () => {
             {renderedSections.map((section) => {
               if (section.type === 'group') {
                 return (
-                  <div key={`group-${section.group.id}`}>
+                  <div key={`group-${section.group.id}`} className="m-1.5 overflow-hidden rounded-lg border border-sidebar-border bg-foreground/5">
                     <div
                       onDragOver={(e) =>
                         handleGroupHeaderDragOver(e, section.firstWsPosition, section.group.id)
@@ -579,7 +579,7 @@ const Sidebar = () => {
                       {section.group.collapsed && (
                         <GroupStatusBadges
                           workspaces={section.workspaces.map(({ ws }) => ({ id: ws.id, tabs: workspaceTabs[ws.id] }))}
-                          className="px-6 pb-1"
+                          className="px-6 pb-1.5"
                           onClick={() => handleToggleGroup(section.group.id)}
                         />
                       )}

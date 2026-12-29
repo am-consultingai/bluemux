@@ -74,7 +74,8 @@ const WorkspaceGroupHeader = ({
           />
         ) : (
           <span className="min-w-0 flex-1 truncate">
-            {group.name} <span className="text-muted-foreground/60">({count})</span>
+            <span className="font-semibold text-foreground">{group.name}</span>{' '}
+            <span className="text-muted-foreground/60">({count})</span>
           </span>
         )}
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>

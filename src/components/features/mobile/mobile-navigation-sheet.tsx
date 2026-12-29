@@ -383,7 +383,7 @@ const MobileNavigationSheet = ({
             {sections.map((section) => {
               if (section.type === 'group') {
                 return (
-                  <div key={`group-${section.group.id}`} className="pt-1">
+                  <div key={`group-${section.group.id}`} className="m-2 overflow-hidden rounded-lg border bg-foreground/5 pt-1">
                     <MobileWorkspaceGroupHeader
                       group={section.group}
                       count={section.workspaces.length}
@@ -402,7 +402,7 @@ const MobileNavigationSheet = ({
                       />
                     )}
                     {!section.group.collapsed && (
-                      <div className="pl-4">
+                      <div>
                         {section.workspaces.map(renderWorkspaceRow)}
                         {section.workspaces.length === 0 && (
                           <div className="px-4 py-2 text-xs italic text-muted-foreground/50">

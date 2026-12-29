@@ -101,6 +101,8 @@ const WorkspaceItem = ({
             isActive
               ? 'border-l-focus-indicator bg-accent text-foreground'
               : 'border-l-transparent text-muted-foreground hover:bg-sidebar-accent',
+            // The box around a group already has the shade of these
+            workspace.groupId && (isActive ? 'bg-foreground/10' : 'hover:bg-foreground/5'),
           )}
           style={{
             opacity: isDeleting ? 0.5 : 1,

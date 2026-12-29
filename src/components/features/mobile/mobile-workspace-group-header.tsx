@@ -42,12 +42,13 @@ const MobileWorkspaceGroupHeader = ({
 
   return (
     <div
-      className="flex items-center gap-2 px-4 text-xs font-medium tracking-wide text-muted-foreground"
+      className="flex items-center gap-2 px-3 text-xs font-medium tracking-wide text-muted-foreground"
       onClick={handleToggle}
     >
       <Icon size={12} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate">
-        {group.name} <span className="text-muted-foreground/60">({count})</span>
+        <span className="font-semibold text-foreground">{group.name}</span>{' '}
+        <span className="text-muted-foreground/60">({count})</span>
       </span>
       <Popover open={menuOpen} onOpenChange={setMenuOpen}>
         <PopoverTrigger
