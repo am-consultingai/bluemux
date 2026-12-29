@@ -14,7 +14,14 @@ const WORD = /[^\s"'`<>|]+/g;
 const PART = /[^()[\]{},;=]+/g;
 const POSITION = /:(\d+)(?::(\d+))?:?$/;
 
+/** Markdown can swallow one of the two backslashes at the start. */
+const WSL_PATH = /^\\{1,2}wsl(?:\.localhost|\$)\\[^\\]+\\[^\\]/i;
+const DRIVE_PATH = /^[A-Za-z]:[\\/][^\\/]/;
+
 const looksLikePath = (text: string): boolean => {
+  if (WSL_PATH.test(text) || DRIVE_PATH.test(text)) return true;
+  // Another computer: just looking there can send it the Windows login
+  if (text.startsWith('\\\\') || text.startsWith('//')) return false;
   if (/^(~|\.{1,2})?\/[^/]/.test(text)) return true;
   if (text.includes('/')) return !text.startsWith('/') && /[^\d/.]/.test(text);
   // A name alone needs an extension; version numbers don't have one with a letter in front

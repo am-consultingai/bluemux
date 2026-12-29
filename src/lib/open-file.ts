@@ -22,7 +22,7 @@ const COMMAND_TIMEOUT_MS = 10_000;
  * script, a shortcut or an Office file with macros runs it, and what a terminal prints can't be trusted.
  */
 const DOCUMENT_TYPES = new Set([
-  'pdf', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'csv', 'tsv', 'txt', 'md', 'log',
+  'json', 'jsonl', 'yaml', 'yml', 'toml', 'pdf', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'csv', 'tsv', 'txt', 'md', 'log',
   'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'html', 'htm',
 ]);
 
@@ -47,18 +47,43 @@ const isWsl = os.release().toLowerCase().includes('microsoft');
 export const hasDesktop = (): boolean =>
   process.platform === 'darwin' || isWsl || !!process.env.DISPLAY || !!process.env.WAYLAND_DISPLAY;
 
+let distro: string | null = null;
+
 /** Inside bluemux's own service WSL_DISTRO_NAME isn't set. */
 export const getDistro = async (): Promise<string | null> => {
   if (!isWsl) return null;
-  const { stdout } = await execFile('wslpath', ['-w', '/'], { timeout: COMMAND_TIMEOUT_MS });
-  return stdout.trim().match(/^\\\\[^\\]+\\([^\\]+)\\?$/)?.[1] ?? null;
+  if (!distro) {
+    const { stdout } = await execFile('wslpath', ['-w', '/'], { timeout: COMMAND_TIMEOUT_MS });
+    distro = stdout.trim().match(/^\\\\[^\\]+\\([^\\]+)\\?$/)?.[1] ?? null;
+  }
+  return distro;
 };
 
 const getType = (file: string): string => path.extname(file).slice(1).toLowerCase();
 
 export const isSafeForWindows = (file: string): boolean => SAFE_FOR_WINDOWS.test(file);
 
-export const resolvePrintedPath = (printed: string, folder: string): string => {
+const WSL_PATH = /^\\{1,2}wsl(?:\.localhost|\$)\\([^\\]+)(\\.*)$/i;
+const DRIVE_PATH = /^([A-Za-z]):[\\/](.*)$/;
+
+/** The Linux path of a Windows one in this distribution or on a drive of this computer. Null for any other Windows path. */
+const fromWindowsPath = async (printed: string): Promise<string | null> => {
+  const inWsl = printed.match(WSL_PATH);
+  if (inWsl) {
+    const own = await getDistro().catch(() => null);
+    return own?.toLowerCase() === inWsl[1].toLowerCase() ? inWsl[2].replaceAll('\\', '/') : null;
+  }
+  const onDrive = printed.match(DRIVE_PATH);
+  return onDrive ? `/mnt/${onDrive[1].toLowerCase()}/${onDrive[2].replaceAll('\\', '/')}` : null;
+};
+
+const isWindowsPath = (printed: string): boolean => isWsl && (printed.startsWith('\\') || DRIVE_PATH.test(printed));
+
+export const resolvePrintedPath = async (printed: string, folder: string): Promise<string | null> => {
+  if (isWindowsPath(printed)) {
+    const file = await fromWindowsPath(printed);
+    return file && path.resolve(file);
+  }
   if (printed === '~') return os.homedir();
   return path.resolve(folder, printed.startsWith('~/') ? path.join(os.homedir(), printed.slice(2)) : printed);
 };
@@ -79,9 +104,9 @@ interface ICheckedFile {
   action: TOpenAction;
 }
 
-const checkFile = async (file: string, editor: TEditorPreset | undefined): Promise<ICheckedFile | null> => {
+const checkFile = async (file: string | null, editor: TEditorPreset | undefined): Promise<ICheckedFile | null> => {
   // Looking there can contact another computer
-  if (file.startsWith('/net/')) return null;
+  if (!file || file.startsWith('/net/')) return null;
   const realFile = await fs.realpath(file).catch(() => null);
   if (!realFile || realFile.startsWith('/net/')) return null;
   const stat = await fs.stat(realFile).catch(() => null);
@@ -94,7 +119,7 @@ export const checkFiles = (printed: string[], folder: string, editor?: TEditorPr
   readGuarded(async () => {
     const found: IFileCheck[] = [];
     for (const text of printed) {
-      const checked = await checkFile(resolvePrintedPath(text, folder), editor);
+      const checked = await checkFile(await resolvePrintedPath(text, folder), editor);
       if (checked) found.push({ path: text, action: checked.action });
     }
     return found;
@@ -147,7 +172,7 @@ export const openFile = async (
   folder: string,
   editor?: TEditorPreset,
 ): Promise<{ action: TOpenAction; file: string } | null> => {
-  const checked = await readGuarded(() => checkFile(resolvePrintedPath(printed, folder), editor), null);
+  const checked = await readGuarded(async () => checkFile(await resolvePrintedPath(printed, folder), editor), null);
   if (!checked) return null;
   const { realFile, isFolder, action } = checked;
   if (action === 'open' || action === 'show') {

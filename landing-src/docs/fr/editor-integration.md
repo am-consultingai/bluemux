@@ -80,12 +80,14 @@ Choisissez **Désactivé**. Le bouton disparaît de l'en-tête de l'espace de tr
 Maintenez <kbd>Ctrl</kbd> (<kbd>⌘</kbd> sur Mac) et cliquez sur un chemin affiché par un programme, comme `src/app.ts:12` ou `~/report.pdf`. Quand vous le survolez, une indication en bas précise ce que fera le clic :
 
 - **Le code et le texte** s'ouvrent dans votre éditeur, à la bonne ligne, s'il s'agit de VS Code, VS Code Insiders, Cursor, Windsurf ou Zed (hors WSL).
-- **Les documents, images et pages web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) s'ouvrent dans leur application par défaut.
+- **Les documents, images et pages web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `json`, `jsonl`, `yaml`, `yml`, `toml`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) s'ouvrent dans leur application par défaut.
 - **Tout le reste** est seulement affiché dans son dossier, car ouvrir un script ou un programme le lancerait.
 
 Seuls les chemins qui existent deviennent des liens. Ils fonctionnent dans un navigateur sur l'ordinateur où bluemux s'exécute, pas sur d'autres appareils. Dans WSL, les fichiers s'ouvrent dans Windows ; si un chemin contient des virgules ou d'autres caractères spéciaux, bluemux ne l'y ouvre pas.
 
-Pour désactiver cette fonction, allez dans **Paramètres → Éditeur → Ouvrir les fichiers avec Ctrl+clic**.
+Pour désactiver cette fonction, allez dans **Paramètres → Éditeur → Ouvrir les fichiers depuis le terminal**.
+
+**Clic**: Un clic sur un chemin dans le terminal ouvre le fichier. Les programmes qui utilisent eux-mêmes la souris, comme vim, demandent toujours Ctrl (⌘ sur Mac).
 
 ## Pour aller plus loin
 

@@ -80,12 +80,14 @@ Pick **Disabled**. The button disappears from the workspace header.
 Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click a path that a program printed, such as `src/app.ts:12` or `~/report.pdf`. While you point at it, a hint at the bottom says what the click will do:
 
 - **Code and text** open in your editor at the right line, if it is VS Code, VS Code Insiders, Cursor, Windsurf or Zed (outside WSL).
-- **Documents, pictures and web pages** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) open in their default app.
+- **Documents, pictures and web pages** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `json`, `jsonl`, `yaml`, `yml`, `toml`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) open in their default app.
 - **Everything else** is only shown in its folder, because opening a script or a program would run it.
 
 Only paths that exist become links. They work in a browser on the computer bluemux runs on, not on other devices. In WSL, files open in Windows; if a path contains commas or other special characters, bluemux doesn't open it there.
 
-Turn it off in **Settings → Editor → Open Files with Ctrl+Click**.
+Turn it off in **Settings → Editor → Open Files from the Terminal**.
+
+To open files with a plain click, choose **Click** there. A double click still selects the word, and programs that use the mouse themselves, such as vim, still need <kbd>Ctrl</kbd>. Windows paths such as `C:\Users\me\a.pdf` and `\\wsl.localhost\...` work too.
 
 ## What's next
 

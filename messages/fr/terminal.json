@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count, plural, one {# vous attend} other {# vous attendent}}",
   "badgeWorking": "{count} en cours",
   "badgeFinished": "{count, plural, one {# terminée} other {# terminées}}",
+  "badgeBackground": "{count} en arrière-plan",
+  "badgeBackgroundHint": "Terminé, mais des commandes lancées tournent encore en arrière-plan",
   "tabStatus": "État de l'onglet",
   "messageHistory": "Historique des messages",
   "installRunning": "Exécution...",
@@ -169,7 +171,12 @@
     "open": "{key}+clic : ouvrir",
     "editor": "{key}+clic : ouvrir dans l'éditeur",
     "show": "{key}+clic : afficher dans son dossier",
-    "blocked": "Ce chemin ne peut pas être ouvert à partir d'ici"
+    "blocked": "Ce chemin ne peut pas être ouvert à partir d'ici",
+    "plain": {
+      "open": "Clic : ouvrir",
+      "editor": "Clic : ouvrir dans l'éditeur",
+      "show": "Clic : afficher dans son dossier"
+    }
   },
   "fileOpenFailed": "Le fichier n'a pas pu être ouvert",
   "fileOpenBlocked": "Les fichiers dont le chemin contient des virgules ou d'autres caractères spéciaux ne peuvent pas être ouverts à partir d'ici"

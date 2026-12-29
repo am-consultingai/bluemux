@@ -79,8 +79,12 @@
     "preview": "預覽（範例資料夾）",
     "errorHttpRequired": "URL 必須以 http:// 或 https:// 開頭。",
     "errorCustomTemplate": "範本必須包含 {folder} 或 {folderEncoded}。",
-    "fileLinks": "用 Ctrl+點擊開啟檔案",
-    "fileLinksDescription": "在終端機中按住 Ctrl 點擊（Mac 上為 ⌘+點擊）路徑即可開啟檔案。僅限在執行 bluemux 的電腦上的瀏覽器中使用。"
+    "fileLinks": "從終端機開啟檔案",
+    "fileLinksDescription": "點擊終端機中的路徑即可開啟檔案。vim 等自行使用滑鼠的程式一律需要按住 Ctrl（Mac 上為 ⌘）。僅限在執行 bluemux 的電腦上的瀏覽器中使用。",
+    "fileLinksClick": {
+      "plain": "點擊",
+      "modifier": "Ctrl+點擊（Mac 上為 ⌘）"
+    }
   },
   "claude": {
     "skipPermissions": "跳過權限檢查",

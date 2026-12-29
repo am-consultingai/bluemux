@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getConfig } from '@/lib/config-store';
 import { checkFiles, hasDesktop } from '@/lib/open-file';
 import { getStatusManager } from '@/lib/status-manager';
-import { getSessionCwd } from '@/lib/tmux';
+import { getSessionCwd, isMouseTaken } from '@/lib/tmux';
 
 const bodySchema = z.object({
   tabId: z.string(),
@@ -22,7 +22,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = getStatusManager().getTmuxSession(body.data.tabId);
   const folder = session && hasDesktop() ? await getSessionCwd(session) : null;
   const files = folder ? await checkFiles(body.data.paths, folder, (await getConfig()).editorPreset) : [];
-  return res.status(200).json({ files });
+  const isTaken = files.length > 0 && await isMouseTaken(session!).catch(() => true);
+  return res.status(200).json({ files, isMouseTaken: isTaken });
 };
 
 export default handler;

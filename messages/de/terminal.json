@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count, plural, one {# braucht dich} other {# brauchen dich}}",
   "badgeWorking": "{count} in Arbeit",
   "badgeFinished": "{count} fertig",
+  "badgeBackground": "{count} im Hintergrund",
+  "badgeBackgroundHint": "Fertig, aber gestartete Befehle laufen noch im Hintergrund",
   "tabStatus": "Tab-Status",
   "messageHistory": "Nachrichtenverlauf",
   "installRunning": "Wird ausgeführt...",
@@ -169,7 +171,12 @@
     "open": "{key}+Klick: öffnen",
     "editor": "{key}+Klick: im Editor öffnen",
     "show": "{key}+Klick: im Ordner anzeigen",
-    "blocked": "Dieser Pfad lässt sich von hier aus nicht öffnen"
+    "blocked": "Dieser Pfad lässt sich von hier aus nicht öffnen",
+    "plain": {
+      "open": "Klick: öffnen",
+      "editor": "Klick: im Editor öffnen",
+      "show": "Klick: im Ordner anzeigen"
+    }
   },
   "fileOpenFailed": "Die Datei konnte nicht geöffnet werden",
   "fileOpenBlocked": "Dateien mit Kommas oder anderen Sonderzeichen im Pfad lassen sich von hier aus nicht öffnen"

@@ -54,7 +54,7 @@ const actionOf = async (name: string, editor?: Parameters<typeof files.checkFile
   (await files.checkFiles([name], dir, editor))[0]?.action ?? null;
 
 describe('what a click does on Windows', () => {
-  it.each(['a.pdf', 'A.PDF', 'b c.docx', 'x.y.xlsx', 'דוח.html', 'a (1).png', 'notes.md', 'x.csv'])('opens %s', async (name) => {
+  it.each(['a.pdf', 'A.PDF', 'b c.docx', 'x.y.xlsx', 'דוח.html', 'a (1).png', 'notes.md', 'x.csv', 'package.json', 'a.jsonl', 'b.yaml', 'b.yml', 'c.toml'])('opens %s', async (name) => {
     make(name);
     expect(await actionOf(name)).toBe('open');
     await files.openFile(name, dir);
@@ -63,12 +63,24 @@ describe('what a click does on Windows', () => {
 
   it.each([
     'a.exe', 'a.js', 'a.py', 'a.vbs', 'a.bat', 'a.cmd', 'a.ps1', 'a.lnk', 'a.url', 'a.msi', 'a.hta', 'a.docm', 'a.xlsm', 'a.jar', 'a.reg', 'a.scr',
-    'a.svg', 'a.rtf', 'a.mp4', 'a.m3u', 'a.zip', 'a.iso', 'a.chm', 'a.pdf.exe', 'pdf', '.pdf', 'a.unknown', 'a.code-workspace',
+    'a.svg', 'a.xml', 'a.rtf', 'a.mp4', 'a.m3u', 'a.zip', 'a.iso', 'a.chm', 'a.pdf.exe', 'pdf', '.pdf', 'a.unknown', 'a.code-workspace',
   ])('only shows %s', async (name) => {
     make(name);
     expect(await actionOf(name)).toBe('show');
     await files.openFile(name, dir);
     expect(h.run).toEqual([[EXPLORER, [`/select,${windows(path.join(dir, name))}`]]]);
+  });
+
+  it('finds Windows paths in this distribution, and nothing elsewhere', async () => {
+    const file = make('x/a.pdf');
+    for (const printed of [windows(file), windows(file).slice(1), windows(file).replace('wsl.localhost', 'WSL$$').replace('Ubuntu', 'ubuntu')]) {
+      expect(await actionOf(printed)).toBe('open');
+    }
+    expect(await actionOf(windows(file).replace('Ubuntu', 'Debian'))).toBe(null);
+    expect(await actionOf('\\\\server\\share\\a.pdf')).toBe(null);
+    expect(await files.resolvePrintedPath('C:\\Users\\me\\..\\a.pdf', dir)).toBe('/mnt/c/Users/a.pdf');
+    expect(await files.resolvePrintedPath(windows('/net/host/a.pdf'), dir)).toBe('/net/host/a.pdf');
+    expect(await actionOf(windows('/net/host/a.pdf'))).toBe(null);
   });
 
   it.each(['setup.exe,notes.pdf', 'a,b/c.pdf', 'a.pdf ', 'a.pdf.', 'a&b.pdf', 'a%PATH%.pdf', 'a"b.pdf', "a'b.pdf", 'a;b.pdf', 'a:b.pdf', 'a^b.pdf', 'a\nb.pdf', 'dir./a.pdf'])('hands nothing to Explorer for %j', async (name) => {

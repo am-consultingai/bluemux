@@ -79,8 +79,12 @@
     "preview": "Предпросмотр (с примером папки)",
     "errorHttpRequired": "URL должен начинаться с http:// или https://",
     "errorCustomTemplate": "Шаблон должен содержать {folder} или {folderEncoded}",
-    "fileLinks": "Открывать файлы по Ctrl+щелчку",
-    "fileLinksDescription": "Ctrl+щелчок (⌘+щелчок на Mac) по пути в терминале открывает файл. Только в браузере на компьютере, где работает bluemux."
+    "fileLinks": "Открывать файлы из терминала",
+    "fileLinksDescription": "Щелчок по пути в терминале открывает файл. В программах, которые сами используют мышь, например vim, всегда нужен Ctrl (⌘ на Mac). Только в браузере на компьютере, где работает bluemux.",
+    "fileLinksClick": {
+      "plain": "Щелчок",
+      "modifier": "Ctrl+щелчок (⌘ на Mac)"
+    }
   },
   "claude": {
     "skipPermissions": "Пропустить проверку прав доступа",

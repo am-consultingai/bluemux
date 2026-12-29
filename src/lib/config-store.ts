@@ -45,6 +45,7 @@ export interface IConfigData {
   terminalKeyBar?: 'auto' | 'always' | 'never';
   systemResourcesEnabled?: boolean;
   fileLinksEnabled?: boolean;
+  fileLinksClick?: 'plain' | 'modifier';
   networkAccess?: TNetworkAccess;
   updatedAt: string;
 }

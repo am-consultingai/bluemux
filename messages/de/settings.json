@@ -79,8 +79,12 @@
     "preview": "Vorschau (mit Beispielordner)",
     "errorHttpRequired": "URL muss mit http:// oder https:// beginnen",
     "errorCustomTemplate": "Vorlage muss {folder} oder {folderEncoded} enthalten",
-    "fileLinks": "Dateien mit Ctrl+Klick öffnen",
-    "fileLinksDescription": "Ctrl+Klick (⌘+Klick auf dem Mac) auf einen Pfad im Terminal öffnet die Datei. Nur in einem Browser auf dem Rechner, auf dem bluemux läuft."
+    "fileLinks": "Dateien aus dem Terminal öffnen",
+    "fileLinksDescription": "Ein Klick auf einen Pfad im Terminal öffnet die Datei. Programme, die selbst die Maus nutzen, etwa vim, brauchen immer Ctrl (⌘ auf dem Mac). Nur in einem Browser auf dem Rechner, auf dem bluemux läuft.",
+    "fileLinksClick": {
+      "plain": "Klick",
+      "modifier": "Ctrl+Klick (⌘ auf dem Mac)"
+    }
   },
   "claude": {
     "skipPermissions": "Berechtigungsprüfungen überspringen",

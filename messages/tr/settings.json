@@ -79,8 +79,12 @@
     "preview": "Önizleme (örnek klasörle)",
     "errorHttpRequired": "URL http:// veya https:// ile başlamalıdır",
     "errorCustomTemplate": "Şablon {folder} veya {folderEncoded} içermelidir",
-    "fileLinks": "Dosyaları Ctrl+tık ile aç",
-    "fileLinksDescription": "Terminaldeki bir yola Ctrl (Mac'te ⌘) ile tıklamak dosyayı açar. Yalnızca bluemux'ın çalıştığı bilgisayardaki bir tarayıcıda."
+    "fileLinks": "Dosyaları terminalden aç",
+    "fileLinksDescription": "Terminaldeki bir yola tıklamak dosyayı açar. vim gibi fareyi kendisi kullanan programlarda her zaman Ctrl (Mac'te ⌘) gerekir. Yalnızca bluemux'ın çalıştığı bilgisayardaki bir tarayıcıda.",
+    "fileLinksClick": {
+      "plain": "Tık",
+      "modifier": "Ctrl+tık (Mac'te ⌘)"
+    }
   },
   "claude": {
     "skipPermissions": "İzin Kontrollerini Atla",

@@ -36,7 +36,7 @@ import { requestTmuxReset } from '@/lib/tmux-reset-request';
 import { cn } from '@/lib/utils';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
 import useConfigStore from '@/hooks/use-config-store';
-import type { TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/hooks/use-config-store';
+import type { TFileLinksClick, TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/hooks/use-config-store';
 import {
   LINE_HEIGHT_CUSTOM_MAX,
   LINE_HEIGHT_CUSTOM_MIN,
@@ -508,6 +508,8 @@ const EditorTab = () => {
   const editorPreset = useConfigStore((state) => state.editorPreset);
   const fileLinksEnabled = useConfigStore((state) => state.fileLinksEnabled);
   const setFileLinksEnabled = useConfigStore((state) => state.setFileLinksEnabled);
+  const fileLinksClick = useConfigStore((state) => state.fileLinksClick);
+  const setFileLinksClick = useConfigStore((state) => state.setFileLinksClick);
   const setEditorUrl = useConfigStore((state) => state.setEditorUrl);
   const setEditorPreset = useConfigStore((state) => state.setEditorPreset);
   const [localEditorUrl, setLocalEditorUrl] = useState(editorUrl);
@@ -664,6 +666,28 @@ const EditorTab = () => {
         </div>
         <Switch id="file-links" checked={fileLinksEnabled} onCheckedChange={setFileLinksEnabled} />
       </div>
+      {fileLinksEnabled && (
+        <RadioGroup
+          value={fileLinksClick}
+          onValueChange={(value) => setFileLinksClick(value as TFileLinksClick)}
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          aria-label={t('fileLinks')}
+        >
+          {(['plain', 'modifier'] as const).map((click) => (
+            <Label
+              key={click}
+              htmlFor={`file-links-${click}`}
+              className={cn(
+                'flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-normal',
+                fileLinksClick === click && 'border-foreground/30 bg-accent',
+              )}
+            >
+              <RadioGroupItem id={`file-links-${click}`} value={click} />
+              {t(`fileLinksClick.${click}`)}
+            </Label>
+          ))}
+        </RadioGroup>
+      )}
     </div>
   );
 };

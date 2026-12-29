@@ -224,7 +224,8 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       attachTerminalFileLinks(terminal, {
         isEnabled: () => callbacksRef.current.fileLinks?.isEnabled() ?? false,
         check: async (paths) => callbacksRef.current.fileLinks?.check(paths) ?? new Map(),
-        open: (link) => callbacksRef.current.fileLinks?.open(link),
+        opensOnPlainClick: () => callbacksRef.current.fileLinks?.opensOnPlainClick() ?? false,
+        open: (link, isPlainClick) => callbacksRef.current.fileLinks?.open(link, isPlainClick),
         onHover: (link) => callbacksRef.current.fileLinks?.onHover(link),
       });
 

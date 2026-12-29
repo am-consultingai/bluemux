@@ -360,6 +360,20 @@ export const isInCopyMode = async (sessionName: string): Promise<boolean> => {
 };
 
 /** The visible rows with their colours and styles. */
+/**
+ * Whether clicks belong to the program in the terminal, as in vim or fzf. Claude is left out: most paths are in its
+ * output, and it gets the click anyway.
+ */
+export const isMouseTaken = async (sessionName: string): Promise<boolean> => {
+  const { stdout } = await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, '#{mouse_any_flag}|#{pane_current_command}'],
+    { timeout: CMD_TIMEOUT },
+  );
+  const [flag, command] = stdout.trim().split('|');
+  return flag === '1' && command !== 'claude';
+};
+
 export const captureStyledScreen = async (sessionName: string): Promise<string> => {
   const { stdout } = await execFile(
     'tmux',

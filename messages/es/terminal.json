@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count, plural, one {# te necesita} other {# te necesitan}}",
   "badgeWorking": "{count} trabajando",
   "badgeFinished": "{count, plural, one {# terminada} other {# terminadas}}",
+  "badgeBackground": "{count} en segundo plano",
+  "badgeBackgroundHint": "Terminó, pero los comandos que inició siguen en segundo plano",
   "tabStatus": "Estado de la pestaña",
   "messageHistory": "Historial de mensajes",
   "installRunning": "Ejecutando...",
@@ -169,7 +171,12 @@
     "open": "{key}+clic: abrir",
     "editor": "{key}+clic: abrir en el editor",
     "show": "{key}+clic: mostrar en su carpeta",
-    "blocked": "Esta ruta no se puede abrir desde aquí"
+    "blocked": "Esta ruta no se puede abrir desde aquí",
+    "plain": {
+      "open": "Clic: abrir",
+      "editor": "Clic: abrir en el editor",
+      "show": "Clic: mostrar en su carpeta"
+    }
   },
   "fileOpenFailed": "No se pudo abrir el archivo",
   "fileOpenBlocked": "Los archivos con comas u otros caracteres especiales en la ruta no se pueden abrir desde aquí"

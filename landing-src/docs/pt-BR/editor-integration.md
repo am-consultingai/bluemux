@@ -80,12 +80,14 @@ Escolha **Desabilitado**. O botão some do cabeçalho do workspace.
 Segure <kbd>Ctrl</kbd> (<kbd>⌘</kbd> no Mac) e clique em um caminho que um programa exibiu, como `src/app.ts:12` ou `~/report.pdf`. Enquanto o ponteiro está sobre ele, uma dica na parte de baixo diz o que o clique vai fazer:
 
 - **Código e texto** abrem no seu editor, na linha certa, se ele for VS Code, VS Code Insiders, Cursor, Windsurf ou Zed (fora do WSL).
-- **Documentos, imagens e páginas web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) abrem no aplicativo padrão.
+- **Documentos, imagens e páginas web** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `json`, `jsonl`, `yaml`, `yml`, `toml`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) abrem no aplicativo padrão.
 - **Todo o resto** só é mostrado na pasta, porque abrir um script ou um programa iria executá-lo.
 
 Só caminhos que existem viram links. Eles funcionam em um navegador no computador onde o bluemux está rodando, não em outros dispositivos. No WSL, os arquivos abrem no Windows; se um caminho tiver vírgulas ou outros caracteres especiais, o bluemux não o abre lá.
 
-Para desativar, vá em **Configurações → Editor → Abrir arquivos com Ctrl+clique**.
+Para desativar, vá em **Configurações → Editor → Abrir arquivos pelo terminal**.
+
+**Clique**: Clique em um caminho no terminal para abrir o arquivo. Programas que usam o mouse, como o vim, sempre precisam de Ctrl (⌘ no Mac).
 
 ## Próximos passos
 

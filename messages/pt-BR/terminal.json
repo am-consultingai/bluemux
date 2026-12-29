@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count, plural, one {# precisa de você} other {# precisam de você}}",
   "badgeWorking": "{count} trabalhando",
   "badgeFinished": "{count, plural, one {# concluída} other {# concluídas}}",
+  "badgeBackground": "{count} em segundo plano",
+  "badgeBackgroundHint": "Concluída, mas os comandos iniciados ainda rodam em segundo plano",
   "tabStatus": "Status da aba",
   "messageHistory": "Historico de mensagens",
   "installRunning": "Executando...",
@@ -169,7 +171,12 @@
     "open": "{key}+clique: abrir",
     "editor": "{key}+clique: abrir no editor",
     "show": "{key}+clique: mostrar na pasta",
-    "blocked": "Este caminho não pode ser aberto daqui"
+    "blocked": "Este caminho não pode ser aberto daqui",
+    "plain": {
+      "open": "Clique: abrir",
+      "editor": "Clique: abrir no editor",
+      "show": "Clique: mostrar na pasta"
+    }
   },
   "fileOpenFailed": "Não foi possível abrir o arquivo",
   "fileOpenBlocked": "Arquivos com vírgulas ou outros caracteres especiais no caminho não podem ser abertos daqui"

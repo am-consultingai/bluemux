@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count}件 要対応",
   "badgeWorking": "{count}件 作業中",
   "badgeFinished": "{count}件 完了",
+  "badgeBackground": "{count}件 バックグラウンド",
+  "badgeBackgroundHint": "完了しましたが、開始したコマンドがバックグラウンドで実行中です",
   "tabStatus": "タブステータス",
   "messageHistory": "メッセージ履歴",
   "installRunning": "実行中...",
@@ -169,7 +171,12 @@
     "open": "{key}+クリック: 開く",
     "editor": "{key}+クリック: エディタで開く",
     "show": "{key}+クリック: フォルダで表示",
-    "blocked": "このパスはここから開けません"
+    "blocked": "このパスはここから開けません",
+    "plain": {
+      "open": "クリック: 開く",
+      "editor": "クリック: エディタで開く",
+      "show": "クリック: フォルダで表示"
+    }
   },
   "fileOpenFailed": "ファイルを開けませんでした",
   "fileOpenBlocked": "パスにカンマなどの特殊文字を含むファイルは、ここから開けません"

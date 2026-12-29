@@ -7,6 +7,11 @@ const REMEMBERED_MS = 10_000;
 
 const known = new Map<string, { action: TOpenAction | null; until: number }>();
 
+const tabsWithMouse = new Set<string>();
+
+/** As of the last look. The server decides again when the user clicks. */
+export const isMouseTakenIn = (tabId: string): boolean => tabsWithMouse.has(tabId);
+
 const post = (url: string, body: object): Promise<Response> =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -21,7 +26,11 @@ export const checkFileLinks = async (tabId: string, paths: string[]): Promise<Ma
   const unknown = paths.filter((path) => !known.has(keyOf(path)));
   if (unknown.length > 0) {
     const res = await post('/api/files/check', { tabId, paths: unknown });
-    const found = res.ok ? (await res.json() as { files: IFileCheck[] }).files : [];
+    const { files: found, isMouseTaken } = res.ok
+      ? await res.json() as { files: IFileCheck[]; isMouseTaken: boolean }
+      : { files: [], isMouseTaken: true };
+    if (isMouseTaken) tabsWithMouse.add(tabId);
+    else tabsWithMouse.delete(tabId);
     const actions = new Map(found.map(({ path, action }) => [path, action]));
     for (const path of unknown) known.set(keyOf(path), { action: actions.get(path) ?? null, until: now + REMEMBERED_MS });
   }
@@ -31,13 +40,13 @@ export const checkFileLinks = async (tabId: string, paths: string[]): Promise<Ma
   }));
 };
 
-export const openFileLink = async (tabId: string, { path, line, column }: IFileLink): Promise<void> => {
-  const res = await post('/api/files/open', { tabId, path, line, column }).catch(() => null);
+export const openFileLink = async (tabId: string, { path, line, column }: IFileLink, isPlainClick: boolean): Promise<void> => {
+  const res = await post('/api/files/open', { tabId, path, line, column, isPlainClick }).catch(() => null);
   if (!res?.ok) {
     toast.error(t('terminal', 'fileOpenFailed'), { description: path });
     return;
   }
-  const { action, editorUrl } = await res.json() as { action: TOpenAction; editorUrl?: string };
+  const { action, editorUrl } = await res.json() as { action: TOpenAction | null; editorUrl?: string };
   if (action === 'blocked') toast.info(t('terminal', 'fileOpenBlocked'), { description: path });
   // The editor's own scheme: the page stays
   if (editorUrl) window.location.href = editorUrl;

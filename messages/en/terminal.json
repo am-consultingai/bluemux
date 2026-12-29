@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count, plural, one {# needs you} other {# need you}}",
   "badgeWorking": "{count} working",
   "badgeFinished": "{count} finished",
+  "badgeBackground": "{count} in background",
+  "badgeBackgroundHint": "Finished, but commands it started still run in the background",
   "tabStatus": "Tab status",
   "messageHistory": "Message history",
   "installRunning": "Running...",
@@ -169,7 +171,12 @@
     "open": "{key}+click: open",
     "editor": "{key}+click: open in the editor",
     "show": "{key}+click: show in its folder",
-    "blocked": "This path can't be opened from here"
+    "blocked": "This path can't be opened from here",
+    "plain": {
+      "open": "Click: open",
+      "editor": "Click: open in the editor",
+      "show": "Click: show in its folder"
+    }
   },
   "fileOpenFailed": "The file could not be opened",
   "fileOpenBlocked": "Files with commas or other special characters in their path can't be opened from here"

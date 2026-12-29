@@ -8,6 +8,7 @@ import { DEFAULT_LINE_HEIGHT } from '@/lib/terminal-line-height';
 export type { TToastPosition } from '@/lib/toast-position';
 export type { TGitAskProvider, TNoteSummaryProvider, TRestoreSessions } from '@/lib/config-store';
 
+export type TFileLinksClick = 'plain' | 'modifier';
 export type TNetworkAccess = 'localhost' | 'tailscale' | 'all';
 export type TTerminalKeyBar = 'auto' | 'always' | 'never';
 
@@ -42,6 +43,7 @@ export interface IConfigInitialData {
   terminalKeyBar?: TTerminalKeyBar;
   systemResourcesEnabled?: boolean;
   fileLinksEnabled?: boolean;
+  fileLinksClick?: TFileLinksClick;
   networkAccess?: TNetworkAccess;
   hostEnvLocked?: boolean;
   bindHostIsLocal?: boolean;
@@ -72,6 +74,7 @@ interface IConfigState {
   terminalKeyBar: TTerminalKeyBar;
   systemResourcesEnabled: boolean;
   fileLinksEnabled: boolean;
+  fileLinksClick: TFileLinksClick;
   networkAccess: TNetworkAccess;
   hostEnvLocked: boolean;
   bindHostIsLocal: boolean;
@@ -101,6 +104,7 @@ interface IConfigState {
   setTerminalKeyBar: (value: TTerminalKeyBar) => void;
   setSystemResourcesEnabled: (enabled: boolean) => void;
   setFileLinksEnabled: (enabled: boolean) => void;
+  setFileLinksClick: (click: TFileLinksClick) => void;
   setNetworkAccess: (value: TNetworkAccess) => void;
 }
 
@@ -129,6 +133,7 @@ const initialConfig = {
   terminalKeyBar: 'auto' as TTerminalKeyBar,
   systemResourcesEnabled: false,
   fileLinksEnabled: true,
+  fileLinksClick: 'modifier' as TFileLinksClick,
   networkAccess: 'all' as TNetworkAccess,
   hostEnvLocked: false,
   bindHostIsLocal: false,
@@ -169,6 +174,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   terminalKeyBar: initialConfig.terminalKeyBar,
   systemResourcesEnabled: initialConfig.systemResourcesEnabled,
   fileLinksEnabled: initialConfig.fileLinksEnabled,
+  fileLinksClick: initialConfig.fileLinksClick,
   networkAccess: initialConfig.networkAccess,
   hostEnvLocked: initialConfig.hostEnvLocked,
   bindHostIsLocal: initialConfig.bindHostIsLocal,
@@ -199,6 +205,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       terminalKeyBar: data.terminalKeyBar ?? 'auto',
       systemResourcesEnabled: data.systemResourcesEnabled ?? false,
       fileLinksEnabled: data.fileLinksEnabled ?? true,
+      fileLinksClick: data.fileLinksClick ?? 'modifier',
       networkAccess: data.networkAccess ?? 'all',
       hostEnvLocked: data.hostEnvLocked ?? false,
       bindHostIsLocal: data.bindHostIsLocal ?? false,
@@ -329,6 +336,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setSystemResourcesEnabled: (enabled) => {
     set({ systemResourcesEnabled: enabled });
     saveConfig({ systemResourcesEnabled: enabled });
+  },
+
+  setFileLinksClick: (click) => {
+    set({ fileLinksClick: click });
+    saveConfig({ fileLinksClick: click });
   },
 
   setFileLinksEnabled: (enabled) => {

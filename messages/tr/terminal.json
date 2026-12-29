@@ -62,6 +62,8 @@
   "badgeNeedsYou": "{count} sizi bekliyor",
   "badgeWorking": "{count} çalışıyor",
   "badgeFinished": "{count} bitti",
+  "badgeBackground": "{count} arka planda",
+  "badgeBackgroundHint": "Bitti, ancak başlattığı komutlar arka planda hâlâ çalışıyor",
   "tabStatus": "Sekme durumu",
   "messageHistory": "Mesaj geçmişi",
   "installRunning": "Çalıştırılıyor...",
@@ -169,7 +171,12 @@
     "open": "{key}+tık: aç",
     "editor": "{key}+tık: editörde aç",
     "show": "{key}+tık: klasöründe göster",
-    "blocked": "Bu yol buradan açılamaz"
+    "blocked": "Bu yol buradan açılamaz",
+    "plain": {
+      "open": "Tık: aç",
+      "editor": "Tık: editörde aç",
+      "show": "Tık: klasöründe göster"
+    }
   },
   "fileOpenFailed": "Dosya açılamadı",
   "fileOpenBlocked": "Yolunda virgül veya başka özel karakterler olan dosyalar buradan açılamaz"

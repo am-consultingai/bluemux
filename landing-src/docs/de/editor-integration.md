@@ -80,12 +80,14 @@ Wähl **Deaktiviert**. Der Button verschwindet aus dem Workspace-Header.
 Halte <kbd>Ctrl</kbd> (<kbd>⌘</kbd> auf dem Mac) gedrückt und klick auf einen Pfad, den ein Programm ausgegeben hat, etwa `src/app.ts:12` oder `~/report.pdf`. Solange der Mauszeiger darauf steht, zeigt ein Hinweis am unteren Rand, was der Klick tut:
 
 - **Code und Text** öffnen sich in deinem Editor an der richtigen Zeile, wenn er VS Code, VS Code Insiders, Cursor, Windsurf oder Zed (außerhalb von WSL) ist.
-- **Dokumente, Bilder und Webseiten** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) öffnen sich in ihrer Standard-App.
+- **Dokumente, Bilder und Webseiten** (`pdf`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`, `csv`, `tsv`, `txt`, `md`, `log`, `json`, `jsonl`, `yaml`, `yml`, `toml`, `png`, `jpg`, `gif`, `webp`, `bmp`, `html`) öffnen sich in ihrer Standard-App.
 - **Alles andere** wird nur in seinem Ordner angezeigt, denn ein Skript oder Programm zu öffnen würde es ausführen.
 
 Nur Pfade, die es wirklich gibt, werden zu Links. Sie funktionieren in einem Browser auf dem Rechner, auf dem bluemux läuft, nicht auf anderen Geräten. Unter WSL öffnen sich Dateien in Windows; enthält ein Pfad Kommas oder andere Sonderzeichen, öffnet bluemux ihn dort nicht.
 
-Ausschalten kannst du das unter **Einstellungen → Editor → Dateien mit Ctrl+Klick öffnen**.
+Ausschalten kannst du das unter **Einstellungen → Editor → Dateien aus dem Terminal öffnen**.
+
+**Klick**: Ein Klick auf einen Pfad im Terminal öffnet die Datei. Programme, die selbst die Maus nutzen, etwa vim, brauchen immer Ctrl (⌘ auf dem Mac).
 
 ## Wie es weitergeht
 

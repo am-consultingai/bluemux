@@ -79,8 +79,12 @@
     "preview": "プレビュー (サンプルフォルダ)",
     "errorHttpRequired": "URL は http:// または https:// で始まる必要があります。",
     "errorCustomTemplate": "テンプレートには {folder} または {folderEncoded} を含める必要があります。",
-    "fileLinks": "Ctrl+クリックでファイルを開く",
-    "fileLinksDescription": "ターミナルのパスを Ctrl+クリック (Mac では ⌘+クリック) するとファイルが開きます。bluemux を実行しているコンピューターのブラウザでのみ使えます。"
+    "fileLinks": "ターミナルからファイルを開く",
+    "fileLinksDescription": "ターミナルのパスをクリックするとファイルが開きます。vim などマウスを使うプログラムでは常に Ctrl (Mac では ⌘) が必要です。bluemux を実行しているコンピューターのブラウザでのみ使えます。",
+    "fileLinksClick": {
+      "plain": "クリック",
+      "modifier": "Ctrl+クリック (Mac では ⌘)"
+    }
   },
   "claude": {
     "skipPermissions": "権限チェックをスキップ",

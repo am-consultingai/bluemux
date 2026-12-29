@@ -23,7 +23,12 @@ it.each<[string, string[]]>([
   ['src/pages/[id]/index.tsx:9', ['src/pages/[id]/index.tsx|9']],
   ['x/report(1).pdf', ['x/report(1).pdf']],
   ['--out=dist/a.js', ['dist/a.js']],
-  ['x "a/b c.ts:3" src/d.ts:4', ['a/b c.ts|3', 'src/d.ts|4']],
+  [String.raw`\\wsl.localhost\Ubuntu\home\me\a.png`, [String.raw`\\wsl.localhost\Ubuntu\home\me\a.png`]],
+  [String.raw`see (\\wsl$\Ubuntu\home\me\x.md).`, [String.raw`\\wsl$\Ubuntu\home\me\x.md`]],
+  [String.raw`\wsl.localhost\Ubuntu\home\a.ts:12`, [String.raw`\wsl.localhost\Ubuntu\home\a.ts|12`]],
+  [String.raw`C:\Users\me\a.pdf, D:/x/b.txt:3:4`, [String.raw`C:\Users\me\a.pdf`, 'D:/x/b.txt|3|4']],
+  [String.raw`"C:\My Files\a b.pdf"`, [String.raw`C:\My Files\a b.pdf`]],
+  ['x "a/b c.ts:3\" src/d.ts:4', ['a/b c.ts|3', 'src/d.ts|4']],
 ])('%s', (text, expected) => {
   expect(links(text, expected.map((link) => link.split('|')[0]))).toEqual(expected);
 });
@@ -31,6 +36,7 @@ it.each<[string, string[]]>([
 it.each([
   'https://example.com/a/b.html', 'go to https://example.com/x.pdf:', '"https://example.com/x.pdf"',
   'version 1.2.3, 2026-12-28, 10/12/2026, 3.5', '50% done | a > b; echo', '// comment', '...',
+  String.raw`\\server\share\a.pdf`, '//server/share/a.pdf', String.raw`"\\10.0.0.1\c$\x.txt"`, 'C: 12',
 ])('asks for nothing in: %s', (text) => {
   expect(findPathCandidates(text)).toEqual([]);
 });

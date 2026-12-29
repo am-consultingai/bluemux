@@ -79,8 +79,12 @@
     "preview": "预览（示例文件夹）",
     "errorHttpRequired": "URL 必须以 http:// 或 https:// 开头。",
     "errorCustomTemplate": "模板必须包含 {folder} 或 {folderEncoded}。",
-    "fileLinks": "用 Ctrl+单击打开文件",
-    "fileLinksDescription": "在终端中按住 Ctrl 单击（Mac 上为 ⌘+单击）路径即可打开文件。仅限在运行 bluemux 的计算机上的浏览器中使用。"
+    "fileLinks": "从终端打开文件",
+    "fileLinksDescription": "单击终端中的路径即可打开文件。vim 等自己使用鼠标的程序始终需要按住 Ctrl（Mac 上为 ⌘）。仅限在运行 bluemux 的计算机上的浏览器中使用。",
+    "fileLinksClick": {
+      "plain": "单击",
+      "modifier": "Ctrl+单击（Mac 上为 ⌘）"
+    }
   },
   "claude": {
     "skipPermissions": "跳过权限检查",

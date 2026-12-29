@@ -9,7 +9,7 @@ import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 
 const ALLOWED_FIELDS: (keyof Omit<IConfigData, 'updatedAt' | 'authSecret'>)[] = [
-  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'syncTabNames', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'signIn', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'networkAccess',
+  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'syncTabNames', 'showContextSize', 'gitAskProvider', 'noteSummaryProvider', 'restoreSessions', 'editorUrl', 'editorPreset', 'authPassword', 'signIn', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'fileLinksEnabled', 'fileLinksClick', 'networkAccess',
 ];
 
 const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
@@ -81,6 +81,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if ('restoreSessions' in updates && !isValidRestoreSessions(updates.restoreSessions)) {
       return res.status(400).json({ error: 'restoreSessions must be one of: ask, all, off.' });
+    }
+
+    if ('fileLinksClick' in updates && !['plain', 'modifier'].includes(updates.fileLinksClick as string)) {
+      return res.status(400).json({ error: 'fileLinksClick must be one of: plain, modifier.' });
     }
 
     if ('toastPositionDesktop' in updates && !isValidToastPosition(updates.toastPositionDesktop)) {
