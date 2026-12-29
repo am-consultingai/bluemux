@@ -96,7 +96,9 @@ const buildUninstaller = () => lines(
   'files.DeleteFile files.BuildPath(folder, "bluemux.ico")',
   'files.DeleteFile files.BuildPath(folder, "launch.vbs")',
   'files.DeleteFile WScript.ScriptFullName',
-  'If files.GetFolder(folder).Files.Count = 0 And files.GetFolder(folder).SubFolders.Count = 0 Then files.DeleteFolder folder',
+  // Only after this script has ended can its folder go. rmdir leaves a folder that isn't empty
+  'shell.CurrentDirectory = shell.ExpandEnvironmentStrings("%SystemRoot%")',
+  'shell.Run "cmd.exe /c ping -n 3 127.0.0.1 >nul & rmdir """ & folder & """", 0, False',
 );
 
 const requireWsl = () => {
@@ -158,7 +160,8 @@ const install = () => {
     "$link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'bluemux.lnk'))",
     '$link.TargetPath = $wscript',
     `$link.Arguments = '"' + ${quotePowershell(launcher)} + '"'`,
-    `$link.WorkingDirectory = ${quotePowershell(folder)}`,
+    // What it starts keeps running there, and Windows can't remove a folder that is in use
+    '$link.WorkingDirectory = $env:USERPROFILE',
     `$link.IconLocation = ${quotePowershell(`${icon},0`)}`,
     "$link.Description = 'Claude Code and Codex sessions on one screen'",
     '$link.Save()',
