@@ -4,7 +4,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** Nothing is really opened: every program is recorded instead of run. */
-const h = vi.hoisted(() => ({ run: [] as [string, string[]][], fail: null as object | null }));
+const h = vi.hoisted(() => ({ run: [] as [string, string[]][], fail: null as object | null, raised: [] as string[] }));
 vi.mock('child_process', async (original) => ({
   ...(await original<typeof import('child_process')>()),
   spawn: (command: string, args: string[]) => {
@@ -17,6 +17,8 @@ vi.mock('child_process', async (original) => ({
     return done(h.fail, { stdout: '' });
   },
 }));
+
+vi.mock('@/lib/raise-window', () => ({ raiseWindow: (name: string) => { h.raised.push(name); } }));
 
 let dir: string;
 let files: typeof import('@/lib/open-file');
@@ -38,6 +40,7 @@ const on = async (platform: NodeJS.Platform, release = '6.0.0') => {
 beforeEach(async () => {
   dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bluemux-open-')));
   h.run = [];
+  h.raised = [];
   h.fail = null;
   vi.stubEnv('PATH', '/usr/bin');
   delete (globalThis as { __ptReadGates?: unknown }).__ptReadGates;
@@ -69,6 +72,16 @@ describe('what a click does on Windows', () => {
     expect(await actionOf(name)).toBe('show');
     await files.openFile(name, dir);
     expect(h.run).toEqual([[EXPLORER, [`/select,${windows(path.join(dir, name))}`]]]);
+  });
+
+  it('brings the window to the front, by the name in its title', async () => {
+    make('docs/plan v1.2.pdf');
+    make('docs/run.sh');
+    await files.openFile('docs/plan v1.2.pdf', dir);
+    await files.openFile('docs/run.sh', dir);
+    make('a,b/c.pdf');
+    await files.openFile('a,b/c.pdf', dir);
+    expect(h.raised).toEqual(['plan v1.2', 'docs']);
   });
 
   it('finds Windows paths in this distribution, and nothing elsewhere', async () => {

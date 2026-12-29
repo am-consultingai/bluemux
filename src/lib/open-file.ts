@@ -5,6 +5,7 @@ import path from 'path';
 import { promisify } from 'util';
 import { canOpenFiles } from '@/lib/editor-file-url';
 import type { TEditorPreset } from '@/lib/editor-url';
+import { raiseWindow } from '@/lib/raise-window';
 import { createReadGate } from '@/lib/read-gate';
 import type { IFileCheck, TOpenAction } from '@/types/open-file';
 
@@ -176,6 +177,8 @@ export const openFile = async (
   if (!checked) return null;
   const { realFile, isFolder, action } = checked;
   if (action === 'open' || action === 'show') {
+    // Explorer shows the name of the folder, and most other programs the name of the file
+    if (isWsl) raiseWindow(path.basename(action === 'show' ? path.dirname(realFile) : realFile, action === 'open' ? path.extname(realFile) : ''));
     await runCommand(...await buildCommand(realFile, action === 'show', isFolder));
   }
   return { action, file: realFile };
