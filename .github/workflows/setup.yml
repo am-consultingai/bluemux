@@ -47,7 +47,11 @@ jobs:
           grep -q share/bluemux/node- ~/.local/bin/bluemux
           ~/.local/bin/bluemux service status
           tmux -L bluemux new-session -d -s survivor 'sleep 600'
+          # The server looks for its files at each request, so ask for the page all through the update
+          (while [ ! -e "$RUNNER_TEMP/done" ]; do curl -s -o /dev/null -w '%{http_code}\n' http://localhost:28022/login; sleep 0.5; done > "$RUNNER_TEMP/codes") &
           PATH="$RUNNER_TEMP/old:$PATH" ./setup.sh --yes
+          touch "$RUNNER_TEMP/done"; sort "$RUNNER_TEMP/codes" | uniq -c
+          ! grep -q '^5' "$RUNNER_TEMP/codes"
           tmux -L bluemux has-session -t survivor
           ~/.local/bin/bluemux workspaces
 

@@ -57,3 +57,7 @@ next-env.d.ts
 
 # Local notes, feature requests and scripts (not published)
 /internal/
+
+# the build before an update (setup.sh)
+/.next.previous/
+/dist.previous/

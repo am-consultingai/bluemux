@@ -223,6 +223,13 @@ unit_port() {
 }
 TARGET_PORT="${PORT:-$(unit_port || true)}"
 TARGET_PORT="${TARGET_PORT:-$DEFAULT_PORT}"
+IS_UPDATE=0
+if has git && [ -d "$ROOT/.git" ] && [ -d "$ROOT/.next" ]; then
+  case "$(health "$TARGET_PORT")" in *'"app":"bluemux"'*) IS_UPDATE=1 ;; esac
+fi
+if [ "$IS_INSTALL" = 0 ] && [ "$IS_UPDATE" = 1 ] && [ "$IS_CHECK_ONLY" = 0 ] && grep -qF "$ROOT/bin/bluemux.js" "$COMMAND_FILE" 2>/dev/null; then
+  problem "bluemux runs from this folder. To update it: ./setup.sh   To only build, stop it first: bluemux service uninstall"
+fi
 if [ "$IS_INSTALL" = 1 ]; then
   if (exec 3<>"/dev/tcp/127.0.0.1/$TARGET_PORT") 2>/dev/null; then
     case "$(health "$TARGET_PORT")" in
@@ -296,19 +303,52 @@ export PATH
 
 # --- Build ---
 
-cd "$ROOT"
-step "Installing the packages bluemux is made of"
-# The desktop app for macOS is built from the same source, but isn't needed here
-ELECTRON_SKIP_BINARY_DOWNLOAD=1 CI=1 pnpm install --frozen-lockfile
+install_packages() {
+  # The desktop app for macOS is built from the same source, but isn't needed here
+  ELECTRON_SKIP_BINARY_DOWNLOAD=1 CI=1 pnpm install --frozen-lockfile "$@"
+}
+build() {
+  local log
+  log="$(mktemp "${TMPDIR:-/tmp}/bluemux-build.XXXXXX")"
+  if ! env -u NODE_ENV -u PORT -u HOST NEXT_TELEMETRY_DISABLED=1 pnpm build >"$log" 2>&1; then
+    tail -n 40 "$log" >&2
+    die "the build failed. The whole log: $log"
+  fi
+  rm -f "$log"
+  ok "Built"
+}
+copy_source() {
+  # Without files that git ignores, and those deleted but not yet committed
+  (cd "$ROOT" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do
+    if [ -e "$file" ] || [ -L "$file" ]; then printf '%s\0' "$file"; fi
+  done | tar --null -T - -cf -) | tar -xf - -C "$1"
+}
 
-step "Building (a minute or two)"
-build_log="$(mktemp "${TMPDIR:-/tmp}/bluemux-build.XXXXXX")"
-if ! env -u NODE_ENV -u PORT -u HOST NEXT_TELEMETRY_DISABLED=1 pnpm build >"$build_log" 2>&1; then
-  tail -n 40 "$build_log" >&2
-  die "the build failed. The whole log: $build_log"
+cd "$ROOT"
+if [ "$IS_UPDATE" = 0 ]; then
+  step "Installing the packages bluemux is made of"
+  install_packages
+  step "Building (a minute or two)"
+  build
+else
+  # The running server reads its files when it needs them, so a build in this folder would break it meanwhile
+  step "Preparing the update. bluemux keeps running"
+  mkdir -p "$TOOLS"
+  staging="$(mktemp -d "$TOOLS/update.XXXXXX")"
+  trap 'rm -rf "$staging"' EXIT
+  copy_source "$staging"
+  cd "$staging"
+  install_packages
+  step "Building (a minute or two)"
+  build
+  cd "$ROOT"
+  install_packages --reporter=silent
+  rm -rf .next.previous dist.previous
+  for folder in .next dist; do
+    if [ -e "$folder" ]; then mv "$folder" "$folder.previous"; fi
+    mv "$staging/$folder" "$folder"
+  done
 fi
-rm -f "$build_log"
-ok "Built"
 
 if [ "$IS_INSTALL" = 0 ]; then
   printf '\nbluemux is built, but not installed. Start it with:\n\n  %q %q\n\nTo install it: ./setup.sh\n' "$NODE" "$ROOT/bin/bluemux.js"
@@ -344,10 +384,13 @@ until case "$(health "$TARGET_PORT")" in *'"app":"bluemux"'*) true ;; *) false ;
   waited=$((waited + 1))
   if [ "$waited" -ge "$HEALTH_WAIT_SECONDS" ]; then
     if [ "$SYSTEM" = mac ]; then hint "See ~/Library/Logs/bluemux.log"; else journalctl --user -u bluemux.service -n 20 --no-pager >&2 || true; fi
+    if [ -d "$ROOT/.next.previous" ]; then hint "The build before this one is in .next.previous and dist.previous."; fi
     die "bluemux was installed, but doesn't answer at port $TARGET_PORT."
   fi
   sleep 1
 done
+
+rm -rf "$ROOT/.next.previous" "$ROOT/dist.previous"
 
 step "bluemux is running at http://localhost:$TARGET_PORT"
 [ "$SYSTEM" != wsl ] || echo "  Or open \"bluemux\" from the Windows Start menu."
