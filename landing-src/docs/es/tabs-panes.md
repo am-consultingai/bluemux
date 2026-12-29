@@ -35,7 +35,11 @@ Haz doble clic en una pestaña para renombrarla. Si Claude se está ejecutando e
 - Un nombre que vino de Claude desaparece cuando inicias otra conversación en la pestaña. El que tú le diste a la pestaña se queda.
 - Si dos sesiones en ejecución tienen el mismo nombre, Claude añade algo al de la segunda. La pestaña conserva tu nombre.
 
-Puedes desactivarlo en **Configuración → Agente → Un mismo nombre para la pestaña y Claude**.
+Puedes desactivarlo en **Configuración → Agente → Un mismo nombre para el espacio de trabajo, la pestaña y Claude**.
+
+Al renombrar un espacio de trabajo, su pestaña o la sesión de Claude que contiene (/rename), cambian los tres. Un espacio con varias pestañas conserva su propio nombre.
+
+**Iniciar Claude con Remote Control**: Permite continuar las sesiones que inicia bluemux en la app de Claude y en claude.ai, con tu cuenta de Claude.
 
 ## Dividir paneles
 

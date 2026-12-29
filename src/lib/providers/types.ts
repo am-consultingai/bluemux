@@ -11,6 +11,7 @@ export interface IAgentResumeCommandOptions {
 
 export interface IAgentLaunchCommandOptions {
   workspaceId?: string;
+  name?: string;
 }
 
 export interface IAgentSessionWatchOptions {

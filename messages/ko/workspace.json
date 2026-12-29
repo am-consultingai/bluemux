@@ -1,6 +1,8 @@
 {
   "newTitle": "새 Workspace",
   "folder": "폴더",
+  "name": "이름",
+  "nameAutomatic": "자동으로 정해집니다",
   "folderHint": "Tab으로 이름을 완성하고 Enter로 그곳에서 Claude를 엽니다.",
   "folderHintTouch": "폴더를 탭하면 안으로 들어갑니다.",
   "folderMissing": "존재하지 않는 폴더입니다",

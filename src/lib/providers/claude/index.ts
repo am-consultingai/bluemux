@@ -65,10 +65,7 @@ export const claudeProvider: IAgentProvider = {
 
   buildResumeCommand: (sessionId, { workspaceId, name }) =>
     buildClaudeResumeCommand(sessionId, workspaceId, name),
-  buildLaunchCommand: async ({ workspaceId }) => {
-    const flags = await buildClaudeFlags(workspaceId);
-    return `claude ${flags}`;
-  },
+  buildLaunchCommand: async ({ workspaceId, name }) => `claude ${await buildClaudeFlags(workspaceId, name)}`,
 
   readSessionId: (tab) => readField(tab, 'sessionId'),
   writeSessionId: (tab, sessionId) => writeField(tab, 'sessionId', sessionId),

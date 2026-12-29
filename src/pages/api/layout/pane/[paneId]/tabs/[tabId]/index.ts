@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { removeTabFromPane, restartTabSession, patchTab } from '@/lib/layout-store';
 import { getActiveWorkspaceId } from '@/lib/workspace-store';
+import { passNameToWorkspace } from '@/lib/one-name';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
 import type { ITab } from '@/types/terminal';
@@ -82,7 +83,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(404).json({ error: 'Tab not found' });
       }
       if (patch.panelType === 'terminal') getStatusManager().markAsTerminal(tabId);
-      if (patch.name !== undefined) await getStatusManager().renameLiveClaude(tabId, patch.name);
+      if (patch.name !== undefined) {
+        await getStatusManager().renameLiveClaude(tabId, patch.name);
+        await passNameToWorkspace(wsId, patch.name);
+      }
       return res.status(200).json(result);
     }
 

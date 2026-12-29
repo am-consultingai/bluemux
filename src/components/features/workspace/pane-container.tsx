@@ -19,7 +19,7 @@ import { resolveLineHeight } from '@/lib/terminal-line-height';
 import { toCtrlChar } from '@/lib/terminal-keys';
 import TerminalKeyBar from '@/components/features/workspace/terminal-key-bar';
 import { useShallow } from 'zustand/react/shallow';
-import { askClaude, buildClaudeCommand, buildClaudeResumeCommand, startClaudeInNewTab } from '@/lib/start-claude';
+import { askClaude, buildClaudeCommandInTab, startClaudeInNewTab } from '@/lib/start-claude';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import FileLinkHint from '@/components/features/workspace/file-link-hint';
@@ -863,7 +863,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     if (status !== 'connected' || !activeTabId) return;
     if (!await ensureAgentInstalled('claude')) return;
     handleSwitchPanelType('terminal');
-    sendStdin(`${buildClaudeCommand(layoutWsId)}\r`);
+    sendStdin(`${buildClaudeCommandInTab(layoutWsId, null, tabsRef.current.find((tab) => tab.id === activeTabId))}\r`);
   }, [activeTabId, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, sendStdin, status]);
 
   const handleNewCodexFromSessionList = useCallback(async () => {
@@ -892,7 +892,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       return;
     }
 
-    sendStdin(`${buildClaudeResumeCommand(layoutWsId, session.sessionId, tabsRef.current.find((tab) => tab.id === activeTabId))}\r`);
+    sendStdin(`${buildClaudeCommandInTab(layoutWsId, session.sessionId, tabsRef.current.find((tab) => tab.id === activeTabId))}\r`);
   }, [activeTabId, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, status, t]);
 
   const handleRelaunchCodexSession = useCallback(async () => {

@@ -93,8 +93,10 @@
     "showTerminalDescription": "Terminal alanını ajan sekmeleriyle birlikte gösterir. Kapalıyken yeni ajan sekmeleri terminal kapalı olarak açılır.",
     "showContextSize": "Bağlam boyutunu göster",
     "showContextSizeDescription": "Claude'un bağlamının ne kadar dolu olduğunu sekmelerde ve çalışma alanlarında gösterir.",
-    "syncTabNames": "Sekme ve Claude için tek ad",
-    "syncTabNamesDescription": "Bir sekmeyi yeniden adlandırdığınızda içindeki Claude oturumunun adı da değişir; Claude'da /rename kullandığınızda ise sekmenin adı değişir.",
+    "syncTabNames": "Çalışma alanı, sekme ve Claude için tek ad",
+    "syncTabNamesDescription": "Bir çalışma alanını, sekmesini veya içindeki Claude oturumunu (/rename) yeniden adlandırınca üçü de değişir. Birden çok sekmesi olan çalışma alanı kendi adını korur.",
+    "remoteControl": "Claude'u Remote Control ile başlat",
+    "remoteControlDescription": "bluemux'ın başlattığı oturumlara Claude hesabınızla Claude uygulamasında ve claude.ai'da devam edebilirsiniz.",
     "restoreSessions": "Yeniden başlatma sonrası konuşmalar",
     "restoreSessionsDescription": "Bilgisayar veya tmux kapandığında açık olan Claude konuşmalarına ne olacağı.",
     "restoreSessionsOptions": {

@@ -1,6 +1,8 @@
 {
   "newTitle": "Neuer Arbeitsbereich",
   "folder": "Ordner",
+  "name": "Name",
+  "nameAutomatic": "Wird automatisch gewählt",
   "folderHint": "Tab vervollständigt den Namen, Enter öffnet Claude dort.",
   "folderHintTouch": "Tippe auf einen Ordner, um ihn zu öffnen.",
   "folderMissing": "Diesen Ordner gibt es nicht",

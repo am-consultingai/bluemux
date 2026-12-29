@@ -35,7 +35,11 @@ permalink: /zh-TW/docs/tabs-panes/index.html
 - 在分頁中開始另一個對話後，來自 Claude 的名稱就會消失；你自己為分頁取的名稱則會保留。
 - 如果兩個執行中的工作階段同名，Claude 會在第二個工作階段的名稱上加點內容。分頁仍保留你取的名稱。
 
-可以在 **設定 → 代理 → 分頁與 Claude 使用同一名稱** 中關閉此功能。
+可以在 **設定 → 代理 → 工作區、分頁與 Claude 使用同一名稱** 中關閉此功能。
+
+重新命名工作區、其分頁或其中的 Claude 工作階段（/rename）時，三者會一起變更。包含多個分頁的工作區保留自己的名稱。
+
+**啟動 Claude 時開啟 Remote Control**: 可使用您的 Claude 帳號，在 Claude 應用程式和 claude.ai 上繼續由 bluemux 啟動的工作階段。
 
 ## 分割窗格
 

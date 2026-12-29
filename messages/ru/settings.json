@@ -93,8 +93,10 @@
     "showTerminalDescription": "Отображает область терминала рядом с вкладками агента. Если выключено, новые вкладки агента открываются со свёрнутым терминалом.",
     "showContextSize": "Показывать размер контекста",
     "showContextSizeDescription": "Показывать на вкладках и рабочих пространствах, насколько заполнен контекст Claude.",
-    "syncTabNames": "Одно имя для вкладки и Claude",
-    "syncTabNamesDescription": "При переименовании вкладки переименовывается и сессия Claude в ней, а команда /rename в Claude переименовывает вкладку.",
+    "syncTabNames": "Одно имя для рабочего пространства, вкладки и Claude",
+    "syncTabNamesDescription": "При переименовании рабочего пространства, его вкладки или сессии Claude в ней (/rename) меняются все три имени. Пространство с несколькими вкладками сохраняет своё имя.",
+    "remoteControl": "Запускать Claude с Remote Control",
+    "remoteControlDescription": "Сессии, запущенные bluemux, можно продолжить в приложении Claude и на claude.ai под своей учётной записью Claude.",
     "restoreSessions": "Разговоры после перезагрузки",
     "restoreSessionsDescription": "Что делать с разговорами Claude, которые были открыты, когда остановился компьютер или tmux.",
     "restoreSessionsOptions": {

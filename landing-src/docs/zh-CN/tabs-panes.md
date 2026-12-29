@@ -35,7 +35,11 @@ permalink: /zh-CN/docs/tabs-panes/index.html
 - 在标签页中开始另一个对话后,来自 Claude 的名称就会消失;你自己给标签页起的名称会保留。
 - 如果两个正在运行的会话同名,Claude 会在第二个会话的名称上加点内容。标签页仍保留你起的名称。
 
-可以在 **设置 → 智能体 → 标签页与 Claude 使用同一名称** 中关闭此功能。
+可以在 **设置 → 智能体 → 工作区、标签页与 Claude 使用同一名称** 中关闭此功能。
+
+重命名工作区、其标签页或其中的 Claude 会话（/rename）时，三者会一起更改。包含多个标签页的工作区保留自己的名称。
+
+**启动 Claude 时开启 Remote Control**: 可使用您的 Claude 账号，在 Claude 应用和 claude.ai 上继续由 bluemux 启动的会话。
 
 ## 分割窗格
 

@@ -1,4 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { passNameToTab } from '@/lib/one-name';
+import { getStatusManager } from '@/lib/status-manager';
 import { deleteWorkspace, renameWorkspace, setWorkspaceGroup } from '@/lib/workspace-store';
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -33,6 +35,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!ws) {
         return res.status(404).json({ error: 'Workspace not found' });
       }
+      const tabId = await passNameToTab(workspaceId, ws.name);
+      if (tabId) await getStatusManager().renameLiveClaude(tabId, ws.name);
       return res.status(200).json(ws);
     }
 

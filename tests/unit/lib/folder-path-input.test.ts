@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { completeFolder, enterFolder } from '@/lib/folder-path-input';
+import { completeFolder, enterFolder, toFolderName } from '@/lib/folder-path-input';
 
 const found = (folders: string[], completion: string | null, hasMore = false) => ({ exists: false, folders, completion, hasMore });
 
@@ -21,4 +21,10 @@ it.each([
 
 it('replaces what was typed when a folder is chosen', () => {
   expect([enterFolder('~/pro', 'projects'), enterFolder('~/projects/', 'api'), enterFolder('/', 'etc')]).toEqual(['~/projects/', '~/projects/api/', '/etc/']);
+});
+
+it.each([
+  ['~/', ''], ['~', ''], ['', ''], ['/', ''], ['~/projects/..', ''], ['~/projects/', 'projects'], ['~/projects/blu', 'blu'], ['/srv/my app/ ', 'my app'],
+])('names %j after its last folder: %j', (text, name) => {
+  expect(toFolderName(text)).toBe(name);
 });

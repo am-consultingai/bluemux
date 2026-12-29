@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import Spinner from '@/components/ui/spinner';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 import useFolderSearch from '@/hooks/use-folder-search';
@@ -19,12 +20,13 @@ import useNewWorkspaceDialog from '@/hooks/use-new-workspace-dialog';
 import { useSelectWorkspace } from '@/hooks/use-sidebar-actions';
 import useVisibleArea from '@/hooks/use-visible-area';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
-import { completeFolder, enterFolder } from '@/lib/folder-path-input';
+import { completeFolder, enterFolder, toFolderName } from '@/lib/folder-path-input';
 import { cn } from '@/lib/utils';
 
 const HOME = '~/';
 const COMPOSING_KEY_CODE = 229;
 const DIALOG_MARGIN = 32;
+const MAX_NAME_LENGTH = 100;
 
 interface IOption {
   id: string;
@@ -44,6 +46,8 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
   const selectWorkspace = useSelectWorkspace();
   const { text, setText, lookUp, result, resultText, isCurrent } = useFolderSearch(HOME);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** What the user made of the name. Until then, and once it is empty again, it follows the folder. */
+  const [ownName, setOwnName] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [hasNoMatch, setHasNoMatch] = useState(false);
@@ -72,6 +76,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
     ...(result?.folders ?? []).map((name) => ({ id: `${id}-folder-${name}`, label: name, path: enterFolder(resultText, name) })),
   ];
   const active = options[activeIndex];
+  const name = ownName || toFolderName(text).slice(0, MAX_NAME_LENGTH);
 
   const change = (value: string) => {
     setText(value);
@@ -101,7 +106,7 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
       if (!found?.exists || isClosed()) return;
       if (startsClaude && !(await ensureAgentInstalled('claude'))) return;
       if (isClosed()) return;
-      const workspace = await useWorkspaceStore.getState().createWorkspace(text, undefined, undefined, undefined, startsClaude);
+      const workspace = await useWorkspaceStore.getState().createWorkspace(text, name.trim(), undefined, undefined, startsClaude);
       if (!workspace || isClosed()) return;
       setOpen(false);
       selectWorkspace(workspace.id);
@@ -134,6 +139,12 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
     if (!handler || (event.key === 'Tab' && event.shiftKey)) return;
     event.preventDefault();
     handler();
+  };
+
+  const handleNameKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.repeat || event.nativeEvent.isComposing || event.keyCode === COMPOSING_KEY_CODE) return;
+    event.preventDefault();
+    create(!(event.ctrlKey || event.metaKey));
   };
 
   const problem = !isCurrent ? null
@@ -190,6 +201,19 @@ const NewWorkspaceForm = ({ ensureAgentInstalled }: { ensureAgentInstalled: TEns
             </div>
           ))}
           {result?.hasMore && <p className="px-2 py-1 text-xs text-muted-foreground">{t('folderMore')}</p>}
+        </div>
+        <div className="flex items-center gap-3">
+          <Label htmlFor={`${id}-name`} className="shrink-0 text-sm">{t('name')}</Label>
+          <Input
+            id={`${id}-name`}
+            value={name}
+            placeholder={t('nameAutomatic')}
+            maxLength={MAX_NAME_LENGTH}
+            onChange={(event) => setOwnName(event.target.value)}
+            onKeyDown={handleNameKeyDown}
+            autoComplete="off"
+            spellCheck={false}
+          />
         </div>
       </div>
 

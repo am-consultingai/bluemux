@@ -93,8 +93,10 @@
     "showTerminalDescription": "Muestra el área del terminal junto a las pestañas de agente. Si se desactiva, las nuevas pestañas de agente se abren con el terminal contraído.",
     "showContextSize": "Mostrar tamaño del contexto",
     "showContextSizeDescription": "Muestra en pestañas y espacios de trabajo lo lleno que está el contexto de Claude.",
-    "syncTabNames": "Un mismo nombre para la pestaña y Claude",
-    "syncTabNamesDescription": "Al renombrar una pestaña también se renombra la sesión de Claude que contiene, y /rename en Claude renombra la pestaña.",
+    "syncTabNames": "Un mismo nombre para el espacio de trabajo, la pestaña y Claude",
+    "syncTabNamesDescription": "Al renombrar un espacio de trabajo, su pestaña o la sesión de Claude que contiene (/rename), cambian los tres. Un espacio con varias pestañas conserva su propio nombre.",
+    "remoteControl": "Iniciar Claude con Remote Control",
+    "remoteControlDescription": "Permite continuar las sesiones que inicia bluemux en la app de Claude y en claude.ai, con tu cuenta de Claude.",
     "restoreSessions": "Conversaciones tras un reinicio",
     "restoreSessionsDescription": "Qué ocurre con las conversaciones de Claude que estaban abiertas cuando se apagó el equipo o se detuvo tmux.",
     "restoreSessionsOptions": {

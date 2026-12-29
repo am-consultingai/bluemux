@@ -63,6 +63,8 @@ App-wide settings. `authPassword` is scrypt-hashed (`scrypt:{salt}:{hash}`); del
 | `fontSize` | `small` / `normal` / `large` |
 | `notificationsEnabled` | System/web-push notification toggle |
 | `dangerouslySkipPermissions` | Pass `--dangerously-skip-permissions` to Claude |
+| `syncTabNames` | One name for a workspace, its only tab and the Claude in it. Missing: on |
+| `claudeRemoteControl` | Pass `--remote-control` to Claude. Missing: on |
 | `editorUrl` / `editorPreset` | External editor (e.g. code-server, VS Code) |
 | `networkAccess` | `localhost` / `network` — server bind scope |
 | `systemResourcesEnabled` | CPU/memory stats display toggle |

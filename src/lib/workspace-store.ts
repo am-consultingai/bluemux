@@ -304,7 +304,11 @@ export const getWorkspaceById = async (wsId: string): Promise<IWorkspace | undef
   return data?.workspaces.find((w) => w.id === wsId);
 };
 
-export const createWorkspace = async (directory: string, name?: string, layoutOptions?: ICreateLayoutOptions): Promise<IWorkspace> =>
+interface ICreateWorkspaceOptions extends Omit<ICreateLayoutOptions, 'tabName'> {
+  isTabNamedAlike?: boolean;
+}
+
+export const createWorkspace = async (directory: string, name?: string, { isTabNamedAlike, ...layoutOptions }: ICreateWorkspaceOptions = {}): Promise<IWorkspace> =>
   withLock(async () => {
     let stat;
     try {
@@ -323,7 +327,7 @@ export const createWorkspace = async (directory: string, name?: string, layoutOp
     const isHome = directory === os.homedir();
     const wsName = name?.trim() || (isHome ? nextWorkspaceName(data.workspaces) : path.basename(directory)) || directory;
 
-    const layout = await createDefaultLayout(wsId, directory, layoutOptions);
+    const layout = await createDefaultLayout(wsId, directory, { ...layoutOptions, ...(isTabNamedAlike ? { tabName: wsName } : {}) });
     await fs.mkdir(resolveLayoutDir(wsId), { recursive: true });
     await writeLayoutFile(layout, resolveLayoutFile(wsId));
 

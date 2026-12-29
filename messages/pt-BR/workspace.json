@@ -1,6 +1,8 @@
 {
   "newTitle": "Novo workspace",
   "folder": "Pasta",
+  "name": "Nome",
+  "nameAutomatic": "Escolhido automaticamente",
   "folderHint": "Tab completa o nome, Enter abre o Claude na pasta.",
   "folderHintTouch": "Toque em uma pasta para entrar nela.",
   "folderMissing": "Esta pasta não existe",

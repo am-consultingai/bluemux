@@ -23,6 +23,7 @@ export interface IConfigInitialData {
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
   syncTabNames?: boolean;
+  claudeRemoteControl?: boolean;
   showContextSize?: boolean;
   gitAskProvider?: TGitAskProvider;
   restoreSessions?: TRestoreSessions;
@@ -53,6 +54,7 @@ interface IConfigState {
   dangerouslySkipPermissions: boolean;
   claudeShowTerminal: boolean;
   syncTabNames: boolean;
+  claudeRemoteControl: boolean;
   showContextSize: boolean;
   gitAskProvider: TGitAskProvider;
   restoreSessions: TRestoreSessions;
@@ -83,6 +85,7 @@ interface IConfigState {
   setDangerouslySkipPermissions: (enabled: boolean) => void;
   setClaudeShowTerminal: (enabled: boolean) => void;
   setSyncTabNames: (enabled: boolean) => void;
+  setClaudeRemoteControl: (enabled: boolean) => void;
   setShowContextSize: (enabled: boolean) => void;
   setGitAskProvider: (provider: TGitAskProvider) => void;
   setRestoreSessions: (mode: TRestoreSessions) => void;
@@ -119,6 +122,7 @@ const initialConfig = {
   dangerouslySkipPermissions: false,
   claudeShowTerminal: true,
   syncTabNames: true,
+  claudeRemoteControl: true,
   showContextSize: true,
   gitAskProvider: 'claude' as TGitAskProvider,
   restoreSessions: 'ask' as TRestoreSessions,
@@ -153,6 +157,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   dangerouslySkipPermissions: initialConfig.dangerouslySkipPermissions,
   claudeShowTerminal: initialConfig.claudeShowTerminal,
   syncTabNames: initialConfig.syncTabNames,
+  claudeRemoteControl: initialConfig.claudeRemoteControl,
   showContextSize: initialConfig.showContextSize,
   gitAskProvider: initialConfig.gitAskProvider,
   restoreSessions: initialConfig.restoreSessions,
@@ -184,6 +189,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       dangerouslySkipPermissions: data.dangerouslySkipPermissions ?? false,
       claudeShowTerminal: data.claudeShowTerminal ?? true,
       syncTabNames: data.syncTabNames ?? true,
+      claudeRemoteControl: data.claudeRemoteControl ?? true,
       showContextSize: data.showContextSize ?? true,
       gitAskProvider: data.gitAskProvider === 'codex' ? 'codex' : 'claude',
       restoreSessions: data.restoreSessions ?? 'ask',
@@ -220,6 +226,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setClaudeShowTerminal: (enabled) => {
     set({ claudeShowTerminal: enabled });
     saveConfig({ claudeShowTerminal: enabled });
+  },
+
+  setClaudeRemoteControl: (enabled) => {
+    set({ claudeRemoteControl: enabled });
+    saveConfig({ claudeRemoteControl: enabled });
   },
 
   setSyncTabNames: (enabled) => {

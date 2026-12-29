@@ -233,11 +233,13 @@ export const crossCheckLayout = async (
 };
 
 export interface ICreateLayoutOptions {
+  tabName?: string;
   panelType?: TPanelType;
 }
 
 export const createDefaultLayout = async (wsId: string, cwd: string, options?: ICreateLayoutOptions): Promise<ILayoutData> => {
   const { pane, tab } = createDefaultPaneNode(wsId, cwd);
+  if (options?.tabName) tab.name = options.tabName;
   if (options?.panelType) tab.panelType = withoutClaudePanel(options.panelType);
   await createSession(tab.sessionName, 80, 24, cwd);
   return {

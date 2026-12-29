@@ -1,6 +1,8 @@
 {
   "newTitle": "Nuevo espacio de trabajo",
   "folder": "Carpeta",
+  "name": "Nombre",
+  "nameAutomatic": "Se elige automáticamente",
   "folderHint": "Tab completa el nombre, Enter abre Claude ahí.",
   "folderHintTouch": "Toca una carpeta para entrar en ella.",
   "folderMissing": "Esta carpeta no existe",

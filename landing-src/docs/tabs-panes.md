@@ -35,7 +35,11 @@ Double-click a tab to rename it. If Claude runs in it, its session gets the same
 - A name that came from Claude goes when you start another conversation in the tab. One you gave the tab stays.
 - If two running sessions have the same name, Claude adds something to the second one. The tab keeps your name.
 
-Turn it off in **Settings → Agent → One Name for Tab and Claude**.
+Turn it off in **Settings → Agent → One Name for Workspace, Tab and Claude**.
+
+Renaming a workspace, its tab or the Claude session in it (/rename) renames all three. A workspace with several tabs keeps its own name.
+
+**Start Claude with Remote Control**: Lets you continue sessions that bluemux starts in the Claude app and on claude.ai, with your Claude account.
 
 ## Splitting panes
 

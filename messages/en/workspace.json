@@ -1,6 +1,8 @@
 {
   "newTitle": "New workspace",
   "folder": "Folder",
+  "name": "Name",
+  "nameAutomatic": "Chosen automatically",
   "folderHint": "Tab completes the name, Enter opens Claude there.",
   "folderHintTouch": "Tap a folder to go into it.",
   "folderMissing": "This folder does not exist",

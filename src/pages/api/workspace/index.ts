@@ -5,6 +5,8 @@ import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
 import { getResumeProvider, saveResumeTarget } from '@/lib/resume-target';
 import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
+import { isOneNameOn } from '@/lib/one-name';
+import { toCommandName } from '@/lib/providers/claude/client';
 import { resolveFolder } from '@/lib/folder-search';
 import { sendKeys } from '@/lib/tmux';
 import { getStatusManager } from '@/lib/status-manager';
@@ -41,8 +43,12 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const resolvedDirectory = resolveFolder(typeof directory === 'string' ? directory : '');
 
     try {
-      const layoutOptions = provider ? { panelType: provider.panelType ?? 'terminal' } : undefined;
-      const workspace = await createWorkspace(resolvedDirectory, name, layoutOptions);
+      // A resumed conversation brings its own name
+      const isTabNamedAlike = typeof name === 'string' && !resumeSessionId && await isOneNameOn();
+      const workspace = await createWorkspace(resolvedDirectory, name, {
+        ...(provider ? { panelType: provider.panelType ?? 'terminal' } : {}),
+        isTabNamedAlike,
+      });
 
       const layout = await readLayoutFile(resolveLayoutFile(workspace.id));
       const defaultTab = layout ? collectAllTabs(layout.root)[0] : null;
@@ -71,7 +77,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           try {
             const command = resumeSessionId
               ? await agent.buildResumeCommand(resumeSessionId, { workspaceId: workspace.id })
-              : await agent.buildLaunchCommand({ workspaceId: workspace.id });
+              : await agent.buildLaunchCommand({ workspaceId: workspace.id, name: isTabNamedAlike ? toCommandName(workspace.name) : undefined });
             await sendKeys(defaultTab.sessionName, command);
             getStatusManager().markAgentLaunch(defaultTab.id);
           } catch (err) {

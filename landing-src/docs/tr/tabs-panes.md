@@ -35,7 +35,11 @@ Bir sekmeyi yeniden adlandırmak için üzerine çift tıklayın. İçinde Claud
 - Claude'dan gelen bir ad, sekmede başka bir konuşma başlattığınızda kaybolur. Sekmeye sizin verdiğiniz ad kalır.
 - Çalışan iki oturumun adı aynıysa Claude ikincisinin adına bir şey ekler. Sekme sizin verdiğiniz adı korur.
 
-Bunu **Ayarlar → Ajan → Sekme ve Claude için tek ad** altından kapatabilirsiniz.
+Bunu **Ayarlar → Ajan → Çalışma alanı, sekme ve Claude için tek ad** altından kapatabilirsiniz.
+
+Bir çalışma alanını, sekmesini veya içindeki Claude oturumunu (/rename) yeniden adlandırınca üçü de değişir. Birden çok sekmesi olan çalışma alanı kendi adını korur.
+
+**Claude'u Remote Control ile başlat**: bluemux'ın başlattığı oturumlara Claude hesabınızla Claude uygulamasında ve claude.ai'da devam edebilirsiniz.
 
 ## Panelleri bölme
 

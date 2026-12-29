@@ -7,6 +7,8 @@ import { getWorkspaceById, getWorkspaces } from '@/lib/workspace-store';
 import { resolveFirstPaneId } from '@/lib/cli-utils';
 import { getProviderByPanelType } from '@/lib/providers';
 import { claudeProvider } from '@/lib/providers/claude';
+import { toCommandName } from '@/lib/providers/claude/client';
+import { isOneNameOn } from '@/lib/one-name';
 import { getStatusManager } from '@/lib/status-manager';
 import { checkAgentAvailability, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { createLogger } from '@/lib/logger';
@@ -89,7 +91,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     try {
       const command = startsClaude
-        ? await claudeProvider.buildLaunchCommand({ workspaceId })
+        ? await claudeProvider.buildLaunchCommand({ workspaceId, name: name && await isOneNameOn() ? toCommandName(name) || undefined : undefined })
         : undefined;
       const tab = await addTabToPane(workspaceId, paneId, name, ws.directories[0], resolvedType, command);
       if (!tab) return res.status(500).json({ error: 'Failed to create tab' });

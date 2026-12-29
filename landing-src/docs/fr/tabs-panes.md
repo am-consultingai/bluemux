@@ -35,7 +35,11 @@ Double-cliquez sur un onglet pour le renommer. Si Claude y tourne, sa session pr
 - Un nom venu de Claude disparaît quand vous démarrez une autre conversation dans l'onglet. Un nom que vous avez donné à l'onglet reste.
 - Si deux sessions en cours portent le même nom, Claude ajoute quelque chose à celui de la seconde. L'onglet garde votre nom.
 
-Pour désactiver cette option : **Paramètres → Agent → Un seul nom pour l'onglet et Claude**.
+Pour désactiver cette option : **Paramètres → Agent → Un seul nom pour l'espace de travail, l'onglet et Claude**.
+
+Renommer un espace de travail, son onglet ou la session Claude qu'il contient (/rename) renomme les trois. Un espace avec plusieurs onglets garde son propre nom.
+
+**Démarrer Claude avec Remote Control**: Permet de poursuivre les sessions lancées par bluemux dans l'application Claude et sur claude.ai, avec votre compte Claude.
 
 ## Diviser des volets
 

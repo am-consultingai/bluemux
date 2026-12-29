@@ -13,6 +13,7 @@ import { isSameContext } from '@/lib/context-display';
 import { typeRename } from '@/lib/claude-rename';
 import { endsWithQuestion } from '@/lib/ends-with-question';
 import { getConfig } from '@/lib/config-store';
+import { passNameToWorkspaceOf } from '@/lib/one-name';
 import { getLastKeyAt, giveToTerminal, onNextKey } from '@/lib/terminal-input-gate';
 import { readContextUsage } from '@/lib/providers/claude/context-usage';
 import { readSessionStats } from '@/lib/session-stats';
@@ -541,6 +542,7 @@ class StatusManager {
     if (!isNewSession && !hasOtherName) return;
     if ((await getConfig()).syncTabNames === false) return;
     await followClaudeName(entry.tmuxSession, { sessionId: session.sessionId, name: session.name, isNew: isRenamed });
+    if (isRenamed && session.name) await passNameToWorkspaceOf(entry.tmuxSession, session.name);
   }
 
   /** The user renamed the tab. */

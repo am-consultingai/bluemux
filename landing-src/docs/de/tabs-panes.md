@@ -35,7 +35,11 @@ Doppelklicke auf einen Tab, um ihn umzubenennen. Läuft Claude darin, bekommt di
 - Ein Name, der von Claude kam, verschwindet, wenn du im Tab ein anderes Gespräch beginnst. Einer, den du dem Tab gegeben hast, bleibt.
 - Haben zwei laufende Sessions denselben Namen, ergänzt Claude den Namen der zweiten um einen Zusatz. Der Tab behält deinen Namen.
 
-Ausschalten kannst du das unter **Einstellungen → Agent → Ein Name für Tab und Claude**.
+Ausschalten kannst du das unter **Einstellungen → Agent → Ein Name für Workspace, Tab und Claude**.
+
+Wenn du einen Workspace, seinen Tab oder die Claude-Sitzung darin (/rename) umbenennst, heißen alle drei so. Ein Workspace mit mehreren Tabs behält seinen eigenen Namen.
+
+**Claude mit Remote Control starten**: Sitzungen, die bluemux startet, kannst du mit deinem Claude-Konto in der Claude-App und auf claude.ai fortsetzen.
 
 ## Panels splitten
 

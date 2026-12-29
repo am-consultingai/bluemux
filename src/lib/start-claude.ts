@@ -1,7 +1,7 @@
 import { useLayoutStore } from '@/hooks/use-layout';
 import useConfigStore from '@/hooks/use-config-store';
 import useTabStore from '@/hooks/use-tab-store';
-import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
+import { buildClaudeLaunchCommand, toCommandName } from '@/lib/providers/claude/client';
 import type { ITab } from '@/types/terminal';
 
 export const buildClaudeCommand = (workspaceId: string | null, resumeSessionId: string | null = null, name?: string): string =>
@@ -10,13 +10,13 @@ export const buildClaudeCommand = (workspaceId: string | null, resumeSessionId: 
     dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
     resumeSessionId,
     name,
+    hasRemoteControl: useConfigStore.getState().claudeRemoteControl,
   });
 
 /** For a terminal in front, whose name the conversation takes if the user gave it one. */
-export const buildClaudeResumeCommand = (workspaceId: string | null, sessionId: string, tab: ITab | undefined): string => {
+export const buildClaudeCommandInTab = (workspaceId: string | null, sessionId: string | null, tab: ITab | undefined): string => {
   const isOwnName = !!tab?.name && !tab.nameFrom && useConfigStore.getState().syncTabNames;
-  const name = isOwnName ? tab.name.replace(/[\p{Cc}\s]+/gu, ' ').trim().slice(0, 100) : '';
-  return buildClaudeCommand(workspaceId, sessionId, name || undefined);
+  return buildClaudeCommand(workspaceId, sessionId, isOwnName ? toCommandName(tab.name) || undefined : undefined);
 };
 
 /**

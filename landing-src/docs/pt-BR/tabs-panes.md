@@ -35,7 +35,11 @@ Clique duas vezes em uma aba para renomeá-la. Se o Claude estiver rodando nela,
 - Um nome que veio do Claude some quando você inicia outra conversa na aba. Um nome que você deu à aba permanece.
 - Se duas sessões em execução tiverem o mesmo nome, o Claude acrescenta algo ao da segunda. A aba mantém o seu nome.
 
-Para desativar, vá em **Configurações → Agente → Um só nome para a aba e o Claude**.
+Para desativar, vá em **Configurações → Agente → Um só nome para o workspace, a aba e o Claude**.
+
+Renomear um workspace, sua aba ou a sessão do Claude nela (/rename) renomeia os três. Um workspace com várias abas mantém o próprio nome.
+
+**Iniciar o Claude com Remote Control**: Permite continuar as sessões iniciadas pelo bluemux no app do Claude e em claude.ai, com a sua conta do Claude.
 
 ## Dividindo painéis
 

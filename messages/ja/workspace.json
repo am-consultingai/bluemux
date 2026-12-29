@@ -1,6 +1,8 @@
 {
   "newTitle": "新しいワークスペース",
   "folder": "フォルダ",
+  "name": "名前",
+  "nameAutomatic": "自動で付けます",
   "folderHint": "Tab で名前を補完し、Enter を押すとそのフォルダで Claude を開きます。",
   "folderHintTouch": "フォルダをタップすると中に入ります。",
   "folderMissing": "このフォルダは存在しません",

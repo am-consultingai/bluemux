@@ -93,8 +93,10 @@
     "showTerminalDescription": "Affiche la zone du terminal à côté des onglets d'agent. Désactivé, les nouveaux onglets d'agent s'ouvrent avec le terminal réduit.",
     "showContextSize": "Afficher la taille du contexte",
     "showContextSizeDescription": "Affiche sur les onglets et les espaces de travail à quel point le contexte de Claude est rempli.",
-    "syncTabNames": "Un seul nom pour l'onglet et Claude",
-    "syncTabNamesDescription": "Renommer un onglet renomme aussi la session Claude qu'il contient, et /rename dans Claude renomme l'onglet.",
+    "syncTabNames": "Un seul nom pour l'espace de travail, l'onglet et Claude",
+    "syncTabNamesDescription": "Renommer un espace de travail, son onglet ou la session Claude qu'il contient (/rename) renomme les trois. Un espace avec plusieurs onglets garde son propre nom.",
+    "remoteControl": "Démarrer Claude avec Remote Control",
+    "remoteControlDescription": "Permet de poursuivre les sessions lancées par bluemux dans l'application Claude et sur claude.ai, avec votre compte Claude.",
     "restoreSessions": "Conversations après un redémarrage",
     "restoreSessionsDescription": "Ce que deviennent les conversations Claude qui étaient ouvertes quand l'ordinateur ou tmux s'est arrêté.",
     "restoreSessionsOptions": {

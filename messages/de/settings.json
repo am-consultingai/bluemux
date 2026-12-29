@@ -93,8 +93,10 @@
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
     "showContextSize": "Kontextgröße anzeigen",
     "showContextSizeDescription": "Zeigt auf Tabs und Arbeitsbereichen an, wie voll der Kontext von Claude ist.",
-    "syncTabNames": "Ein Name für Tab und Claude",
-    "syncTabNamesDescription": "Wenn du einen Tab umbenennst, wird auch die Claude-Sitzung darin umbenannt, und /rename in Claude benennt den Tab um.",
+    "syncTabNames": "Ein Name für Workspace, Tab und Claude",
+    "syncTabNamesDescription": "Wenn du einen Workspace, seinen Tab oder die Claude-Sitzung darin (/rename) umbenennst, heißen alle drei so. Ein Workspace mit mehreren Tabs behält seinen eigenen Namen.",
+    "remoteControl": "Claude mit Remote Control starten",
+    "remoteControlDescription": "Sitzungen, die bluemux startet, kannst du mit deinem Claude-Konto in der Claude-App und auf claude.ai fortsetzen.",
     "restoreSessions": "Gespräche nach einem Neustart",
     "restoreSessionsDescription": "Was mit den Claude-Gesprächen geschieht, die offen waren, als der Rechner oder tmux beendet wurde.",
     "restoreSessionsOptions": {

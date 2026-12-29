@@ -1,6 +1,8 @@
 {
   "newTitle": "新建工作区",
   "folder": "文件夹",
+  "name": "名称",
+  "nameAutomatic": "自动选择",
   "folderHint": "按 Tab 补全名称，按 Enter 在该处打开 Claude。",
   "folderHintTouch": "点按文件夹即可进入。",
   "folderMissing": "此文件夹不存在",

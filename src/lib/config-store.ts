@@ -27,6 +27,7 @@ export interface IConfigData {
   dangerouslySkipPermissions?: boolean;
   claudeShowTerminal?: boolean;
   syncTabNames?: boolean;
+  claudeRemoteControl?: boolean;
   showContextSize?: boolean;
   gitAskProvider?: TGitAskProvider;
   noteSummaryProvider?: TNoteSummaryProvider;

@@ -1,6 +1,8 @@
 {
   "newTitle": "Новое рабочее пространство",
   "folder": "Папка",
+  "name": "Название",
+  "nameAutomatic": "Выбирается автоматически",
   "folderHint": "Tab дополняет имя, Enter открывает там Claude.",
   "folderHintTouch": "Нажмите на папку, чтобы перейти в неё.",
   "folderMissing": "Такой папки нет",

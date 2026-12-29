@@ -702,6 +702,8 @@ const AgentTab = () => {
   const setShowContextSize = useConfigStore((state) => state.setShowContextSize);
   const syncTabNames = useConfigStore((state) => state.syncTabNames);
   const setSyncTabNames = useConfigStore((state) => state.setSyncTabNames);
+  const claudeRemoteControl = useConfigStore((state) => state.claudeRemoteControl);
+  const setClaudeRemoteControl = useConfigStore((state) => state.setClaudeRemoteControl);
   const gitAskProvider = useConfigStore((state) => state.gitAskProvider);
   const setGitAskProvider = useConfigStore((state) => state.setGitAskProvider);
   const restoreSessions = useConfigStore((state) => state.restoreSessions);
@@ -777,6 +779,21 @@ const AgentTab = () => {
           id="sync-tab-names"
           checked={syncTabNames}
           onCheckedChange={setSyncTabNames}
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <div className="space-y-0.5">
+          <Label htmlFor="claude-remote-control" className="text-sm font-medium">
+            {t('remoteControl')}
+          </Label>
+          <p className="text-sm text-muted-foreground">
+            {t('remoteControlDescription')}
+          </p>
+        </div>
+        <Switch
+          id="claude-remote-control"
+          checked={claudeRemoteControl}
+          onCheckedChange={setClaudeRemoteControl}
         />
       </div>
       <div className="space-y-3">

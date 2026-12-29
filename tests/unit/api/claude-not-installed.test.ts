@@ -53,5 +53,5 @@ it('resumes a conversation in a new workspace in a terminal tab', async () => {
   created.installed = true;
   const { default: handler } = await import('@/pages/api/workspace/index');
   expect(await post(handler, { directory: '/w', panelType: 'terminal', resumeSessionId })).toMatchObject({ status: 200 });
-  expect(created.layoutOptions).toEqual({ panelType: 'terminal' });
+  expect(created.layoutOptions).toEqual({ panelType: 'terminal', isTabNamedAlike: false });
 });

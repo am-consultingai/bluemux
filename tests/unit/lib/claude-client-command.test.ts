@@ -11,6 +11,12 @@ describe('the name in the command', () => {
     expect(quoteForShell('C:\\')).toBe("'C:'\\\\''");
   });
 
+  it('is passed to Remote Control too, which never takes what follows for its name', () => {
+    expect(buildClaudeLaunchCommand({ name: 'a b', hasRemoteControl: true })).toContain("--name 'a b' --remote-control 'a b' --settings");
+    expect(buildClaudeLaunchCommand({ hasRemoteControl: true })).toContain('claude --remote-control --settings');
+    expect(buildClaudeLaunchCommand({})).not.toContain('--remote-control');
+  });
+
   it('is only there if there is one', () => {
     expect(buildClaudeLaunchCommand({ resumeSessionId: 'id', name: 'a b' })).toContain("--resume id --name 'a b' --settings");
     expect(buildClaudeLaunchCommand({ resumeSessionId: 'id' })).not.toContain('--name');
