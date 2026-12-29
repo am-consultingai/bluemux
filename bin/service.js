@@ -66,11 +66,14 @@ const readUnitAddress = (unit) =>
 
 const startupFileName = (distro) => `bluemux-${distro.replace(/[^\w.-]/g, '_')}.vbs`;
 
-/** WSL stops a distribution without an open session, also while its services run. */
+/**
+ * WSL stops a distribution without an open session, also while its services run. No quotes around the names: wsl.exe
+ * takes them for a part of the name. Neither can contain spaces.
+ */
 const buildStartupScript = ({ distro, user }) => [
   `' ${MARKER}`,
   "' Opens WSL in the background at logon and keeps it running, so that bluemux in it runs too.",
-  `CreateObject("WScript.Shell").Run "wsl.exe -d ""${distro}"" -u ""${user}"" --exec sleep infinity", 0, False`,
+  `CreateObject("WScript.Shell").Run "wsl.exe -d ${distro} -u ${user} --exec sleep infinity", 0, False`,
   '',
 ].join('\r\n');
 

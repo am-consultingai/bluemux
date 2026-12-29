@@ -49,7 +49,7 @@ beforeEach(() => {
   standIn('systemctl', `case "$2" in is-active) [ -e '${flag('active')}' ];; is-enabled) echo enabled;; show-environment) [ ! -e '${flag('no-systemd')}' ];; esac`);
   standIn('loginctl', `case "$*" in show-user*) [ -e '${flag('linger')}' ] && echo Linger=yes || echo Linger=no;; *enable-linger*) [ ! -e '${flag('refuse')}' ] && : > '${flag('linger')}';; esac`);
   standIn('powershell.exe', `[ ! -e '${flag('no-powershell')}' ] && echo 'C:\\Startup'`);
-  standIn('wslpath', `if [ "$1" = -u ]; then echo '${startup}'; elif [ "$2" != / ]; then echo 'C:\\Startup\\x.vbs'; else [ -e '${flag('wsl')}' ] && printf '%s\\n' '\\\\wsl.localhost\\Debian 12\\'; fi`);
+  standIn('wslpath', `if [ "$1" = -u ]; then echo '${startup}'; elif [ "$2" != / ]; then echo 'C:\\Startup\\x.vbs'; else [ -e '${flag('wsl')}' ] && printf '%s\\n' '\\\\wsl.localhost\\Debian-12\\'; fi`);
   fs.symlinkSync('/bin/sh', path.join(root, 'bin/sh'));
 });
 
@@ -80,7 +80,7 @@ describe('the unit', () => {
   });
 
   it('opens WSL as the user who installed it', () => {
-    expect(buildStartupScript({ distro: 'Ubuntu', user: 'me' })).toContain('"wsl.exe -d ""Ubuntu"" -u ""me"" --exec sleep infinity", 0, False');
+    expect(buildStartupScript({ distro: 'Ubuntu', user: 'me' })).toContain('"wsl.exe -d Ubuntu -u me --exec sleep infinity", 0, False');
   });
 });
 
@@ -135,7 +135,7 @@ describe('install', () => {
   it('knows WSL and its name from a terminal in bluemux, too', () => {
     flag('wsl', true);
     service('install');
-    expect(fs.readdirSync(startup)).toEqual(['bluemux-Debian_12.vbs']);
+    expect(fs.readdirSync(startup)).toEqual(['bluemux-Debian-12.vbs']);
     expect(service('status').out).toMatch(/opens WSL: +yes/);
     service('uninstall');
     expect(fs.readdirSync(startup)).toEqual([]);

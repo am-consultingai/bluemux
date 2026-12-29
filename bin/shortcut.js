@@ -22,7 +22,8 @@ const lines = (...parts) => `${parts.join('\r\n')}\r\n`;
 
 /**
  * Opens bluemux in a window of its own. If it doesn't answer, WSL is asleep or the server was stopped: both are
- * started, and WSL is kept awake, because it stops a distribution without an open session.
+ * started, and WSL is kept awake, because it stops a distribution without an open session. wsl.exe takes quotes around
+ * the names for a part of them.
  */
 const buildLauncher = ({ distro, user, uid, port }) => lines(
   `' ${MARKER}`,
@@ -52,7 +53,7 @@ const buildLauncher = ({ distro, user, uid, port }) => lines(
   'End Function',
   '',
   'If Not IsUp() Then',
-  `  shell.Run ${quoteVbs(`wsl.exe -d "${distro}" -u "${user}" --exec /bin/sh -c "XDG_RUNTIME_DIR=/run/user/${uid} systemctl --user start bluemux.service; exec sleep infinity"`)}, 0, False`,
+  `  shell.Run ${quoteVbs(`wsl.exe -d ${distro} -u ${user} --exec /bin/sh -c "XDG_RUNTIME_DIR=/run/user/${uid} systemctl --user start bluemux.service; exec sleep infinity"`)}, 0, False`,
   '  waited = 0',
   `  Do While waited < ${WAIT_SECONDS}`,
   '    WScript.Sleep 1000',

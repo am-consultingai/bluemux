@@ -17,7 +17,7 @@ const launcher = () => fs.readFileSync(path.join(folder(), 'launch.vbs')).toStri
 const shortcut = (action: string, env: Record<string, string> = {}) => {
   const result = spawnSync(process.execPath, [path.resolve('bin/bluemux.js'), 'shortcut', action], {
     encoding: 'utf-8',
-    env: { HOME: path.join(root, 'home'), PATH: `${root}/bin`, WSL_DISTRO_NAME: 'Ubuntu 24', NO_UPDATE_NOTIFIER: '1', NODE_ENV: 'test', ...env },
+    env: { HOME: path.join(root, 'home'), PATH: `${root}/bin`, WSL_DISTRO_NAME: 'Ubuntu-24.04', NO_UPDATE_NOTIFIER: '1', NODE_ENV: 'test', ...env },
   });
   return { code: result.status, out: result.stdout + result.stderr };
 };
@@ -38,7 +38,7 @@ describe('install', () => {
   it('adds the entry, and uninstall takes all of it away', () => {
     expect(shortcut('install')).toMatchObject({ code: 0 });
     expect(fs.readdirSync(folder()).sort()).toEqual(['bluemux.ico', 'launch.vbs', 'uninstall.vbs']);
-    expect(launcher()).toContain('-d ""Ubuntu 24""');
+    expect(launcher()).toContain('wsl.exe -d Ubuntu-24.04 -u ');
     expect(launcher()).toContain('http://localhost:28022');
     expect(calls()).toMatch(/DisplayName = 'bluemux'[^]*UninstallString[^]*uninstall\.vbs/);
     expect(shortcut('status').out).toContain('is in the Windows Start menu');
