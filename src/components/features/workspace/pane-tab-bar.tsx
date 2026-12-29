@@ -63,6 +63,7 @@ const PaneTabBar = ({
     !panelType || panelType === 'terminal' || panelType === 'codex-cli';
 
   const {
+    isForeign,
     draggedTabId,
     dropTarget,
     isDragOverFromOther,
@@ -160,7 +161,9 @@ const PaneTabBar = ({
       )}
       onDragEnter={handleTabBarDragEnter}
       onDragLeave={handleTabBarDragLeave}
-      onDragOver={(e) => e.preventDefault()}
+      onDragOver={(e) => {
+        if (!isForeign(e)) e.preventDefault();
+      }}
       onDrop={handleDrop}
     >
       {hasOverflow && (

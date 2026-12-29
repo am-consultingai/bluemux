@@ -133,6 +133,7 @@ const useTabDrag = ({ paneId, sortedTabs, onReorderTabs, onMoveTab }: IUseTabDra
   }, []);
 
   return {
+    isForeign,
     draggedTabId,
     dropTarget,
     isDragOverFromOther,
