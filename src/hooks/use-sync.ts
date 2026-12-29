@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import useRestoreStore from '@/hooks/use-restore-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
-import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
+import { collectPanes, getLayoutStore } from '@/hooks/use-layout';
+import { getVisibleIds } from '@/lib/workspace-sides';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceLayoutStore from '@/hooks/use-workspace-layout-store';
 import type { ILayoutData } from '@/types/terminal';
@@ -110,9 +111,9 @@ const useSync = () => {
           }
 
           if (data.type === 'layout') {
-            const activeWsId = useWorkspaceStore.getState().activeWorkspaceId;
-            if (data.workspaceId === activeWsId) {
-              useLayoutStore.getState().fetchLayout(activeWsId);
+            const visibleIds = getVisibleIds(useWorkspaceStore.getState().sides);
+            if (visibleIds.includes(data.workspaceId)) {
+              void getLayoutStore(data.workspaceId).getState().fetchLayout();
             } else if (data.workspaceId) {
               fetch(`/api/layout?workspace=${data.workspaceId}`)
                 .then((res) => (res.ok ? res.json() : null))
@@ -147,9 +148,8 @@ const useSync = () => {
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'visible') return;
       useWorkspaceStore.getState().syncWorkspaces();
-      const activeWsId = useWorkspaceStore.getState().activeWorkspaceId;
-      if (activeWsId) {
-        useLayoutStore.getState().fetchLayout(activeWsId);
+      for (const id of getVisibleIds(useWorkspaceStore.getState().sides)) {
+        void getLayoutStore(id).getState().fetchLayout();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { collectPanes, useLayoutStore } from '@/hooks/use-layout';
+import { collectPanes, getVisibleLayouts } from '@/hooks/use-layout';
 
 interface ITabMetadata {
   title?: string;
@@ -15,7 +15,7 @@ interface ITabMetadataState {
   removeTab: (tabId: string) => void;
   hydrate: (data: Record<string, ITabMetadata>) => void;
   retainOnly: (tabIds: Set<string>) => void;
-  reset: () => void;
+  forget: (tabIds: string[]) => void;
 }
 
 const SYNC_DEBOUNCE_MS = 100;
@@ -30,12 +30,9 @@ const scheduleSyncToLayout = () => {
   _syncTimer = setTimeout(() => {
     _syncTimer = null;
     const { metadata } = useTabMetadataStore.getState();
-    const layout = useLayoutStore.getState().layout;
-    const wsId = useLayoutStore.getState().workspaceId;
-    if (!layout || !wsId) return;
-
-    const wsParam = `?workspace=${wsId}`;
-    for (const pane of collectPanes(layout.root)) {
+    const panes = getVisibleLayouts().flatMap(({ workspaceId, layout }) =>
+      collectPanes(layout.root).map((pane) => ({ pane, wsParam: `?workspace=${workspaceId}` })));
+    for (const { pane, wsParam } of panes) {
       for (const tab of pane.tabs) {
         const meta = metadata[tab.id];
         if (!meta) continue;
@@ -99,7 +96,7 @@ const useTabMetadataStore = create<ITabMetadataState>((set) => ({
 
   hydrate: (data) => {
     set((state) => {
-      const merged: Record<string, ITabMetadata> = {};
+      const merged = { ...state.metadata };
       const now = Date.now();
       for (const [id, incoming] of Object.entries(data)) {
         const existing = state.metadata[id];
@@ -125,12 +122,16 @@ const useTabMetadataStore = create<ITabMetadataState>((set) => ({
     });
   },
 
-  reset: () => {
-    if (_syncTimer) clearTimeout(_syncTimer);
-    _syncTimer = null;
-    _lastLocalTitleUpdate.clear();
-    _lastLocalCwdUpdate.clear();
-    set({ metadata: {} });
+  forget: (tabIds) => {
+    set((state) => {
+      const metadata = { ...state.metadata };
+      for (const id of tabIds) {
+        delete metadata[id];
+        _lastLocalTitleUpdate.delete(id);
+        _lastLocalCwdUpdate.delete(id);
+      }
+      return { metadata };
+    });
   },
 }));
 

@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "无法打开该文件",
-  "fileOpenBlocked": "路径中包含逗号或其他特殊字符的文件无法从这里打开"
+  "fileOpenBlocked": "路径中包含逗号或其他特殊字符的文件无法从这里打开",
+  "moveToRight": "移到右侧",
+  "moveToLeft": "移到左侧",
+  "openInNewWindow": "在新窗口中打开",
+  "closeSide": "关闭这一侧：{name}",
+  "scrollHandle": "滚动",
+  "scrollToStart": "跳到开头",
+  "scrollToLatest": "跳到最新"
 }

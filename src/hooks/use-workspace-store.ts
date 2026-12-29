@@ -1,7 +1,18 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
-import { getVisuallyOrderedWorkspaces } from '@/lib/workspace-order';
+import { findNeighborWorkspace, getVisuallyOrderedWorkspaces } from '@/lib/workspace-order';
+import {
+  NO_SIDES,
+  closeSide,
+  getVisibleIds,
+  moveToSide,
+  removeFromSides,
+  restoreSides,
+  selectInSides,
+  type IWorkspaceSides,
+  type TSide,
+} from '@/lib/workspace-sides';
 import type { IWorkspace, IWorkspaceGroup, TPanelType } from '@/types/terminal';
 
 const reorderToVisual = (
@@ -20,7 +31,9 @@ export interface IWorkspaceInitialData {
 interface IWorkspaceState {
   workspaces: IWorkspace[];
   groups: IWorkspaceGroup[];
+  /** The workspace in use: always the one on `sides[sides.inUse]`. */
   activeWorkspaceId: string | null;
+  sides: IWorkspaceSides;
   sidebarCollapsed: boolean;
   sidebarWidth: number;
   sidebarTab: 'workspace' | 'sessions';
@@ -40,6 +53,8 @@ interface IWorkspaceState {
   markPendingDelete: (workspaceId: string) => void;
   unmarkPendingDelete: (workspaceId: string) => void;
   switchWorkspace: (workspaceId: string) => void;
+  moveWorkspaceToSide: (workspaceId: string, side: TSide) => void;
+  closeWorkspaceSide: (side: TSide) => void;
   renameWorkspace: (workspaceId: string, name: string) => Promise<boolean>;
   reorderWorkspaces: (fromIndex: number, toIndex: number, nextGroupId?: string | null) => void;
   moveWorkspaceToGroup: (workspaceId: string, groupId: string | null) => Promise<boolean>;
@@ -74,10 +89,25 @@ const getInitialWorkspaceData = (): { workspaces: IWorkspace[]; activeWorkspaceI
 
 const initialWs = getInitialWorkspaceData();
 
+const SIDES_KEY = 'ws-sides';
+
 const getStoredActiveWorkspaceId = (): string | null => {
   if (typeof window === 'undefined') return null;
+  try {
+    const stored = sessionStorage.getItem('active-ws');
+    if (stored) return stored;
+  } catch { /* */ }
   const sb = (window as unknown as Record<string, unknown>).__SB__ as { a?: string } | undefined;
   return sb?.a ?? null;
+};
+
+const getStoredSides = (): unknown => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return JSON.parse(sessionStorage.getItem(SIDES_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
 };
 
 const setStoredActiveWorkspaceId = (id: string | null) => {
@@ -106,6 +136,22 @@ const resolveActiveWorkspaceId = (workspaces: IWorkspace[], serverActiveId?: str
   return workspaces[0]?.id ?? null;
 };
 
+const resolveSides = (workspaces: IWorkspace[], serverActiveId?: string): IWorkspaceSides =>
+  restoreSides(getStoredSides(), workspaces.map((w) => w.id), resolveActiveWorkspaceId(workspaces, serverActiveId));
+
+const toSidesState = (sides: IWorkspaceSides): Pick<IWorkspaceState, 'sides' | 'activeWorkspaceId'> =>
+  ({ sides, activeWorkspaceId: sides[sides.inUse] });
+
+/** In this window only. The server keeps the last one of any window, for new windows to start with. */
+const saveSides = (sides: IWorkspaceSides) => {
+  const activeId = sides[sides.inUse];
+  setStoredActiveWorkspaceId(activeId);
+  try {
+    sessionStorage.setItem(SIDES_KEY, JSON.stringify(sides));
+  } catch { /* */ }
+  if (activeId) saveActiveWorkspaceIdToServer(activeId);
+};
+
 const saveActive = (updates: {
   sidebarCollapsed?: boolean;
   sidebarWidth?: number;
@@ -130,7 +176,8 @@ const bumpMutationFence = () => {
 const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
   workspaces: initialWs.workspaces,
   groups: [],
-  activeWorkspaceId: initialWs.workspaces.length > 0 ? resolveActiveWorkspaceId(initialWs.workspaces) : null,
+  activeWorkspaceId: null,
+  sides: NO_SIDES,
   sidebarCollapsed: initialSidebar.sidebarCollapsed,
   sidebarWidth: initialSidebar.sidebarWidth,
   sidebarTab: initialSidebar.sidebarTab,
@@ -141,13 +188,12 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
   pendingDeleteIds: new Set<string>(),
 
   hydrate: (data) => {
-    const activeWorkspaceId = resolveActiveWorkspaceId(data.workspaces, data.activeWorkspaceId);
-    setStoredActiveWorkspaceId(activeWorkspaceId);
-    if (activeWorkspaceId) saveActiveWorkspaceIdToServer(activeWorkspaceId);
+    const sides = resolveSides(data.workspaces, data.activeWorkspaceId);
+    saveSides(sides);
     set({
       workspaces: data.workspaces,
       groups: data.groups ?? [],
-      activeWorkspaceId,
+      ...toSidesState(sides),
       sidebarCollapsed: data.sidebarCollapsed,
       sidebarWidth: data.sidebarWidth,
       isLoading: false,
@@ -161,12 +207,12 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
       const res = await fetch('/api/workspace');
       if (!res.ok) throw new Error();
       const data = await res.json();
-      const activeWorkspaceId = resolveActiveWorkspaceId(data.workspaces, data.activeWorkspaceId);
-      setStoredActiveWorkspaceId(activeWorkspaceId);
+      const sides = resolveSides(data.workspaces, data.activeWorkspaceId);
+      saveSides(sides);
       set({
         workspaces: data.workspaces,
         groups: data.groups ?? [],
-        activeWorkspaceId,
+        ...toSidesState(sides),
         sidebarCollapsed: data.sidebarCollapsed ?? false,
         sidebarWidth: data.sidebarWidth ?? 240,
         isLoading: false,
@@ -216,9 +262,20 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
       const workspacesChanged = JSON.stringify(current) !== JSON.stringify(nextWorkspaces);
 
       if (!workspacesChanged && !groupsChanged) return;
+
+      // Another window can have closed a workspace that is open here
+      let { sides } = get();
+      for (const id of getVisibleIds(sides)) {
+        if (nextWorkspaces.some((w) => w.id === id)) continue;
+        const goneIds = new Set(current.filter((w) => !nextWorkspaces.some((n) => n.id === w.id)).map((w) => w.id));
+        const neighborId = findNeighborWorkspace(current, id, goneIds)?.id ?? nextWorkspaces[0]?.id ?? null;
+        sides = removeFromSides(sides, id, neighborId);
+      }
+      if (sides !== get().sides) saveSides(sides);
       set({
         workspaces: workspacesChanged ? nextWorkspaces : current,
         groups: nextGroups,
+        ...toSidesState(sides),
       });
     } catch (err) {
       console.log(`[workspace-store] sync error: ${err instanceof Error ? err.message : err}`);
@@ -277,14 +334,10 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
 
   removeWorkspace: (workspaceId) => {
     set((state) => {
-      const remaining = state.workspaces.filter((w) => w.id !== workspaceId);
-      const needSwitch = state.activeWorkspaceId === workspaceId;
-      const activeWorkspaceId = needSwitch ? (remaining.find((w) => !state.pendingDeleteIds.has(w.id))?.id ?? null) : state.activeWorkspaceId;
-      if (needSwitch) {
-        setStoredActiveWorkspaceId(activeWorkspaceId);
-        if (activeWorkspaceId) saveActiveWorkspaceIdToServer(activeWorkspaceId);
-      }
-      return { workspaces: remaining, activeWorkspaceId };
+      const neighborId = findNeighborWorkspace(state.workspaces, workspaceId, state.pendingDeleteIds)?.id ?? null;
+      const sides = removeFromSides(state.sides, workspaceId, neighborId);
+      if (sides !== state.sides) saveSides(sides);
+      return { workspaces: state.workspaces.filter((w) => w.id !== workspaceId), ...toSidesState(sides) };
     });
   },
 
@@ -307,9 +360,22 @@ const useWorkspaceStore = create<IWorkspaceState>((set, get) => ({
   },
 
   switchWorkspace: (workspaceId) => {
-    set({ activeWorkspaceId: workspaceId });
-    setStoredActiveWorkspaceId(workspaceId);
-    saveActiveWorkspaceIdToServer(workspaceId);
+    const sides = selectInSides(get().sides, workspaceId);
+    saveSides(sides);
+    set(toSidesState(sides));
+  },
+
+  moveWorkspaceToSide: (workspaceId, side) => {
+    const sides = moveToSide(get().sides, workspaceId, side, get().workspaces);
+    if (!sides) return;
+    saveSides(sides);
+    set(toSidesState(sides));
+  },
+
+  closeWorkspaceSide: (side) => {
+    const sides = closeSide(get().sides, side);
+    saveSides(sides);
+    set(toSidesState(sides));
   },
 
   renameWorkspace: async (workspaceId, name) => {

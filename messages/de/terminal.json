@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "Die Datei konnte nicht geöffnet werden",
-  "fileOpenBlocked": "Dateien mit Kommas oder anderen Sonderzeichen im Pfad lassen sich von hier aus nicht öffnen"
+  "fileOpenBlocked": "Dateien mit Kommas oder anderen Sonderzeichen im Pfad lassen sich von hier aus nicht öffnen",
+  "moveToRight": "Nach rechts verschieben",
+  "moveToLeft": "Nach links verschieben",
+  "openInNewWindow": "In neuem Fenster öffnen",
+  "closeSide": "Diese Seite schließen: {name}",
+  "scrollHandle": "Scrollen",
+  "scrollToStart": "Zum Anfang springen",
+  "scrollToLatest": "Zum Neuesten springen"
 }

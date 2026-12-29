@@ -93,13 +93,15 @@ Defined in `src/lib/terminal-protocol.ts` and imported by `terminal-server.ts`.
 | `MSG_HEARTBEAT` | `0x03` | both | Connection keep-alive (30s interval, 90s timeout) |
 | `MSG_KILL_SESSION` | `0x04` | client → server | Request session termination |
 | `MSG_WEB_STDIN` | `0x05` | client → server | Web input (delivered after copy-mode exit) |
+| `MSG_SCROLL` | `0x06` | both | Asks for the scroll position. The answer is JSON (`ITerminalScroll` in `lib/terminal-scroll.ts`) |
+| `MSG_SCROLL_TO` | `0x07` | client → server | Lines above the newest ones (`uint32`); 0 leaves copy mode |
 
 ### Connection Flow
 
 ```
 1. Receive WebSocket connection
 2. If clientId is duplicate, replace the existing connection
-3. Manage at most 32 connections (when exceeded, drop the oldest)
+3. Manage at most 64 connections (when exceeded, drop the oldest)
 4. tmux attach-session (via node-pty)
 5. pty.onData → WebSocket MSG_STDOUT
 6. WebSocket MSG_STDIN → pty.write

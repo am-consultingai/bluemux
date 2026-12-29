@@ -3,6 +3,8 @@ import { nanoid } from 'nanoid';
 import useConfigStore from '@/hooks/use-config-store';
 import { navigateToTab, navigateToTabOrCreate } from '@/hooks/use-layout';
 import isElectron from '@/hooks/use-is-electron';
+import useWorkspaceStore from '@/hooks/use-workspace-store';
+import { getSideOf } from '@/lib/workspace-sides';
 
 const urlBase64ToUint8Array = (base64String: string): ArrayBuffer => {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -109,14 +111,31 @@ const sendVisibility = (visible: boolean) => {
 const PUSH_NAV_CACHE = 'push-nav';
 const PUSH_NAV_KEY = '/_push-pending';
 
+const ANSWER_TIMEOUT_MS = 500;
+
+const getOwnClientId = (): Promise<string | null> => new Promise((resolve) => {
+  const worker = navigator.serviceWorker.controller;
+  if (!worker) {
+    resolve(null);
+    return;
+  }
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = (event) => resolve(typeof event.data === 'string' ? event.data : null);
+  setTimeout(() => resolve(null), ANSWER_TIMEOUT_MS);
+  worker.postMessage({ type: 'which-client' }, [port2]);
+});
+
+/** Every window can read this, but a click is meant for one of them. */
 const consumePushNavCache = async (): Promise<Record<string, string | null> | null> => {
   try {
     if (typeof caches === 'undefined') return null;
     const cache = await caches.open(PUSH_NAV_CACHE);
     const res = await cache.match(PUSH_NAV_KEY);
     if (!res) return null;
-    await cache.delete(PUSH_NAV_KEY);
-    return await res.json();
+    const entry: Record<string, string | null> = await res.json();
+    if (entry.clientId && entry.clientId !== await getOwnClientId()) return null;
+    // False if a second look, or the message about the same click, was faster
+    return await cache.delete(PUSH_NAV_KEY) ? entry : null;
   } catch {
     return null;
   }
@@ -175,6 +194,10 @@ const useWebPush = () => {
 
     const handleSwMessage = (event: MessageEvent) => {
       const data = event.data;
+      if (data?.type === 'shows-workspace') {
+        event.ports[0]?.postMessage(getSideOf(useWorkspaceStore.getState().sides, data.workspaceId) !== null);
+        return;
+      }
       if (data?.type === 'notification-click' && data.workspaceId) {
         drainPushNavCache();
         handlePushNavigation(data);

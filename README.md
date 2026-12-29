@@ -61,6 +61,9 @@ bluemux started from purplemux and has everything it had. These are the main add
 
 **Less friction**
 
+- **Two workspaces side by side** — Right-click a workspace, then "Move to right". Each side keeps its own tabs and panes
+- **Several windows** — "Open in new window" in the same menu. Each window stays on its own workspace
+- **Scroll handle** — At the right edge of a terminal, also in Claude's full-screen mode
 - **One name** — A workspace, its tab and the Claude in it share a name. Rename one of them, and the others follow
 - **Remote Control** — Claude starts with it, so you can go on in the Claude app. It can be turned off
 - **Click a path to open the file** — Also Windows paths, and paths that Claude broke onto two lines. Scripts and programs are only shown in their folder, never run

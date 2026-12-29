@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import { promisify } from 'util';
 import path from 'path';
 import { nanoid } from 'nanoid';
+import { SCROLL_FORMAT, parseScroll, type ITerminalScroll } from '@/lib/terminal-scroll';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
 import { buildShellLaunchCommand } from '@/lib/shell-env';
 import { createLogger } from '@/lib/logger';
@@ -348,6 +349,31 @@ export const exitCopyMode = async (sessionName: string): Promise<void> => {
     ['-L', TMUX_SOCKET, 'copy-mode', '-q', '-t', sessionName],
     { timeout: CMD_TIMEOUT },
   ).catch(() => {});
+};
+
+export const getScroll = async (sessionName: string): Promise<ITerminalScroll> => {
+  const { stdout } = await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, SCROLL_FORMAT],
+    { timeout: CMD_TIMEOUT },
+  );
+  return parseScroll(stdout);
+};
+
+/** At 0 the terminal has to leave copy mode, or it would stand still there and hold back new output. */
+export const scrollTo = async (sessionName: string, position: number): Promise<void> => {
+  if (position <= 0) {
+    await exitCopyMode(sessionName);
+    return;
+  }
+  await execFile(
+    'tmux',
+    [
+      '-L', TMUX_SOCKET, 'copy-mode', '-e', '-t', sessionName, ';',
+      'send-keys', '-t', sessionName, '-X', 'goto-line', String(position),
+    ],
+    { timeout: CMD_TIMEOUT },
+  );
 };
 
 export const isInCopyMode = async (sessionName: string): Promise<boolean> => {

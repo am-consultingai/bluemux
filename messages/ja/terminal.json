@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "ファイルを開けませんでした",
-  "fileOpenBlocked": "パスにカンマなどの特殊文字を含むファイルは、ここから開けません"
+  "fileOpenBlocked": "パスにカンマなどの特殊文字を含むファイルは、ここから開けません",
+  "moveToRight": "右に移動",
+  "moveToLeft": "左に移動",
+  "openInNewWindow": "新しいウィンドウで開く",
+  "closeSide": "この側を閉じる: {name}",
+  "scrollHandle": "スクロール",
+  "scrollToStart": "先頭へ移動",
+  "scrollToLatest": "最新へ移動"
 }

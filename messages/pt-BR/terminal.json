@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "Não foi possível abrir o arquivo",
-  "fileOpenBlocked": "Arquivos com vírgulas ou outros caracteres especiais no caminho não podem ser abertos daqui"
+  "fileOpenBlocked": "Arquivos com vírgulas ou outros caracteres especiais no caminho não podem ser abertos daqui",
+  "moveToRight": "Mover para a direita",
+  "moveToLeft": "Mover para a esquerda",
+  "openInNewWindow": "Abrir em nova janela",
+  "closeSide": "Fechar este lado: {name}",
+  "scrollHandle": "Rolar",
+  "scrollToStart": "Ir para o início",
+  "scrollToLatest": "Ir para o mais recente"
 }

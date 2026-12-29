@@ -7,10 +7,11 @@ import {
   killSession,
   defaultSessionName,
   exitCopyMode, typeText,
+  getScroll, scrollTo,
 } from './tmux';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
-import { encodeStdout } from '@/lib/terminal-protocol';
+import { MSG_SCROLL, MSG_SCROLL_TO, encodeScrollState, encodeStdout } from '@/lib/terminal-protocol';
 import { reconcileTabCwd } from '@/lib/layout-store';
 import { passInput, takeTurn } from '@/lib/terminal-input-gate';
 import { TerminalOutputHold } from '@/lib/terminal-output-hold';
@@ -24,7 +25,7 @@ const MSG_HEARTBEAT = 0x03;
 const MSG_KILL_SESSION = 0x04;
 const MSG_WEB_STDIN = 0x05;
 
-const MAX_CONNECTIONS = 32;
+const MAX_CONNECTIONS = 64;
 const HEARTBEAT_INTERVAL = 30_000;
 const HEARTBEAT_TIMEOUT = 90_000;
 const BACKPRESSURE_HIGH = 1024 * 1024;
@@ -209,11 +210,12 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   });
 
   if (clientId) {
-    connections.forEach((conn) => {
+    connections.forEach((conn, key) => {
       if (conn.clientId === clientId && !conn.cleaned) {
         log.debug(`replacing existing connection for clientId: ${clientId}`);
         conn.detaching = true;
         cleanup(conn);
+        if (key.readyState === WebSocket.OPEN) key.close(1001, 'Replaced by new connection');
       }
     });
   }
@@ -247,6 +249,8 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   let lastHeartbeat = Date.now();
   let sessionName = '';
   let webStdinQueue = Promise.resolve();
+  let isScrolling = false;
+  let nextScroll: number | null | undefined;
   let previousSize: { cols: number; rows: number } | null = null;
   let currentCols = 80;
   let currentRows = 24;
@@ -266,6 +270,31 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     }
     // The page went away while its input was held
     takeTurn(sessionName, () => typeText(sessionName, data)).catch((err) => log.warn({ err }, 'held input could not be typed'));
+  };
+
+  /** One tmux command at a time. Of the positions asked for in the meantime, only the last one counts. */
+  const handleScroll = async (position: number | null) => {
+    if (isScrolling) {
+      nextScroll = position ?? nextScroll ?? null;
+      return;
+    }
+    isScrolling = true;
+    try {
+      let target: number | null | undefined = position;
+      while (target !== undefined) {
+        nextScroll = undefined;
+        // A program that took over the screen meanwhile scrolls by itself
+        if (target !== null && (await getScroll(sessionName)).mode === 'history') await scrollTo(sessionName, target);
+        const state = await getScroll(sessionName);
+        if (ws.readyState !== WebSocket.OPEN) return;
+        ws.send(encodeScrollState(state));
+        target = nextScroll;
+      }
+    } catch (err) {
+      log.debug(`scroll failed: ${err instanceof Error ? err.message : err}`);
+    } finally {
+      isScrolling = false;
+    }
   };
 
   const handleMessage = (raw: Buffer | ArrayBuffer) => {
@@ -313,6 +342,16 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
             }
           }
         }
+        break;
+      }
+      case MSG_SCROLL: {
+        void handleScroll(null);
+        break;
+      }
+      case MSG_SCROLL_TO: {
+        if (msg.payload.length < 4) break;
+        const view = new DataView(msg.payload.buffer, msg.payload.byteOffset, msg.payload.byteLength);
+        void handleScroll(view.getUint32(0));
         break;
       }
       case MSG_HEARTBEAT: {

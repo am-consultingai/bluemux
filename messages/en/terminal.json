@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "The file could not be opened",
-  "fileOpenBlocked": "Files with commas or other special characters in their path can't be opened from here"
+  "fileOpenBlocked": "Files with commas or other special characters in their path can't be opened from here",
+  "moveToRight": "Move to right",
+  "moveToLeft": "Move to left",
+  "openInNewWindow": "Open in new window",
+  "closeSide": "Close this side: {name}",
+  "scrollHandle": "Scroll",
+  "scrollToStart": "Jump to the start",
+  "scrollToLatest": "Jump to the latest"
 }

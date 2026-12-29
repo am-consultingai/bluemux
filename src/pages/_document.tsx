@@ -30,7 +30,8 @@ class MyDocument extends Document<IDocumentProps> {
     const effectiveMinWidth = sidebarCollapsed ? 0 : 160;
 
     const serverActiveWs = JSON.stringify(this.props.activeWorkspaceId || '');
-    const initScript = `window.__SB__=(function(){var s=sessionStorage,l=localStorage,t=l.getItem("sidebar-tab"),a=s.getItem("active-ws")||${serverActiveWs};return{w:${sidebarWidth},c:${sidebarCollapsed},t:t==="sessions"?"sessions":"workspace",a:a||""}})()`;
+    // A window opened for a workspace has it in its address, once. From then on it goes its own way.
+    const initScript = `window.__SB__=(function(){var s=sessionStorage,q=location.pathname==="/"&&new URLSearchParams(location.search).get("workspace");if(q){s.setItem("active-ws",q);s.removeItem("ws-sides");history.replaceState(history.state,"","/")}var l=localStorage,t=l.getItem("sidebar-tab"),a=s.getItem("active-ws")||${serverActiveWs};return{w:${sidebarWidth},c:${sidebarCollapsed},t:t==="sessions"?"sessions":"workspace",a:a||""}})()`;
 
     return (
       <Html lang="en" suppressHydrationWarning>

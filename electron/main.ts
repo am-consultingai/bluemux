@@ -848,7 +848,7 @@ const updateMenu = () => {
           label: 'New Window',
           accelerator: 'CommandOrControl+Shift+N',
           registerAccelerator: false,
-          click: openNewWindow,
+          click: () => openNewWindow(),
         },
         { type: 'separator' },
         { role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'close' },
@@ -1032,10 +1032,15 @@ const createWindow = (url: string): BrowserWindow => {
   return win;
 };
 
-const openNewWindow = () => {
+const openNewWindow = (workspaceId?: string) => {
   const url = resolveCurrentUrl();
   if (!url) return;
-  createWindow(url);
+  const target = new URL(url);
+  if (workspaceId) {
+    target.pathname = '/';
+    target.search = new URLSearchParams({ workspace: workspaceId }).toString();
+  }
+  createWindow(target.toString());
 };
 
 // --- Splash (Loading) Screen ---
@@ -1195,8 +1200,8 @@ ipcMain.handle('show-notification', (event, title: string, body: string) => {
   return true;
 });
 
-ipcMain.handle('open-new-window', () => {
-  openNewWindow();
+ipcMain.handle('open-new-window', (_event, workspaceId: unknown) => {
+  openNewWindow(typeof workspaceId === 'string' ? workspaceId : undefined);
 });
 
 ipcMain.handle('set-dock-badge', (_event, count: number) => {

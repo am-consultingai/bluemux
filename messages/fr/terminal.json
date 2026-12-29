@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "Le fichier n'a pas pu être ouvert",
-  "fileOpenBlocked": "Les fichiers dont le chemin contient des virgules ou d'autres caractères spéciaux ne peuvent pas être ouverts à partir d'ici"
+  "fileOpenBlocked": "Les fichiers dont le chemin contient des virgules ou d'autres caractères spéciaux ne peuvent pas être ouverts à partir d'ici",
+  "moveToRight": "Déplacer à droite",
+  "moveToLeft": "Déplacer à gauche",
+  "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
+  "closeSide": "Fermer ce côté : {name}",
+  "scrollHandle": "Défiler",
+  "scrollToStart": "Aller au début",
+  "scrollToLatest": "Aller au plus récent"
 }

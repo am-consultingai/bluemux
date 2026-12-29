@@ -1,39 +1,28 @@
 import { useEffect } from 'react';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 
+/** The id is that of the emptied workspace, which isn't always the one in use. */
 export const useAutoDeleteEmptyWorkspace = (
-  allTabsEmpty: boolean,
+  workspaceId: string | null,
+  isEmpty: boolean,
   clearLayout: () => void,
 ) => {
   useEffect(() => {
-    if (!allTabsEmpty) return;
+    if (!isEmpty || !workspaceId) return;
 
-    const {
-      activeWorkspaceId,
-      workspaces,
-      switchWorkspace,
-      deleteWorkspace,
-      removeWorkspace,
-      markPendingDelete,
-      unmarkPendingDelete,
-    } = useWorkspaceStore.getState();
-    if (!activeWorkspaceId) return;
-
-    const idx = workspaces.findIndex((w) => w.id === activeWorkspaceId);
-    const adjacent = workspaces[idx + 1] || workspaces[idx - 1];
-    const deletedId = activeWorkspaceId;
+    const { workspaces, deleteWorkspace, removeWorkspace, markPendingDelete, unmarkPendingDelete } =
+      useWorkspaceStore.getState();
 
     clearLayout();
-    markPendingDelete(deletedId);
+    markPendingDelete(workspaceId);
 
-    if (adjacent) {
-      removeWorkspace(deletedId);
-      deleteWorkspace(deletedId).finally(() => unmarkPendingDelete(deletedId));
-      switchWorkspace(adjacent.id);
+    if (workspaces.length > 1) {
+      removeWorkspace(workspaceId);
+      deleteWorkspace(workspaceId).finally(() => unmarkPendingDelete(workspaceId));
     } else {
-      deleteWorkspace(deletedId)
-        .then(() => removeWorkspace(deletedId))
-        .finally(() => unmarkPendingDelete(deletedId));
+      deleteWorkspace(workspaceId)
+        .then(() => removeWorkspace(workspaceId))
+        .finally(() => unmarkPendingDelete(workspaceId));
     }
-  }, [allTabsEmpty, clearLayout]);
+  }, [workspaceId, isEmpty, clearLayout]);
 };

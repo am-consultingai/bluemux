@@ -556,7 +556,7 @@ const MobileSurfaceView = ({
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
         if (provider === 'claude') {
-          await startClaudeInNewTab(paneId);
+          await startClaudeInNewTab(layoutWsId, paneId);
           return;
         }
         onUpdateTabPanelType(paneId, activeTabId, 'codex-cli');
@@ -566,7 +566,7 @@ const MobileSurfaceView = ({
 
     window.addEventListener('bluemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('bluemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewCodexSession, onUpdateTabPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewCodexSession, onUpdateTabPanelType, layoutWsId, paneId]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -634,8 +634,8 @@ const MobileSurfaceView = ({
       onUpdateTabPanelType(paneId, activeTabId, 'codex-cli');
       return;
     }
-    await askClaude(paneId, activeTabId, text);
-  }, [activeTabId, ensureAgentInstalled, onUpdateTabPanelType, paneId]);
+    await askClaude(layoutWsId, paneId, activeTabId, text);
+  }, [activeTabId, ensureAgentInstalled, onUpdateTabPanelType, layoutWsId, paneId]);
 
   useEffect(() => {
     const handleGitAgentRequest = (event: Event) => {

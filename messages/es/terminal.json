@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "No se pudo abrir el archivo",
-  "fileOpenBlocked": "Los archivos con comas u otros caracteres especiales en la ruta no se pueden abrir desde aquí"
+  "fileOpenBlocked": "Los archivos con comas u otros caracteres especiales en la ruta no se pueden abrir desde aquí",
+  "moveToRight": "Mover a la derecha",
+  "moveToLeft": "Mover a la izquierda",
+  "openInNewWindow": "Abrir en una ventana nueva",
+  "closeSide": "Cerrar este lado: {name}",
+  "scrollHandle": "Desplazar",
+  "scrollToStart": "Ir al principio",
+  "scrollToLatest": "Ir a lo más reciente"
 }

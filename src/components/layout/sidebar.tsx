@@ -52,6 +52,7 @@ import IconRenderer from '@/components/features/settings/icon-renderer';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
 import isElectron from '@/hooks/use-is-electron';
 import { findNeighborWorkspace } from '@/lib/workspace-order';
+import { getSideOf, isSplit } from '@/lib/workspace-sides';
 
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 480;
@@ -74,6 +75,7 @@ const Sidebar = () => {
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const groups = useWorkspaceStore((s) => s.groups);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
+  const sides = useWorkspaceStore((s) => s.sides);
   const collapsed = useWorkspaceStore((s) => s.sidebarCollapsed);
   const width = useWorkspaceStore((s) => s.sidebarWidth);
   const isLoading = useWorkspaceStore((s) => s.isLoading);
@@ -195,7 +197,10 @@ const Sidebar = () => {
     setDeletingIds((prev) => new Set(prev).add(id));
 
     const store = useWorkspaceStore.getState();
-    if (id === store.activeWorkspaceId) {
+    const side = getSideOf(store.sides, id);
+    if (side && isSplit(store.sides)) {
+      store.closeWorkspaceSide(side);
+    } else if (id === store.activeWorkspaceId) {
       const neighbor = findNeighborWorkspace(store.workspaces, id, store.pendingDeleteIds);
       if (neighbor) selectWorkspace(neighbor.id);
     }
@@ -428,6 +433,7 @@ const Sidebar = () => {
         <WorkspaceItem
           workspace={ws}
           isActive={ws.id === activeWorkspaceId && router.pathname === '/' && !activeWebviewId}
+          isShown={ws.id !== activeWorkspaceId && getSideOf(sides, ws.id) !== null && router.pathname === '/' && !activeWebviewId}
           isDeleting={deletingIds.has(ws.id)}
           isCheckingClose={checkingIds.has(ws.id)}
           shortcutLabel={flatIdx < 8 ? `⌘${flatIdx + 1}` : flatIdx === workspaces.length - 1 ? '⌘9' : undefined}

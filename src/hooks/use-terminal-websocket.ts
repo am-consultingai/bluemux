@@ -4,42 +4,46 @@ import type { TConnectionStatus, TDisconnectReason } from '@/types/terminal';
 import {
   MSG_STDOUT,
   MSG_HEARTBEAT,
+  MSG_SCROLL,
   encodeStdin,
   encodeWebStdin,
   encodeResize,
   encodeHeartbeat,
+  encodeScrollQuery,
+  encodeScrollTo,
+  decodeScrollState,
   decodeMessage,
 } from '@/lib/terminal-protocol';
+import type { ITerminalScroll } from '@/lib/terminal-scroll';
 import { shouldPromptMobileReloadRecovery } from '@/lib/ws-reload-recovery';
 
 const RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 16000];
 const MAX_RETRIES = 5;
 const HEARTBEAT_INTERVAL = 30_000;
-const CLIENT_ID_PREFIX = 'pt-ws-cid-';
+// Not in sessionStorage: a duplicated browser tab gets a copy of that, and would take over the terminals of the first
+const clientIds = new Map<string, string>();
 
 const getOrCreateClientId = (sessionName: string): string => {
-  const key = `${CLIENT_ID_PREFIX}${sessionName}`;
-  try {
-    const stored = sessionStorage.getItem(key);
-    if (stored) return stored;
-    const id = nanoid();
-    sessionStorage.setItem(key, id);
-    return id;
-  } catch {
-    return nanoid();
+  let id = clientIds.get(sessionName);
+  if (!id) {
+    id = nanoid();
+    clientIds.set(sessionName, id);
   }
+  return id;
 };
 
 interface IUseTerminalWebSocketOptions {
   onData?: (data: Uint8Array) => void;
   onConnected?: () => void;
   onSessionEnded?: () => void;
+  onScroll?: (state: ITerminalScroll) => void;
 }
 
 const useTerminalWebSocket = ({
   onData,
   onConnected,
   onSessionEnded,
+  onScroll,
 }: IUseTerminalWebSocketOptions = {}) => {
   const [status, setStatus] = useState<TConnectionStatus>('disconnected');
   const [retryCount, setRetryCount] = useState(0);
@@ -53,12 +57,12 @@ const useTerminalWebSocket = ({
   const sessionNameRef = useRef('');
   const connectIdRef = useRef(0);
   const initialSizeRef = useRef<{ cols: number; rows: number } | null>(null);
-  const callbacksRef = useRef({ onData, onConnected, onSessionEnded });
+  const callbacksRef = useRef({ onData, onConnected, onSessionEnded, onScroll });
   const doConnectRef = useRef<(sessionName: string, connectId: number) => void>(() => {});
 
   useEffect(() => {
-    callbacksRef.current = { onData, onConnected, onSessionEnded };
-  }, [onData, onConnected, onSessionEnded]);
+    callbacksRef.current = { onData, onConnected, onSessionEnded, onScroll };
+  }, [onData, onConnected, onSessionEnded, onScroll]);
 
   const clearTimers = useCallback(() => {
     if (heartbeatRef.current) {
@@ -113,6 +117,9 @@ const useTerminalWebSocket = ({
         switch (type) {
           case MSG_STDOUT:
             callbacksRef.current.onData?.(payload);
+            break;
+          case MSG_SCROLL:
+            callbacksRef.current.onScroll?.(decodeScrollState(payload));
             break;
           case MSG_HEARTBEAT:
             break;
@@ -214,6 +221,16 @@ const useTerminalWebSocket = ({
     }
   }, []);
 
+  const queryScroll = useCallback(() => {
+    const ws = wsRef.current;
+    if (ws?.readyState === WebSocket.OPEN) ws.send(encodeScrollQuery());
+  }, []);
+
+  const sendScrollTo = useCallback((position: number) => {
+    const ws = wsRef.current;
+    if (ws?.readyState === WebSocket.OPEN) ws.send(encodeScrollTo(position));
+  }, []);
+
   const sendResize = useCallback((cols: number, rows: number) => {
     const ws = wsRef.current;
     if (ws?.readyState === WebSocket.OPEN) {
@@ -257,6 +274,8 @@ const useTerminalWebSocket = ({
     sendStdin,
     sendWebStdin,
     sendResize,
+    queryScroll,
+    sendScrollTo,
   };
 };
 

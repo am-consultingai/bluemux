@@ -6,18 +6,16 @@ import Spinner from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import useLayout, { collectPanes } from '@/hooks/use-layout';
+import { collectPanes, useLayoutActions } from '@/hooks/use-layout';
 import { openNewWorkspaceDialog } from '@/hooks/use-new-workspace-dialog';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useKeyboardShortcuts from '@/hooks/use-keyboard-shortcuts';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
-import type { ITabMetadata } from '@/hooks/use-tab-metadata-store';
-import { requestSync } from '@/hooks/use-agent-status';
-import PaneLayout from '@/components/features/workspace/pane-layout';
+import WorkspaceSides from '@/components/features/workspace/workspace-sides';
 import ContentHeader from '@/components/features/workspace/content-header';
 import GitSidePanel from '@/components/features/workspace/git-side-panel';
 import useSidebarActions from '@/hooks/use-sidebar-actions';
-import { useAutoDeleteEmptyWorkspace } from '@/hooks/use-auto-delete-empty-workspace';
+import { getVisibleIds, isSplit } from '@/lib/workspace-sides';
 import type { TGitAskProvider } from '@/hooks/use-config-store';
 
 const DEFAULT_GIT_PANEL_SIZE = 36;
@@ -46,8 +44,9 @@ const TerminalPage = () => {
   const isLoading = useWorkspaceStore((s) => s.isLoading);
   const error = useWorkspaceStore((s) => s.error);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
+  const hasSplit = useWorkspaceStore((s) => isSplit(s.sides));
   const workspaceCount = useWorkspaceStore((s) => s.workspaces.length);
-  const prevWorkspaceIdRef = useRef<string | null>(null);
+  const lastSwitchRef = useRef<{ from: string | null; to: string } | null>(null);
   const equalizeRef = useRef<(() => void) | null>(null);
   const gitPanelGroupRef = useRef<GroupImperativeHandle>(null);
   const gitPanelSizePersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,18 +54,17 @@ const TerminalPage = () => {
   const [gitPanelSize, setGitPanelSize] = useState(getInitialGitPanelSize);
   const [gitTarget, setGitTarget] = useState<{ sessionName: string; cwdKey: string } | null>(null);
 
-  const handleFetchError = useCallback(() => {
-    const prevId = prevWorkspaceIdRef.current;
-    if (prevId) {
-      useWorkspaceStore.getState().switchWorkspace(prevId);
-      toast.error(t('cannotSwitch'));
-    }
+  const handleFetchError = useCallback((workspaceId: string) => {
+    const lastSwitch = lastSwitchRef.current;
+    lastSwitchRef.current = null;
+    if (lastSwitch?.to !== workspaceId || !lastSwitch.from) return;
+    const { workspaces, switchWorkspace } = useWorkspaceStore.getState();
+    if (!workspaces.some((w) => w.id === lastSwitch.from)) return;
+    switchWorkspace(lastSwitch.from);
+    toast.error(t('cannotSwitch'));
   }, [t]);
 
-  const layout = useLayout({
-    workspaceId: activeWorkspaceId,
-    onFetchError: handleFetchError,
-  });
+  const layout = useLayoutActions();
 
   const allTabsEmpty = !!(
     layout.layout &&
@@ -93,10 +91,11 @@ const TerminalPage = () => {
   }, [layout.layout]);
 
   useEffect(() => {
-    if (!layout.layout) return;
+    // Going from one side to the other must not open or close it, which would resize every terminal
+    if (!layout.layout || hasSplit) return;
     setGitPanelOpen(layout.layout.diffSettings?.panelOpen ?? false);
     setGitPanelSize(clampGitPanelSize(layout.layout.diffSettings?.panelSize));
-  }, [activeWorkspaceId, layout.layout]);
+  }, [activeWorkspaceId, layout.layout, hasSplit]);
 
   const setGitPanelOpenPersisted = useCallback((open: boolean) => {
     setGitPanelOpen(open);
@@ -158,49 +157,15 @@ const TerminalPage = () => {
     );
   }, [activeWorkspaceId, gitPanelOpen, gitPanelSize, hasActiveLayout]);
 
-  // Hydrate store from layout data
-  const layoutUpdatedAt = layout.layout?.updatedAt;
-  const hydratedRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!layout.layout || !layoutUpdatedAt) return;
-    if (hydratedRef.current === layoutUpdatedAt) return;
-    hydratedRef.current = layoutUpdatedAt;
-    const metadata: Record<string, ITabMetadata> = {};
-    for (const pane of collectPanes(layout.layout.root)) {
-      for (const tab of pane.tabs) {
-        if (tab.panelType === 'agent-sessions') continue;
-        if (tab.title || tab.cwd) {
-          metadata[tab.id] = { title: tab.title, cwd: tab.cwd };
-        }
-      }
-    }
-    useTabMetadataStore.getState().hydrate(metadata);
-    requestSync();
-  }, [layoutUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Cleanup stale tab metadata
-  useEffect(() => {
-    if (!layout.layout) return;
-    const allTabIds = new Set(
-      collectPanes(layout.layout.root).flatMap((p) => p.tabs.map((t) => t.id)),
-    );
-    useTabMetadataStore.getState().retainOnly(allTabIds);
-  }, [layout.layout]);
-
-  useAutoDeleteEmptyWorkspace(allTabsEmpty, layout.clearLayout);
-
   const handleSelectWorkspace = useCallback(
     (workspaceId: string) => {
-      const { activeWorkspaceId } = useWorkspaceStore.getState();
-
+      const { activeWorkspaceId, sides, switchWorkspace } = useWorkspaceStore.getState();
       if (workspaceId === activeWorkspaceId) return;
 
-      prevWorkspaceIdRef.current = activeWorkspaceId;
-      useTabMetadataStore.getState().reset();
-      layout.clearLayout();
-      useWorkspaceStore.getState().switchWorkspace(workspaceId);
+      lastSwitchRef.current = getVisibleIds(sides).includes(workspaceId) ? null : { from: activeWorkspaceId, to: workspaceId };
+      switchWorkspace(workspaceId);
     },
-    [layout],
+    [],
   );
 
   useEffect(() => {
@@ -244,8 +209,6 @@ const TerminalPage = () => {
     );
   }
 
-  const showSwitching = !layout.layout && layout.isLoading && activeWorkspaceId;
-
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-background">
       {layout.layout && !layout.isLoading && !allTabsEmpty && (
@@ -263,28 +226,8 @@ const TerminalPage = () => {
       )}
 
       <div className="relative min-h-0 flex-1">
-        {showSwitching && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-background animate-delayed-fade-in">
-            <Spinner className="h-4 w-4 text-muted-foreground" />
-          </div>
-        )}
-
-        {layout.error && !layout.isLoading && (
-          <div className="flex h-full flex-col items-center justify-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-ui-amber" />
-            <span className="text-sm text-muted-foreground">{layout.error}</span>
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => layout.fetchLayout()}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              {t('retryAction')}
-            </Button>
-          </div>
-        )}
-
-        {layout.layout && !layout.isLoading && !allTabsEmpty && (
-          <div
-            key={activeWorkspaceId}
-            className="h-full"
-          >
+        {activeWorkspaceId && (
+          <div className="h-full">
             <Group
               groupRef={gitPanelGroupRef}
               className="h-full w-full min-w-0"
@@ -303,12 +246,7 @@ const TerminalPage = () => {
               }}
             >
               <Panel id="main" minSize={MIN_MAIN_PANEL_WIDTH} className="h-full min-w-0">
-                <PaneLayout
-                  root={layout.layout.root}
-                  onUpdateRatio={layout.updateRatio}
-                  onEqualizeRatios={layout.equalizeRatios}
-                  equalizeRef={equalizeRef}
-                />
+                <WorkspaceSides equalizeRef={equalizeRef} onFetchError={handleFetchError} />
               </Panel>
               <Separator
                 disabled={!gitPanelOpen}
@@ -326,7 +264,7 @@ const TerminalPage = () => {
                 groupResizeBehavior="preserve-pixel-size"
                 className="h-full min-w-0 overflow-hidden"
               >
-                {gitPanelOpen && (
+                {gitPanelOpen && layout.layout && (
                   <GitSidePanel
                     sessionName={gitTarget?.sessionName}
                     onClose={() => setGitPanelOpenPersisted(false)}

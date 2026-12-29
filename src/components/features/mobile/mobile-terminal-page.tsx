@@ -35,14 +35,16 @@ const MobileTerminalPage = () => {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const workspaceCount = workspaces.length;
-  const prevWorkspaceIdRef = useRef<string | null>(null);
+  const lastSwitchRef = useRef<{ from: string | null; to: string } | null>(null);
 
-  const handleFetchError = useCallback(() => {
-    const prevId = prevWorkspaceIdRef.current;
-    if (prevId) {
-      useWorkspaceStore.getState().switchWorkspace(prevId);
-      toast.error(t('cannotSwitch'));
-    }
+  const handleFetchError = useCallback((workspaceId: string) => {
+    const lastSwitch = lastSwitchRef.current;
+    lastSwitchRef.current = null;
+    if (lastSwitch?.to !== workspaceId || !lastSwitch.from) return;
+    const store = useWorkspaceStore.getState();
+    if (!store.workspaces.some((w) => w.id === lastSwitch.from)) return;
+    store.switchWorkspace(lastSwitch.from);
+    toast.error(t('cannotSwitch'));
   }, [t]);
 
   const layout = useLayout({
@@ -87,7 +89,7 @@ const MobileTerminalPage = () => {
     useTabMetadataStore.getState().retainOnly(allTabIds);
   }, [layout.layout]);
 
-  useAutoDeleteEmptyWorkspace(allTabsEmpty, layout.clearLayout);
+  useAutoDeleteEmptyWorkspace(activeWorkspaceId, allTabsEmpty, layout.clearLayout);
 
   // Derive active pane/tab from layout store (same as desktop)
   const activePaneId = layout.layout?.activePaneId ?? null;
@@ -102,12 +104,10 @@ const MobileTerminalPage = () => {
       const { activeWorkspaceId: currentId } = useWorkspaceStore.getState();
       if (workspaceId === currentId) return;
 
-      prevWorkspaceIdRef.current = currentId;
-      useTabMetadataStore.getState().reset();
-      layout.clearLayout();
+      lastSwitchRef.current = { from: currentId, to: workspaceId };
       useWorkspaceStore.getState().switchWorkspace(workspaceId);
     },
-    [layout],
+    [],
   );
 
   useEffect(() => {

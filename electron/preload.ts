@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   getSystemResources: () => ipcRenderer.invoke('get-system-resources'),
   showNotification: (title: string, body: string) => ipcRenderer.invoke('show-notification', title, body),
-  openNewWindow: () => ipcRenderer.invoke('open-new-window'),
+  openNewWindow: (workspaceId?: string) => ipcRenderer.invoke('open-new-window', workspaceId),
   setDockBadge: (count: number) => ipcRenderer.invoke('set-dock-badge', count),
   getServerLaunchAgentStatus: () => ipcRenderer.invoke('server-launch-agent:get-status'),
   setServerLaunchAgentEnabled: (enabled: boolean) =>

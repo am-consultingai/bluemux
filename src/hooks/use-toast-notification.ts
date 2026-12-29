@@ -5,19 +5,20 @@ import { t } from '@/lib/i18n';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useConfigStore from '@/hooks/use-config-store';
-import { navigateToTab, useLayoutStore } from '@/hooks/use-layout';
+import { getVisibleLayouts, navigateToTab, subscribeToVisibleLayouts } from '@/hooks/use-layout';
 import { toAttentionState } from '@/lib/reported-status';
 import { findPane } from '@/lib/layout-tree';
 
 const truncate = (s: string, n: number): string =>
   s.length <= n ? s : s.slice(0, n).trimEnd() + '…';
 
-const getFocusedTabId = (): string | null => {
-  if (Router.router?.pathname !== '/') return null;
-  const layout = useLayoutStore.getState().layout;
-  if (!layout?.activePaneId) return null;
-  const pane = findPane(layout.root, layout.activePaneId);
-  return pane?.activeTabId ?? null;
+/** On each side of a split screen, the tab that would get the keys. */
+const getFocusedTabIds = (): string[] => {
+  if (Router.router?.pathname !== '/') return [];
+  return getVisibleLayouts().flatMap(({ layout }) => {
+    const pane = layout.activePaneId ? findPane(layout.root, layout.activePaneId) : null;
+    return pane?.activeTabId ? [pane.activeTabId] : [];
+  });
 };
 
 const toastIdFor = (tabId: string) => `tab-complete:${tabId}`;
@@ -29,15 +30,15 @@ const useToastNotification = () => {
       if (!toastOnCompleteEnabled) return;
       if (typeof document === 'undefined' || document.hidden) return;
 
-      let focusedTabId: string | null | undefined;
+      let focusedTabIds: string[] | undefined;
 
       for (const [tabId, tab] of Object.entries(state.tabs)) {
         const prevTab = prev.tabs[tabId];
         if (!prevTab) continue;
         if (toAttentionState(prevTab) === toAttentionState(tab)) continue;
         if (tab.cliState !== 'ready-for-review') continue;
-        if (focusedTabId === undefined) focusedTabId = getFocusedTabId();
-        if (tabId === focusedTabId) continue;
+        focusedTabIds ??= getFocusedTabIds();
+        if (focusedTabIds.includes(tabId)) continue;
 
         const wsName = useWorkspaceStore.getState().workspaces.find((w) => w.id === tab.workspaceId)?.name
           ?? tab.workspaceId;
@@ -61,14 +62,15 @@ const useToastNotification = () => {
       }
     });
 
-    let prevFocused = getFocusedTabId();
+    let prevFocused = getFocusedTabIds();
     const syncFocus = () => {
-      const next = getFocusedTabId();
-      if (next === prevFocused) return;
+      const next = getFocusedTabIds();
+      for (const id of next) {
+        if (!prevFocused.includes(id)) toast.dismiss(toastIdFor(id));
+      }
       prevFocused = next;
-      if (next) toast.dismiss(toastIdFor(next));
     };
-    const unsubLayout = useLayoutStore.subscribe(syncFocus);
+    const unsubLayout = subscribeToVisibleLayouts(syncFocus);
     Router.events.on('routeChangeComplete', syncFocus);
 
     return () => {

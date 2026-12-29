@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findPane } from '@/lib/layout-tree';
 import type { ILayoutData, ITab } from '@/types/terminal';
-import { useLayoutStore } from '@/hooks/use-layout';
+import { getLayoutStore } from '@/hooks/use-layout';
 
 const tab = (id: string, order: number): ITab => ({
   id,
@@ -36,7 +36,7 @@ const makeLayout = (leftActiveTabId: string): ILayoutData => ({
 
 describe('layout closePane focus preservation', () => {
   beforeEach(() => {
-    useLayoutStore.setState({
+    getLayoutStore('ws-test').setState({
       layout: makeLayout('left-3'),
       workspaceId: 'ws-test',
       isLoading: false,
@@ -67,9 +67,9 @@ describe('layout closePane focus preservation', () => {
       json: async () => staleServerLayout,
     }));
 
-    await useLayoutStore.getState().closePane('right');
+    await getLayoutStore('ws-test').getState().closePane('right');
 
-    const layout = useLayoutStore.getState().layout;
+    const layout = getLayoutStore('ws-test').getState().layout;
     expect(layout?.activePaneId).toBe('left');
     expect(layout ? findPane(layout.root, 'left')?.activeTabId : null).toBe('left-3');
   });

@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "無法開啟該檔案",
-  "fileOpenBlocked": "路徑中含有逗號或其他特殊字元的檔案無法從這裡開啟"
+  "fileOpenBlocked": "路徑中含有逗號或其他特殊字元的檔案無法從這裡開啟",
+  "moveToRight": "移到右側",
+  "moveToLeft": "移到左側",
+  "openInNewWindow": "在新視窗中開啟",
+  "closeSide": "關閉這一側：{name}",
+  "scrollHandle": "捲動",
+  "scrollToStart": "跳到開頭",
+  "scrollToLatest": "跳到最新"
 }

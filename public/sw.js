@@ -37,25 +37,39 @@ self.addEventListener('message', (event) => {
 
 const PUSH_NAV_CACHE = 'push-nav';
 const PUSH_NAV_KEY = '/_push-pending';
+const ANSWER_TIMEOUT_MS = 300;
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'which-client') event.ports[0]?.postMessage(event.source?.id ?? null);
+});
+
+/** A window in the background may be frozen, and then doesn't answer. */
+const showsWorkspace = (client, workspaceId) => new Promise((resolve) => {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = (event) => resolve(event.data === true);
+  setTimeout(() => resolve(false), ANSWER_TIMEOUT_MS);
+  client.postMessage({ type: 'shows-workspace', workspaceId }, [port2]);
+});
+
+/** The window that shows the workspace, otherwise the one used last: matchAll lists that one first. */
+const pickClient = async (workspaceId) => {
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const own = clients.filter((client) => client.url.startsWith(self.location.origin));
+  const shows = await Promise.all(own.map((client) => showsWorkspace(client, workspaceId)));
+  return own[shows.indexOf(true)] ?? own[0] ?? null;
+};
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const { tabId, workspaceId, providerId, claudeSessionId, workspaceName, workspaceDir } = event.notification.data || {};
   const navData = { tabId, workspaceId, providerId, claudeSessionId, workspaceName, workspaceDir };
 
-  event.waitUntil(
-    caches.open(PUSH_NAV_CACHE).then((cache) =>
-      cache.put(PUSH_NAV_KEY, new Response(JSON.stringify(navData)))
-    ).then(() =>
-      self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-    ).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url.includes(self.location.origin)) {
-          client.postMessage({ type: 'notification-click', ...navData });
-          return client.focus();
-        }
-      }
-      return self.clients.openWindow('/');
-    })
-  );
+  event.waitUntil((async () => {
+    const client = await pickClient(workspaceId);
+    const cache = await caches.open(PUSH_NAV_CACHE);
+    await cache.put(PUSH_NAV_KEY, new Response(JSON.stringify({ ...navData, clientId: client?.id ?? null })));
+    if (!client) return self.clients.openWindow('/');
+    client.postMessage({ type: 'notification-click', ...navData });
+    return client.focus();
+  })());
 });

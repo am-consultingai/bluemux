@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "Dosya açılamadı",
-  "fileOpenBlocked": "Yolunda virgül veya başka özel karakterler olan dosyalar buradan açılamaz"
+  "fileOpenBlocked": "Yolunda virgül veya başka özel karakterler olan dosyalar buradan açılamaz",
+  "moveToRight": "Sağa taşı",
+  "moveToLeft": "Sola taşı",
+  "openInNewWindow": "Yeni pencerede aç",
+  "closeSide": "Bu tarafı kapat: {name}",
+  "scrollHandle": "Kaydır",
+  "scrollToStart": "Başa git",
+  "scrollToLatest": "En yeniye git"
 }

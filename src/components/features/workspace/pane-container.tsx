@@ -12,7 +12,8 @@ import useTerminal from '@/hooks/use-terminal';
 import useFileLinks from '@/hooks/use-file-links';
 import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
-import { useLayoutStore } from '@/hooks/use-layout';
+import { getLayoutStore, useLayoutStore } from '@/hooks/use-layout';
+import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useConfigStore, { type TGitAskProvider } from '@/hooks/use-config-store';
 import useIsMobileDevice from '@/hooks/use-is-mobile-device';
 import { resolveLineHeight } from '@/lib/terminal-line-height';
@@ -23,6 +24,7 @@ import { askClaude, buildClaudeCommandInTab, startClaudeInNewTab } from '@/lib/s
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import FileLinkHint from '@/components/features/workspace/file-link-hint';
+import TerminalScrollHandle from '@/components/features/workspace/terminal-scroll-handle';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
 import CodexPanel from '@/components/features/workspace/codex-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
@@ -31,6 +33,7 @@ import QuickPromptBar from '@/components/features/workspace/quick-prompt-bar';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
 import WebBrowserPanel from '@/components/features/workspace/web-browser-panel';
 import DiffPanel from '@/components/features/workspace/diff-panel';
+import useTerminalScroll from '@/hooks/use-terminal-scroll';
 import useMissingTerminal from '@/hooks/use-missing-terminal';
 import PaneDisconnectedOverlay from '@/components/features/workspace/pane-disconnected-overlay';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
@@ -100,6 +103,7 @@ const TERMINAL_FONT_SIZES: Record<string, { normal: number; claudeCode: number }
   'x-large': { normal: 16, claudeCode: 14 },
 };
 const MIN_COLLAPSED_AGENT_ROWS = 40;
+const SCROLL_EDGE_PX = 24;
 
 const EMPTY_TABS: ITab[] = [];
 
@@ -109,7 +113,10 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const pane = useLayoutStore((s) => (s.layout ? findPane(s.layout.root, paneId) : null));
   const tabs = pane?.tabs ?? EMPTY_TABS;
   const activeTabId = pane?.activeTabId ?? null;
-  const isFocused = useLayoutStore((s) => s.layout?.activePaneId === paneId);
+  const layoutWsId = useLayoutStore((state) => state.workspaceId);
+  // Each side of a split screen has such a pane, but only one gets the keys
+  const isSideInUse = useWorkspaceStore((s) => s.activeWorkspaceId === layoutWsId);
+  const isFocused = useLayoutStore((s) => s.layout?.activePaneId === paneId) && isSideInUse;
   const paneCount = useLayoutStore((s) => s.paneCount);
   const isSplitting = useLayoutStore((s) => s.isSplitting);
 
@@ -202,8 +209,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const activeTabCwd = useTabMetadataStore(
     (state) => (activeTabId ? state.metadata[activeTabId]?.cwd : undefined),
   );
-
-  const layoutWsId = useLayoutStore((state) => state.workspaceId);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
@@ -524,6 +529,10 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     }
   }, [paneId, switchTabInPane, deleteTabInPane, closePane]);
 
+  const queryScrollRef = useRef<() => void>(() => {});
+  const scrollQuery = useCallback(() => queryScrollRef.current(), []);
+  const terminalScroll = useTerminalScroll({ sessionName: activeTab?.sessionName, query: scrollQuery });
+
   const {
     status,
     retryCount,
@@ -533,8 +542,12 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     sendStdin,
     sendWebStdin,
     sendResize,
+    queryScroll,
+    sendScrollTo,
   } = useTerminalWebSocket({
+    onScroll: terminalScroll.handleState,
     onData: (data) => {
+      terminalScroll.handleOutput();
       termActionsRef.current.write(data);
       onTrustData();
       onCodexUpdateData();
@@ -559,6 +572,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   useEffect(() => {
     termActionsRef.current = { write, reset, fit, focus, getBufferText };
     wsActionsRef.current = { sendStdin, sendResize };
+    queryScrollRef.current = queryScroll;
   });
 
   useEffect(() => {
@@ -703,10 +717,10 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
   const handleRestartTab = useCallback(
     async (tabId: string, command?: string) => {
-      const ok = await useLayoutStore.getState().restartTabInPane(paneId, tabId, command);
+      const ok = await getLayoutStore(layoutWsId).getState().restartTabInPane(paneId, tabId, command);
       if (ok) reconnect();
     },
-    [paneId, reconnect],
+    [layoutWsId, paneId, reconnect],
   );
 
   const isTerminalMissing = status === 'disconnected' && disconnectReason === 'session-not-found'
@@ -751,8 +765,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       handleSwitchPanelType('codex-cli');
       return;
     }
-    await askClaude(paneId, activeTabId, text);
-  }, [activeTabId, ensureAgentInstalled, handleSwitchPanelType, paneId]);
+    await askClaude(layoutWsId, paneId, activeTabId, text);
+  }, [activeTabId, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, paneId]);
 
   useEffect(() => {
     const handleSidePanelAgentRequest = (event: Event) => {
@@ -943,7 +957,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
         if (provider === 'claude') {
-          await startClaudeInNewTab(paneId);
+          await startClaudeInNewTab(layoutWsId, paneId);
           return;
         }
         useTabStore.getState().setDetectedAgent(activeTabId, {
@@ -958,7 +972,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
     window.addEventListener('bluemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('bluemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewCodexSession, handleSwitchPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewCodexSession, handleSwitchPanelType, layoutWsId, paneId]);
 
   const handleSwitchToAgentMode = useCallback(async () => {
     const prompt = agentModePrompt;
@@ -1274,7 +1288,20 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           )}
 
           <Panel id="terminal-area" minSize={0} collapsible collapsedSize={0}>
-            <div className="relative flex h-full flex-col" onMouseDown={() => { clickedTerminalRef.current = true; }}>
+            <div
+              className="relative flex h-full flex-col"
+              onMouseDown={() => { clickedTerminalRef.current = true; }}
+              // While capturing: the terminal keeps the wheel to itself
+              onWheelCapture={terminalScroll.handleWheel}
+              onPointerMove={(e) => {
+                if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
+                const isNear = e.currentTarget.getBoundingClientRect().right - e.clientX <= SCROLL_EDGE_PX;
+                if (isNear !== terminalScroll.isNearEdge) terminalScroll.handleNearEdge(isNear);
+              }}
+              onPointerLeave={(e) => {
+                if (e.buttons === 0) terminalScroll.handleNearEdge(false);
+              }}
+            >
               <FileLinkHint link={hoveredFile} />
               <TerminalContainer
                 ref={terminalRef}
@@ -1285,6 +1312,15 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   isAgentPanel && 'py-0 pl-2 pr-0.5',
                 )}
               />
+              {ready && (
+                <TerminalScrollHandle
+                  scroll={terminalScroll.scroll}
+                  isNearEdge={terminalScroll.isNearEdge}
+                  onScrollTo={sendScrollTo}
+                  sendStdin={sendStdin}
+                  getSize={fit}
+                />
+              )}
               {showKeyBar && (
                 <TerminalKeyBar
                   sendStdin={sendStdin}

@@ -179,5 +179,12 @@
     }
   },
   "fileOpenFailed": "파일을 열지 못했습니다",
-  "fileOpenBlocked": "경로에 쉼표나 다른 특수 문자가 있는 파일은 여기서 열 수 없습니다"
+  "fileOpenBlocked": "경로에 쉼표나 다른 특수 문자가 있는 파일은 여기서 열 수 없습니다",
+  "moveToRight": "오른쪽으로 이동",
+  "moveToLeft": "왼쪽으로 이동",
+  "openInNewWindow": "새 창에서 열기",
+  "closeSide": "이쪽 닫기: {name}",
+  "scrollHandle": "스크롤",
+  "scrollToStart": "처음으로 이동",
+  "scrollToLatest": "최신으로 이동"
 }

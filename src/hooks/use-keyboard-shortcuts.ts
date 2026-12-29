@@ -65,7 +65,14 @@ const useKeyboardShortcuts = ({
       l.layout.activePaneId,
       direction,
     );
-    if (targetId) l.focusPane(targetId);
+    if (targetId) {
+      l.focusPane(targetId);
+      return;
+    }
+    if (direction !== 'left' && direction !== 'right') return;
+    const { sides, switchWorkspace } = useWorkspaceStore.getState();
+    const neighborId = sides[direction];
+    if (sides.inUse !== direction && neighborId) switchWorkspace(neighborId);
   }, []);
 
   useBoundHotkey('pane.focus_left', () => focusDirection('left'), enabled);

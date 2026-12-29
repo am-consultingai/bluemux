@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import Router from 'next/router';
-import { create } from 'zustand';
+import { createStore, useStore, type StoreApi } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
@@ -9,6 +9,8 @@ import { clearInputDraft } from '@/hooks/use-web-input';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
+import useWorkspaceLayoutStore from '@/hooks/use-workspace-layout-store';
+import { getSideOf, getVisibleIds } from '@/lib/workspace-sides';
 import { resolveTabNameForPanelTypeChange } from '@/lib/tab-name';
 import {
   collectPanes,
@@ -90,9 +92,9 @@ interface ILayoutState {
   canSplit: boolean;
   pendingFocusTabId: string | null;
 
-  setWorkspaceId: (id: string | null) => void;
+  open: () => void;
   setLayout: (data: ILayoutData) => void;
-  fetchLayout: (wsId?: string | null, preserveActive?: boolean) => Promise<void>;
+  fetchLayout: (preserveActive?: boolean) => Promise<void>;
   splitPane: (paneId: string, orientation: 'horizontal' | 'vertical') => Promise<void>;
   closePane: (paneId: string) => Promise<void>;
   focusPane: (paneId: string) => void;
@@ -116,10 +118,6 @@ interface ILayoutState {
   focusTabByIndex: (index: number) => void;
 }
 
-let _abortController: AbortController | null = null;
-let _onFetchError: (() => void) | null = null;
-let _ratioTimer: ReturnType<typeof setTimeout> | null = null;
-let _suppressFetch = false;
 const _terminalTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const wsQuery = (base: string, wsId: string | null): string => {
@@ -186,29 +184,37 @@ const patchApi = async (url: string, body: Record<string, unknown>): Promise<ILa
   }
 };
 
-const useLayoutStore = create<ILayoutState>((set, get) => ({
+/**
+ * One for every workspace, because two can be on the screen. It starts closed: a workspace that isn't shown keeps no
+ * layout and loads none.
+ */
+const createLayoutStore = (ownWorkspaceId: string | null): StoreApi<ILayoutState> => createStore<ILayoutState>((set, get) => {
+  let _abortController: AbortController | null = null;
+  let _ratioTimer: ReturnType<typeof setTimeout> | null = null;
+  let _suppressFetch = true;
+
+  return {
   layout: null,
   isLoading: true,
   error: null,
   isSplitting: false,
-  workspaceId: null,
+  workspaceId: ownWorkspaceId,
   retryCount: 0,
   paneCount: 0,
   canSplit: false,
   pendingFocusTabId: null,
 
-  setWorkspaceId: (id) => {
+  open: () => {
     _suppressFetch = false;
-    set({ workspaceId: id });
   },
 
   setLayout: (data) => {
     applyLayout(set, get, data);
   },
 
-  fetchLayout: async (wsId?, preserveActive?) => {
+  fetchLayout: async (preserveActive?) => {
     if (_suppressFetch) return;
-    const targetWsId = wsId ?? get().workspaceId;
+    const targetWsId = get().workspaceId;
     if (!targetWsId) return;
     const shouldPreserve = preserveActive !== false;
 
@@ -291,6 +297,11 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
+      // What is on the screen still works. The next change or visit loads it again.
+      if (get().layout) {
+        console.log(`[layout] refresh failed: ${err instanceof Error ? err.message : err}`);
+        return;
+      }
       const retryCount = get().retryCount + 1;
       set({ retryCount });
       if (retryCount >= 3) {
@@ -315,7 +326,6 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
         } catch { /* fallthrough */ }
       }
       set({ error: t('terminal', 'layoutFetchError') });
-      _onFetchError?.();
     } finally {
       if (!controller.signal.aborted) {
         set({ isLoading: false });
@@ -438,9 +448,9 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
         const data: ILayoutData = await res.json();
         applyLayoutPreserveFocus(set, get, data);
       } else {
-        await get().fetchLayout(undefined, false);
+        await get().fetchLayout(false);
       }
-    }).catch(() => get().fetchLayout(undefined, false));
+    }).catch(() => get().fetchLayout(false));
   },
 
   createTabInPane: async (paneId, explicitPanelType?, command?, resumeSessionId?, initialInput?) => {
@@ -656,7 +666,7 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
   clearLayout: () => {
     _suppressFetch = true;
     _abortController?.abort();
-    set({ layout: null, paneCount: 0, canSplit: false });
+    set({ layout: null, isLoading: true, error: null, retryCount: 0, paneCount: 0, canSplit: false });
   },
 
   focusTab: (tabId) => {
@@ -722,35 +732,71 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     if (!tab || tab.id === pane.activeTabId) return;
     get().switchTabInPane(pane.id, tab.id);
   },
-}));
-
-useLayoutStore.subscribe((state, prevState) => {
-  if (!state.layout || !state.workspaceId) return;
-  if (state.layout === prevState.layout) return;
-  saveSessionActiveState(state.workspaceId, state.layout);
+  };
 });
 
-export const setOnFetchError = (fn: (() => void) | null): void => {
-  _onFetchError = fn;
+const layoutStores = new Map<string | null, StoreApi<ILayoutState>>();
+const layoutListeners = new Set<() => void>();
+
+export const getLayoutStore = (workspaceId: string | null): StoreApi<ILayoutState> => {
+  let store = layoutStores.get(workspaceId);
+  if (!store) {
+    store = createLayoutStore(workspaceId);
+    store.subscribe((state, prevState) => {
+      if (state.layout === prevState.layout) return;
+      if (state.layout && workspaceId) saveSessionActiveState(workspaceId, state.layout);
+      layoutListeners.forEach((listener) => listener());
+    });
+    layoutStores.set(workspaceId, store);
+  }
+  return store;
 };
 
+/** The layouts on the screen, of both sides if it is split. */
+export const getVisibleLayouts = (): { workspaceId: string; layout: ILayoutData }[] =>
+  getVisibleIds(useWorkspaceStore.getState().sides).flatMap((workspaceId) => {
+    const { layout } = getLayoutStore(workspaceId).getState();
+    return layout ? [{ workspaceId, layout }] : [];
+  });
+
+export const subscribeToVisibleLayouts = (listener: () => void): (() => void) => {
+  layoutListeners.add(listener);
+  const unsubscribe = useWorkspaceStore.subscribe((state, prev) => {
+    if (state.sides !== prev.sides) listener();
+  });
+  return () => {
+    layoutListeners.delete(listener);
+    unsubscribe();
+  };
+};
+
+const WorkspaceContext = createContext<string | null>(null);
+
+/** Everything inside works on this workspace, also while the other side is in use. */
+export const WorkspaceProvider = WorkspaceContext.Provider;
+
+const useStoreHere = (): StoreApi<ILayoutState> => {
+  const ownId = useContext(WorkspaceContext);
+  const activeId = useWorkspaceStore((s) => s.activeWorkspaceId);
+  return getLayoutStore(ownId ?? activeId);
+};
+
+const useLayoutStoreHook = <T>(selector: (state: ILayoutState) => T): T => useStore(useStoreHere(), selector);
+
+/** The layout of the surrounding WorkspaceProvider. Outside of one, and in getState, that of the workspace in use. */
+const useLayoutStore = Object.assign(useLayoutStoreHook, {
+  getState: (): ILayoutState => getLayoutStore(useWorkspaceStore.getState().activeWorkspaceId).getState(),
+});
+
 export const navigateToTab = (workspaceId: string, tabId: string) => {
-  const store = useLayoutStore.getState();
+  const { sides, switchWorkspace } = useWorkspaceStore.getState();
+  const target = getLayoutStore(workspaceId);
+  const isShown = Router.pathname === '/' && getSideOf(sides, workspaceId) !== null && !!target.getState().layout;
 
-  if (Router.pathname !== '/') {
-    useLayoutStore.setState({ pendingFocusTabId: tabId });
-    useWorkspaceStore.getState().switchWorkspace(workspaceId);
-    Router.push('/');
-    return;
-  }
-
-  if (workspaceId === store.workspaceId) {
-    store.focusTab(tabId);
-  } else {
-    store.clearLayout();
-    useLayoutStore.setState({ pendingFocusTabId: tabId });
-    useWorkspaceStore.getState().switchWorkspace(workspaceId);
-  }
+  if (!isShown) target.setState({ pendingFocusTabId: tabId });
+  switchWorkspace(workspaceId);
+  if (isShown) target.getState().focusTab(tabId);
+  if (Router.pathname !== '/') Router.push('/');
 };
 
 export const navigateToTabOrCreate = async (
@@ -831,37 +877,41 @@ export const navigateToTabOrCreate = async (
     useTabStore.getState().initTab(newTab.id, { panelType, sessionView: 'check' });
   }
 
-  if (targetWsId === useLayoutStore.getState().workspaceId) {
-    useLayoutStore.setState({ pendingFocusTabId: newTab.id });
-    useLayoutStore.getState().fetchLayout();
+  const target = getLayoutStore(targetWsId);
+  if (target.getState().layout) {
+    target.setState({ pendingFocusTabId: newTab.id });
+    wsStore.switchWorkspace(targetWsId);
+    void target.getState().fetchLayout();
   } else {
     navigateToTab(targetWsId, newTab.id);
   }
 };
 
-const useLayout = ({ workspaceId, onFetchError }: { workspaceId: string | null; onFetchError?: () => void }) => {
+/** Keeps the layout of a workspace loaded for as long as the workspace is on the screen. */
+const useOpenLayout = (workspaceId: string | null, onFetchError?: (workspaceId: string) => void) => {
   useEffect(() => {
-    setOnFetchError(onFetchError ?? null);
-  }, [onFetchError]);
-
-  useEffect(() => {
-    if (workspaceId) {
-      const store = useLayoutStore.getState();
-      store.setWorkspaceId(workspaceId);
-      store.fetchLayout(workspaceId);
-    }
-  }, [workspaceId]);
-
-  useEffect(() => {
-    return useLayoutStore.subscribe((state) => {
-      const wsId = state.workspaceId;
-      if (!wsId || !state.layout?.root) return;
-      const tabIds = collectPanes(state.layout.root).flatMap((p) => p.tabs.map((t) => t.id));
-      useTabStore.getState().setTabOrder(wsId, tabIds);
+    if (!workspaceId) return;
+    const store = getLayoutStore(workspaceId);
+    const unsubscribe = store.subscribe((state, prev) => {
+      if (state.error && !prev.error && !state.layout) onFetchError?.(workspaceId);
+      if (!state.layout?.root || state.layout === prev.layout) return;
+      useWorkspaceLayoutStore.getState().setLayout(workspaceId, state.layout);
+      useTabStore.getState().setTabOrder(workspaceId, collectAllTabs(state.layout.root).map((tab) => tab.id));
     });
-  }, []);
+    store.getState().open();
+    void store.getState().fetchLayout();
+    return () => {
+      unsubscribe();
+      const { layout, clearLayout } = store.getState();
+      if (layout) useTabMetadataStore.getState().forget(collectAllTabs(layout.root).map((tab) => tab.id));
+      clearLayout();
+    };
+  }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps -- a new callback must not load the layout again
+};
 
-  return useLayoutStore(useShallow((s) => ({
+/** For the workspace of the surrounding WorkspaceProvider, or the one in use. */
+export const useLayoutActions = () =>
+  useLayoutStore(useShallow((s) => ({
     layout: s.layout,
     isLoading: s.isLoading,
     error: s.error,
@@ -890,6 +940,10 @@ const useLayout = ({ workspaceId, onFetchError }: { workspaceId: string | null; 
     focusNextTab: s.focusNextTab,
     focusTabByIndex: s.focusTabByIndex,
   })));
+
+const useLayout = ({ workspaceId, onFetchError }: { workspaceId: string | null; onFetchError?: (workspaceId: string) => void }) => {
+  useOpenLayout(workspaceId, onFetchError);
+  return useLayoutActions();
 };
 
 export { useLayoutStore };
