@@ -5,7 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { HostError, findDistro, findWindowsFolder, print, readOrNull, run, runCommand, tryRun } = require('./host.js');
+const { HostError, findDistro, findWindowsFolder, powershell, print, readOrNull, run, runCommand, tryRun } = require('./host.js');
 
 const UNIT = 'bluemux.service';
 const MARKER = 'Managed by bluemux. "bluemux service uninstall" removes this file.';
@@ -146,6 +146,13 @@ const turnOnLinger = (user) => {
   print(`  sudo loginctl enable-linger ${user}`);
 };
 
+/** Now already: WSL would stop bluemux soon after the last window of it is closed. */
+const keepAwake = (startupFile) => {
+  if (tryRun('pgrep', ['-u', String(os.userInfo().uid), '-xf', 'sleep infinity']) !== null) return;
+  const script = run('wslpath', ['-w', startupFile]).replace(/['\u2018\u2019]/g, '$&$&');
+  powershell(`Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\wscript.exe') -ArgumentList ('"' + '${script}' + '"')`);
+};
+
 const installStartupFile = (user) => {
   const distro = findDistro();
   if (!distro) return;
@@ -154,7 +161,8 @@ const installStartupFile = (user) => {
   try {
     if (!file) throw new HostError('The Windows Startup folder was not found.');
     writeOwnFile(file, content);
-    print(`Windows opens WSL at your next logon: ${file}`);
+    print(`Windows opens WSL when you log in: ${file}`);
+    keepAwake(file);
   } catch (err) {
     print(`${err.message} To start WSL with Windows, press Win+R, enter shell:startup, and save this there as ${startupFileName(distro)}:`);
     print();

@@ -49,7 +49,7 @@ beforeEach(() => {
   standIn('systemctl', `case "$2" in is-active) [ -e '${flag('active')}' ];; is-enabled) echo enabled;; show-environment) [ ! -e '${flag('no-systemd')}' ];; esac`);
   standIn('loginctl', `case "$*" in show-user*) [ -e '${flag('linger')}' ] && echo Linger=yes || echo Linger=no;; *enable-linger*) [ ! -e '${flag('refuse')}' ] && : > '${flag('linger')}';; esac`);
   standIn('powershell.exe', `[ ! -e '${flag('no-powershell')}' ] && echo 'C:\\Startup'`);
-  standIn('wslpath', `if [ "$1" = -u ]; then echo '${startup}'; else [ -e '${flag('wsl')}' ] && printf '%s\\n' '\\\\wsl.localhost\\Debian 12\\'; fi`);
+  standIn('wslpath', `if [ "$1" = -u ]; then echo '${startup}'; elif [ "$2" != / ]; then echo 'C:\\Startup\\x.vbs'; else [ -e '${flag('wsl')}' ] && printf '%s\\n' '\\\\wsl.localhost\\Debian 12\\'; fi`);
   fs.symlinkSync('/bin/sh', path.join(root, 'bin/sh'));
 });
 
@@ -107,6 +107,15 @@ describe('install', () => {
     expect(service('uninstall', wsl)).toMatchObject({ code: 0 });
     expect(fs.existsSync(unitFile())).toBe(false);
     expect(fs.readdirSync(startup)).toEqual([]);
+  });
+
+  it('keeps WSL awake from now on, once', () => {
+    service('install', wsl);
+    expect(calls().join()).toMatch(/Start-Process[^]*wscript\.exe/);
+    fs.rmSync(path.join(root, 'calls'));
+    standIn('pgrep', 'echo 1');
+    service('install', wsl);
+    expect(calls().join()).not.toContain('Start-Process');
   });
 
   it('never turns linger off, because that could end the terminals', () => {
