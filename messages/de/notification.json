@@ -19,5 +19,6 @@
   "showMore": "{count} weitere",
   "showLess": "Weniger",
   "toastCompleteTitle": "Aufgabe abgeschlossen",
+  "toastQuestionTitle": "Wartet auf deine Antwort",
   "openTab": "Öffnen"
 }

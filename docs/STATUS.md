@@ -85,8 +85,9 @@ Agents often ask in plain text and then wait. `endsWithQuestion` looks at the la
 
 - Only a new turn, `/clear` or an explicit dismiss ends it. `dismissTab` without `isExplicit` is refused, and the server sends the state again.
 - A turn that Claude starts by itself, for example when a background command ends, doesn't answer the question (`hasOpenQuestion`): it is there again after that turn.
-- It isn't saved. After a restart it is read from the transcript again.
-- Tabs without a session file (Codex) learn it half a second after `stop`.
+- `hasOpenQuestion` is saved in the layout. After a restart the last reply is read too, for sessions from before it was saved.
+- Interrupting Claude ends it as well, because only the user can do that.
+- In tabs without a session file (Codex) the reply is read half a second after `stop`, and the push notification waits for that.
 
 Hooks and the JSONL watcher do not cause this transition.
 

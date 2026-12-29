@@ -19,5 +19,6 @@
   "showMore": "更早記錄 {count}筆",
   "showLess": "收起",
   "toastCompleteTitle": "任務完成",
+  "toastQuestionTitle": "等待您的回答",
   "openTab": "開啟"
 }

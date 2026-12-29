@@ -19,5 +19,6 @@
   "showMore": "이전 기록 {count}개",
   "showLess": "접기",
   "toastCompleteTitle": "작업 완료",
+  "toastQuestionTitle": "답변 대기 중",
   "openTab": "열기"
 }

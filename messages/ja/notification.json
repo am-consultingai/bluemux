@@ -19,5 +19,6 @@
   "showMore": "過去の記録 {count}件",
   "showLess": "閉じる",
   "toastCompleteTitle": "タスク完了",
+  "toastQuestionTitle": "回答待ち",
   "openTab": "開く"
 }

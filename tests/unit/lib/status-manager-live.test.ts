@@ -36,7 +36,7 @@ vi.mock('@/lib/layout-store', () => ({
   readLayoutFile: async () => ({ root: {} }),
   resolveLayoutFile: () => '',
   collectAllTabs: () => [h.tab],
-  updateTabCliStatus: async (_: string, cliState: string) => { h.tab.cliState = cliState; },
+  updateTabCliStatus: async (_: string, cliState: string, _dismissedAt: unknown, hasOpenQuestion: boolean) => { Object.assign(h.tab, { cliState, hasOpenQuestion }); },
   updateTabAgentSummary: async () => { h.agentWrites++; },
   updateTabAgentState: async () => { h.agentWrites++; },
   updateTabClaudeResume: async (_: string, next: { sessionId: string; cwd: string } | null) => {
@@ -165,12 +165,51 @@ describe('a Claude started by hand in a terminal tab', () => {
     see(session('idle'));
     await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true }), 3000);
 
+    // The last reply has no question, so this has to be saved
+    await settle();
+    manager.shutdown();
+    manager = await start();
+    expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true });
+
     see(session('busy', { statusUpdatedAt: Date.now() + 20_000 }));
     append({ ...prompt('yes'), ...at(20_100) }, { ...reply('Restarted.'), ...at(20_200) });
     see(session('idle'));
     await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: false }), 3000);
     manager.dismissTab('tab');
     expect(state()).toBe('idle');
+  });
+
+  it('takes a prompt that was interrupted for an answer', async () => {
+    const at = (ms: number) => ({ timestamp: new Date(Date.now() + ms).toISOString() });
+    see(session('busy'));
+    append(prompt('x'), snapshot, reply('Go on?'));
+    see(session('idle'));
+    await vi.waitFor(() => expect(tab().asksUser).toBe(true));
+    see(session('busy', { statusUpdatedAt: Date.now() + 10_000 }));
+    append({ ...prompt('no'), ...at(10_100) }, { ...esc, ...at(10_200) });
+    see(session('idle', { statusUpdatedAt: Date.now() + 10_300 }));
+    await vi.waitFor(() => expect(state()).toBe('idle'), 3000);
+    see(session('busy', { statusUpdatedAt: Date.now() + 20_000 }));
+    append({ ...reply('Background job finished.'), ...at(20_100) });
+    see(session('idle', { statusUpdatedAt: Date.now() + 20_200 }));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: false }), 3000);
+  });
+
+  it('keeps the question through turns of its own, right after the prompt and without a reply', async () => {
+    const now = Date.now();
+    const at = (ms: number) => ({ timestamp: new Date(now + ms).toISOString() });
+    see(session('busy', { statusUpdatedAt: now }));
+    append({ ...prompt('x'), ...at(-10) }, { ...reply('Go on?'), ...at(500) });
+    see(session('idle', { statusUpdatedAt: now + 600 }));
+    await vi.waitFor(() => expect(tab().asksUser).toBe(true));
+    see(session('busy', { statusUpdatedAt: now + 3000 }));
+    append({ ...reply('A job ended.'), ...at(3100) });
+    see(session('idle', { statusUpdatedAt: now + 3200 }));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true }), 3000);
+    see(session('busy', { statusUpdatedAt: now + 9000 }));
+    await settle();
+    see(session('idle', { statusUpdatedAt: now + 9100 }));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true }), 3000);
   });
 
   it('lets the user dismiss a question', async () => {

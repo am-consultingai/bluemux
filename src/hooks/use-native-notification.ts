@@ -41,7 +41,7 @@ const useNativeNotification = () => {
 
         if (notified || !enabled) continue;
         const prevTab = prev.tabs[tabId];
-        if (!prevTab || prevTab.cliState === tab.cliState) continue;
+        if (!prevTab || toAttentionState(prevTab) === attentionState) continue;
         const body = tab.lastUserMessage
           ? tab.lastUserMessage.slice(0, 100)
           : tab.tabName || tabId;

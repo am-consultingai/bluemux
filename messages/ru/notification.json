@@ -19,5 +19,6 @@
   "showMore": "Ещё {count}",
   "showLess": "Свернуть",
   "toastCompleteTitle": "Задача завершена",
+  "toastQuestionTitle": "Ждёт вашего ответа",
   "openTab": "Открыть"
 }

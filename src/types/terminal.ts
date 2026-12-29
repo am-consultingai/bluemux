@@ -53,6 +53,7 @@ export interface ITab {
   lastCommand?: string | null;
   cliState?: TCliState;
   dismissedAt?: number | null;
+  hasOpenQuestion?: boolean;
   webUrl?: string | null;
   terminalRatio?: number;
   terminalCollapsed?: boolean;

@@ -642,11 +642,13 @@ export const updateTabCliStatus = (
   sessionName: string,
   cliState: TCliState,
   dismissedAt?: number | null,
+  hasOpenQuestion = false,
 ): Promise<void> =>
   mutateTab(sessionName, (tab) => {
-    if (tab.cliState === cliState && tab.dismissedAt === dismissedAt) return false;
+    if (tab.cliState === cliState && tab.dismissedAt === dismissedAt && !!tab.hasOpenQuestion === hasOpenQuestion) return false;
     tab.cliState = cliState;
     tab.dismissedAt = dismissedAt;
+    tab.hasOpenQuestion = hasOpenQuestion || undefined;
     return true;
   });
 

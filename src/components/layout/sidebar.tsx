@@ -544,6 +544,7 @@ const Sidebar = () => {
               e.preventDefault();
               e.dataTransfer.dropEffect = 'move';
             }}
+            onDrop={handleWsDrop}
           >
             {!isLoading && workspaces.length === 0 && (
               <div className="flex flex-col items-center gap-2 p-4">

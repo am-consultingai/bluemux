@@ -50,6 +50,8 @@ export interface ITabStatusEntry {
   dismissedAt?: number | null;
   compactingSince?: number | null;
   permissionRequest?: IPermissionRequest | null;
+  /** Asked and not answered yet, also while Claude goes on by itself. Saved in the layout. */
+  hasOpenQuestion?: boolean;
   processRetries?: number;
   jsonlPath?: string | null;
   lastEvent?: ILastEvent | null;
@@ -66,7 +68,7 @@ export interface ITabStatusEntry {
 
 export type TTabDisplayStatus = 'busy' | 'ready-for-review' | 'needs-input' | 'idle' | 'unknown';
 
-export type IClientTabStatusEntry = Omit<ITabStatusEntry, 'tmuxSession' | 'jsonlPath' | 'processRetries' | 'lastHookAt'>;
+export type IClientTabStatusEntry = Omit<ITabStatusEntry, 'tmuxSession' | 'jsonlPath' | 'processRetries' | 'lastHookAt' | 'hasOpenQuestion'>;
 
 export interface IStatusSyncMessage {
   type: 'status:sync';
