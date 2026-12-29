@@ -12,6 +12,8 @@ export interface ILastEvent {
   name: TEventName;
   at: number;
   seq: number;
+  /** The reply that ended the turn leaves the user with a question. */
+  asksUser?: boolean;
 }
 
 export interface ICurrentAction {
@@ -33,6 +35,10 @@ export interface ITabStatusEntry {
   agentSessionId?: string | null;
   /** An agent started by hand runs in this terminal tab. */
   liveAgent?: boolean;
+  /** Finished, but with a question: it stays until the user replies. Only with `ready-for-review`. */
+  asksUser?: boolean;
+  /** The turn is over, and commands it started in the background still run. */
+  hasBackgroundWork?: boolean;
   /** How full its context is, when known. */
   context?: IContextUsage | null;
   agentSummary?: string | null;
@@ -82,6 +88,10 @@ export interface IStatusUpdateMessage {
   agentSessionId?: string | null;
   /** An agent started by hand runs in this terminal tab. */
   liveAgent?: boolean;
+  /** Finished, but with a question: it stays until the user replies. Only with `ready-for-review`. */
+  asksUser?: boolean;
+  /** The turn is over, and commands it started in the background still run. */
+  hasBackgroundWork?: boolean;
   /** How full its context is, when known. */
   context?: IContextUsage | null;
   agentSummary?: string | null;
@@ -142,6 +152,8 @@ export type TStatusServerMessage = IStatusSyncMessage | IStatusUpdateMessage | I
 export interface IStatusTabDismissedMessage {
   type: 'status:tab-dismissed';
   tabId: string;
+  /** The user pressed the button for it, instead of just using the tab. */
+  isExplicit?: boolean;
 }
 
 export interface IStatusRequestSyncMessage {

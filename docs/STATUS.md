@@ -76,8 +76,17 @@ export const deriveStateFromEvent = (event: ILastEvent | null, fallback: TCliSta
 
 The `ready-for-review → idle` transition only happens through the **`dismissTab` action**:
 
-- The user focuses the tab (auto-dismiss)
-- An explicit dismiss from the notification sheet
+- The user clicks or types in the tab while the window has the focus (`isSeenInput`), or picks it in the tab bar. That it is open isn't enough, because nobody may be looking
+- An explicit dismiss from the notification sheet (`isExplicit`)
+
+### A finished turn that ends with a question (`asksUser`)
+
+Agents often ask in plain text and then wait. `endsWithQuestion` looks at the last reply when a turn ends; a list below the question counts as its choices. `cliState` stays `ready-for-review`, so the input works as usual, and `asksUser` is set with it. `toAttentionState` turns that into `needs-input` for everything that shows or counts states, and the push notification says that input is required.
+
+- Only a new turn, `/clear` or an explicit dismiss ends it. `dismissTab` without `isExplicit` is refused, and the server sends the state again.
+- A turn that Claude starts by itself, for example when a background command ends, doesn't answer the question (`hasOpenQuestion`): it is there again after that turn.
+- It isn't saved. After a restart it is read from the transcript again.
+- Tabs without a session file (Codex) learn it half a second after `stop`.
 
 Hooks and the JSONL watcher do not cause this transition.
 
@@ -316,6 +325,7 @@ A file counts when it has `kind: interactive`, `entrypoint: cli`, a `tmux` field
   - A conversation that is open anywhere on the computer isn't started again (`findRunningSessionIds`).
   - `claude --resume` finds a conversation only from the folder whose project holds the transcript, so that folder is looked up first (`findResumeFolder`).
   - It is forgotten when the user leaves Claude: 30 seconds after the session ended if the same pane is still there with a shell in front (checked again every 30 seconds while another program is), or at a server start if the terminal exists with a shell in front. If tmux was restarted meanwhile, it is kept.
+- **`hasBackgroundWork`**: the file says `shell`, so the turn is over and commands it started still run. Workspaces show it next to the other badges, except while the tab is busy.
 - **`liveAgent`**: sent to the client while a session runs. `isAgentTab(panelType, liveAgent)` decides whether a tab shows agent dots or the process icon.
 - **Poll**: re-reads the files to repair missed events. It leaves the agent fields of these tabs alone, and keeps detecting ports and the process.
 - **Layout**: `cliState` and `claudeResume` are saved for these tabs. The poll also saves the folder of each tab's shell (`saveTabFolders`), whether or not a page shows the tab.

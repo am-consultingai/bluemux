@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
 import ProcessIcon from '@/components/icons/process-icon';
 import WorkspaceStatusBadges from '@/components/features/workspace/workspace-status-badges';
-import { countReportedStatuses, getTabReportedStatus, listWorkspaceTabs } from '@/lib/reported-status';
+import { countReportedStatuses, getTabReportedStatus, hasQuietBackgroundWork, listWorkspaceTabs } from '@/lib/reported-status';
 import { isAgentTab } from '@/lib/is-agent-tab';
 import type { TTabDisplayStatus, TTerminalStatus } from '@/types/status';
 import type { ITab, TPanelType } from '@/types/terminal';
@@ -66,7 +66,7 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
         />
       )}
       <span className="mt-1 flex min-h-4 flex-wrap items-center gap-x-2">
-        <WorkspaceStatusBadges counts={counts} />
+        <WorkspaceStatusBadges counts={counts} backgroundCount={tabEntries.filter(hasQuietBackgroundWork).length} />
         {quietTabs.length > 0 && (
           <span className="flex h-3 items-center gap-0.5" role="img" aria-label={t('tabStatus')}>
             {quietTabs.map(({ tabId, panelType, state }) => (

@@ -16,6 +16,7 @@ import MobileNewTabDialog from '@/components/features/mobile/mobile-new-tab-dial
 import MobileGitFullscreen from '@/components/features/mobile/mobile-git-fullscreen';
 import { formatTabTitle } from '@/lib/tab-title';
 import { dismissTab } from '@/hooks/use-agent-status';
+import { isSeenInput } from '@/lib/seen-input';
 import useTabStore from '@/hooks/use-tab-store';
 import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import { useAutoDeleteEmptyWorkspace } from '@/hooks/use-auto-delete-empty-workspace';
@@ -120,21 +121,9 @@ const MobileTerminalPage = () => {
   const [gitOpen, setGitOpen] = useState(false);
   const [gitTarget, setGitTarget] = useState<{ sessionName: string; cwdKey: string } | null>(null);
 
-  useEffect(() => {
-    if (selectedTabId) dismissTab(selectedTabId);
+  const handleSeenInput = useCallback((event: React.SyntheticEvent<HTMLElement>) => {
+    if (selectedTabId && isSeenInput(event.nativeEvent)) dismissTab(selectedTabId);
   }, [selectedTabId]);
-
-  const currentTabNeedsAttention = useTabStore((s) => {
-    if (!selectedTabId) return false;
-    const entry = s.tabs[selectedTabId];
-    return entry?.cliState === 'ready-for-review' || entry?.cliState === 'needs-input';
-  });
-
-  useEffect(() => {
-    if (currentTabNeedsAttention && selectedTabId) {
-      dismissTab(selectedTabId);
-    }
-  }, [currentTabNeedsAttention, selectedTabId]);
 
   const tabMetadata = useTabMetadataStore((s) =>
     selectedTabId ? s.metadata[selectedTabId] : undefined,
@@ -295,20 +284,22 @@ const MobileTerminalPage = () => {
       )}
 
       {currentPane && selectedTabId && (
-        <MobileSurfaceView
-          key={`${selectedPaneId}-${selectedTabId}`}
-          paneId={currentPane.id}
-          tabs={currentPane.tabs}
-          activeTabId={selectedTabId}
-          panelType={currentPanelType}
-          onCreateTab={layout.createTabInPane}
-          onDeleteTab={layout.deleteTabInPane}
-          onSwitchTab={layout.switchTabInPane}
-          onRemoveTabLocally={layout.removeTabLocally}
-          onUpdateTabPanelType={layout.updateTabPanelType}
-          onUpdateDiffSettings={layout.updateDiffSettings}
-          onOpenNewTabDialog={handleOpenNewTabDialog}
-        />
+        <div className="contents" onPointerDownCapture={handleSeenInput} onKeyDownCapture={handleSeenInput}>
+          <MobileSurfaceView
+            key={`${selectedPaneId}-${selectedTabId}`}
+            paneId={currentPane.id}
+            tabs={currentPane.tabs}
+            activeTabId={selectedTabId}
+            panelType={currentPanelType}
+            onCreateTab={layout.createTabInPane}
+            onDeleteTab={layout.deleteTabInPane}
+            onSwitchTab={layout.switchTabInPane}
+            onRemoveTabLocally={layout.removeTabLocally}
+            onUpdateTabPanelType={layout.updateTabPanelType}
+            onUpdateDiffSettings={layout.updateDiffSettings}
+            onOpenNewTabDialog={handleOpenNewTabDialog}
+          />
+        </div>
       )}
 
       <MobileNewTabDialog

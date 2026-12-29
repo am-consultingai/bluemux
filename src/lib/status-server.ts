@@ -31,7 +31,7 @@ export const handleStatusConnection = (ws: WebSocket) => {
 
       switch (msg.type) {
         case 'status:tab-dismissed':
-          manager.dismissTab(msg.tabId, ws);
+          manager.dismissTab(msg.tabId, { exclude: ws, isExplicit: msg.isExplicit === true });
           break;
 
         case 'status:ack-notification':

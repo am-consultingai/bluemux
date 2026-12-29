@@ -14,10 +14,13 @@ const RECONNECT_MAX = 30_000;
 
 let sharedWs: WebSocket | null = null;
 
-export const dismissTab = (tabId: string) => {
+/** A finished tab counts as seen when the user does something in it. A question stays until it is answered or dismissed explicitly. */
+export const dismissTab = (tabId: string, { isExplicit = false }: { isExplicit?: boolean } = {}) => {
+  const tab = useTabStore.getState().tabs[tabId];
+  if (tab?.cliState !== 'ready-for-review' || (tab.asksUser && !isExplicit)) return;
   useTabStore.getState().dismissTab(tabId);
   if (sharedWs?.readyState === WebSocket.OPEN) {
-    sharedWs.send(JSON.stringify({ type: 'status:tab-dismissed', tabId }));
+    sharedWs.send(JSON.stringify({ type: 'status:tab-dismissed', tabId, isExplicit }));
   }
 };
 
@@ -101,6 +104,8 @@ const useAgentStatus = () => {
                 agentProviderId: msg.agentProviderId,
                 agentSessionId: msg.agentSessionId,
                 liveAgent: msg.liveAgent,
+                asksUser: msg.asksUser,
+                hasBackgroundWork: msg.hasBackgroundWork,
                 context: msg.context,
                 agentSummary: msg.agentSummary,
                 lastUserMessage: msg.lastUserMessage,

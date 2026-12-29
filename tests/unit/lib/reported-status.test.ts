@@ -20,6 +20,13 @@ describe('getReportedStatus', () => {
   ] as const)('%s (live agent: %s) that is %s → %s', (panelType, liveAgent, cliState, expected) => {
     expect(getReportedStatus({ panelType, liveAgent, cliState })).toBe(expected);
   });
+
+  it('counts a finished turn with a question as needing the user', () => {
+    const tab = { panelType: 'terminal', liveAgent: true, asksUser: true } as const;
+    expect(getReportedStatus({ ...tab, cliState: 'ready-for-review' })).toBe('needs-input');
+    expect(getReportedStatus({ ...tab, cliState: 'busy' })).toBe('busy');
+    expect(getReportedStatus({ ...tab, cliState: 'idle' })).toBe(null);
+  });
 });
 
 describe('countReportedStatuses', () => {
@@ -49,7 +56,7 @@ describe('badge texts', () => {
   it.each(fs.readdirSync(root))('%s has all badges in every number form', (locale) => {
     const messages = JSON.parse(fs.readFileSync(path.join(root, locale, 'terminal.json'), 'utf-8'));
     const t = createTranslator({ locale, messages, onError: (err) => { throw err; } });
-    for (const key of ['badgeNeedsYou', 'badgeWorking', 'badgeFinished']) {
+    for (const key of ['badgeNeedsYou', 'badgeWorking', 'badgeFinished', 'badgeBackground']) {
       for (const count of [1, 2, 5, 21]) expect(t(key as never, { count } as never)).toContain(String(count));
     }
   });

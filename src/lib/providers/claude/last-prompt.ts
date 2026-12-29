@@ -13,6 +13,9 @@ interface ITranscriptEntry {
   message?: { content?: string | { type?: string; text?: string }[] };
 }
 
+// Stored like a typed prompt, without anything else that tells them apart
+const FROM_OTHER_CLAUDE = 'Another Claude session sent a message:';
+
 const readText = (content: string | { type?: string; text?: string }[] | undefined): string => {
   if (typeof content === 'string') return content;
   if (!Array.isArray(content) || content.some((block) => block.type === 'tool_result')) return '';
@@ -28,7 +31,7 @@ const toPrompt = (entry: ITranscriptEntry): string | null => {
     const args = text.match(/<command-args>([^<]+)<\/command-args>/)?.[1].trim();
     return args ? `${command} ${args}` : command;
   }
-  return !text || text.startsWith('<') || text.startsWith(INTERRUPT_PREFIX) ? null : text;
+  return !text || ['<', INTERRUPT_PREFIX, FROM_OTHER_CLAUDE].some((start) => text.startsWith(start)) ? null : text;
 };
 
 const findPrompt = (lines: string[], since: number): { prompt: string | null; isDone: boolean } => {

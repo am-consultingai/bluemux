@@ -8,13 +8,21 @@ const REPORTED_STATUSES = ['needs-input', 'busy', 'ready-for-review'] as const;
 export type TReportedStatus = typeof REPORTED_STATUSES[number];
 export type TReportedCounts = Record<TReportedStatus, number>;
 
+/** An agent that finished with a question needs the user as much as one that stopped for an answer. */
+export const toAttentionState = ({ cliState, asksUser }: { cliState: TCliState; asksUser?: boolean }): TCliState =>
+  cliState === 'ready-for-review' && asksUser ? 'needs-input' : cliState;
+
 /** The status a tab adds to its workspace's badges, or null when it only shows its own small icon. */
 export const getReportedStatus = (
-  tab: { panelType?: TPanelType; liveAgent?: boolean; cliState: TCliState },
+  tab: { panelType?: TPanelType; liveAgent?: boolean; cliState: TCliState; asksUser?: boolean },
 ): TReportedStatus | null =>
   isAgentTab(tab.panelType, tab.liveAgent)
-    ? REPORTED_STATUSES.find((status) => status === tab.cliState) ?? null
+    ? REPORTED_STATUSES.find((status) => status === toAttentionState(tab)) ?? null
     : null;
+
+/** Only for a tab at rest, because one that works says so already. */
+export const hasQuietBackgroundWork = ({ panelType, state }: IWorkspaceTab): boolean =>
+  !!state?.hasBackgroundWork && state.cliState !== 'busy' && isAgentTab(panelType, state.liveAgent);
 
 export const countReportedStatuses = (statuses: (TReportedStatus | null)[]): TReportedCounts => {
   const counts: TReportedCounts = { 'needs-input': 0, busy: 0, 'ready-for-review': 0 };

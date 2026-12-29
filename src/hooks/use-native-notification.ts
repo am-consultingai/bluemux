@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import useTabStore from '@/hooks/use-tab-store';
 import useConfigStore from '@/hooks/use-config-store';
+import { toAttentionState } from '@/lib/reported-status';
 import { navigateToTab } from '@/hooks/use-layout';
 import isElectron from '@/hooks/use-is-electron';
 
@@ -35,7 +36,8 @@ const useNativeNotification = () => {
       let attentionCount = 0;
 
       for (const [tabId, tab] of Object.entries(state.tabs)) {
-        if (tab.cliState === 'ready-for-review' || tab.cliState === 'needs-input') attentionCount++;
+        const attentionState = toAttentionState(tab);
+        if (attentionState === 'ready-for-review' || attentionState === 'needs-input') attentionCount++;
 
         if (notified || !enabled) continue;
         const prevTab = prev.tabs[tabId];
@@ -43,12 +45,12 @@ const useNativeNotification = () => {
         const body = tab.lastUserMessage
           ? tab.lastUserMessage.slice(0, 100)
           : tab.tabName || tabId;
-        if (tab.cliState === 'ready-for-review') {
+        if (attentionState === 'ready-for-review') {
           api.showNotification('Task Complete', body);
           lastNotifiedTabId = tabId;
           lastNotifiedWorkspaceId = tab.workspaceId;
           notified = true;
-        } else if (tab.cliState === 'needs-input') {
+        } else if (attentionState === 'needs-input') {
           api.showNotification('Input Required', body);
           lastNotifiedTabId = tabId;
           lastNotifiedWorkspaceId = tab.workspaceId;

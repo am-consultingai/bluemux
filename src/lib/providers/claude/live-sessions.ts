@@ -22,6 +22,7 @@ export interface ILiveClaudeSession {
   /** null when Claude hasn't reported a status yet, or reports one we don't know. */
   status: TLiveClaudeStatus | null;
   statusUpdatedAt: number;
+  hasBackgroundWork: boolean;
   /** Only if the user gave it. */
   name: string | null;
   nameSince: number;
@@ -79,6 +80,7 @@ const toSession = (file: ISessionFile): ILiveClaudeSession => ({
   startedAt: file.startedAt,
   status: STATUSES[file.status ?? ''] ?? null,
   statusUpdatedAt: file.statusUpdatedAt ?? 0,
+  hasBackgroundWork: file.status === 'shell',
   // `auto`, `derived` and `collision` are Claude's own ideas
   name: file.nameSource === 'user' && file.name ? file.name : null,
   nameSince: file.nameSince ?? 0,
@@ -89,6 +91,7 @@ const isSame = (a: ILiveClaudeSession | undefined, b: ILiveClaudeSession | undef
   && a?.sessionId === b?.sessionId
   && a?.status === b?.status
   && a?.statusUpdatedAt === b?.statusUpdatedAt
+  && a?.hasBackgroundWork === b?.hasBackgroundWork
   && a?.name === b?.name;
 
 type TOnChange = (tmuxSession: string, session: ILiveClaudeSession | null) => void;

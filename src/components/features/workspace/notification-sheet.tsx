@@ -35,6 +35,7 @@ import { findPane } from '@/lib/layout-tree';
 import type { ITabState } from '@/hooks/use-tab-store';
 import type { ICurrentAction } from '@/types/status';
 import type { ISessionHistoryEntry, TSessionHistoryProvider } from '@/types/session-history';
+import { toAttentionState } from '@/lib/reported-status';
 import { stripMarkdown } from '@/lib/strip-markdown';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
@@ -106,6 +107,7 @@ interface INotificationItem {
   readyForReviewAt?: number | null;
   busySince?: number | null;
   dismissedAt?: number | null;
+  asksUser?: boolean;
   agentSessionId?: string | null;
   providerId: TSessionHistoryProvider;
 }
@@ -124,7 +126,7 @@ const collectItems = (
   const items: INotificationItem[] = [];
 
   for (const [tabId, tab] of Object.entries(tabs)) {
-    if (tab.cliState !== targetState) continue;
+    if (toAttentionState(tab) !== targetState) continue;
     items.push({
       tabId,
       workspaceName: wsMap.get(tab.workspaceId) || tab.workspaceId,
@@ -135,6 +137,7 @@ const collectItems = (
       readyForReviewAt: tab.readyForReviewAt,
       busySince: tab.busySince,
       dismissedAt: tab.dismissedAt,
+      asksUser: tab.asksUser,
       agentSessionId: tab.agentSessionId,
       providerId: tab.agentProviderId === 'codex' ? 'codex' : 'claude',
     });
@@ -421,7 +424,7 @@ const NotificationItem = ({
             {renderAction()}
           </p>
         )}
-        {showActions && !isActiveTab && (
+        {showActions && (!isActiveTab || item.asksUser) && (
           <div className="mt-2 flex items-center gap-1.5">
             <Button
               variant="outline"
@@ -514,7 +517,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     });
   }, []);
 
-  const handleDismiss = useCallback((tabId: string) => { dismissTab(tabId); }, []);
+  const handleDismiss = useCallback((tabId: string) => { dismissTab(tabId, { isExplicit: true }); }, []);
 
   const handleNavigate = useCallback((workspaceId: string, tabId: string) => {
     navigateToTab(workspaceId, tabId);
@@ -571,7 +574,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                 <AnimatePresence mode="popLayout" initial={false}>
                   {needsInputItems.map((item) => (
                     <motion.div key={item.tabId} {...ITEM_MOTION}>
-                      <NotificationItem item={item} showActions={false} variant="needs-input" isActiveTab={item.tabId === activeTabId} onNavigate={handleNavigate} />
+                      <NotificationItem item={item} showActions={!!item.asksUser} variant="needs-input" isActiveTab={item.tabId === activeTabId} onDismiss={handleDismiss} onNavigate={handleNavigate} />
                     </motion.div>
                   ))}
                 </AnimatePresence>

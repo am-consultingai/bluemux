@@ -11,6 +11,7 @@ import { deriveAgentCliState } from '@/lib/agent-state-transition';
 import { cwdToProjectPath, findClaudeTranscript } from '@/lib/session-list';
 import { isSameContext } from '@/lib/context-display';
 import { typeRename } from '@/lib/claude-rename';
+import { endsWithQuestion } from '@/lib/ends-with-question';
 import { getConfig } from '@/lib/config-store';
 import { getLastKeyAt, giveToTerminal, onNextKey } from '@/lib/terminal-input-gate';
 import { readContextUsage } from '@/lib/providers/claude/context-usage';
@@ -100,6 +101,8 @@ interface ILiveTab {
   session: ILiveClaudeSession;
   panePid: number | null;
   turnStartedAt: number;
+  /** Claude can go on by itself, for example when a background command ends. That doesn't answer its question. */
+  hasOpenQuestion: boolean;
   contextReadAt: number;
   contextReadId: number;
   /** The name the user gave the tab, until Claude has it. */
@@ -222,6 +225,8 @@ class StatusManager {
         if (isTerminalPanel(tab.panelType)) {
           await this.restoreTerminalTab(tab.id);
           await this.restoreClaudeResume(tab, { isServerStart });
+        } else if (cliState === 'ready-for-review') {
+          await this.restoreQuestion(this.tabs.get(tab.id)!);
         } else if (cliState === 'unknown') {
           this.resolveUnknown(tab.id).catch((err) => log.warn('resolveUnknown failed: %s', err));
         }
@@ -307,6 +312,7 @@ class StatusManager {
       session,
       panePid: null,
       turnStartedAt: session.statusUpdatedAt,
+      hasOpenQuestion: false,
       contextReadAt: 0,
       contextReadId: 0,
       contextTimer: null,
@@ -323,6 +329,7 @@ class StatusManager {
     this.resumingTabs.delete(tabId);
     getSessionPanePid(entry.tmuxSession).then((panePid) => { live.panePid = panePid; }).catch(() => {});
     entry.liveAgent = true;
+    entry.hasBackgroundWork = session.hasBackgroundWork;
     entry.agentProviderId = claudeProvider.id;
     entry.agentSessionId = session.sessionId;
     return live;
@@ -340,6 +347,8 @@ class StatusManager {
       this.keepForResume(entry, session);
       live.queue = this.followName(entry, live, session, undefined)
         .then(() => this.restoreLiveState(tabId, entry, session))
+        .then(() => this.restoreQuestion(entry))
+        .then(() => { live.hasOpenQuestion = !!entry.asksUser; })
         .catch((err) => log.warn({ err, tabId }, 'live session restore failed'));
       await live.queue;
       this.showContext(tabId, entry);
@@ -349,6 +358,17 @@ class StatusManager {
     }
     entry.readyForReviewAt = entry.cliState === 'ready-for-review' ? Date.now() : null;
     if (entry.cliState !== savedState) this.persistToLayout(entry);
+  }
+
+  /** Not saved in the layout, because the transcript tells. */
+  private async restoreQuestion(entry: ITabStatusEntry): Promise<void> {
+    entry.asksUser = entry.cliState === 'ready-for-review' && await this.readsAsQuestion(entry);
+  }
+
+  private async readsAsQuestion(entry: ITabStatusEntry): Promise<boolean> {
+    const provider = providerOf(entry);
+    if (!provider || !entry.jsonlPath) return false;
+    return endsWithQuestion((await provider.readSessionHistoryStats(entry.jsonlPath)).lastAssistantText);
   }
 
   private async restoreLiveState(tabId: string, entry: ITabStatusEntry, session: ILiveClaudeSession): Promise<void> {
@@ -449,6 +469,7 @@ class StatusManager {
     entry.lastAssistantMessage = null;
     entry.currentAction = null;
     entry.context = null;
+    entry.hasBackgroundWork = false;
   }
 
   /** During a turn every few seconds, and once when it ends. */
@@ -592,6 +613,12 @@ class StatusManager {
       this.broadcastUpdate(tabId, entry);
     }
 
+    if (isNewSession) live.hasOpenQuestion = false;
+    if (!!entry.hasBackgroundWork !== session.hasBackgroundWork) {
+      entry.hasBackgroundWork = session.hasBackgroundWork;
+      this.broadcastUpdate(tabId, entry);
+    }
+
     const wasInTurn = !isNewSession && (previous?.status === 'busy' || previous?.status === 'waiting');
     if ((session.status === 'busy' || session.status === 'waiting') && !wasInTurn) {
       live.turnStartedAt = session.statusUpdatedAt || Date.now();
@@ -665,6 +692,8 @@ class StatusManager {
       if (hasReply && (isComplete || attempt === TURN_END_READ_ATTEMPTS)) {
         entry.lastUserMessage ??= await readLastPrompt(entry.jsonlPath, live.turnStartedAt - PROMPT_LEAD_MS);
         if (hasMovedOn()) return;
+        live.hasOpenQuestion = endsWithQuestion(stats.lastAssistantText) || (live.hasOpenQuestion && !entry.lastUserMessage);
+        entry.asksUser = live.hasOpenQuestion;
         this.updateTabFromHook(entry.tmuxSession, 'stop');
         return;
       }
@@ -699,6 +728,7 @@ class StatusManager {
       const { idle, stale, lastAssistantSnippet } = await provider.readRuntimeSnapshot(entry.jsonlPath);
       if (idle && !stale && lastAssistantSnippet) {
         this.applyCliState(tabId, entry, 'ready-for-review', { silent: true });
+        await this.restoreQuestion(entry);
         this.persistToLayout(entry);
         this.broadcastUpdate(tabId, entry);
         return;
@@ -1027,6 +1057,8 @@ class StatusManager {
         dismissedAt: entry.dismissedAt,
         agentSessionId: entry.agentSessionId,
         liveAgent: entry.liveAgent,
+      asksUser: entry.asksUser,
+      hasBackgroundWork: entry.hasBackgroundWork,
         context: entry.context,
         compactingSince: entry.compactingSince,
         permissionRequest: entry.permissionRequest,
@@ -1045,6 +1077,7 @@ class StatusManager {
     entry.readyForReviewAt = newState === 'ready-for-review' ? Date.now() : null;
     entry.busySince = newState === 'busy' ? Date.now() : null;
     if (newState === 'busy') entry.dismissedAt = null;
+    if (newState !== 'ready-for-review') entry.asksUser = false;
     if (prevState === 'needs-input' && newState !== 'needs-input' && entry.permissionRequest) {
       entry.permissionRequest = null;
     }
@@ -1057,7 +1090,7 @@ class StatusManager {
     }
 
     if (newState === 'ready-for-review' && !opts.silent) {
-      this.sendWebPush(tabId, entry, 'review').catch((err) => {
+      this.sendWebPush(tabId, entry, entry.asksUser ? 'needs-input' : 'review').catch((err) => {
         log.warn('Web push failed: %s', err);
       });
     }
@@ -1117,9 +1150,16 @@ class StatusManager {
     this.broadcast({ type: 'session-history:update', entry: historyEntry });
   }
 
-  dismissTab(tabId: string, exclude?: WebSocket): void {
+  dismissTab(tabId: string, { exclude, isExplicit = false }: { exclude?: WebSocket; isExplicit?: boolean } = {}): void {
     const entry = this.tabs.get(tabId);
     if (!entry || entry.cliState !== 'ready-for-review') return;
+    if (entry.asksUser && !isExplicit) {
+      // The page may have cleared it before it knew about the question
+      this.broadcastUpdate(tabId, entry);
+      return;
+    }
+    const live = this.liveTabs.get(tabId);
+    if (live) live.hasOpenQuestion = false;
 
     const dismissedAt = Date.now();
     this.applyCliState(tabId, entry, 'idle', { silent: true });
@@ -1229,7 +1269,7 @@ class StatusManager {
     const now = Date.now();
     const seq = (entry.eventSeq ?? 0) + 1;
     entry.eventSeq = seq;
-    entry.lastEvent = { name: eventName, at: now, seq };
+    entry.lastEvent = { name: eventName, at: now, seq, ...(eventName === 'stop' && entry.asksUser ? { asksUser: true } : {}) };
     if (eventName === 'session-start') entry.lastResumeOrStartedAt = now;
     this.broadcast({ type: 'status:hook-event', tabId, event: entry.lastEvent });
 
@@ -1276,8 +1316,17 @@ class StatusManager {
       refreshSnippet();
       setTimeout(() => {
         refreshSnippet(true);
+        // Without a session file nobody has read the reply yet
+        if (!entry.liveAgent) this.lookForQuestion(tabId, entry, seq).catch((err) => log.debug({ err, tabId }, 'reply read failed'));
       }, 500);
     }
+  }
+
+  private async lookForQuestion(tabId: string, entry: ITabStatusEntry, seq: number): Promise<void> {
+    const asksUser = await this.readsAsQuestion(entry);
+    if (!asksUser || entry.asksUser || entry.eventSeq !== seq || entry.cliState !== 'ready-for-review') return;
+    entry.asksUser = true;
+    this.broadcastUpdate(tabId, entry);
   }
 
   handleProviderEvent(providerId: string, tmuxSession: string, event: TAgentWorkStateEvent): boolean {
@@ -1562,6 +1611,8 @@ class StatusManager {
       dismissedAt: entry.dismissedAt,
       agentSessionId: entry.agentSessionId,
       liveAgent: entry.liveAgent,
+      asksUser: entry.asksUser,
+      hasBackgroundWork: entry.hasBackgroundWork,
       context: entry.context,
       compactingSince: entry.compactingSince,
       permissionRequest: entry.permissionRequest,

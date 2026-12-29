@@ -91,7 +91,7 @@ const start = async () => {
 };
 
 const session = (status: string, extra: object = {}): TSession => ({
-  pid: 9, sessionId: 'one', cwd: '/w', startedAt: 1000, name: null, nameSince: 0, status, statusUpdatedAt: ++clock + Date.now(), ...extra,
+  pid: 9, sessionId: 'one', cwd: '/w', startedAt: 1000, name: null, nameSince: 0, hasBackgroundWork: false, status, statusUpdatedAt: ++clock + Date.now(), ...extra,
 }) as TSession;
 const see = (next: TSession) => { h.live = next; h.emit('pt-tab', next); };
 const tab = () => manager.getAllForClient().tab;
@@ -141,6 +141,45 @@ describe('a Claude started by hand in a terminal tab', () => {
     await vi.waitFor(() => expect(h.history).toMatchObject([{ prompt: 'fix the login' }]), 2000);
     expect(h.push.map((p) => p.split(':')[0])).toEqual(['Input Required', 'Task Complete']);
     expect(h.push).toEqual(['Input Required: fix the login', 'Task Complete: fix the login']);
+  });
+
+  it('needs the user when the reply ends with a question, until the user replies', async () => {
+    see(session('busy'));
+    append(prompt('deploy it'), snapshot, reply('Built. Should I restart it?'));
+    see(session('idle', { hasBackgroundWork: true }));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true, hasBackgroundWork: true }));
+    await vi.waitFor(() => expect(h.push).toEqual(['Input Required: deploy it']));
+    manager.dismissTab('tab');
+    expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true });
+
+    manager.shutdown();
+    manager = await start();
+    expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true });
+
+    // Claude goes on by itself when a background command ends or another Claude writes to it
+    const at = (ms: number) => ({ timestamp: new Date(Date.now() + ms).toISOString() });
+    see(session('busy', { statusUpdatedAt: Date.now() + 10_000 }));
+    await settle();
+    expect(tab()).toMatchObject({ cliState: 'busy', asksUser: false, hasBackgroundWork: false });
+    append({ ...prompt('Another Claude session sent a message:\n<teammate-message>approved'), ...at(10_100) }, { ...reply('The tests passed.'), ...at(10_200) });
+    see(session('idle'));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: true }), 3000);
+
+    see(session('busy', { statusUpdatedAt: Date.now() + 20_000 }));
+    append({ ...prompt('yes'), ...at(20_100) }, { ...reply('Restarted.'), ...at(20_200) });
+    see(session('idle'));
+    await vi.waitFor(() => expect(tab()).toMatchObject({ cliState: 'ready-for-review', asksUser: false }), 3000);
+    manager.dismissTab('tab');
+    expect(state()).toBe('idle');
+  });
+
+  it('lets the user dismiss a question', async () => {
+    see(session('busy'));
+    append(prompt('x'), snapshot, reply('Anything else?'));
+    see(session('idle'));
+    await vi.waitFor(() => expect(tab().asksUser).toBe(true));
+    manager.dismissTab('tab', { isExplicit: true });
+    expect(tab()).toMatchObject({ cliState: 'idle', asksUser: false });
   });
 
   it('does not raise a dismissed result again', async () => {

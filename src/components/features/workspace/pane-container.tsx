@@ -44,7 +44,7 @@ import PaneTabBar from '@/components/features/workspace/pane-tab-bar';
 import { formatTabTitle, parseCurrentCommand, isShellProcess } from '@/lib/tab-title';
 import { isAppShortcut, isClearShortcut, isFocusInputShortcut, isShiftEnter } from '@/lib/keyboard-shortcuts';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
-import useTabStore, { getInitialTabStateFromLayoutTab, selectSessionView, isCliIdle } from '@/hooks/use-tab-store';
+import useTabStore, { getInitialTabStateFromLayoutTab, selectSessionView } from '@/hooks/use-tab-store';
 import { dismissTab as dismissStatusTab } from '@/hooks/use-agent-status';
 import type { IAgentSessionEntry } from '@/hooks/use-agent-sessions';
 import {
@@ -52,7 +52,7 @@ import {
   isAgentSeen,
   type IAgentCheckResponse,
 } from '@/lib/agent-check';
-import { isAgentTab } from '@/lib/is-agent-tab';
+import { isSeenInput } from '@/lib/seen-input';
 
 
 interface ITermActions {
@@ -262,7 +262,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const pendingRestartRef = useRef<string | null>(null);
   const lastTitleRef = useRef('');
 
-  const hasLiveAgent = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.liveAgent : false);
   const claudeCliState = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.cliState ?? 'inactive' : 'inactive');
   const agentProcess = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentProcess ?? null : null);
   const agentSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
@@ -344,18 +343,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     onUpdated: () => { void codexRelaunchRef.current(); },
   });
 
-  useEffect(() => {
-    if (!activeTabId || !isAgentTab(activeTab?.panelType, hasLiveAgent)) return;
-    if (isFocused && isCliIdle(claudeCliState)) {
-      dismissStatusTab(activeTabId);
-    }
-  }, [activeTabId, activeTab?.panelType, claudeCliState, hasLiveAgent, isFocused]);
-
-  useEffect(() => {
-    if (activeTabId && isFocused) {
-      dismissStatusTab(activeTabId);
-    }
-  }, [activeTabId, isFocused]);
+  const handleSeenInput = useCallback((event: React.SyntheticEvent<HTMLElement>) => {
+    if (activeTabId && isSeenInput(event.nativeEvent)) dismissStatusTab(activeTabId);
+  }, [activeTabId]);
 
   const handleScrollToBottom = useCallback(() => {
     if (claudeCliState !== 'idle') return;
@@ -1123,6 +1113,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
       <div
         role="tabpanel"
+        onPointerDownCapture={handleSeenInput}
+        onKeyDownCapture={handleSeenInput}
         className="relative min-h-0 flex-1 flex flex-col"
         style={isWebBrowser || isDiff || isAgentSessionList ? undefined : { backgroundColor: terminalTheme.colors.background }}
         onDragOver={isWebBrowser || isDiff || isAgentSessionList ? undefined : handleTerminalDragOver}
