@@ -5,7 +5,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getProcessIdentity } from '@/lib/process-utils';
 
-const { buildStartupScript, buildUnit, readUnitPaths } = await import('../../../bin/service.js');
+const { buildAgent, buildStartupScript, buildUnit, readUnitPaths } = await import('../../../bin/service.js');
 
 let root: string;
 let home: string;
@@ -37,7 +37,7 @@ const makeApp = (name: string) => {
   fs.mkdirSync(path.join(dir, 'dist'));
   fs.writeFileSync(path.join(dir, 'dist/server.js'), '');
   fs.writeFileSync(path.join(dir, 'package.json'), '{}');
-  for (const file of ['bluemux.js', 'service.js']) fs.copyFileSync(path.join(process.cwd(), 'bin', file), path.join(dir, 'bin', file));
+  for (const file of ['bluemux.js', 'service.js', 'host.js']) fs.copyFileSync(path.join(process.cwd(), 'bin', file), path.join(dir, 'bin', file));
 };
 
 beforeEach(() => {
@@ -81,6 +81,17 @@ describe('the unit', () => {
 
   it('opens WSL as the user who installed it', () => {
     expect(buildStartupScript({ distro: 'Ubuntu', user: 'me' })).toContain('"wsl.exe -d ""Ubuntu"" -u ""me"" --exec sleep infinity", 0, False');
+  });
+});
+
+describe('the launch agent of a Mac', () => {
+  it('leaves the terminals running, starts again after a crash, and survives any path', () => {
+    const agent = buildAgent({ node: '/my node/<n>&co', script: '/a/bluemux.js', env: { PATH: '/bin', PORT: '9000', AUTH_PASSWORD: 'x' }, log: '/l' });
+    expect(agent).toContain('<string>/my node/&lt;n&gt;&amp;co</string><string>/a/bluemux.js</string>');
+    expect(agent).toMatch(/AbandonProcessGroup<\/key><true\/>/);
+    expect(agent).toMatch(/SuccessfulExit<\/key><false\/>/);
+    expect(agent).toContain('<key>PORT</key><string>9000</string>');
+    expect(agent).not.toContain('AUTH_PASSWORD');
   });
 });
 
@@ -155,7 +166,7 @@ describe('install', () => {
 
   it.each([
     ['there is no systemd', () => { flag('no-systemd', true); return 'app'; }, 'wsl.conf'],
-    ['it runs through npx', () => { makeApp('_npx/1/bluemux'); return '_npx/1/bluemux'; }, 'npm install -g'],
+    ['it runs through npx', () => { makeApp('_npx/1/bluemux'); return '_npx/1/bluemux'; }, 'setup.sh'],
     ['it is not built', () => { fs.rmSync(path.join(root, 'app/dist'), { recursive: true }); return 'app'; }, 'pnpm build'],
   ])('refuses when %s', (_, prepare, hint) => {
     const app = prepare();

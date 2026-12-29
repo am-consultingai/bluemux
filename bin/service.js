@@ -1,44 +1,22 @@
-// bluemux service — start with the computer (systemd user unit, plus a keep-alive at the Windows logon for WSL)
+// bluemux service — start with the computer (systemd user unit, plus a keep-alive at the Windows logon for WSL; a launch agent on a Mac)
 
 'use strict';
 
-const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { HostError, findDistro, findWindowsFolder, print, readOrNull, run, runCommand, tryRun } = require('./host.js');
 
 const UNIT = 'bluemux.service';
 const MARKER = 'Managed by bluemux. "bluemux service uninstall" removes this file.';
-const POWERSHELL = '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe';
+const AGENT = 'com.am-consultingai.bluemux';
+const AGENT_START_ATTEMPTS = 20;
+const AGENT_START_DELAY_MS = 500;
 // Exit status of a server that finds another one running (src/lib/lock.ts)
 const ALREADY_RUNNING_STATUS = 75;
 
 // PATH, because systemd's own may lack tmux or Node
 const SAVED_VARIABLES = ['PATH', 'PORT', 'HOST'];
-
-class ServiceError extends Error {}
-
-const run = (command, args) =>
-  execFileSync(command, args, { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }).trim();
-
-const tryRun = (command, args) => {
-  try {
-    return run(command, args);
-  } catch {
-    return null;
-  }
-};
-
-const print = (line = '') => process.stdout.write(`${line}\n`);
-
-const readOrNull = (file) => {
-  try {
-    return fs.readFileSync(file, 'utf-8');
-  } catch (err) {
-    if (err.code === 'ENOENT') return null;
-    throw err;
-  }
-};
 
 const unitFile = () =>
   path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'systemd', 'user', UNIT);
@@ -96,21 +74,9 @@ const buildStartupScript = ({ distro, user }) => [
   '',
 ].join('\r\n');
 
-/** The terminals in bluemux don't have WSL_DISTRO_NAME. */
-const findDistro = () =>
-  process.env.WSL_DISTRO_NAME || tryRun('wslpath', ['-w', '/'])?.match(/^\\\\[^\\]+\\([^\\]+)\\?$/)?.[1] || null;
-
 const findStartupFile = (distro) => {
-  // WSL can be set up without the Windows folders in PATH
-  const isInPath = (process.env.PATH ?? '').split(':').some((dir) => dir && fs.existsSync(path.join(dir, 'powershell.exe')));
-  const powershell = isInPath ? 'powershell.exe' : POWERSHELL;
-  const folder = tryRun(powershell, [
-    '-NoProfile',
-    '-Command',
-    "[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Environment]::GetFolderPath('Startup')",
-  ]);
-  const mounted = folder && tryRun('wslpath', ['-u', folder]);
-  return mounted && fs.existsSync(mounted) ? path.join(mounted, startupFileName(distro)) : null;
+  const folder = findWindowsFolder('Startup');
+  return folder && path.join(folder, startupFileName(distro));
 };
 
 const isOurs = (content) => content.includes(MARKER);
@@ -118,7 +84,7 @@ const isOurs = (content) => content.includes(MARKER);
 const writeOwnFile = (file, content) => {
   const existing = readOrNull(file);
   if (existing !== null && !isOurs(existing)) {
-    throw new ServiceError(`${file} exists and was not written by bluemux. Move it away first.`);
+    throw new HostError(`${file} exists and was not written by bluemux. Move it away first.`);
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
@@ -136,20 +102,18 @@ const removeOwnFile = (file) => {
 };
 
 const requireSystemd = () => {
-  if (process.platform !== 'linux') {
-    throw new ServiceError('This needs Linux with systemd. On macOS, use "Launch at login" in the desktop app.');
-  }
+  if (process.platform !== 'linux') throw new HostError('This needs macOS, or Linux with systemd.');
   if (tryRun('systemctl', ['--user', 'show-environment']) === null) {
-    throw new ServiceError('systemd does not run for your user. On WSL, add "[boot] systemd=true" to /etc/wsl.conf and restart WSL.');
+    throw new HostError('systemd does not run for your user. On WSL, add "[boot] systemd=true" to /etc/wsl.conf and restart WSL.');
   }
 };
 
 const requireInstalled = (script) => {
   if (/[\\/](_npx|dlx-[^\\/]*|dlx)[\\/]/.test(script)) {
-    throw new ServiceError('bluemux runs from a temporary folder here. Install it first: npm install -g bluemux');
+    throw new HostError('bluemux runs from a temporary folder here. Get the source and run ./setup.sh instead.');
   }
   if (!fs.existsSync(path.join(path.dirname(script), '..', 'dist', 'server.js'))) {
-    throw new ServiceError('bluemux is not built yet. Run "pnpm build" first.');
+    throw new HostError('bluemux is not built yet. Run "pnpm build" first.');
   }
 };
 
@@ -167,6 +131,7 @@ const readProcessIdentity = (pid) => {
 const isRunningElsewhere = () => {
   try {
     const { pid, procId } = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.bluemux', 'pmux.lock'), 'utf-8'));
+    if (process.platform === 'darwin') return process.kill(pid, 0);
     // The pid of a crashed server may belong to another program by now
     const identity = readProcessIdentity(pid);
     return !procId || procId === identity;
@@ -187,7 +152,7 @@ const installStartupFile = (user) => {
   const content = buildStartupScript({ distro, user });
   const file = findStartupFile(distro);
   try {
-    if (!file) throw new ServiceError('The Windows Startup folder was not found.');
+    if (!file) throw new HostError('The Windows Startup folder was not found.');
     writeOwnFile(file, content);
     print(`Windows opens WSL at your next logon: ${file}`);
   } catch (err) {
@@ -195,6 +160,88 @@ const installStartupFile = (user) => {
     print();
     print(content);
   }
+};
+
+const escapeXml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** AbandonProcessGroup: the terminals keep running when the web server stops. */
+const buildAgent = ({ node, script, env, log }) => `<?xml version="1.0" encoding="UTF-8"?>
+<!-- ${MARKER} -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${AGENT}</string>
+  <key>ProgramArguments</key>
+  <array><string>${escapeXml(node)}</string><string>${escapeXml(script)}</string></array>
+  <key>EnvironmentVariables</key>
+  <dict>
+${SAVED_VARIABLES.filter((key) => env[key]).map((key) => `    <key>${key}</key><string>${escapeXml(env[key])}</string>\n`).join('')}  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>AbandonProcessGroup</key><true/>
+  <key>StandardOutPath</key><string>${escapeXml(log)}</string>
+  <key>StandardErrorPath</key><string>${escapeXml(log)}</string>
+</dict>
+</plist>
+`;
+
+const agentFile = () => path.join(os.homedir(), 'Library', 'LaunchAgents', `${AGENT}.plist`);
+const agentDomain = () => `gui/${os.userInfo().uid}`;
+const isAgentLoaded = () => tryRun('launchctl', ['print', `${agentDomain()}/${AGENT}`]) !== null;
+
+const readAgentAddress = (agent) =>
+  Object.fromEntries([...agent.matchAll(/<key>(PORT|HOST)<\/key><string>([^<]*)<\/string>/g)].map((match) => [match[1], match[2]]));
+
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/** The old one takes a moment to go, and until then a new one is refused. */
+const startAgent = (file) => {
+  tryRun('launchctl', ['bootout', `${agentDomain()}/${AGENT}`]);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      run('launchctl', ['bootstrap', agentDomain(), file]);
+      return;
+    } catch (err) {
+      if (attempt === AGENT_START_ATTEMPTS) throw err;
+      pause(AGENT_START_DELAY_MS);
+    }
+  }
+};
+
+const mac = {
+  install: () => {
+    const script = fs.realpathSync(path.join(__dirname, 'bluemux.js'));
+    requireInstalled(script);
+    const file = agentFile();
+    const wasLoaded = isAgentLoaded();
+    const existing = readOrNull(file);
+    const env = { ...(existing && isOurs(existing) && readAgentAddress(existing)), PATH: process.env.PATH };
+    for (const key of ['PORT', 'HOST']) if (process.env[key]) env[key] = process.env[key];
+    const log = path.join(os.homedir(), 'Library', 'Logs', 'bluemux.log');
+    fs.mkdirSync(path.dirname(log), { recursive: true });
+    writeOwnFile(file, buildAgent({ node: process.execPath, script, env, log }));
+    print(`Installed ${file}`);
+    if (!wasLoaded && isRunningElsewhere()) {
+      print('bluemux is already running, so it was not started again. The service takes over at the next login.');
+      return;
+    }
+    startAgent(file);
+    print('bluemux is starting. It also starts when you log in.');
+  },
+  uninstall: () => {
+    const existing = readOrNull(agentFile());
+    if (existing !== null && isOurs(existing) && isAgentLoaded()) {
+      run('launchctl', ['bootout', `${agentDomain()}/${AGENT}`]);
+      print('bluemux was stopped. Your terminals keep running, and your data is untouched.');
+    }
+    removeOwnFile(agentFile());
+  },
+  status: () => {
+    const isInstalled = readOrNull(agentFile()) !== null;
+    if (!isInstalled) print('Not installed. "bluemux service install" starts bluemux when you log in.');
+    else print(`Starts when you log in: yes\nRunning:                ${isAgentLoaded() ? 'yes' : 'no'}`);
+  },
 };
 
 const install = () => {
@@ -207,7 +254,7 @@ const install = () => {
   const wasActive = isActive();
   const existing = readOrNull(file);
   if (existing !== null && !isOurs(existing)) {
-    throw new ServiceError(`${file} exists and was not written by bluemux. Move it away first.`);
+    throw new HostError(`${file} exists and was not written by bluemux. Move it away first.`);
   }
 
   const env = { ...(existing && readUnitAddress(existing)), PATH: process.env.PATH };
@@ -277,21 +324,6 @@ const status = () => {
   if (missing.length > 0 || script !== current) print('Run "bluemux service install" again.');
 };
 
-const COMMANDS = { install, uninstall, status };
+const main = (name) => runCommand('service', process.platform === 'darwin' ? mac : { install, uninstall, status }, name);
 
-const main = (name) => {
-  const command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : null;
-  if (!command) {
-    process.stderr.write('usage: bluemux service install | uninstall | status\n');
-    return 1;
-  }
-  try {
-    command();
-    return 0;
-  } catch (err) {
-    process.stderr.write(`error: ${(err.stderr || err.message).toString().trim()}\n`);
-    return 1;
-  }
-};
-
-module.exports = { buildStartupScript, buildUnit, main, readUnitPaths };
+module.exports = { MARKER, buildAgent, buildStartupScript, buildUnit, main, readUnitAddress, readUnitPaths, unitFile };

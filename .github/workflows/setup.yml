@@ -1,0 +1,65 @@
+name: Setup
+
+on:
+  push:
+    branches: [main, 'setup-*']
+    paths: ['setup.sh', 'bin/**', 'package.json', 'pnpm-lock.yaml', '.tool-versions', '.github/workflows/setup.yml']
+  workflow_dispatch:
+
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Let services of the user run (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          sudo apt-get remove -y tmux || true
+
+      - name: Without a usable Node.js, tmux missing is reported
+        run: |
+          mkdir -p "$RUNNER_TEMP/old"
+          printf '#!/bin/sh\necho v18.0.0\nexit 1\n' > "$RUNNER_TEMP/old/node" && chmod +x "$RUNNER_TEMP/old/node"
+          if command -v tmux; then echo 'tmux is there'; else ! PATH="$RUNNER_TEMP/old:$PATH" ./setup.sh --check; fi
+
+      - name: Build only
+        run: PATH="$RUNNER_TEMP/old:$PATH" ./setup.sh --yes --not-install
+
+      - name: Nothing is installed by that
+        run: |
+          test ! -e ~/.config/systemd/user/bluemux.service
+          test ! -e ~/Library/LaunchAgents/com.am-consultingai.bluemux.plist
+          test ! -e ~/.local/bin/bluemux
+
+      - name: Install
+        run: PATH="$RUNNER_TEMP/old:$PATH" ./setup.sh --yes
+
+      - name: It runs, from its own Node.js, and terminals survive a restart
+        run: |
+          curl -fsS http://localhost:28022/api/health
+          grep -q share/bluemux/node- ~/.local/bin/bluemux
+          ~/.local/bin/bluemux service status
+          tmux -L bluemux new-session -d -s survivor 'sleep 600'
+          PATH="$RUNNER_TEMP/old:$PATH" ./setup.sh --yes
+          tmux -L bluemux has-session -t survivor
+          ~/.local/bin/bluemux workspaces
+
+      - name: Uninstall
+        run: |
+          ~/.local/bin/bluemux service uninstall
+          sleep 2
+          ! curl -fsS -m 3 http://localhost:28022/api/health
+          tmux -L bluemux has-session -t survivor
+
+      - name: Log
+        if: failure()
+        run: |
+          journalctl --user -u bluemux.service -n 60 --no-pager || true
+          cat ~/Library/Logs/bluemux.log || true

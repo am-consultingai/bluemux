@@ -38,6 +38,9 @@ const ICONS = [
 
 const FAVICONS = ['public/favicon.ico', 'landing-src/images/favicon.ico'];
 const FAVICON_SIZES = [16, 32, 48];
+/** For the Windows Start menu, which also shows it large. */
+const WINDOWS_ICON = 'bin/bluemux.ico';
+const WINDOWS_ICON_SIZES = [16, 24, 32, 48, 64, 128, 256];
 
 const renderIcon = (size) =>
   sharp(Buffer.from(ICON)).resize(size, size).ensureAlpha().png().toBuffer();
@@ -50,8 +53,9 @@ const buildIco = (images) => {
   let offset = header.length;
   images.forEach(({ size, png }, i) => {
     const entry = 6 + i * 16;
-    header.writeUInt8(size, entry);
-    header.writeUInt8(size, entry + 1);
+    // 256 doesn't fit in a byte and is written as 0
+    header.writeUInt8(size % 256, entry);
+    header.writeUInt8(size % 256, entry + 1);
     header.writeUInt16LE(1, entry + 4);
     header.writeUInt16LE(32, entry + 6);
     header.writeUInt32LE(png.length, entry + 8);
@@ -68,10 +72,11 @@ const buildIco = (images) => {
     console.log(`  ${file}`);
   }
 
-  const images = await Promise.all(
-    FAVICON_SIZES.map(async (size) => ({ size, png: await renderIcon(size) })),
-  );
-  const ico = buildIco(images);
+  const renderIco = async (sizes) =>
+    buildIco(await Promise.all(sizes.map(async (size) => ({ size, png: await renderIcon(size) }))));
+  fs.writeFileSync(path.join(ROOT, WINDOWS_ICON), await renderIco(WINDOWS_ICON_SIZES));
+  console.log(`  ${WINDOWS_ICON}`);
+  const ico = await renderIco(FAVICON_SIZES);
   for (const file of FAVICONS) {
     fs.writeFileSync(path.join(ROOT, file), ico);
     console.log(`  ${file}`);
