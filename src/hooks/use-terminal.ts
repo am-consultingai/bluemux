@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from "react";
-import { Terminal } from "@xterm/xterm";
+import { Terminal, type IDisposable } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 
 import { WebLinksAddon } from "@xterm/addon-web-links";
@@ -171,6 +171,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     let reFitTimer = 0;
     let resizeObserver: ResizeObserver | null = null;
     let cleanupTouch: (() => void) | null = null;
+    let fileLinks: IDisposable | null = null;
 
     loadFonts().then(() => {
       if (disposed) return;
@@ -221,7 +222,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       terminal.open(containerNode);
       hangulInputRef.current = attachTerminalHangulInput(terminal);
       // Last, because its answers come from the server and web links shouldn't wait for them
-      attachTerminalFileLinks(terminal, {
+      fileLinks = attachTerminalFileLinks(terminal, {
         isEnabled: () => callbacksRef.current.fileLinks?.isEnabled() ?? false,
         check: async (paths) => callbacksRef.current.fileLinks?.check(paths) ?? new Map(),
         opensOnPlainClick: () => callbacksRef.current.fileLinks?.opensOnPlainClick() ?? false,
@@ -353,6 +354,8 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       clearTimeout(reFitTimer);
       resizeObserver?.disconnect();
       cleanupTouch?.();
+      // It listens on the window, which would keep the whole terminal in memory
+      fileLinks?.dispose();
       hangulInputRef.current?.dispose();
       hangulInputRef.current = null;
       terminalInstance.current?.dispose();

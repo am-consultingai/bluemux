@@ -41,6 +41,22 @@ it('prefers the joined path, and keeps to what exists', async () => {
   expect(await linksOn(rows, 1, ['src/lib'])).toEqual(['src/lib 18,1-24,1']);
 });
 
+it('leaves no listener on the window behind, which would keep the terminal in memory', () => {
+  const listeners = new Set<unknown>();
+  vi.stubGlobal('window', {
+    addEventListener: (_: string, listener: unknown) => { listeners.add(listener); },
+    removeEventListener: (_: string, listener: unknown) => { listeners.delete(listener); },
+  });
+  vi.stubGlobal('document', { removeEventListener: () => {} });
+  const none = () => ({ dispose: () => {} });
+  const links = attachTerminalFileLinks({ registerLinkProvider: none, onRender: none } as unknown as Terminal, {
+    isEnabled: () => true, opensOnPlainClick: () => true, check: async () => new Map(), open: () => {}, onHover: () => {},
+  });
+  expect(listeners.size).toBe(1);
+  links.dispose();
+  expect(listeners.size).toBe(0);
+});
+
 it('does not join a short row', async () => {
   expect(await linksOn(['  src/lib', '  /tmux.ts'], 1, ['src/lib/tmux.ts'])).toEqual([]);
 });
