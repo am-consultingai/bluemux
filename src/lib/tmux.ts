@@ -370,7 +370,8 @@ export const isMouseTaken = async (sessionName: string): Promise<boolean> => {
     { timeout: CMD_TIMEOUT },
   );
   const [flag, command] = stdout.trim().split('|');
-  return flag === '1' && command !== 'claude';
+  // A program that was killed can leave the flag on, and a shell has no use for the mouse
+  return flag === '1' && command !== 'claude' && !SAFE_SHELLS.has(command);
 };
 
 /** The visible rows with their colours and styles. */

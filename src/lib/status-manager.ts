@@ -350,6 +350,8 @@ class StatusManager {
     if (session) {
       const live = this.attachLiveSession(tabId, entry, session);
       this.keepForResume(entry, session);
+      // A leftover from an earlier turn would pass for the answer to an open question
+      if (session.status !== 'idle') entry.lastUserMessage = null;
       live.queue = this.followName(entry, live, session, undefined)
         .then(() => this.restoreLiveState(tabId, entry, session))
         .then(() => this.restoreQuestion(entry))
@@ -1306,6 +1308,8 @@ class StatusManager {
     entry.eventSeq = seq;
     entry.lastEvent = { name: eventName, at: now, seq, ...(eventName === 'stop' && entry.asksUser ? { asksUser: true } : {}) };
     if (eventName === 'session-start') entry.lastResumeOrStartedAt = now;
+    // Only the user can do that, so they have seen the question
+    if (eventName === 'interrupt') entry.hasOpenQuestion = false;
     this.broadcast({ type: 'status:hook-event', tabId, event: entry.lastEvent });
 
     const prevState = entry.cliState;
